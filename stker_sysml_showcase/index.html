@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STKER + SysML v2 案例集|MBSE 模型化系統工程與 STK 權衡分析</title><!--seo--><meta name="description" content="&#20197; SysML v2 &#27169;&#22411;&#20316;&#28858;&#21443;&#25976;&#33287;&#38656;&#27714;&#30340;&#21934;&#19968;&#20358;&#28304;,&#29992; STKER &#21462;&#20195;&#36027;&#26178;&#30340; STK &#36939;&#31639;,&#27599;&#27425;&#37325;&#31639;&#33258;&#21205;&#21028;&#23450;&#38656;&#27714;&#26159;&#21542;&#28415;&#36275;;&#25910;&#37636; Starlink &#37117;&#21340;&#21202;&#23450;&#20301;&#12289;FIREYE 6U &#31435;&#26041;&#34907;&#26143;&#27402;&#34913;&#12289;&#28779;&#23665;&#30435;&#28204;&#26143;&#24231;&#33287;&#20841;&#31680;&#36939;&#36617;&#28779;&#31661;&#22235;&#20491;&#26696;&#20363;&#12290;"><meta name="keywords" content="&#31435;&#26041;&#34907;&#26143;, CubeSat, &#34907;&#26143;&#31995;&#32113;&#24037;&#31243;, STK, Systems Tool Kit, Python, PySTK, &#36556;&#36947;&#21147;&#23416;, &#37832;&#36335;&#38928;&#31639;, &#32218;&#19978;&#35506;&#31243;, SysML v2, MBSE, &#27169;&#22411;&#21270;&#31995;&#32113;&#24037;&#31243;, &#27402;&#34913;&#20998;&#26512;, STKER"><meta name="robots" content="index,follow"><meta property="og:type" content="article"><meta property="og:site_name" content="&#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="STKER + SysML v2 &#26696;&#20363;&#38598;|MBSE &#27169;&#22411;&#21270;&#31995;&#32113;&#24037;&#31243;&#33287; STK &#27402;&#34913;&#20998;&#26512;"><meta property="og:description" content="&#20197; SysML v2 &#27169;&#22411;&#20316;&#28858;&#21443;&#25976;&#33287;&#38656;&#27714;&#30340;&#21934;&#19968;&#20358;&#28304;,&#29992; STKER &#21462;&#20195;&#36027;&#26178;&#30340; STK &#36939;&#31639;,&#27599;&#27425;&#37325;&#31639;&#33258;&#21205;&#21028;&#23450;&#38656;&#27714;&#26159;&#21542;&#28415;&#36275;;&#25910;&#37636; Starlink &#37117;&#21340;&#21202;&#23450;&#20301;&#12289;FIREYE 6U &#31435;&#26041;&#34907;&#26143;&#27402;&#34913;&#12289;&#28779;&#23665;&#30435;&#28204;&#26143;&#24231;&#33287;&#20841;&#31680;&#36939;&#36617;&#28779;&#31661;&#22235;&#20491;&#26696;&#20363;&#12290;"><meta property="og:url" content="https://rhynow.github.io/cubesat-course/stker_sysml_showcase/index.html"><meta property="og:image" content="https://rhynow.github.io/cubesat-course/assets/og_cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="STKER + SysML v2 &#26696;&#20363;&#38598;|MBSE &#27169;&#22411;&#21270;&#31995;&#32113;&#24037;&#31243;&#33287; STK &#27402;&#34913;&#20998;&#26512;"><meta name="twitter:description" content="&#20197; SysML v2 &#27169;&#22411;&#20316;&#28858;&#21443;&#25976;&#33287;&#38656;&#27714;&#30340;&#21934;&#19968;&#20358;&#28304;,&#29992; STKER &#21462;&#20195;&#36027;&#26178;&#30340; STK &#36939;&#31639;,&#27599;&#27425;&#37325;&#31639;&#33258;&#21205;&#21028;&#23450;&#38656;&#27714;&#26159;&#21542;&#28415;&#36275;;&#25910;&#37636; Starlink &#37117;&#21340;&#21202;&#23450;&#20301;&#12289;FIREYE 6U &#31435;&#26041;&#34907;&#26143;&#27402;&#34913;&#12289;&#28779;&#23665;&#30435;&#28204;&#26143;&#24231;&#33287;&#20841;&#31680;&#36939;&#36617;&#28779;&#31661;&#22235;&#20491;&#26696;&#20363;&#12290;"><meta name="twitter:image" content="https://rhynow.github.io/cubesat-course/assets/og_cover.png"><link rel="canonical" href="https://rhynow.github.io/cubesat-course/stker_sysml_showcase/index.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"STKER + SysML v2 \u6848\u4f8b\u96c6|MBSE \u6a21\u578b\u5316\u7cfb\u7d71\u5de5\u7a0b\u8207 STK \u6b0a\u8861\u5206\u6790","url":"https://rhynow.github.io/cubesat-course/stker_sysml_showcase/index.html","description":"\u4ee5 SysML v2 \u6a21\u578b\u4f5c\u70ba\u53c3\u6578\u8207\u9700\u6c42\u7684\u55ae\u4e00\u4f86\u6e90,\u7528 STKER \u53d6\u4ee3\u8cbb\u6642\u7684 STK \u904b\u7b97,\u6bcf\u6b21\u91cd\u7b97\u81ea\u52d5\u5224\u5b9a\u9700\u6c42\u662f\u5426\u6eff\u8db3;\u6536\u9304 Starlink \u90fd\u535c\u52d2\u5b9a\u4f4d\u3001FIREYE 6U \u7acb\u65b9\u885b\u661f\u6b0a\u8861\u3001\u706b\u5c71\u76e3\u6e2c\u661f\u5ea7\u8207\u5169\u7bc0\u904b\u8f09\u706b\u7bad\u56db\u500b\u6848\u4f8b\u3002","inLanguage":"zh-Hant","image":"https://rhynow.github.io/cubesat-course/assets/og_cover.png","isAccessibleForFree":true,"dateModified":"2026-12-07","isPartOf":{"@type":"Course","name":"\u7acb\u65b9\u885b\u661f\u8a2d\u8a08\u8207\u5be6\u4f5c","url":"https://rhynow.github.io/cubesat-course/","inLanguage":"zh-Hant","provider":{"@type":"CollegeOrUniversity","name":"\u570b\u7acb\u6e05\u83ef\u5927\u5b78 \u592a\u7a7a\u79d1\u5b78\u8207\u5de5\u7a0b\u7814\u7a76\u6240"}},"keywords":"\u7acb\u65b9\u885b\u661f, CubeSat, \u885b\u661f\u7cfb\u7d71\u5de5\u7a0b, STK, Systems Tool Kit, Python, PySTK, \u8ecc\u9053\u529b\u5b78, \u93c8\u8def\u9810\u7b97, \u7dda\u4e0a\u8ab2\u7a0b, SysML v2, MBSE, \u6a21\u578b\u5316\u7cfb\u7d71\u5de5\u7a0b, \u6b0a\u8861\u5206\u6790, STKER"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"\u9996\u9801","item":"https://rhynow.github.io/cubesat-course/"},{"@type":"ListItem","position":2,"name":"STKER + SysML v2 \u6848\u4f8b\u96c6","item":"https://rhynow.github.io/cubesat-course/stker_sysml_showcase/index.html"}]}</script><!--/seo-->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --crit: #d03b3b; --goodtext: #006300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --goodtext: #0ca30c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --goodtext: #0ca30c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14.5px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 72px; }
+h1 { font-size: 26px; margin: 0 0 6px; font-weight: 700; }
+h2 { font-size: 18px; margin: 34px 0 12px; font-weight: 650; }
+h3 { font-size: 16px; margin: 0 0 4px; font-weight: 650; }
+.lead { color: var(--ink2); font-size: 15px; max-width: 760px; margin: 0 0 18px; }
+.sub { color: var(--ink2); font-size: 13px; margin: 0 0 10px; }
+.meta { color: var(--muted); font-size: 12.5px; }
+code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0 6px; }
+.kpi { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.kpi .l { color: var(--ink2); font-size: 12.5px; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; }
+@media (max-width: 860px) { .flow { grid-template-columns: 1fr; } }
+.step { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 12px 14px; position: relative; }
+.step .n { font-size: 12px; color: var(--s1); font-weight: 700; letter-spacing: .04em; }
+.step b { display: block; margin: 2px 0 4px; }
+.step p { margin: 0; font-size: 12.5px; color: var(--ink2); }
+.step:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; z-index: 1; }
+@media (max-width: 860px) { .step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -15px; transform: none; } }
+.loop { margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--ink2); font-size: 12px; border-bottom: 1px solid var(--axis); padding: 6px 8px; }
+td { border-bottom: 1px solid var(--grid); padding: 7px 8px; vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.c, th.c { text-align: center; }
+.status { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.status i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: 11px; }
+.st-ok i { background: var(--good); } .st-bad i { background: var(--crit); } .st-warn i { background: var(--warn); color: #0b0b0b; } .st-gap i { background: var(--axis); color: var(--ink); }
+.chip { display: inline-block; border: 1px solid var(--ring); border-radius: 5px; padding: 0 6px; margin: 1px 3px 1px 0; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.chip.on { border-color: var(--s1); color: var(--ink); }
+.case { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .case { grid-template-columns: 1fr; } }
+.case h4 { font-size: 13px; margin: 14px 0 6px; color: var(--ink2); font-weight: 650; }
+.links a { display: inline-block; margin: 4px 8px 4px 0; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--s1); color: var(--ink); text-decoration: none; font-size: 13px; }
+.links a:hover { background: var(--wash); }
+.links a.primary { background: var(--s1); color: #fff; }
+pre { background: var(--wash); border: 1px solid var(--ring); border-radius: 8px; padding: 10px 12px; font-size: 12px; overflow: auto; margin: 6px 0 0; }
+.big { font-size: 22px; font-weight: 700; }
+.finding { border-left: 3px solid var(--s2); padding: 6px 12px; background: var(--wash); border-radius: 0 8px 8px 0; font-size: 13px; margin: 8px 0; }
+.scroll { overflow-x: auto; }
+button.btn { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); cursor: pointer; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 3px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div>
+      <h1>STKER + SysML v2 案例集</h1>
+      <p class="lead">把系統模型(SysML v2)當成參數與需求的單一來源,用 STKER 取代費時的 STK 運算,讓每一次重算都自動回答「需求是否滿足」。以下四個案例取自本課程庫,數字全部讀自各案例的結果檔。</p>
+    </div>
+    <button class="btn" id="themeBtn" type="button">深淺色</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>方法</h2>
+  <div class="flow">
+    <div class="step"><span class="n">1 · 模型</span><b>SysML v2</b><p>參數(附出處)、權衡變數範圍、需求約束、satisfy 追溯。單一來源。</p></div>
+    <div class="step"><span class="n">2 · 綁定</span><b>config / 格點</b><p>模型值產生各工具的設定;STK 腳本等必要的副本逐項比對。</p></div>
+    <div class="step"><span class="n">3 · 運算</span><b>STKER</b><p>讀同一份 Connect 腳本離線重算軌道、存取、日照、地固狀態;不開 STK。</p></div>
+    <div class="step"><span class="n">4 · 驗證</span><b>需求自動檢查</b><p>約束對結果求值;結果過期、副本不一致、STKER 不等效都會擋下。</p></div>
+    <div class="step"><span class="n">5 · 檢視</span><b>儀表板 / 互動頁</b><p>本地開啟、離線可用;設計可下載並寫回模型。</p></div>
+  </div>
+  <p class="loop">↺ 設計變更回到第 1 步:互動頁產生 <code>attribute redefines …</code>,或下載設計 JSON 交給 <code>trade_eval.py</code> 驗證。</p>
+
+  <h2>各案例示範的能力</h2>
+  <div class="card scroll"><table id="capTable"></table></div>
+
+  <div id="cases"></div>
+
+  <h2>STKER 運算類別目錄</h2>
+  <p class="sub">來源:<code>stker/stker/registry.py</code>。「已驗證」= 對 STK 13.1.0 的實際輸出做過有鑑別力的比對。「章節」是證據文字裡提到的課程資料夾或課次;已驗證、有章節、但還沒有 SysML 案例的,是下一批候選。</p>
+  <div class="card">
+    <div style="margin-bottom:8px"><label class="sub" style="margin:0">篩選 <select id="regFilter"><option value="all">全部</option><option value="used">案例已使用</option><option value="cand">候選(已驗證、未使用、有章節)</option><option value="gap">未實作</option></select></label></div>
+    <div class="scroll"><table id="regTable"></table></div>
+  </div>
+
+  <h2>重現</h2>
+  <div class="card">
+    <p class="sub">每個案例資料夾的指令依序執行後,回到這裡執行 <code>python build_showcase.py</code>,本頁數字即與最新結果同步。</p>
+    <pre id="repro"></pre>
+  </div>
+  <p class="meta" id="gen"></p>
+</div>
+
+<script>
+const D = {"generated": "2026-11-16 23:03", "cases": [{"key": "PNT_Starlink", "title": "Starlink 機會訊號都卜勒定位", "question": "GNSS 被干擾時,只聽 Starlink 下行都卜勒能定位到多準?需求是否滿足?STKER 能否取代 STK 的場景運算?", "sysml": {"path": "PNT_Starlink/sysml/starlink_sop.sysml", "reqs": 14, "kinds": {"performance": 4, "design": 4, "data": 6}, "copies": 13}, "verdicts": {"FAIL": 1, "PASS": 13}, "provenance": "CURRENT", "reqs": [{"id": "R-PERF-01", "doc": "公開預測星曆（P2）下，差分模式 3D 誤差 P90 ≤ 60 m", "verdict": "PASS", "lhs": 18.170990373123022, "rhs": 60.0, "unit": "m"}, {"id": "R-PERF-02", "doc": "精密軌道（P1）下，差分模式 3D 誤差 P90 ≤ 15 m", "verdict": "PASS", "lhs": 3.697797555047997, "rhs": 15.0, "unit": "m"}, {"id": "R-PERF-03", "doc": "無星曆誤差時，單站估衛星頻偏（B）3D 誤差 P90 ≤ 5 m（演算法本身的下限）", "verdict": "PASS", "lhs": 3.249332563810366, "rhs": 5.0, "unit": "m"}, {"id": "R-PERF-04", "doc": "目標：不靠基準站，預測星曆（P2）下單站 B 水平誤差 P90 ≤ 100 m", "verdict": "FAIL", "lhs": 159.86054685599183, "rhs": 100.0, "unit": "m"}, {"id": "R-DES-01", "doc": "距離率雜訊 1σ ≤ 0.06 m/s（11.45 GHz 時約 2.3 Hz）", "verdict": "PASS", "lhs": 0.05, "rhs": 0.06, "unit": "m/s"}, {"id": "R-DES-02", "doc": "單次定位的觀測視窗 ≤ 120 s", "verdict": "PASS", "lhs": 120.0, "rhs": 120.0, "unit": "s"}, {"id": "R-DES-03", "doc": "差分基準站與接收端距離 ≤ 50 km", "verdict": "PASS", "lhs": 38265.03779023333, "rhs": 50000.0, "unit": "m"}, {"id": "R-DES-04", "doc": "仰角遮罩 ≥ 20°，避開低仰角多路徑與遮蔽", "verdict": "PASS", "lhs": 25, "rhs": 20, "unit": ""}, {"id": "R-DATA-01", "doc": "真值門檻：每顆 MEME 星曆到視窗結束的星齡 ≤ 2 h", "verdict": "PASS", "lhs": 7156.8, "rhs": 7200.0, "unit": "s"}, {"id": "R-DATA-02", "doc": "真值門檻：視窗內每顆 MEME 自報 3D 1σ ≤ 20 m", "verdict": "PASS", "lhs": 14.96, "rhs": 20.0, "unit": "m"}, {"id": "R-DATA-03", "doc": "預測門檻：每顆衛星的 SUPGP 與 GP TLE epoch 都早於視窗起點（否則是事後擬合，誤差被低估）", "verdict": "PASS", "lhs": 324.0, "rhs": 0.0, "unit": "s"}, {"id": "R-EQV-01", "doc": "STKER 與 STK 的 Access 起訖時間差 ≤ 0.05 s", "verdict": "PASS", "lhs": 0.009000000000014552, "rhs": 0.05, "unit": "s"}, {"id": "R-EQV-02", "doc": "STKER 與 STK 的 Access 區間數逐組相同", "verdict": "PASS", "lhs": 0.0, "rhs": 0, "unit": ""}, {"id": "R-EQV-03", "doc": "STKER 與 STK 的地固位置差擬合成一個常數旋轉（EOP 差異）後，殘差 ≤ 1 cm（傳播一致）", "verdict": "PASS", "lhs": 0.002589417453151882, "rhs": 0.01, "unit": "m"}], "eqv": [{"id": "R-EQV-01", "doc": "STKER 與 STK 的 Access 起訖時間差 ≤ 0.05 s", "verdict": "PASS", "lhs": 0.009000000000014552, "rhs": 0.05, "unit": "s"}, {"id": "R-EQV-02", "doc": "STKER 與 STK 的 Access 區間數逐組相同", "verdict": "PASS", "lhs": 0.0, "rhs": 0, "unit": ""}, {"id": "R-EQV-03", "doc": "STKER 與 STK 的地固位置差擬合成一個常數旋轉（EOP 差異）後，殘差 ≤ 1 cm（傳播一致）", "verdict": "PASS", "lhs": 0.002589417453151882, "rhs": 0.01, "unit": "m"}], "stk_vs_stker_synthetic": [{"profile": "P0", "mode": "A", "stk": 149.55656676322297, "stker": 149.55832963771533, "rel": 1.178734261229723e-05}, {"profile": "P0", "mode": "B", "stk": 3.2494035441727718, "stker": 3.249332563810366, "rel": -2.1844120448882852e-05}, {"profile": "P0", "mode": "C", "stk": 3.0231395225114412, "stker": 3.023156459806005, "rel": 5.602551399839609e-06}, {"profile": "P1", "mode": "A", "stk": 140.25012421698702, "stker": 140.25067057668005, "rel": 3.895609334272894e-06}, {"profile": "P1", "mode": "B", "stk": 17.050058910563315, "stker": 17.050034688731017, "rel": -1.4206304168898613e-06}, {"profile": "P1", "mode": "C", "stk": 3.6976624189904572, "stker": 3.697797555047997, "rel": 3.6546347996951675e-05}, {"profile": "P2", "mode": "A", "stk": 315.8085019666462, "stker": 315.8082593925007, "rel": -7.681051775932881e-07}, {"profile": "P2", "mode": "B", "stk": 166.85850244127408, "stker": 166.85804004533156, "rel": -2.7711859794680157e-06}, {"profile": "P2", "mode": "C", "stk": 18.170612551321614, "stker": 18.170990373123022, "rel": 2.0793014013178248e-05}, {"profile": "P3", "mode": "A", "stk": 3172.3316761878536, "stker": 3172.3746497654042, "rel": 1.3546369653952461e-05}, {"profile": "P3", "mode": "B", "stk": 1630.446839136015, "stker": 1630.3825038194516, "rel": -3.9458702374738775e-05}, {"profile": "P3", "mode": "C", "stk": 182.57779831129042, "stker": 182.57836086189008, "rel": 3.0811555668682306e-06}], "stk_vs_stker_gp": [{"profile": "GP", "mode": "A", "stk": 107266.760552323, "stker": 107267.03435083615, "rel": 2.552500996055502e-06}, {"profile": "GP", "mode": "B", "stk": 46946.236423387985, "stker": 46946.04177471777, "rel": -4.146203935477733e-06}, {"profile": "GP", "mode": "C", "stk": 1769.816682071185, "stker": 1770.0447011616604, "rel": 0.00012883768855013875}], "max_rel_p90": 0.00012883768855013875, "stker_wall_s": 14.1, "compare": {"rows": 32037, "rot": {"n": 32037, "w_arcsec": [0.2994127894095314, 0.136405588975983, 0.1647747994435781], "resid_m_median": 0.0010238742174864493, "resid_m_max": 0.002589417453151882}, "access": {"pairs": 118, "intervals_stker": 118, "intervals_stk": 118, "count_mismatch": [], "edge_s_median": 0.0049999999999954525, "edge_s_max": 0.009000000000014552}, "pos": {"n": 10679, "pos_m_median": 11.885348744247906, "pos_m_p99": 12.323911853055575, "pos_m_max": 12.354485334015942, "vel_mms_median": 12.095961516216832, "vel_mms_max": 13.739640352373137, "worst": {"norad": "55765", "t_sec": 310.0}}}, "pilot": {"kernel": "0.63.1", "errors": 0, "warnings": 0, "generated": "2026-11-16 22:55", "stale": false, "views": ["General View:接收端、基準站、接收機、星座與估測器", "General View:星曆誤差情境 P0–P3", "General View:需求定義 PositionAccuracy 與兩條效能需求", "General View:設計約束與 calc def distance", "General View:STKER 取代 STK 的等效需求"]}, "links": [["儀表板(STKER 幾何,含 SysML 圖形介面)", "../PNT_Starlink/results_mbse_stker/dashboard.html"], ["儀表板(STK 幾何)", "../PNT_Starlink/results_mbse_stk/dashboard.html"], ["章節說明", "../PNT_Starlink/README.md"], ["SysML 模型", "../PNT_Starlink/sysml/starlink_sop.sysml"]], "commands": ["python mbse.py config", "python pnt_stker.py --compare stk_export", "python pnt_sim.py --config config/params.json --stk-dir stker_export --pred synthetic --out results_mbse_stker", "python ../tools/pilot_check.py PNT_Starlink --viz   # Pilot 的 conda 環境(官方驗證與官方圖)", "python mbse.py report --results results_mbse_stker"], "stker": ["C25", "C18"]}, {"key": "cubesat_trade", "title": "FIREYE 6U 立方衛星整體功能權衡", "question": "課程 16 週分散的預算接成一個模型:改一個變數,電源、電池、鏈路、資料、記錄器、質量、熱與重訪的需求同時重算。", "sysml": {"path": "cubesat_trade/sysml/fireye_trade.sysml", "reqs": 8, "knobs": 12}, "verdicts": {"PASS": 6, "FAIL": 2}, "reqs": [{"id": "R-PWR-01", "doc": "軌道平均發電(壽命末期)≥ 軌道平均負載(W3:109)", "ok": true, "lhs": 7.439897091903276, "rhs": 0.0}, {"id": "R-PWR-02", "doc": "最長日蝕的電池放電深度 ≤ 20 %(week07_primer:90、week03_primer:58)", "ok": true, "lhs": 0.11846001097321092, "rhs": 0.2}, {"id": "R-MASS-01", "doc": "含餘裕總質量 ≤ 6U 上限 12 kg(W3:49)", "ok": true, "lhs": 9.565000000000001, "rhs": 12.0}, {"id": "R-COM-01", "doc": "最遠通聯斜距的鏈路餘裕 ≥ 3 dB(W3:90;斜距取 STKER 通聯期間的最大值)", "ok": false, "lhs": 2.732366838330501, "rhs": 3.0}, {"id": "R-DATA-01", "doc": "每日可下傳資料量 ≥ 每日產生資料量(W3:123-128)", "ok": true, "lhs": 28978783670.112316, "rhs": 5917336600.167411}, {"id": "R-DATA-02", "doc": "7 日模擬期間記錄器不溢出(W12:114-134,通聯與成像時段由 STKER 給)", "ok": true, "lhs": 10000000000.0, "rhs": 40000000000.0}, {"id": "R-REV-01", "doc": "火山群最長成像空窗 ≤ 24 h(week16_primer:179)", "ok": true, "lhs": 42467.457275390625, "rhs": 86400.0}, {"id": "R-THM-01", "doc": "軌道平均平衡溫度在 0~40 °C(W6:166 的電池節點範圍;本模型是單節點簡化)", "ok": false, "lhs": null, "rhs": null}], "grid": {"points": 24, "altitudes": [450, 500, 550, 600, 650, 700, 750, 800], "cones": [30, 40, 50], "wall_s": 476.7, "base_script": "../week04_orbit/FIREYE_Volcano_FullScenario_Connect.txt"}, "baseline": {"mass": 9.565000000000001, "power_margin": 7.439897091903276, "link_margin": 2.732366838330501, "range_km": 1840.0938530439123, "dod": 0.11846001097321092}, "examples": [{"file": "fireye_design_panel011.json", "changes": ["attribute redefines panelArea = 0.11 [m^2];   // 基準 0.12"], "passed": 6, "total": 8, "warnings": []}], "pilot": {"kernel": "0.63.1", "errors": 0, "warnings": 0, "generated": "2026-11-16 22:55", "stale": false, "views": ["General View:軌道、電源、負載、通訊", "General View:酬載、質量、熱控", "General View:FiguresOfMerit(需求約束引用的結果)", "General View:需求(電源、質量、鏈路)", "General View:需求(資料、重訪、熱)", "General View:權衡變數(三例)"]}, "links": [["互動權衡頁(SysML 圖形介面)", "../cubesat_trade/fireye_trade.html"], ["章節說明", "../cubesat_trade/README.md"], ["SysML 模型", "../cubesat_trade/sysml/fireye_trade.sysml"]], "commands": ["python trade_stker.py", "python ../tools/pilot_check.py cubesat_trade --viz   # Pilot 的 conda 環境(官方驗證與官方圖)", "python trade_build.py", "python trade_eval.py examples/fireye_design_panel011.json"], "stker": ["C04", "C05", "C11", "C12", "C19"]}, {"key": "constellation_trade", "title": "火山監測星座設計(Walker 構型權衡)", "question": "單一火山重訪 < 24 h、早期預警 3 h:要幾顆衛星、放幾個軌道面、什麼相位、多高?成本多少?", "sysml": {"path": "constellation_trade/sysml/volcano_constellation.sysml", "reqs": 4, "knobs": 7}, "verdicts": {"PASS": 3, "FAIL": 1}, "reqs": [{"id": "R-REV-01", "doc": "每座火山的平均重訪 ≤ 24 h(看最差的那座,P16:29-49)", "ok": true}, {"id": "R-REV-02", "doc": "火山早期預警:每座火山的平均重訪 ≤ 3 h(P16:9、W16:45)", "ok": true}, {"id": "R-COV-01", "doc": "2 日內每座火山都至少被涵蓋一次(P16:40:600 km 單顆有格點 2 天完全沒有 access)", "ok": true}, {"id": "R-COST-01", "doc": "計畫總成本(製造 + 發射 + 營運)≤ 預算", "ok": false}], "grid": {"configs": 141, "volcanoes": 20, "altitudes": [600, 700, 800], "wall_s": 2185.8, "base_script": "../week16_constellation/week16_walker_coverage_Connect.txt"}, "baseline": {"cfg": {"alt_km": 700, "T": 12, "P": 3, "F": 1}, "worst": 2.0467991041100544, "gap": 4.94598388671875, "cost": 22.28868, "ratio": 5.734392007404963, "single_worst": 15.975438096788194}, "minimal": [{"alt_km": 600, "T": 9, "P": 3, "F": 1, "worst_avg_revisit_h": 2.6383978949652778, "cost": 16.71651, "within_budget": true}, {"alt_km": 700, "T": 8, "P": 4, "F": 2, "worst_avg_revisit_h": 2.9614832560221354, "cost": 14.85912, "within_budget": true}, {"alt_km": 800, "T": 8, "P": 2, "F": 0, "worst_avg_revisit_h": 2.359152261222413, "cost": 14.85912, "within_budget": true}], "cross": {"source": "cubesat_trade/trade_report.json → baseline_fom.massTotal", "case2": 9.565000000000001, "model": 9.565, "ok": true}, "analytic_ratio": {"min": 4.216605428121206, "max": 6.5829852572116225}, "pilot": {"kernel": "0.63.1", "errors": 0, "warnings": 0, "generated": "2026-11-16 22:55", "stale": false, "views": ["General View:星座、單顆衛星、計畫、任務需要", "General View:FiguresOfMerit(需求約束引用的結果)", "General View:需求(四條)", "General View:權衡變數(三例)"]}, "links": [["互動星座權衡頁(SysML 圖形介面)", "../constellation_trade/constellation_trade.html"], ["章節說明", "../constellation_trade/README.md"], ["SysML 模型", "../constellation_trade/sysml/volcano_constellation.sysml"]], "commands": ["python constellation_stker.py", "python ../tools/pilot_check.py constellation_trade --viz   # Pilot 的 conda 環境(官方驗證與官方圖)", "python constellation_build.py"], "stker": ["C09", "C10", "C11", "C12"]}, {"key": "launch_vehicle", "title": "衛星發射載具系統設計(SysML v2 圖形介面)", "question": "兩節運載火箭把案例 3 的星座一次送進 700 km 太陽同步軌道:構型隨分節與拋罩改變,飛航時序是狀態機,入軌效能靠模擬;二節發動機選哪個?", "sysml": {"path": "launch_vehicle/sysml/launch_vehicle.sysml", "reqs": 8, "knobs": 6, "states": 10, "transitions": 9, "timeslices": 4, "variants": ["engVacA", "engVacB"]}, "base_variant": "engVacA", "verdicts": {"PASS": 7, "FAIL": 1}, "reqs": [{"id": "R-PERF-01", "doc": "把整個酬載堆疊送入目標太陽同步圓軌道,二節推進劑在保留量之外仍有餘裕", "ok": true}, {"id": "R-ORB-01", "doc": "入軌傾角與太陽同步傾角之差 ≤ 0.05°", "ok": true}, {"id": "R-ORB-02", "doc": "入軌高度與目標高度之差 ≤ 1 km", "ok": true}, {"id": "R-LOAD-01", "doc": "上升段最大動壓不超過結構限制", "ok": true}, {"id": "R-LOAD-02", "doc": "最大軸向加速度不超過酬載容許值(一節熄火前與二節燃燒末段最大)", "ok": true}, {"id": "R-FAIR-01", "doc": "整流罩拋棄當下的自由分子加熱 ½ρv³ 不超過酬載容許值", "ok": true}, {"id": "R-TTC-01", "doc": "一二節分離與整流罩拋棄須在發射場遙測站可見(仰角 ≥ 最低仰角)", "ok": true}, {"id": "R-TTC-02", "doc": "二節第一次熄火(SECO-1)須在發射場遙測站可見,確認轉移軌道後才進入長滑行", "ok": false}], "variants": {"engVacA": {"margin": 93.98617175617102, "fails": ["R-TTC-02"]}, "engVacB": {"margin": 45.01401739994128, "fails": ["R-LOAD-02", "R-FAIR-01"]}}, "checks": {"ok": 10, "total": 10}, "cross": [{"item": "單顆衛星質量 = 案例 2 基準總質量", "ok": true}, {"item": "目標高度 = 案例 3 基準高度", "ok": true}, {"item": "衛星數 = 案例 3 在 700 km 的最少星座", "ok": true}], "close": {"min_seco_km": 240, "margin": 85.17321526157423, "seco_el": 5.32898924781565, "all_pass": true, "fails": []}, "cap700": {"alt_km": 700.0, "engVacA": 202.67800769032434, "engVacB": 149.56730607142995}, "pilot": {"kernel": "0.63.1", "errors": 0, "warnings": 0, "stale": false, "generated": "2026-11-16 15:35", "views": ["General View:LaunchVehicle 的組成", "General View:二節與發動機變異點", "State Transition View:FlightSequence", "General View:個體 flight001 與時間切片", "General View:需求(兩例)"]}, "stker": {"max_dist_km": 57.892079334310175, "end_dist_m": 81.1865499472074, "sep_el_bias": 6.54787360995201, "c13": 1.0231815394945443e-12, "stale": false}, "links": [["互動頁(SysML 圖形介面)", "../launch_vehicle/launch_vehicle.html"], ["章節說明", "../launch_vehicle/README.md"], ["SysML 模型", "../launch_vehicle/sysml/launch_vehicle.sysml"]], "commands": ["python lv_stker.py", "python lv_build.py"], "stker_used": ["C20", "C13"]}], "registry": [{"id": "C01", "name": "衛星傳播:TwoBody / J2Perturbation", "status": "verified", "used_by": [], "chapters": ["week11"], "evidence": "對 week11 鏈路預算 952 列斜距:平均差 0.04 km;chain 存取 96 個區間:最大 0.03 s;負對照 TwoBody 差 4589 km。另對 13 組偏心/傾斜軌道(e 0~0.3、傾角 10~150°)2 天位置最大差 6 m;發現並修正兩處:RAAN、ω 率的 n 要用修正後的平均運動(0.08%),Classical 最後一個值預設是平均近點角(原先當真近點角,偏心軌道差到 2400 km;課程軌道 e=0 看不出來)"}, {"id": "C02", "name": "衛星傳播:J4Perturbation(結構化長期率)", "status": "verified", "used_by": [], "chapters": ["Level 2 第 5 課"], "evidence": "STK 的 J4Perturbation = J2Perturbation 的率 + J2²/J4 長期增量,增量的形式 n(R/p)⁴ × {1, e², √(1−e²)} × sin i 的偶次多項式(ΔΩ 再乘 cos i);係數對 85 組 STK 13.1.0 星曆擬合(a 6700~30000 km、e 0~0.5、i 0~180°;tools/j4_structured_fit.py)。**盲測**(tools/j4_blind.py,種子 20261016,40 組,預測先凍結):7 天位置最大差 …"}, {"id": "C03", "name": "衛星傳播:HPOP(EGM2008 70x70、日月三體、固體潮、SRP、NRLMSIS 阻力)", "status": "verified", "used_by": [], "chapters": [], "evidence": "逐項隔離對 STK 13.1.0(1 天):只有重力 24 h 差 0.001 km;三體效應 26 m 差 0.3%;固體潮 18 m 差 0.3%;SRP 4 m 差 5%;阻力 2195 m 差 8%(NRLMSIS 2.x 代替 STK 的 NRLMSISE-2000,密度模型之差);全開 24 h 差 0.18 km。限制:未含海潮、相對論、極移/UT1;只驗證 1 天、550 km、i=56° 一組軌道"}, {"id": "C04", "name": "存取:感測器錐角 + 仰角限制 + 地球遮蔽", "status": "verified", "used_by": ["cubesat_trade"], "chapters": [], "evidence": "550 km / 56°:下行 chain 40 個、成像 chain 56 個區間,最大差 0.03 s;負對照(錐角 60°→30°)區間數 40→7。第 4 週改成 700 km 太陽同步(OrbitWizard)後重比:下行 69 個、成像 41 個,最大差 0.030 s;負對照 69→16"}, {"id": "C05", "name": "Chain 存取(兩端:感測器 ↔ 設施/目標/Constellation)", "status": "verified", "used_by": ["cubesat_trade"], "chapters": [], "evidence": "同 C04;多端串接 chain 未支援(丟 NotSupported)"}, {"id": "C06", "name": "鏈路預算:幾何、FSL、EIRP、G/T、C/No、C/N、Eb/No、都卜勒、通量", "status": "verified", "used_by": [], "chapters": [], "evidence": "952 列、跨 2 週:FSL 0.0012 dB、都卜勒 0.0008 kHz、C/No 0.0013 dB"}, {"id": "C07", "name": "鏈路預算:大氣吸收(ITU-R P.676-13)、降雨(P.618-13,p=0.1%)", "status": "verified", "used_by": [], "chapters": [], "evidence": "引擎(Engine.link_budget)依腳本的 RFEnvironment 自行計算 ITU 損耗(只接受 ITU-R_P676-13 / ITU-R_P618-13,其他模型或雲/閃爍/電離層旗標回報 NotSupported),經 itur 參考實作(選用相依),對 STK 在 0.435/2.25/12/20 GHz 的報表:氣體最大差 9.9%(itur 系統性偏大 3~5%,原因未查明)、降雨 1.8%(雨衰 2~24 dB)、整條鏈路 C/No、Eb/No 最大差 0.583 dB(20 GHz)…"}, {"id": "C08", "name": "鏈路預算:BER(未編碼 BPSK/QPSK = Q(sqrt(2Eb/No)))", "status": "verified", "used_by": [], "chapters": [], "evidence": "課程報表的 BER 全是下限 1e-30 沒有鑑別力,所以降低發射功率重新產生 STK 報表(Eb/No 1.9~19 dB):3 組、2830 個有效點,BER 2e-29~4e-2,log10(BER) 最大差 0.0003;QPSK 與 BPSK 在同一 Eb/No 的 BER 相同,STK 也是。負對照:公式少一個 2 差 5.7 個數量級。16PSK 另對 STK 驗證(Level 3 RF 濾波器);未涵蓋:卷積/BCH 編碼、8PSK(公式已寫)、QAM、FSK"}, {"id": "C09", "name": "涵蓋與重訪時間(CoverageDefinition + FOM RevisitTime)", "status": "verified", "used_by": ["constellation_trade"], "chapters": [], "evidence": "對 STK 的 90 格點:1 顆 90/90、12 顆 Walker 88/90 格點吻合(相對差 ≤1%,吻合點差 <1e-5);12 顆剩 2 點(重訪差 3%,一個過境之差)。標準 ≥95% 格點吻合。負對照:OrbitWizard RAAN +1° 平均差 5764 s(未偏移 0 s)。兩個修正才到這裡:(1) 30 s 掃描步長漏掉只擦過錐角邊緣數秒的過境,改為對『涵蓋裕度』的局部極大做峰值細化(原本誤以為是軌道誤差);(2) 太陽同步 OrbitWizard 衛星在日期平赤道座標傳播(J2 率用該座…"}, {"id": "C10", "name": "Walker 星座產生(Delta,在種子的原生座標做各面偏移)", "status": "verified", "used_by": ["constellation_trade"], "chapters": [], "evidence": "對 STK 讀出的 13 顆 J2000 要素:傾角/RAAN/真近點角最大差 <0.01°;負對照 LTAN 改 6 h 時 RAAN 差 90°。慣例:RAAN 間隔 360/P、板間相位 F·360/(P·S)、板內 360/S"}, {"id": "C11", "name": "OrbitWizard:Circular / SunSynchronous(傾角、半長軸)", "status": "verified", "used_by": ["cubesat_trade", "constellation_trade"], "chapters": [], "evidence": "太陽同步傾角閉合式(700 km → 98.19°)、RAAN 變化率 = 360°/年(單元測試);且是 STK 種子的來源(見 C12)"}, {"id": "C12", "name": "OrbitWizard SunSynchronous 種子:平均傾角、預設 LTAN 00:00、日期平赤道座標", "status": "verified", "used_by": ["cubesat_trade", "constellation_trade"], "chapters": [], "evidence": "由物理推導(歲差轉換),不是擬合:RAAN 99.8480° vs STK 99.8481°,傾角 97.919° vs 97.924°"}, {"id": "C13", "name": "Astrogator 脈衝機動(vis-viva Δv、Hohmann、離軌、火箭方程)", "status": "verified", "used_by": ["launch_vehicle"], "chapters": [], "evidence": "燃燒 1:以 STK 燃燒前密切要素套 vis-viva,對 STK 打靶 Δv 差 0.067 m/s(0.17%);理想圓→圓 Hohmann 差 2.8 m/s(HPOP 密切軌道在燃燒點非圓)。限制:燃燒 2、3 的燃燒點狀態無法從報表取得,只驗證了燃燒 1;不含有限推力機動與 Differential Corrector 本身"}, {"id": "C14", "name": "VO SolarPanel 發電", "status": "gap", "used_by": [], "chapters": [], "evidence": "未實作且確認做不了:Solar Panel Power/Area/Angles 資料提供者在沒有 3D 模型面板群組的衛星上回傳空集合(實測 13.1.0),面板幾何在 VO 模型檔裡,Connect 無法建立。前置的太陽強度/光照(Solar Intensity、日蝕,C19)已驗證"}, {"id": "C15", "name": "飛彈彈道(Missile Trajectory:LnLatGeod/ApogeeAlt/ImLatGeod,二體邊界值解,含地球自轉)", "status": "verified", "used_by": [], "chapters": [], "evidence": "5 組(射程約 100~3300 km、遠地點 150~1200 km)對 STK:地固位置最大差 0.012 km、飛行時間差 ≤0.003 s;負對照(遠地點 +5 km)差 18 km"}, {"id": "C16", "name": "航空器 GreatArc(DetTimeAccFromVel:球面大圓、沿飛行高度 3D 弧長、定加速度變速)", "status": "verified", "used_by": [], "chapters": [], "evidence": "5 組(課程 Track01/JamAir + 速度/高度變化 + 赤道長距離 + 高緯度)對 STK:位置最大差 0.033 km(其餘 ≤0.004 km);負對照(橢球測地線)高緯度差 0.41 km"}, {"id": "C17", "name": "雷達方程 + 脈衝積分(雙基地、無干擾無雜波):單脈衝 SNR、Goal-SNR 積分、偵測門檻、偵測機率", "status": "verified", "used_by": [], "chapters": [], "evidence": "280 個時點、積分脈衝數 1~13:積分後 SNR 差 0.0007 dB、偵測門檻 0.0009 dB、偵測機率 0.001;負對照(頻寬用 1/脈寬)差 14.8 dB。兩個發現:雜訊頻寬是接收機 LNA 頻寬 30 MHz,不是 1/脈寬;偵測門檻是 N 個平方律樣本之和的 Gamma 分位數"}, {"id": "C18", "name": "AdvCAT 接近篩選(主要物件 vs TLE 目錄:SGP4、TEME→ICRF、預篩、最近距離精修)", "status": "verified", "used_by": ["PNT_Starlink"], "chapters": ["launch_conjunction"], "evidence": "launch_conjunction 腳本 + 48,156 行 TLE 目錄,對 STK 13.1.0 的 13 個事件:漏 0、多 0;最近距離差 ≤0.002 km、時刻差 ≤0.001 s、相對速度差 <0.001 km/s;負對照(門檻 25→3 km)事件數 13→0。TEME→ICRF 另對 astropy 驗證(<10 m)。限制:只支援一個 Primary、主要物件為 TwoBody/J2;不含協方差/碰撞機率"}, {"id": "C19", "name": "光照/日蝕(Sunlight/Penumbra/Umbra,圓錐陰影,扁橢球地球,太陽視方向含光行差)", "status": "verified", "used_by": ["cubesat_trade"], "chapters": [], "evidence": "2 天 LEO(56°):Sunlight 31、Penumbra 60、Umbra 30 個區間,起訖時間差最大 0.15 s;負對照(圓球地球)差 2.4 s;太陽方向對 STK Sun Vector 差 7.6″(光行差後,剩餘未解釋但只影響 ~0.03 s)"}, {"id": "C20", "name": "運載器上升段(LaunchVehicle SimpleAscent)", "status": "verified", "used_by": ["launch_vehicle"], "chapters": ["launch_conjunction"], "evidence": "路徑:地心、發射點、燃盡點三點平面上的極座標,θ = Θ(1−cosφ)、r = r0 + (r1−r0)sinφ;時間律:平面四分之一橢圓(軸 Θ·6378.137 km、r1−r0)的弧長對時間是三次 Hermite,端點斜率 = vb·6378.137/r1(所以端點地固速度恰為 vb)。規則由 7 組(含課程的 sounding rocket 與 launch_conjunction)反推,位置最大差 8e-6 km;之後 7 組盲測(高緯 65°、近極區 80→85°、南半球、往西南、跨赤道、起點高度 0…"}, {"id": "C21", "name": "航空器 MissionModeler / Aviator(Basic UAV:起飛、Basic Point to Point、Holding-Circular/Racetrack、Flight Line、Landing)", "status": "verified", "used_by": [], "chapters": [], "evidence": "30 組 STK 13.1.0 的 1 Hz 航跡(5 s 取點;其中 Racetrack 4 組、Flight Line 2 組、進場閾值 3 組是後加的,看過結果才調整):水平最大差 0.235 km、高度最大差 0.008 km、飛行時間最大差 5 s;4 組盲測(先凍結預測)中 b3(南半球降落)0.048 km、b4(盤旋降高度 + 降落)0.100 km 一次通過,b1、b2 首次預測失敗(未發現 STK 把起降的跑道方位折到 0~180°,方位 200 實際朝 20° 起飛、起點在跑道點另一側),修正…"}, {"id": "C22", "name": "雷達干擾(J/S、S/(N+J)、含干擾的脈衝積分與偵測機率)", "status": "verified", "used_by": [], "chapters": [], "evidence": "干擾功率 = Pj·Gj·G_rx(θ)·λ²/(4πR)²,接收天線用沒有地板的貝塞爾圖形(θ≥90° 背瓣固定 −30 dBi):280 時點中 267 個有效,|差|<0.1 dB 92.1%、<0.5 dB 98.5%、<2 dB 99.6%,中位數 0.002 dB;最大差 29.5 dB 在貝塞爾零點(θ 差 0.001° 即可)。後續鏈(S/(N+J)、積分 J/S、脈衝數、偵測機率)同步重現;第二個情境(200 W、0.6 m)未重擬,98.5%<0.5 dB。負對照:舊模型(−30 dB 相對地板…"}, {"id": "C23", "name": "EOIR 輻射傳輸 SNR、TIREM 地形傳播", "status": "gap", "used_by": [], "chapters": [], "evidence": "未實作:EOIR 需要 MODTRAN 資料庫與材質/電漿模型;TIREM 為專有演算法"}, {"id": "C24", "name": "雷達雜波(單點雜波:C/N、S/(N+J+C))", "status": "gap", "used_by": [], "chapters": [], "evidence": "未重現:單點雜波的位置讀不到(Connect GetValue 全 NACK、Python 無 .Model);假設在目標正下方 10 m,雜波功率形狀標準差 2.3 dB,但偏移是自由常數,不是預測"}, {"id": "C25", "name": "外部星曆 FromFile(.e,J2000/ICRF,Lagrange)與 SGP4 File 的地固狀態 + 設施仰角 Access(PNT_Starlink)", "status": "verified", "used_by": ["PNT_Starlink"], "chapters": ["PNT_Starlink"], "evidence": "PNT_Starlink 的 Connect 腳本(59 顆 × MEME .e / supplemental TLE / GP TLE,30 分鐘、10 s)對 STK 匯出 32,037 筆地固狀態:位置差中位數 11.7 m、最大 12.4 m,三種星曆的差完全相同;擬合成一個常數旋轉後殘差:單一時刻 < 0.02 cm、整段 30 分鐘一個旋轉最大 0.26 cm,即傳播(SGP4 TEME→ICRF、.e Lagrange 7 階、J2000→ICRF)一致,差的是 EOP(STKER 預設 UT1=UT…"}]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = v => v == null || !isFinite(v) ? "—" : Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(2);
+const st = (kind, label) => `<span class="status st-${kind}"><i>${{ok: "✓", bad: "✕", warn: "!", gap: "–"}[kind]}</i>${esc(label)}</span>`;
+const verdictSt = v => v === "PASS" ? st("ok", "通過") : v === "FAIL" ? st("bad", "未通過") : v === "NO_DATA" ? st("warn", "無資料") : v === "STALE" ? st("warn", "過期") : st("warn", v);
+const qty = (v, u) => { if (typeof v !== "number") return "—"; if (u === "m" && Math.abs(v) >= 1000) return fmt(v / 1000) + " km"; if (u === "m" && Math.abs(v) < 0.1 && v !== 0) return fmt(v * 100) + " cm"; if (u === "s" && Math.abs(v) >= 3600) return fmt(v / 3600) + " h"; return fmt(v) + (u ? " " + u : ""); };
+const [P, T, C, LV] = D.cases;
+
+(function theme() {
+  const r = document.documentElement;
+  try { const t = localStorage.getItem("showcase-theme"); if (t) r.dataset.theme = t; } catch (e) {}
+  $("#themeBtn").onclick = () => { const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("showcase-theme", r.dataset.theme); } catch (e) {} };
+})();
+
+// KPI
+const nReq = D.cases.reduce((s, c) => s + c.sysml.reqs, 0);
+const used = D.registry.filter(r => r.used_by.length).length, verified = D.registry.filter(r => r.status === "verified").length;
+$("#kpis").innerHTML = [
+  [String(D.cases.length), "案例"],
+  [String(nReq), "可自動檢查的需求"],
+  [`${used} / ${verified}`, "案例用到 / 已驗證的 STKER 運算類別"],
+  [P.stker_wall_s != null ? `${fmt(P.stker_wall_s)} s` : "—", "PNT 場景 STKER 重算(取代 STK 建場景 + 匯出)"],
+  [`≤ ${(P.max_rel_p90 * 100).toFixed(2)}%`, "STK vs STKER 定位結果 P90 相對差"],
+].map(([v, l]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+// 能力矩陣(每一列都對應到該案例實際存在的程式功能)
+const CAPS = [
+  ["參數單一來源(SysML → config / 格點)", true, true, true, true, "mbse.py config;trade_build.py;constellation_build.py;lv_build.py"],
+  ["需求寫成約束,自動判定", true, true, true, true, "mbse.py verify;互動頁(約束由 SysML 轉 JS)"],
+  ["結果版本追蹤(過期結果不判通過 / 警示)", true, false, false, true, "config_hash → STALE;stker_ascent.json 的 model_hash"],
+  ["參數副本一致性(STK 腳本、資料檔)", true, false, false, false, "copies_check:4 檔 13 項"],
+  ["跨案例單一來源", false, false, true, true, "案例 3:單顆質量取自案例 2;案例 4:質量取自案例 2、高度與星座顆數取自案例 3"],
+  ["資料品質需求(真值門檻)", true, false, false, false, "R-DATA-01~03 對 selection.json"],
+  ["STKER 取代 STK,等效性寫成需求", true, false, false, false, "pnt_stker.py --compare;R-EQV-01~03"],
+  ["STKER 預算構型 / 格點", false, true, true, false, "trade_stker.py 24 格點;constellation_stker.py Walker 構型"],
+  ["STKER 校準課程解析模型", false, false, true, false, "W16 解析重訪 vs STKER 涵蓋"],
+  ["STKER 揭露 STK 代理模型的限制", false, false, false, true, "lv_stker.py:SimpleAscent vs 物理上升段"],
+  ["結構:組成與變異點(variation / variant)", false, false, false, true, "UpperStageEngine:engVacA / engVacB"],
+  ["行為:狀態機,模擬事件順序須與狀態機一致", false, false, false, true, "state def FlightSequence(10 狀態、9 轉移)"],
+  ["時間切片(individual / timeslice)", false, false, false, true, "flight001 的 4 段構型,首尾相接檢查"],
+  ["由模型自動繪製的圖形介面", true, true, true, true, "案例 1~3:General View(需求、satisfy、參數,tools/sysml_view.js);案例 4:結構視圖、時間切片、狀態機"],
+  ["OMG 官方 SysML v2 Pilot 驗證 + 官方圖形記法", true, true, true, true, "tools/pilot_check.py(案例 1~3)、launch_vehicle/pilot/pilot_check.py:四案例錯誤 0、警告 0;%viz 官方圖"],
+  ["即時互動權衡(滑桿、敏感度、可行域、設計空間)", false, true, true, true, "fireye_trade.html;constellation_trade.html;launch_vehicle.html"],
+  ["設計閉環(下載 / 載入 JSON、redefines 寫回)", false, true, false, false, "trade_eval.py"],
+  ["雙實作一致性(JS vs Python 測試向量)", false, true, true, true, "300 組測試向量;案例 4 為 24 組模擬 + 導引求解"],
+];
+$("#capTable").innerHTML = `<thead><tr><th>能力</th><th class="c">1 ${esc(P.title)}</th><th class="c">2 ${esc(T.title)}</th><th class="c">3 ${esc(C.title)}</th><th class="c">4 ${esc(LV.title)}</th><th>實作</th></tr></thead><tbody>` +
+  CAPS.map(([n, a, b, c, d, how]) => `<tr><td>${esc(n)}</td><td class="c">${a ? st("ok", "") : ""}</td><td class="c">${b ? st("ok", "") : ""}</td><td class="c">${c ? st("ok", "") : ""}</td><td class="c">${d ? st("ok", "") : ""}</td><td class="mono" style="color:var(--ink2)">${esc(how)}</td></tr>`).join("") + `</tbody>`;
+
+// 案例卡
+function verdictChips(v) { return Object.entries(v).map(([k, n]) => `<span class="chip">${esc(k)} ${n}</span>`).join(""); }
+function pilotLine(c) { const p = c.pilot; return p ? `<div style="margin-top:4px">SysML v2 圖形介面:General View + OMG 官方 SysML v2 Pilot ${esc(p.kernel)} 驗證 錯誤 ${p.errors}、警告 ${p.warnings} ${!p.errors && !p.stale ? st("ok", "") : st("bad", p.stale ? "過期" : "")};官方圖 ${p.views.length} 張</div>` : ""; }
+function links(c) { return `<div class="links">${c.links.map(([t, h], i) => `<a href="${esc(h)}"${i === 0 ? ' class="primary"' : ""}>${esc(t)}</a>`).join("")}</div>`; }
+function caseP(c) {
+  const kinds = c.sysml.kinds;
+  const p90 = rows => `<table><thead><tr><th>情境 / 模式</th><th class="num">STK P90</th><th class="num">STKER P90</th><th class="num">相對差</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.profile)} / ${esc(r.mode)}</td><td class="num">${qty(r.stk, "m")}</td><td class="num">${qty(r.stker, "m")}</td><td class="num">${(r.rel * 100).toFixed(3)}%</td></tr>`).join("") + `</tbody></table>`;
+  const cmp = c.compare;
+  return `<div class="card" id="case-${c.key}">
+    <h3>案例 1 · ${esc(c.title)}</h3><p class="sub">${esc(c.question)}</p>
+    ${links(c)}
+    <div class="case">
+      <div>
+        <h4>SysML 模型</h4>
+        <div><code>${esc(c.sysml.path)}</code></div>
+        ${pilotLine(c)}
+        <div style="margin-top:4px">需求 <b>${c.sysml.reqs}</b> 條:效能 ${kinds.performance}、設計約束 ${kinds.design}、資料檢查 ${kinds.data};參數副本 ${c.sysml.copies} 項逐項比對</div>
+        <div style="margin-top:6px">判定 ${verdictChips(c.verdicts)} <span class="chip">結果 ${esc(c.provenance)}</span></div>
+        <h4>STKER 取代 STK 的證據(需求 R-EQV-*)</h4>
+        <table><tbody>${c.eqv.map(r => `<tr><td>${verdictSt(r.verdict)}</td><td class="mono">${esc(r.id)}</td><td>${esc(r.doc)}</td><td class="num">${qty(r.lhs, r.unit)} / ${qty(r.rhs, r.unit)}</td></tr>`).join("")}</tbody></table>
+        ${cmp ? `<div class="finding">STKER 與 STK 的 ${cmp.rows.toLocaleString()} 筆地固狀態差約 ${qty(cmp.pos.pos_m_median, "m")},但三種星曆的差完全相同;擬合成一個常數旋轉後殘差最大 ${qty(cmp.rot.resid_m_max, "m")}——傳播一致,差異只在地球定向參數(EOP)。Access ${cmp.access.intervals_stker}/${cmp.access.intervals_stk} 段,起訖差最大 ${fmt(cmp.access.edge_s_max)} s。</div>` : ""}
+      </div>
+      <div>
+        <h4>端到端:同 config、同亂數種子,STK 與 STKER 幾何跑出的定位誤差</h4>
+        <div class="scroll">${p90(c.stk_vs_stker_synthetic.filter(r => r.mode === "C"))}</div>
+        <div class="scroll" style="margin-top:8px">${p90(c.stk_vs_stker_gp)}</div>
+        <p class="sub" style="margin-top:6px">上表:合成星曆誤差 P0–P3 的差分模式 C;下表:實際 GP TLE 的 A/B/C。全部 ${c.stk_vs_stker_synthetic.length + c.stk_vs_stker_gp.length} 組的最大相對差 ${(c.max_rel_p90 * 100).toFixed(3)}%。</p>
+      </div>
+    </div></div>`;
+}
+function caseT(c) {
+  const b = c.baseline, g = c.grid;
+  return `<div class="card" id="case-${c.key}">
+    <h3>案例 2 · ${esc(c.title)}</h3><p class="sub">${esc(c.question)}</p>
+    ${links(c)}
+    <div class="case">
+      <div>
+        <h4>SysML 模型</h4>
+        <div><code>${esc(c.sysml.path)}</code></div>
+        ${pilotLine(c)}
+        <div style="margin-top:4px">權衡變數 <b>${c.sysml.knobs}</b> 個、需求 <b>${c.sysml.reqs}</b> 條;參數附課程出處(file:line),課程沒有定義的標 [假設]</div>
+        <h4>STKER 幾何格點</h4>
+        <div>${g.altitudes.join(" / ")} km × ${g.cones.join(" / ")}° = <b>${g.points}</b> 點,共 ${fmt(g.wall_s / 60)} 分鐘;底稿 <code>${esc(g.base_script)}</code></div>
+        <h4>基準設計(700 km / 40°)判定 ${verdictChips(c.verdicts)}</h4>
+        <table><tbody>${c.reqs.map(r => `<tr><td>${st(r.ok ? "ok" : "bad", r.ok ? "通過" : "未通過")}</td><td class="mono">${esc(r.id)}</td><td>${esc(r.doc)}</td></tr>`).join("")}</tbody></table>
+      </div>
+      <div>
+        <div class="finding">課程 W3 在成像錐邊緣(1,777 km)算鏈路,剛好 3.0 dB;STKER 的實際通聯最遠 ${fmt(b.range_km)} km,餘裕 ${fmt(b.link_margin)} dB,不足 3 dB。互動頁上降到 650 km 或天線增益 +1 dBi 即通過。</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+          <div><div class="big">${fmt(b.mass)} kg</div><div class="sub" style="margin:0">總質量(與 W3 相同)</div></div>
+          <div><div class="big">${fmt(b.power_margin)} W</div><div class="sub" style="margin:0">電源餘裕</div></div>
+          <div><div class="big">${fmt(b.dod * 100)} %</div><div class="sub" style="margin:0">電池 DoD(最長日蝕)</div></div>
+          <div><div class="big">${fmt(b.link_margin)} dB</div><div class="sub" style="margin:0">鏈路餘裕(最遠斜距)</div></div>
+        </div>
+        <h4>設計閉環實例:互動頁下載 → trade_eval.py</h4>
+        ${c.examples.length ? c.examples.map(e => `<div><code>${esc(e.file)}</code>:${e.passed}/${e.total} 條通過${e.warnings.length ? "(" + esc(e.warnings.join(";")) + ")" : ""}</div><pre>${esc(e.changes.join("\n") || "// 與基準相同")}</pre>`).join("") : `<div class="sub">尚無實例</div>`}
+      </div>
+    </div></div>`;
+}
+function caseC(c) {
+  const b = c.baseline, g = c.grid;
+  return `<div class="card" id="case-${c.key}">
+    <h3>案例 3 · ${esc(c.title)}</h3><p class="sub">${esc(c.question)}</p>
+    ${links(c)}
+    <div class="case">
+      <div>
+        <h4>SysML 模型</h4>
+        <div><code>${esc(c.sysml.path)}</code></div>
+        ${pilotLine(c)}
+        <div style="margin-top:4px">權衡變數 <b>${c.sysml.knobs}</b> 個(高度、T、P、F、單顆成本、發射單價、預算)、需求 <b>${c.sysml.reqs}</b> 條</div>
+        ${c.cross ? `<div style="margin-top:4px">跨案例:單顆質量 ${fmt(c.cross.model)} kg 取自案例 2 基準 ${c.cross.ok ? st("ok", "一致") : st("bad", "不一致")}</div>` : ""}
+        <h4>STKER 構型</h4>
+        <div>${g.configs} 個 Walker 構型(${g.altitudes.join(" / ")} km × T/P/F)× ${g.volcanoes} 座火山${g.wall_s ? `,共 ${fmt(g.wall_s / 60)} 分鐘` : ""};底稿 <code>${esc(g.base_script)}</code></div>
+        <h4>基準(Week 16 的 Walker ${b.cfg.T}/${b.cfg.P}/${b.cfg.F} @ ${b.cfg.alt_km} km)判定 ${verdictChips(c.verdicts)}</h4>
+        <table><tbody>${c.reqs.map(r => `<tr><td>${st(r.ok ? "ok" : "bad", r.ok ? "通過" : "未通過")}</td><td class="mono">${esc(r.id)}</td><td>${esc(r.doc)}</td></tr>`).join("")}</tbody></table>
+      </div>
+      <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px">
+          <div><div class="big">${fmt(b.worst)} h</div><div class="sub" style="margin:0">最差火山平均重訪(基準)</div></div>
+          <div><div class="big">${fmt(b.cost)} MUSD</div><div class="sub" style="margin:0">計畫總成本(基準)</div></div>
+          <div><div class="big">${b.single_worst != null ? fmt(b.single_worst) + " h" : "—"}</div><div class="sub" style="margin:0">單顆 @ ${b.cfg.alt_km} km 的最差火山</div></div>
+          <div><div class="big">${fmt(c.analytic_ratio.min)}–${fmt(c.analytic_ratio.max)}×</div><div class="sub" style="margin:0">STKER / W16 解析模型(全部構型)</div></div>
+        </div>
+        <h4>各高度滿足重訪需求的最少衛星數</h4>
+        <table><thead><tr><th>高度</th><th>Walker T/P/F</th><th class="num">最差平均重訪</th><th class="num">成本</th></tr></thead><tbody>${c.minimal.map(m => `<tr><td>${m.alt_km} km</td><td class="mono">${m.T}/${m.P}/${m.F}</td><td class="num">${fmt(m.worst_avg_revisit_h)} h</td><td class="num">${fmt(m.cost)} MUSD${m.within_budget ? "" : "(超出預算)"}</td></tr>`).join("")}</tbody></table>
+        <div class="finding">課程 W16 的解析模型低估重訪,要用 STK 校準(k = 5.9)。STKER 對每個構型直接算涵蓋,完整涵蓋的構型中實際 / 解析的比例在 ${fmt(c.analytic_ratio.min)}–${fmt(c.analytic_ratio.max)} 倍,與課程的校準一致。差別在指標:課程以平均重訪估「約 6 顆」;以最差那座火山為準,${c.minimal.map(m => `${m.alt_km} km 需要 ${m.T} 顆`).join("、")}。</div>
+      </div>
+    </div></div>`;
+}
+function caseL(c) {
+  const s = c.sysml, x = c.stker, vs = Object.entries(c.variants);
+  return `<div class="card" id="case-${c.key}">
+    <h3>案例 4 · ${esc(c.title)}</h3><p class="sub">${esc(c.question)}</p>
+    ${links(c)}
+    <div class="case">
+      <div>
+        <h4>SysML 模型:結構 + 行為 + 時間切片</h4>
+        <div><code>${esc(s.path)}</code></div>
+        <div style="margin-top:4px">狀態機 <b>${s.states}</b> 個狀態、<b>${s.transitions}</b> 個轉移;時間切片 <b>${s.timeslices}</b> 段;變異點 1 個(${s.variants.map(esc).join(" / ")});權衡變數 <b>${s.knobs}</b> 個、需求 <b>${s.reqs}</b> 條</div>
+        ${c.pilot ? `<div style="margin-top:4px">OMG 官方 SysML v2 Pilot ${esc(c.pilot.kernel)} 驗證:錯誤 ${c.pilot.errors}、警告 ${c.pilot.warnings} ${!c.pilot.errors && !c.pilot.stale ? st("ok", "") : st("bad", c.pilot.stale ? "過期" : "")};官方圖 ${c.pilot.views.length} 張</div>` : ""}
+        <div style="margin-top:4px">模型檢查 ${c.checks.ok}/${c.checks.total} ${c.checks.ok === c.checks.total ? st("ok", "") : st("bad", "")};跨案例 ${c.cross.map(z => (z.ok ? "✓ " : "✕ ") + esc(z.item)).join("、")}</div>
+        <h4>基準(${esc(c.base_variant)})判定 ${verdictChips(c.verdicts)}</h4>
+        <table><tbody>${c.reqs.map(r => `<tr><td>${st(r.ok ? "ok" : "bad", r.ok ? "通過" : "未通過")}</td><td class="mono">${esc(r.id)}</td><td>${esc(r.doc)}</td></tr>`).join("")}</tbody></table>
+      </div>
+      <div>
+        <h4>變異點:二節發動機</h4>
+        <table><thead><tr><th>變體</th><th class="num">推進劑餘裕</th><th class="num">700 km 最大酬載</th><th>未通過</th></tr></thead><tbody>${vs.map(([v, r]) => `<tr><td class="mono">${esc(v)}</td><td class="num">${fmt(r.margin)} kg</td><td class="num">${c.cap700 ? fmt(c.cap700[v]) + " kg" : "—"}</td><td>${r.fails.map(f => `<span class="chip">${esc(f)}</span>`).join("") || "—"}</td></tr>`).join("")}</tbody></table>
+        ${c.close ? `<div class="finding">A 只差遙測:SECO-1 太低太遠。把 SECO-1 最低高度拉到 ${c.close.min_seco_km} km,仰角 ${fmt(c.close.seco_el)}°,${c.reqs.length} 條全部通過,推進劑餘裕剩 ${fmt(c.close.margin)} kg。B 推力大卻比衝低,加速度與拋罩加熱都超標。</div>` : ""}
+        <h4>STKER:STK 的 LaunchVehicle SimpleAscent(C20)</h4>
+        <div class="finding">把物理模擬的 SECO-1 交給 SimpleAscent:兩端一致(終點差 ${fmt(x.end_dist_m)} m),中段最多偏 ${fmt(x.max_dist_km)} km,一二節分離時的遙測仰角高估 ${fmt(x.sep_el_bias)}°。只用 STK 的 SimpleAscent 檢查遙測可見性會偏樂觀。C13 vis-viva 圓化 Δv 差 ${x.c13.toExponential(0)} m/s。${x.stale ? " <b>(STKER 結果已過期)</b>" : ""}</div>
+      </div>
+    </div></div>`;
+}
+$("#cases").innerHTML = `<h2>案例</h2>` + caseP(P) + caseT(T) + caseC(C) + caseL(LV);
+
+// registry
+function regTable() {
+  const f = $("#regFilter").value;
+  const rows = D.registry.filter(r => f === "all" || (f === "used" && r.used_by.length) || (f === "cand" && r.status === "verified" && !r.used_by.length && r.chapters.length) || (f === "gap" && r.status === "gap"));
+  $("#regTable").innerHTML = `<thead><tr><th>代號</th><th>運算類別</th><th>狀態</th><th>案例使用</th><th>章節(證據提及)</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.name)}<div class="sub" style="margin:2px 0 0;font-size:12px">${esc(r.evidence)}</div></td>
+      <td>${r.status === "verified" ? st("ok", "已驗證") : r.status === "gap" ? st("gap", "未實作") : st("warn", r.status)}</td>
+      <td>${r.used_by.map(u => `<span class="chip on">${esc(u)}</span>`).join("")}</td>
+      <td>${r.chapters.map(u => `<span class="chip">${esc(u)}</span>`).join("")}</td></tr>`).join("") + `</tbody>`;
+}
+$("#regFilter").onchange = regTable; regTable();
+
+$("#repro").textContent = D.cases.map(c => `# ${c.title}(cd ${c.key})\n` + c.commands.join("\n")).join("\n\n") + `\n\n# 本頁(cd stker_sysml_showcase)\npython build_showcase.py`;
+$("#gen").textContent = `產生於 ${D.generated};數字讀自各案例的 verification.json、summary.json、trade_report.json、stker_geometry.json 與 stker/registry.py。`;
+</script>
+</body>
+</html>
