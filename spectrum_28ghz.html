@@ -1,0 +1,1275 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>28 GHz &#38971;&#27573;&#20849;&#29992;:&#22320;&#38754;&#31471;&#24178;&#25854;&#27169;&#25836; &#183; &#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;</title><!--seo--><meta name="description" content="28 GHz &#38971;&#27573;&#20849;&#29992;:&#20381; ITU-R &#20659;&#25773;&#33287;&#22825;&#32218;&#27169;&#22411;,&#20197; Python &#20272;&#31639;&#34907;&#26143;&#22320;&#38754;&#32066;&#31471;&#23565; 5G &#25509;&#25910;&#31471;&#30340;&#22320;&#38754;&#31471;&#24178;&#25854;&#12290;"><meta name="keywords" content="&#31435;&#26041;&#34907;&#26143;, CubeSat, &#34907;&#26143;&#31995;&#32113;&#24037;&#31243;, STK, Systems Tool Kit, Python, PySTK, &#36556;&#36947;&#21147;&#23416;, &#37832;&#36335;&#38928;&#31639;, &#32218;&#19978;&#35506;&#31243;"><meta name="robots" content="index,follow"><meta property="og:type" content="article"><meta property="og:site_name" content="&#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="28 GHz &#38971;&#27573;&#20849;&#29992;:&#22320;&#38754;&#31471;&#24178;&#25854;&#27169;&#25836; &#183; &#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;"><meta property="og:description" content="28 GHz &#38971;&#27573;&#20849;&#29992;:&#20381; ITU-R &#20659;&#25773;&#33287;&#22825;&#32218;&#27169;&#22411;,&#20197; Python &#20272;&#31639;&#34907;&#26143;&#22320;&#38754;&#32066;&#31471;&#23565; 5G &#25509;&#25910;&#31471;&#30340;&#22320;&#38754;&#31471;&#24178;&#25854;&#12290;"><meta property="og:url" content="https://rhynow.github.io/cubesat-course/spectrum_28ghz.html"><meta property="og:image" content="https://rhynow.github.io/cubesat-course/assets/og_cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="28 GHz &#38971;&#27573;&#20849;&#29992;:&#22320;&#38754;&#31471;&#24178;&#25854;&#27169;&#25836; &#183; &#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;"><meta name="twitter:description" content="28 GHz &#38971;&#27573;&#20849;&#29992;:&#20381; ITU-R &#20659;&#25773;&#33287;&#22825;&#32218;&#27169;&#22411;,&#20197; Python &#20272;&#31639;&#34907;&#26143;&#22320;&#38754;&#32066;&#31471;&#23565; 5G &#25509;&#25910;&#31471;&#30340;&#22320;&#38754;&#31471;&#24178;&#25854;&#12290;"><meta name="twitter:image" content="https://rhynow.github.io/cubesat-course/assets/og_cover.png"><link rel="canonical" href="https://rhynow.github.io/cubesat-course/spectrum_28ghz.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"28 GHz \u983b\u6bb5\u5171\u7528:\u5730\u9762\u7aef\u5e72\u64fe\u6a21\u64ec","url":"https://rhynow.github.io/cubesat-course/spectrum_28ghz.html","description":"28 GHz \u983b\u6bb5\u5171\u7528:\u4f9d ITU-R \u50b3\u64ad\u8207\u5929\u7dda\u6a21\u578b,\u4ee5 Python \u4f30\u7b97\u885b\u661f\u5730\u9762\u7d42\u7aef\u5c0d 5G \u63a5\u6536\u7aef\u7684\u5730\u9762\u7aef\u5e72\u64fe\u3002","inLanguage":"zh-Hant","image":"https://rhynow.github.io/cubesat-course/assets/og_cover.png","isAccessibleForFree":true,"dateModified":"2026-12-08","learningResourceType":"\u8ab2\u7a0b\u7ae0\u7bc0","isPartOf":{"@type":"Course","name":"\u7acb\u65b9\u885b\u661f\u8a2d\u8a08\u8207\u5be6\u4f5c","url":"https://rhynow.github.io/cubesat-course/","inLanguage":"zh-Hant","description":"\u6e05\u83ef\u5927\u5b78\u592a\u7a7a\u79d1\u5b78\u8207\u5de5\u7a0b\u7814\u7a76\u6240\u300c\u7acb\u65b9\u885b\u661f\u8a2d\u8a08\u8207\u5be6\u4f5c\u300d\u7dda\u4e0a\u6559\u6750:\u4ee5 FIREYE \u706b\u5c71\u89c0\u6e2c CubeSat \u4efb\u52d9\u8cab\u7a7f 16 \u9031,\u7528 STK 13 \u8207 Python \u5be6\u4f5c\u8ecc\u9053\u3001\u529f\u7387\u3001\u71b1\u63a7\u3001\u59ff\u614b\u3001\u901a\u8a0a\u8207\u767c\u5c04\u5206\u6790,\u9644 notebook \u8207 STK \u7522\u54c1\u5730\u5716\u3002","provider":{"@type":"CollegeOrUniversity","name":"\u570b\u7acb\u6e05\u83ef\u5927\u5b78 \u592a\u7a7a\u79d1\u5b78\u8207\u5de5\u7a0b\u7814\u7a76\u6240"}},"license":"https://creativecommons.org/licenses/by-nc-sa/4.0/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"\u9996\u9801","item":"https://rhynow.github.io/cubesat-course/"},{"@type":"ListItem","position":2,"name":"28 GHz \u983b\u6bb5\u5171\u7528:\u5730\u9762\u7aef\u5e72\u64fe\u6a21\u64ec","item":"https://rhynow.github.io/cubesat-course/spectrum_28ghz.html"}]}</script><!--/seo--><style>
+:root { --bg:#fff; --fg:#14181d; --muted:#5b6672; --line:#d9e0e8; --accent:#2c5f8a;
+        --side:#f5f8fb; --code:#f2f4f7; --pre:#f7f9fb; --th:#eaf1f7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#12161b; --fg:#dde3ea; --muted:#8c97a3; --line:#2b333c; --accent:#7fb2e0;
+          --side:#171c22; --code:#1d242c; --pre:#161b21; --th:#1e2832; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.7;
+       font-family:"Microsoft JhengHei","Noto Sans TC","PingFang TC",system-ui,sans-serif; }
+.layout { display:flex; min-height:100vh; }
+nav.side { width:290px; flex:none; background:var(--side); border-right:1px solid var(--line);
+           padding:16px 14px; position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+nav.side .brand { font-weight:700; font-size:16px; margin:0 0 12px; display:block;
+                  color:var(--fg); text-decoration:none; }
+nav.side h4 { margin:16px 0 4px; font-size:12px; letter-spacing:.06em; color:var(--muted); }
+nav.side a { display:block; padding:3px 8px; border-radius:5px; color:var(--fg);
+             text-decoration:none; }
+nav.side a:hover { background:var(--line); }
+nav.side a.cur { background:var(--accent); color:#fff; }
+main { flex:1; min-width:0; padding:28px clamp(16px,4vw,56px) 56px; max-width:1000px; }
+main h1 { font-size:1.9rem; border-bottom:2px solid var(--accent); padding-bottom:6px; margin-top:0; }
+main h2 { font-size:1.35rem; margin:1.8em 0 .5em; color:var(--accent);
+          border-left:4px solid var(--accent); padding-left:10px; }
+main h3 { font-size:1.12rem; margin:1.4em 0 .4em; color:var(--accent); }
+main a { color:var(--accent); }
+main img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+table { border-collapse:collapse; width:100%; margin:12px 0; font-size:.92rem; display:block; overflow-x:auto; }
+th,td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+th { background:var(--th); }
+code { font-family:Consolas,"Courier New",monospace; font-size:.88em; background:var(--code);
+       padding:1px 4px; border-radius:3px; }
+pre { background:var(--pre); border:1px solid var(--line); border-left:3px solid var(--accent);
+      padding:10px 12px; overflow-x:auto; font-size:.84rem; line-height:1.5; border-radius:4px; }
+pre code { background:none; padding:0; }
+blockquote { margin:12px 0; padding:2px 14px; border-left:4px solid var(--line); color:var(--muted); }
+.hero { display:flex; gap:24px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+.qrs { display:flex; gap:12px; flex-wrap:wrap; margin-left:auto; }
+a.qr { display:flex; flex-direction:column; align-items:center; gap:4px; width:min(150px,43vw); padding:8px;
+       border:1px solid var(--line); border-radius:8px; background:var(--side); text-decoration:none;
+       color:var(--fg); text-align:center; }
+a.qr:hover { border-color:var(--accent); }
+a.qr svg { border-radius:4px; }
+a.qr b { font-size:12.5px; line-height:1.3; }
+a.qr small { font-size:10px; color:var(--muted); word-break:break-all; line-height:1.25; }
+footer.lic { margin-top:28px; padding-top:12px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+.pager { display:flex; justify-content:space-between; gap:12px; margin-top:40px;
+         padding-top:16px; border-top:1px solid var(--line); font-size:14px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin:18px 0; }
+.cards a { border:1px solid var(--line); border-radius:8px; padding:12px 14px; text-decoration:none;
+           color:var(--fg); background:var(--side); }
+.cards a:hover { border-color:var(--accent); }
+.cards small { color:var(--muted); display:block; }
+.hero { padding:20px 0 8px; } .hero .t2 { color:var(--muted); font-size:1.05rem; }
+details.mnav { display:none; }
+@media (max-width: 860px) {
+  nav.side { display:none; }
+  details.mnav { display:block; background:var(--side); border-bottom:1px solid var(--line); padding:10px 14px; }
+  details.mnav summary { font-weight:700; cursor:pointer; }
+  details.mnav a { display:block; padding:5px 4px; color:var(--fg); text-decoration:none; font-size:14px; }
+  .layout { display:block; } }
+</style></head><body><details class="mnav"><summary>&#30446;&#37636;</summary><h4>&#32317;&#35261;</h4><a href="cover.html">&#23553;&#38754;</a><a href="overview.html">&#35506;&#31243;&#32317;&#35261;</a><a href="handbook.html">&#35506;&#31243;&#25163;&#20874;</a><a href="primers.html">&#22522;&#30990;&#30693;&#35672;&#23566;&#35542;&#32317;&#35261;</a><h4>&#27599;&#36913;&#35506;&#31243;</h4><a href="week01.html">W1 &#8212; &#23566;&#35542;</a><a href="week02.html">W2 &#8212; &#31995;&#32113;&#26550;&#27083;</a><a href="week03.html">W3 &#8212; &#31995;&#32113;&#24037;&#31243;</a><a href="week04.html">W4 &#8212; &#20219;&#21209;&#35215;&#21123;/&#36556;&#36947;&#36984;&#25799;</a><a href="week05.html">W5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083;</a><a href="week06.html">W6 &#8212; &#29105;&#31649;&#29702;&#33287;&#29872;&#22659;</a><a href="week07.html">W7 &#8212; &#21151;&#29575;&#31995;&#32113;</a><a href="week08.html">W8 &#8212; &#23039;&#24907;&#30906;&#23450;&#33287;&#25511;&#21046;</a><a href="week09.html">W9 &#8212; &#26399;&#20013;&#32771;</a><a href="week10.html">W10 &#8212; &#25512;&#36914;&#31995;&#32113;</a><a href="week11.html">W11 &#8212; &#36890;&#35338;&#31995;&#32113;</a><a href="week12.html">W12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;</a><a href="week13.html">W13 &#8212; &#36575;&#39636;&#33287;&#33258;&#21205;&#21270;</a><a href="week14.html">W14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316;</a><a href="week15.html">W15 &#8212; &#30332;&#23556;&#33287;&#37096;&#32626;</a><a href="week16.html">W16 &#8212; &#25972;&#21512;&#23637;&#31034;</a><h4>&#29544;&#31435;&#31456;&#31680;</h4><a href="chap_radar_bistatic.html">&#29544;&#31435;&#31456;&#31680; 1 &#8212; &#22320;&#38754;&#38617;&#22522;&#22320;&#38647;&#36948;:&#24178;&#25854;&#12289;&#38620;&#27874;&#33287;&#33322;&#36321;&#31337;&#23450;&#24230;</a><a href="chap_eoir_earlywarning.html">&#29544;&#31435;&#31456;&#31680; 2 &#8212; &#22320;&#38754;&#26395;&#36960;&#37857;&#36861;&#36452;&#25506;&#31354;&#28779;&#31661;&#23614;&#28976;(EOIR)</a><a href="chap_launch_conjunction.html">&#29544;&#31435;&#31456;&#31680; 3 &#8212; &#38617;&#31680;&#36939;&#36617;&#28779;&#31661;&#20837;&#36556;&#33287;&#20132;&#26371;&#36852;&#36991;(AdvCAT)</a><a href="chap_tirem_coastal.html">&#29544;&#31435;&#31456;&#31680; 4 &#8212; &#23736;&#38555;&#38647;&#36948;:TIREM &#22320;&#24418;&#20659;&#25773;&#33287;&#22235;&#31278;&#38748;&#40664;&#22833;&#25943;</a><a href="chap_spaceport_suborbital.html">&#29544;&#31435;&#31456;&#31680; 5 &#8212; &#21488;&#32654;&#22826;&#31354;&#28207;&#27425;&#36556;&#36947;&#39131;&#34892;(Aviator + &#33258;&#35069;&#28369;&#32724;&#35299;)</a><a href="chap_moon_transfer.html">&#29544;&#31435;&#31456;&#31680; 6 &#8212; &#22320;&#26376;&#36681;&#31227;&#33287;&#32350;&#26376;&#36914;&#20837;(&#30456;&#20301;&#36852;&#22280;)</a><a href="chap_grpc_link.html">&#29544;&#31435;&#31456;&#31680; 7 &#8212; STK &#33287; gRPC &#36890;&#32879;&#28204;&#35430;(&#21547; Simulink / MAVLink &#25972;&#21512;)</a><a href="chap_taiwan_leo_constellation.html">&#29544;&#31435;&#31456;&#31680; 8 &#8212; &#21488;&#28771;&#33258;&#20027;&#20302;&#36556;&#36890;&#35338;&#34907;&#26143;&#32676;&#30340;&#25976;&#20301;&#24037;&#31243;&#35264;&#40670;</a><a href="chap_PNT_Starlink.html">&#29544;&#31435;&#31456;&#31680; 9 &#8212; Starlink &#27231;&#26371;&#35338;&#34399;&#37117;&#21340;&#21202;&#23450;&#20301;(&#35413;&#20272;&#22522;&#28310;&#26377;&#22810;&#28310;)</a><a href="chap_stop_lite.html">&#29544;&#31435;&#31456;&#31680; 10 &#8212; STOP-lite:&#24478;&#29105;&#29872;&#22659;&#21040; EOIR &#24433;&#20687;&#21697;&#36074;</a><a href="chap_gnss_spoof_defense.html">&#29544;&#31435;&#31456;&#31680; 11 &#8212; GNSS &#38525;&#26149;&#22411;&#27450;&#39449;&#38450;&#31142;:&#30001;&#20302;&#25104;&#26412;&#21040;&#39640;&#25104;&#26412;&#30340;&#20116;&#27493;&#23526;&#20316;</a><a href="chap_STK_Aviator_ERA5_GRIB_Wind.html">&#29544;&#31435;&#31456;&#31680; 12 &#8212; ERA5 &#39080;&#22580; &#215; STK Aviator &#215; STKER:&#39089;&#39080;&#22806;&#22285;&#29872;&#27969;&#19979;&#30340;&#36681;&#38477;(&#38542;&#27573;&#24615;&#25104;&#26524;)</a><a href="chap_ISL_Assisted_Handover.html">&#29544;&#31435;&#31456;&#31680; 13 &#8212; ISL &#36628;&#21161;&#25563;&#25163;:LEO NTN &#22238;&#31243;&#21463;&#38480;&#19979;&#30340;&#26381;&#21209;&#21487;&#29992;&#24615;(Python + STK 13.1)</a><h4>&#38468;&#37636;</h4><a href="appA.html">&#38468;&#37636; A &#8212; Connect &#25351;&#20196;&#36895;&#26597;</a><a href="appB.html">&#38468;&#37636; B &#8212; &#36328;&#36913;&#20849;&#29992;&#24037;&#20855;</a><a href="appC.html">&#38468;&#37636; C &#8212; PySTK &#23448;&#26041; 20 &#31684;&#20363;(&#26412;&#27231; STK wheel &#29256;)</a><h4>&#24310;&#20280;</h4><a class="cur" href="spectrum_28ghz.html">28 GHz &#38971;&#27573;&#20849;&#29992;:&#22320;&#38754;&#31471;&#24178;&#25854;&#27169;&#25836;</a><a href="stk_products.html">STK &#29986;&#21697;&#22320;&#22294;</a><a href="https://huggingface.co/datasets/RhynoWu/STK_Dashboard/tree/main/stk13_labs">STK 13.1.0 &#23526;&#39511;&#22871;&#20214;(Week 1~16)</a></details><div class="layout"><nav class="side"><a class="brand" href="index.html">&#31435;&#26041;&#34907;&#26143;&#35373;&#35336;&#33287;&#23526;&#20316;</a><h4>&#32317;&#35261;</h4><a href="cover.html">&#23553;&#38754;</a><a href="overview.html">&#35506;&#31243;&#32317;&#35261;</a><a href="handbook.html">&#35506;&#31243;&#25163;&#20874;</a><a href="primers.html">&#22522;&#30990;&#30693;&#35672;&#23566;&#35542;&#32317;&#35261;</a><h4>&#27599;&#36913;&#35506;&#31243;</h4><a href="week01.html">W1 &#8212; &#23566;&#35542;</a><a href="week02.html">W2 &#8212; &#31995;&#32113;&#26550;&#27083;</a><a href="week03.html">W3 &#8212; &#31995;&#32113;&#24037;&#31243;</a><a href="week04.html">W4 &#8212; &#20219;&#21209;&#35215;&#21123;/&#36556;&#36947;&#36984;&#25799;</a><a href="week05.html">W5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083;</a><a href="week06.html">W6 &#8212; &#29105;&#31649;&#29702;&#33287;&#29872;&#22659;</a><a href="week07.html">W7 &#8212; &#21151;&#29575;&#31995;&#32113;</a><a href="week08.html">W8 &#8212; &#23039;&#24907;&#30906;&#23450;&#33287;&#25511;&#21046;</a><a href="week09.html">W9 &#8212; &#26399;&#20013;&#32771;</a><a href="week10.html">W10 &#8212; &#25512;&#36914;&#31995;&#32113;</a><a href="week11.html">W11 &#8212; &#36890;&#35338;&#31995;&#32113;</a><a href="week12.html">W12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;</a><a href="week13.html">W13 &#8212; &#36575;&#39636;&#33287;&#33258;&#21205;&#21270;</a><a href="week14.html">W14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316;</a><a href="week15.html">W15 &#8212; &#30332;&#23556;&#33287;&#37096;&#32626;</a><a href="week16.html">W16 &#8212; &#25972;&#21512;&#23637;&#31034;</a><h4>&#29544;&#31435;&#31456;&#31680;</h4><a href="chap_radar_bistatic.html">&#29544;&#31435;&#31456;&#31680; 1 &#8212; &#22320;&#38754;&#38617;&#22522;&#22320;&#38647;&#36948;:&#24178;&#25854;&#12289;&#38620;&#27874;&#33287;&#33322;&#36321;&#31337;&#23450;&#24230;</a><a href="chap_eoir_earlywarning.html">&#29544;&#31435;&#31456;&#31680; 2 &#8212; &#22320;&#38754;&#26395;&#36960;&#37857;&#36861;&#36452;&#25506;&#31354;&#28779;&#31661;&#23614;&#28976;(EOIR)</a><a href="chap_launch_conjunction.html">&#29544;&#31435;&#31456;&#31680; 3 &#8212; &#38617;&#31680;&#36939;&#36617;&#28779;&#31661;&#20837;&#36556;&#33287;&#20132;&#26371;&#36852;&#36991;(AdvCAT)</a><a href="chap_tirem_coastal.html">&#29544;&#31435;&#31456;&#31680; 4 &#8212; &#23736;&#38555;&#38647;&#36948;:TIREM &#22320;&#24418;&#20659;&#25773;&#33287;&#22235;&#31278;&#38748;&#40664;&#22833;&#25943;</a><a href="chap_spaceport_suborbital.html">&#29544;&#31435;&#31456;&#31680; 5 &#8212; &#21488;&#32654;&#22826;&#31354;&#28207;&#27425;&#36556;&#36947;&#39131;&#34892;(Aviator + &#33258;&#35069;&#28369;&#32724;&#35299;)</a><a href="chap_moon_transfer.html">&#29544;&#31435;&#31456;&#31680; 6 &#8212; &#22320;&#26376;&#36681;&#31227;&#33287;&#32350;&#26376;&#36914;&#20837;(&#30456;&#20301;&#36852;&#22280;)</a><a href="chap_grpc_link.html">&#29544;&#31435;&#31456;&#31680; 7 &#8212; STK &#33287; gRPC &#36890;&#32879;&#28204;&#35430;(&#21547; Simulink / MAVLink &#25972;&#21512;)</a><a href="chap_taiwan_leo_constellation.html">&#29544;&#31435;&#31456;&#31680; 8 &#8212; &#21488;&#28771;&#33258;&#20027;&#20302;&#36556;&#36890;&#35338;&#34907;&#26143;&#32676;&#30340;&#25976;&#20301;&#24037;&#31243;&#35264;&#40670;</a><a href="chap_PNT_Starlink.html">&#29544;&#31435;&#31456;&#31680; 9 &#8212; Starlink &#27231;&#26371;&#35338;&#34399;&#37117;&#21340;&#21202;&#23450;&#20301;(&#35413;&#20272;&#22522;&#28310;&#26377;&#22810;&#28310;)</a><a href="chap_stop_lite.html">&#29544;&#31435;&#31456;&#31680; 10 &#8212; STOP-lite:&#24478;&#29105;&#29872;&#22659;&#21040; EOIR &#24433;&#20687;&#21697;&#36074;</a><a href="chap_gnss_spoof_defense.html">&#29544;&#31435;&#31456;&#31680; 11 &#8212; GNSS &#38525;&#26149;&#22411;&#27450;&#39449;&#38450;&#31142;:&#30001;&#20302;&#25104;&#26412;&#21040;&#39640;&#25104;&#26412;&#30340;&#20116;&#27493;&#23526;&#20316;</a><a href="chap_STK_Aviator_ERA5_GRIB_Wind.html">&#29544;&#31435;&#31456;&#31680; 12 &#8212; ERA5 &#39080;&#22580; &#215; STK Aviator &#215; STKER:&#39089;&#39080;&#22806;&#22285;&#29872;&#27969;&#19979;&#30340;&#36681;&#38477;(&#38542;&#27573;&#24615;&#25104;&#26524;)</a><a href="chap_ISL_Assisted_Handover.html">&#29544;&#31435;&#31456;&#31680; 13 &#8212; ISL &#36628;&#21161;&#25563;&#25163;:LEO NTN &#22238;&#31243;&#21463;&#38480;&#19979;&#30340;&#26381;&#21209;&#21487;&#29992;&#24615;(Python + STK 13.1)</a><h4>&#38468;&#37636;</h4><a href="appA.html">&#38468;&#37636; A &#8212; Connect &#25351;&#20196;&#36895;&#26597;</a><a href="appB.html">&#38468;&#37636; B &#8212; &#36328;&#36913;&#20849;&#29992;&#24037;&#20855;</a><a href="appC.html">&#38468;&#37636; C &#8212; PySTK &#23448;&#26041; 20 &#31684;&#20363;(&#26412;&#27231; STK wheel &#29256;)</a><h4>&#24310;&#20280;</h4><a class="cur" href="spectrum_28ghz.html">28 GHz &#38971;&#27573;&#20849;&#29992;:&#22320;&#38754;&#31471;&#24178;&#25854;&#27169;&#25836;</a><a href="stk_products.html">STK &#29986;&#21697;&#22320;&#22294;</a><a href="https://huggingface.co/datasets/RhynoWu/STK_Dashboard/tree/main/stk13_labs">STK 13.1.0 &#23526;&#39511;&#22871;&#20214;(Week 1~16)</a></nav><main><h1>28 GHz &#38971;&#27573;&#20849;&#29992;:&#34907;&#26143;&#22320;&#38754;&#32066;&#31471;&#23565; 5G &#25509;&#25910;&#31471;&#30340;&#22320;&#38754;&#31471;&#24178;&#25854;</h1><p>&#24310;&#20280;&#21934;&#20803;&#12290;&#36889;&#19968;&#38913;&#19981;&#26159; STK &#23526;&#39511;:&#29992; Python &#20381; ITU-R &#30340;&#20659;&#25773;&#33287;&#22825;&#32218;&#27169;&#22411;&#20272;&#31639;,&#31243;&#24335;&#22312;&#35506;&#31243;&#20489;&#24235;&#30340; <code>spectrum_28ghz/</code>&#12290;&#25976;&#20540;&#32080;&#26524;&#19979;&#36617;:<a href="assets/spectrum_28ghz/results.json" download>results.json</a>&#12289;<a href="assets/spectrum_28ghz/site_cht_tl.json" download>site_cht_tl.json</a>&#12290;</p>
+<blockquote>
+<p><strong>&#20351;&#29992;&#32882;&#26126;&#12290;</strong> &#36889;&#19968;&#38913;&#30340;&#32080;&#26524;&#26159;&#20381;&#20844;&#38283;&#36039;&#26009;&#12289;&#22283;&#38555;&#21443;&#32771;&#27169;&#22411;&#33287;&#22810;&#38917;&#27794;&#26377;&#23526;&#28204;&#39511;&#35657;&#30340;&#20551;&#35373;&#20570;&#20986;&#30340;<strong>&#21021;&#27493;&#35413;&#20272;(screening-level analysis)</strong>&#12290;&#23427;&#21487;&#20197;&#29992;&#20358;&#36776;&#35672; 28 GHz &#38971;&#27573;&#20849;&#29992;&#30340;&#20027;&#35201;&#39080;&#38570;&#20358;&#28304;&#33287;&#25935;&#24863;&#21443;&#25976;,&#20294;<strong>&#19981;&#33021;&#21934;&#29544;&#20316;&#28858;&#38971;&#29575;&#26680;&#37197;&#12289;&#24178;&#25854;&#21512;&#26684;&#24615;&#21028;&#23450;&#12289;&#31449;&#22336;&#35373;&#32622;&#35377;&#21487;&#25110;&#38971;&#35676;&#25919;&#31574;&#27770;&#31574;&#30340;&#20381;&#25818;</strong>&#12290;&#23526;&#38555;&#30340;&#20849;&#29992;&#23433;&#25490;&#20173;&#38920;&#20381;&#20491;&#26696;&#20570;&#38971;&#29575;&#21332;&#35519;&#12289;&#24178;&#25854;&#35413;&#20272;&#12289;&#29694;&#22320;&#37327;&#28204;&#33287;&#20027;&#31649;&#27231;&#38364;&#23529;&#26597;&#12290;</p>
+<ul>
+<li>&#36889;&#26159;&#21021;&#27493;&#30340;&#23556;&#38971;&#30456;&#23481;&#24615;&#35413;&#20272;,&#19981;&#26159;&#24178;&#25854;&#21512;&#26684;&#24615;&#35657;&#26126;&#12290;</li>
+<li>&#25152;&#26377;&#12300;&#36229;&#36942;&#38272;&#27323;&#12301;&#30340;&#32080;&#26524;&#37117;&#21482;&#22312;&#25152;&#21015;&#30340;&#20551;&#35373;&#24773;&#22659;&#19979;&#25104;&#31435;;&#22320;&#38754;&#31449;&#30340;&#30332;&#23556;&#21443;&#25976;&#26159;&#20551;&#35373;&#20540;&#12290;</li>
+<li>&#27794;&#26377;&#31639; 5G &#23565;&#34907;&#26143;&#25509;&#25910;&#31471;&#30340;&#21453;&#21521;&#24178;&#25854;,&#20063;&#27794;&#26377;&#31639; 5G &#26381;&#21209;&#21697;&#36074;(&#36895;&#29575;&#12289;&#37679;&#35492;&#29575;)&#23526;&#38555;&#25613;&#22833;&#22810;&#23569;&#12290;</li>
+</ul>
+</blockquote><section id="sp-lab" class="sp-lab">
+<style>
+.sp-lab{border:1px solid var(--line);border-radius:10px;background:var(--side);padding:16px 18px;margin:22px 0}
+.sp-lab h2{margin-top:0}
+.sp-lab .note{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
+.sp-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px 26px}
+@media (max-width:820px){.sp-grid{grid-template-columns:minmax(0,1fr)}}
+.sp-lab fieldset{border:0;border-top:1px solid var(--line);margin:0 0 6px;padding:10px 0 2px}
+.sp-lab legend{font-weight:700;padding:0 8px 0 0;color:var(--accent);font-size:.95rem}
+.sp-row{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.6em;gap:8px;align-items:center;margin:7px 0;font-size:.93rem}
+.sp-row output{text-align:right;font-variant-numeric:tabular-nums;font-family:Consolas,"Courier New",monospace;font-size:.9rem}
+.sp-row select{grid-column:2 / 4;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--fg);font:inherit;min-width:0}
+.sp-row input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}
+.sp-tag{font-size:.72rem;border:1px solid var(--line);border-radius:9px;padding:0 6px;color:var(--muted);margin-left:4px;white-space:nowrap}
+.sp-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sp-tile{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px}
+.sp-tile small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.sp-tile b{display:block;font-size:1.3rem;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums;margin:2px 0}
+.sp-tile.wide{grid-column:1 / 3}
+.sp-bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.sp-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.sp-tile small.sp-flag,.sp-flag{display:none;color:var(--accent);font-size:.8rem}
+.sp-tile small.sp-flag.on,.sp-flag.on{display:block}
+.sp-lab button{padding:5px 14px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:inherit;cursor:pointer}
+.sp-lab button:hover{background:var(--accent);color:#fff}
+</style>
+<h2>&#20114;&#21205;&#35430;&#31639;:&#33258;&#24049;&#25913;&#20551;&#35373;&#20540;</h2>
+<p class="note">&#19979;&#38754;&#30340;&#36664;&#20837;&#27161;&#12300;&#20551;&#35373;&#12301;&#30340;,&#23601;&#26159;&#36889;&#20221;&#20998;&#26512;&#35041;&#27794;&#26377;&#20844;&#38283;&#25976;&#20540;&#30340;&#37027;&#20123;&#37327;&#12290;&#25289;&#21205;&#28369;&#26751;,&#21491;&#37002;&#30340;&#32080;&#26524;&#26371;&#21363;&#26178;&#37325;&#31639;&#12290;
+&#21934;&#19968;&#22320;&#38754;&#31449;&#30340;&#36317;&#38626;&#29992;&#33287;&#26412;&#25991;&#30456;&#21516;&#30340;&#20844;&#24335;&#22312;&#28687;&#35261;&#22120;&#35041;&#35336;&#31639;;&#32858;&#21512;&#24178;&#25854;&#29992;&#38928;&#20808;&#31639;&#22909;&#30340;&#33945;&#22320;&#21345;&#32645;&#20998;&#24067;&#20839;&#25554;(&#27599;&#20491;&#24773;&#22659; 3000 &#27425;&#35430;&#39511;)&#12290;
+&#32080;&#26524;&#30340;&#24615;&#36074;&#33287;&#26412;&#25991;&#30456;&#21516;:<b>&#21021;&#27493;&#35413;&#20272;,&#19981;&#26159;&#24178;&#25854;&#21512;&#26684;&#24615;&#35657;&#26126;</b>;&#12300;&#36229;&#36942;&#38272;&#27323;&#12301;&#19981;&#20195;&#34920;&#26039;&#32218;&#25110;&#36895;&#29575;&#27512;&#38646;&#12290;</p>
+<noscript><p class="note"><b>&#36889;&#20491;&#21312;&#22602;&#38656;&#35201; JavaScript&#12290;</b>&#27794;&#26377;&#21855;&#29992;&#26178;,&#35531;&#30475;&#19979;&#26041;&#21508;&#31680;&#30340;&#38748;&#24907;&#34920;&#26684;&#33287;&#22294;&#12290;</p></noscript>
+<div class="sp-grid">
+<div>
+<fieldset><legend>&#22320;&#38754;&#31449;</legend>
+<div class="sp-row"><label for="sp-station">&#39006;&#22411;</label><select id="sp-station"><option value="ut">&#29992;&#25142;&#32066;&#31471;(28 cm &#30456;&#20301;&#38499;&#21015;)</option><option value="gw">&#38296;&#36947;&#31449;(2.4 m &#30879;&#22411;&#22825;&#32218;)</option></select></div>
+<div class="sp-row"><label for="sp-eirp">&#20027;&#27874;&#26463; EIRP &#23494;&#24230;<span class="sp-tag">&#20551;&#35373;</span></label><input id="sp-eirp" type="range" min="0" max="60" step="1"><output id="sp-eirp-o"></output></div>
+<div class="sp-row"><label for="sp-elev">&#26368;&#20302;&#20208;&#35282;<span class="sp-tag">&#20551;&#35373;</span></label><input id="sp-elev" type="range" min="10" max="80" step="1"><output id="sp-elev-o"></output></div>
+</fieldset>
+<fieldset><legend>5G &#25509;&#25910;&#31471;&#33287;&#36335;&#24465;</legend>
+<div class="sp-row"><label for="sp-victim">&#25509;&#25910;&#31471;</label><select id="sp-victim"><option value="bs_peak">&#22522;&#22320;&#21488;,&#20027;&#27874;&#26463;&#27491;&#23565;(&#19978;&#30028;)</option><option value="bs_p95" selected>&#22522;&#22320;&#21488;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;(&#32113;&#35336;&#19978;&#30028;)</option><option value="bs_median">&#22522;&#22320;&#21488;,&#22686;&#30410;&#20013;&#20301;&#25976;(&#20856;&#22411;)</option><option value="ue_p95">&#25163;&#27231;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;</option></select></div>
+<div class="sp-row"><label for="sp-path">&#36974;&#34109;</label><select id="sp-path"><option value="los">&#35222;&#36317;(&#27794;&#26377;&#36974;&#34109;)</option><option value="clutter">&#37117;&#24066;&#38620;&#27874;(&#20013;&#20301;&#25976;)</option></select></div>
+</fieldset>
+<fieldset><legend>&#38971;&#27573;</legend>
+<div class="sp-row"><label for="sp-band">&#24773;&#22659;</label><select id="sp-band"><option value="co">&#29694;&#34892; 28 GHz &#21516;&#38971;&#20849;&#29992;</option><option value="shift">5G &#31227;&#38971;&#21040; 26 GHz</option></select></div>
+<div class="sp-row"><label for="sp-iso">&#31227;&#38971;&#24460;&#30340;&#38548;&#38626;&#24230;<span class="sp-tag">&#20551;&#35373;</span></label><input id="sp-iso" type="range" min="20" max="60" step="1"><output id="sp-iso-o"></output></div>
+</fieldset>
+<fieldset><legend>&#32858;&#21512;(&#24456;&#22810;&#21488;&#22320;&#38754;&#31449;)</legend>
+<div class="sp-row"><label for="sp-deploy">&#37096;&#32626;</label><select id="sp-deploy"><option value="clutter">&#22343;&#21243;&#20998;&#24067;&#12289;&#37117;&#24066;&#38620;&#27874;</option><option value="los">&#22343;&#21243;&#20998;&#24067;&#12289;&#20840;&#37096;&#35222;&#36317;(&#19978;&#38480;)</option><option value="hot">&#22522;&#22320;&#21488;&#22312;&#29105;&#40670;&#35041;&#12289;&#37117;&#24066;&#38620;&#27874;(&#26997;&#31471;)</option></select></div>
+<div class="sp-row"><label for="sp-dens">&#35037;&#35373;&#23494;&#24230;</label><input id="sp-dens" type="range" min="-1" max="2.5" step="0.05"><output id="sp-dens-o"></output></div>
+<div class="sp-row"><label for="sp-act">&#30332;&#23556;&#26178;&#38291;&#27604;&#20363;<span class="sp-tag">&#20551;&#35373;</span></label><input id="sp-act" type="range" min="0.02" max="1" step="0.02"><output id="sp-act-o"></output></div>
+<div class="sp-row"><label for="sp-co">&#21516;&#38971;&#27231;&#29575;<span class="sp-tag">&#20551;&#35373;</span></label><input id="sp-co" type="range" min="0.02" max="1" step="0.02"><output id="sp-co-o"></output></div>
+</fieldset>
+<p><button type="button" id="sp-reset">&#22238;&#21040;&#22522;&#28310;&#20551;&#35373;</button></p>
+</div>
+<div>
+<div class="sp-out" aria-live="polite">
+<div class="sp-tile"><small>&#22320;&#38754;&#31449;&#26397;&#22320;&#24179;&#32218;&#30340; EIRP &#23494;&#24230;</small><b id="sp-r-eh"></b><small>&#20027;&#27874;&#26463; EIRP &#23494;&#24230; &#8722; &#23792;&#20540;&#22686;&#30410; + &#26049;&#27874;&#29923;&#22686;&#30410;(ITU-R S.1428)</small></div>
+<div class="sp-tile"><small>&#21934;&#19968;&#22320;&#38754;&#31449;:I/N &#19981;&#36229;&#36942;&#21021;&#27493;&#38272;&#27323;&#25152;&#38656;&#30340;&#36317;&#38626;</small><b id="sp-r-d"></b><small class="sp-flag" id="sp-r-hz">&#24050;&#36948;&#28961;&#32218;&#38651;&#22320;&#24179;&#32218;,&#20197;&#22320;&#24179;&#32218;&#28858;&#38480;</small><small class="sp-flag" id="sp-r-zero">&#19981;&#38656;&#35201;&#36317;&#38626;(&#32202;&#37168;&#20063;&#19981;&#36229;&#36942;&#38272;&#27323;)</small></div>
+<div class="sp-tile wide"><small>&#32858;&#21512;:&#36229;&#36942;&#21021;&#27493; I/N &#38272;&#27323;(&#8722;6 dB)&#30340;&#33945;&#22320;&#21345;&#32645;&#35430;&#39511;&#27604;&#20363;</small><b id="sp-r-p"></b><div class="sp-bar"><i id="sp-r-bar"></i></div>
+<small>&#19968;&#24231;&#27874;&#26463;&#38568;&#27231;&#25351;&#21521;&#30340;&#22522;&#22320;&#21488;,&#22312;&#26576;&#19968;&#30636;&#38291;&#36229;&#36942;&#38272;&#27323;&#30340;&#27231;&#29575;;&#19981;&#26159;&#12300;&#21463;&#24178;&#25854;&#30340;&#22522;&#22320;&#21488;&#27604;&#20363;&#12301;&#12290;</small>
+<small class="sp-flag" id="sp-r-clamp">&#21516;&#26178;&#21516;&#38971;&#30332;&#23556;&#30340;&#23494;&#24230;&#36229;&#20986;&#38928;&#20808;&#35336;&#31639;&#30340;&#31684;&#22285;(0.003&#8211;30 &#21488;/km&#178;),&#20197;&#37002;&#30028;&#20540;&#39023;&#31034;&#12290;</small></div>
+<div class="sp-tile"><small>&#21516;&#26178;&#21516;&#38971;&#30332;&#23556;&#30340;&#32066;&#31471;&#23494;&#24230;</small><b id="sp-r-lam"></b><small>&#35037;&#35373;&#23494;&#24230; &#215; &#30332;&#23556;&#26178;&#38291;&#27604;&#20363; &#215; &#21516;&#38971;&#27231;&#29575;(&#31227;&#38971;&#26178;&#19981;&#20056;&#21516;&#38971;&#27231;&#29575;)</small></div>
+<div class="sp-tile"><small>&#32858;&#21512; I/N:&#20013;&#20301;&#25976; / &#31532; 95 &#30334;&#20998;&#20301;</small><b id="sp-r-in"></b><small>dB</small></div>
+<div class="sp-tile"><small>&#38620;&#35338;&#24213;&#25260;&#39640;:&#20013;&#20301;&#25976; / &#31532; 95 &#30334;&#20998;&#20301;</small><b id="sp-r-rise"></b><small>dB;10 log(1 + I/N)</small></div>
+<div class="sp-tile"><small>&#39321;&#36786;&#23481;&#37327;&#30340;&#29702;&#35542;&#36817;&#20284;&#25613;&#22833;(&#31532; 95 &#30334;&#20998;&#20301;&#30340;&#24178;&#25854;&#12289;&#21407;&#26412;&#35338;&#38620;&#27604; 15 dB)</small><b id="sp-r-cap"></b><small>&#29702;&#35542;&#36817;&#20284;,&#19981;&#31561;&#26044; 5G &#23526;&#38555;&#36895;&#29575;&#19979;&#38477;</small></div>
+</div>
+<p class="note">&#32858;&#21512;&#30340;&#25976;&#20540;&#26377;&#25277;&#27171;&#35492;&#24046;:&#27604;&#20363;&#22312; 1% &#20197;&#19979;&#26178;&#32004; &#177;0.2 &#20491;&#30334;&#20998;&#40670;&#12290;&#22522;&#22320;&#21488;&#30340; 3 dB &#27472;&#22982;&#25613;&#32791;&#33287; 10&#176; &#27231;&#26800;&#19979;&#20670;&#27794;&#26377;&#35336;&#20837;,&#32080;&#26524;&#20559;&#20445;&#23432;&#12290;</p>
+</div>
+</div>
+<script type="application/json" id="sp-data">{"f_ghz": 28.7, "gas": 0.12, "threshold_dbw_mhz": -139.98, "in_protect_db": -6.0, "horizon_km": {"bs": 23.13, "ue": 18.08}, "victims": {"bs_peak": 23.06, "bs_p95": 9.67, "bs_median": -20.26, "ue_p95": 7.58}, "stations": {"ut": {"eirp": 23.0, "gain": 37.0, "dlam": 26.8, "elev": 35.0}, "gw": {"eirp": 45.0, "gain": 54.94, "dlam": 229.6, "elev": 20.0}}, "defaults": {"density": 10, "activity": 0.2, "cochannel": 0.2, "isolation": 40.0}, "probs": [0.1, 0.5, 1, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99, 99.5, 99.9], "lambdas": [0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30], "cases": {"los": [[-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -35.26, -12.33, 1.15, 10.36, 16.4, 20.63, 28.58], [-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -37.43, -23.71, -14.01, -6.13, 4.59, 10.93, 18.11, 21.7, 24.39, 30.69], [-166.02, -166.02, -166.02, -166.02, -166.02, -54.6, -25.23, -17.2, -10.79, -5.69, -0.93, 3.58, 8.44, 15.02, 19.66, 24.07, 26.71, 29.76, 36.37], [-48.77, -32.58, -27.89, -21.65, -13.42, -7.51, -1.23, 2.67, 5.75, 8.7, 11.86, 15.2, 18.52, 22.08, 25.5, 28.95, 31.18, 33.93, 41.5], [-29.92, -17.35, -12.28, -4.93, 1.06, 6.76, 10.91, 14.17, 16.78, 18.62, 20.49, 22.37, 24.45, 27.21, 29.74, 33.12, 35.15, 37.72, 44.83], [-24.0, -9.84, -3.63, 3.11, 10.72, 16.23, 21.76, 23.97, 25.44, 26.79, 28.1, 29.41, 31.01, 33.75, 36.3, 39.86, 42.47, 44.46, 48.91], [-14.46, -1.67, 4.78, 11.75, 17.42, 22.29, 28.29, 30.55, 31.87, 32.93, 34.05, 35.21, 36.73, 38.97, 41.07, 44.74, 47.36, 49.49, 55.32], [-7.07, 7.85, 12.3, 17.17, 23.62, 28.35, 34.71, 36.95, 38.24, 39.14, 40.16, 41.15, 42.42, 44.58, 46.57, 49.87, 52.3, 53.95, 60.16], [-2.77, 6.49, 12.86, 19.11, 28.48, 33.42, 40.48, 42.65, 43.89, 44.94, 45.85, 46.73, 47.81, 49.39, 51.06, 53.34, 55.19, 56.48, 61.02]], "clutter": [[-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -81.36, -48.57, -35.47, -25.6, -20.02, -14.21, -3.68], [-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -75.11, -57.32, -47.7, -37.72, -27.5, -20.03, -12.02, -8.05, -5.35, -0.25], [-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -59.44, -51.3, -44.51, -39.15, -34.28, -29.43, -24.39, -17.48, -12.47, -6.62, -2.19, 1.03, 7.67], [-80.57, -67.83, -63.37, -55.28, -47.46, -41.01, -34.31, -30.26, -26.71, -23.46, -20.26, -17.12, -13.49, -9.04, -5.16, 0.32, 3.31, 8.78, 14.0], [-65.09, -52.89, -45.01, -39.9, -31.56, -25.85, -20.77, -17.49, -15.27, -13.21, -11.18, -9.0, -6.58, -2.89, 1.03, 8.14, 13.36, 17.36, 26.78], [-66.24, -40.78, -35.43, -29.94, -22.29, -17.13, -10.67, -7.88, -6.04, -4.46, -3.0, -1.32, 0.94, 4.76, 8.75, 15.34, 20.34, 23.5, 29.65], [-42.88, -31.76, -26.54, -20.14, -13.79, -8.53, -2.62, -0.24, 1.25, 2.51, 3.9, 5.54, 7.58, 11.78, 16.42, 21.72, 26.69, 28.67, 36.1], [-39.03, -26.88, -20.85, -13.55, -5.86, -0.55, 5.5, 7.63, 8.98, 10.35, 11.71, 13.47, 16.05, 20.47, 24.27, 28.57, 30.7, 35.26, 40.95], [-27.21, -16.44, -9.49, -4.22, 2.35, 7.65, 13.04, 15.01, 16.45, 17.99, 19.43, 21.16, 23.48, 27.37, 30.4, 34.62, 36.54, 38.47, 42.33]], "hot": [[-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -65.18, -24.15, -10.5, 1.58, 7.7, 11.46, 19.99], [-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -53.83, -38.0, -26.88, -16.54, -4.11, 5.12, 12.86, 19.06, 23.96, 30.95], [-166.02, -166.02, -166.02, -166.02, -166.02, -166.02, -41.46, -31.25, -23.98, -18.09, -12.23, -6.44, -0.09, 8.13, 14.39, 21.43, 26.72, 29.04, 39.26], [-63.5, -46.59, -41.84, -34.19, -25.18, -18.33, -10.91, -6.23, -2.6, 0.89, 4.34, 8.15, 12.43, 17.86, 22.79, 28.21, 32.1, 34.48, 38.67], [-35.81, -25.62, -18.6, -14.42, -7.58, -1.51, 3.99, 7.3, 10.08, 12.71, 15.21, 18.08, 21.18, 25.43, 29.09, 33.16, 35.77, 37.74, 42.04], [-26.17, -9.21, -4.91, -0.48, 5.23, 10.33, 15.52, 18.28, 20.63, 22.55, 24.39, 26.29, 28.7, 32.12, 34.87, 38.28, 41.2, 44.41, 49.1], [-18.23, -6.05, -0.12, 5.89, 13.7, 18.97, 24.44, 26.8, 28.63, 29.99, 31.43, 32.95, 34.9, 37.5, 39.68, 43.31, 45.08, 46.12, 49.44], [-7.7, 2.55, 7.76, 13.97, 21.14, 25.84, 32.05, 34.38, 35.91, 37.09, 38.34, 39.52, 40.84, 42.92, 44.72, 46.87, 48.11, 49.23, 51.04], [-8.12, 2.96, 13.04, 19.63, 26.17, 31.93, 38.07, 40.5, 41.9, 42.84, 43.88, 44.9, 46.01, 47.53, 48.8, 50.58, 52.17, 53.23, 54.66]]}}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('sp-data').textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var log10 = function (x) { return Math.log(x) / Math.LN10; };
+  function sidelobe(off, dlam) {            // ITU-R S.1428-1, side-lobe region
+    if (dlam <= 100) {
+      if (off <= 33.1) return 29 - 25 * log10(off);
+      if (dlam <= 25) return off <= 80 ? -9 : -5;
+      return off <= 80 ? -9 : (off <= 120 ? -4 : -9);
+    }
+    if (off < 10) return 29 - 25 * log10(off);
+    if (off < 34.1) return 34 - 30 * log10(off);
+    return off < 80 ? -12 : (off < 120 ? -7 : -12);
+  }
+  function clutter(d) {                      // ITU-R P.2108-1 3.2, median
+    var dd = Math.min(Math.max(d, 0.25), 2), f = D.f_ghz;
+    var ll = -2 * log10(Math.pow(10, -5 * log10(f) - 12.5) + Math.pow(10, -16.5));
+    var ls = 32.98 + 23.9 * log10(dd) + 3 * log10(f);
+    return -5 * log10(Math.pow(10, -0.2 * ll) + Math.pow(10, -0.2 * ls));
+  }
+  function loss(d, withClutter) {
+    return 92.45 + 20 * log10(D.f_ghz) + 20 * log10(d) + D.gas * d + (withClutter ? clutter(d) : 0);
+  }
+  function separation(need, withClutter, horizon) {
+    var lo = 0.001, hi = 500, i, mid;
+    if (loss(lo, withClutter) >= need) return { d: 0, capped: false };
+    for (i = 0; i < 60; i++) { mid = Math.sqrt(lo * hi); if (loss(mid, withClutter) < need) lo = mid; else hi = mid; }
+    return { d: Math.min(hi, horizon), capped: hi > horizon };
+  }
+  function quantRow(key, lam) {              // interpolate quantiles over log10(lambda)
+    var L = D.lambdas, rows = D.cases[key], x = log10(lam), i, t, out = [], k;
+    if (lam <= L[0]) return { q: rows[0], clamp: lam < L[0] };
+    if (lam >= L[L.length - 1]) return { q: rows[L.length - 1], clamp: lam > L[L.length - 1] };
+    for (i = 0; i < L.length - 1; i++) if (lam <= L[i + 1]) break;
+    t = (x - log10(L[i])) / (log10(L[i + 1]) - log10(L[i]));
+    for (k = 0; k < rows[i].length; k++) out.push(rows[i][k] + t * (rows[i + 1][k] - rows[i][k]));
+    return { q: out, clamp: false };
+  }
+  function exceed(q, level) {                // P(I/N > level) from quantiles
+    var P = D.probs, i, t, p;
+    if (level <= q[0]) return 1 - P[0] / 100;
+    if (level >= q[q.length - 1]) return 1 - P[P.length - 1] / 100;
+    for (i = 0; i < q.length - 1; i++) if (level <= q[i + 1]) break;
+    t = q[i + 1] === q[i] ? 0 : (level - q[i]) / (q[i + 1] - q[i]);
+    p = P[i] + t * (P[i + 1] - P[i]);
+    return 1 - p / 100;
+  }
+  var rise = function (inDb) { return 10 * log10(1 + Math.pow(10, inDb / 10)); };
+  function fmtKm(d) { return d >= 1 ? d.toFixed(d >= 10 ? 1 : 2) + ' km' : Math.round(d * 1000) + ' m'; }
+  function fmtPct(p) { var v = 100 * p; return (v >= 99.9 ? '> 99.9' : v <= 0.1 ? '< 0.1' : v >= 10 ? v.toFixed(0) : v.toFixed(1)) + ' %'; }
+  function sign(v, n) { return (v > 0 ? '+' : '') + v.toFixed(n); }
+  function setStation() {
+    var s = D.stations[$('sp-station').value];
+    $('sp-eirp').value = s.eirp; $('sp-elev').value = s.elev;
+  }
+  function reset() {
+    $('sp-station').value = 'ut'; setStation();
+    $('sp-victim').value = 'bs_p95'; $('sp-path').value = 'los'; $('sp-band').value = 'co'; $('sp-deploy').value = 'clutter';
+    $('sp-iso').value = D.defaults.isolation; $('sp-dens').value = log10(D.defaults.density);
+    $('sp-act').value = D.defaults.activity; $('sp-co').value = D.defaults.cochannel;
+    update();
+  }
+  function update() {
+    var st = D.stations[$('sp-station').value];
+    var eirp = +$('sp-eirp').value, elev = +$('sp-elev').value, iso = +$('sp-iso').value;
+    var shifted = $('sp-band').value === 'shift';
+    var dens = Math.pow(10, +$('sp-dens').value), act = +$('sp-act').value, co = +$('sp-co').value;
+    var victim = $('sp-victim').value, withClutter = $('sp-path').value === 'clutter';
+    $('sp-iso').disabled = !shifted; $('sp-co').disabled = shifted;
+    $('sp-eirp-o').textContent = eirp.toFixed(0) + ' dBW/MHz';
+    $('sp-elev-o').textContent = elev.toFixed(0) + ' deg';
+    $('sp-iso-o').textContent = shifted ? iso.toFixed(0) + ' dB' : '-';
+    $('sp-dens-o').textContent = (dens >= 10 ? dens.toFixed(0) : dens.toFixed(1)) + ' /km2';
+    $('sp-act-o').textContent = act.toFixed(2);
+    $('sp-co-o').textContent = shifted ? '-' : co.toFixed(2);
+    var eh = eirp - st.gain + sidelobe(elev, st.dlam);
+    var eff = eh - (shifted ? iso : 0);
+    $('sp-r-eh').textContent = sign(eh, 1) + ' dBW/MHz';
+    var hz = victim === 'ue_p95' ? D.horizon_km.ue : D.horizon_km.bs;
+    var r = separation(eff + D.victims[victim] - D.threshold_dbw_mhz, withClutter, hz);
+    $('sp-r-d').textContent = r.d > 0 ? fmtKm(r.d) : '0 m';
+    $('sp-r-hz').className = 'sp-flag' + (r.capped ? ' on' : '');
+    $('sp-r-zero').className = 'sp-flag' + (r.d === 0 ? ' on' : '');
+    var lam = dens * act * (shifted ? 1 : co);
+    var qr = quantRow($('sp-deploy').value, lam), q = qr.q;
+    var p = exceed(q, D.in_protect_db - eff);
+    var med = q[D.probs.indexOf(50)] + eff, p95 = q[D.probs.indexOf(95)] + eff;
+    $('sp-r-p').textContent = fmtPct(p);
+    $('sp-r-bar').style.width = Math.max(0, Math.min(100, 100 * p)) + '%';
+    $('sp-r-clamp').className = 'sp-flag' + (qr.clamp ? ' on' : '');
+    $('sp-r-lam').textContent = (lam >= 1 ? lam.toFixed(1) : lam.toPrecision(2)) + ' /km2';
+    $('sp-r-in').textContent = (med < -99 ? '< -99' : sign(med, 1)) + ' / ' + (p95 < -99 ? '< -99' : sign(p95, 1));
+    $('sp-r-rise').textContent = rise(med).toFixed(1) + ' / ' + rise(p95).toFixed(1);
+    var c0 = Math.log(1 + Math.pow(10, 1.5)), c1 = Math.log(1 + Math.pow(10, (15 - rise(p95)) / 10));
+    $('sp-r-cap').textContent = (100 * (1 - c1 / c0)).toFixed(0) + ' %';
+  }
+  var ids = ['sp-eirp', 'sp-elev', 'sp-iso', 'sp-dens', 'sp-act', 'sp-co', 'sp-victim', 'sp-path', 'sp-band', 'sp-deploy'], i;
+  for (i = 0; i < ids.length; i++) { $(ids[i]).addEventListener('input', update); $(ids[i]).addEventListener('change', update); }
+  $('sp-station').addEventListener('change', function () { setStation(); update(); });
+  $('sp-reset').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</section>
+
+<p>&#32972;&#26223;:&#32147;&#28639;&#26085;&#22577; 2026-11-23&#12296;&#28858;&#25654; Amazon Leo&#65281;&#34907;&#26143;&#38971;&#35676;&#29229;&#35696;&#32396;&#29138; &#20013;&#33775;&#38651;&#30460;&#31227;&#38971; &#36960;&#20659;&#65306;&#28961;&#31227;&#38971;&#24517;&#35201;&#12297;
+(<a href="https://money.udn.com/money/story/5612/9896873">https://money.udn.com/money/story/5612/9896873</a>)&#12290;&#29229;&#35696;&#26159; 28 GHz &#35201;&#12300;&#34892;&#21205;&#36890;&#20449;&#33287;&#34907;&#26143;&#20849;&#29992;&#12301;,&#36996;&#26159;&#12300;5G &#27627;&#31859;&#27874;&#31227;&#21040; 26 GHz&#12289;28 GHz &#30041;&#32102;&#20302;&#36556;&#34907;&#26143;&#12301;&#12290;
+&#36889;&#35041;&#29992; Python &#20272;&#31639;&#20854;&#20013;&#19968;&#20491;&#25216;&#34899;&#21839;&#38988;:<strong>&#21516;&#38971;&#20849;&#29992;&#26178;,&#34907;&#26143;&#22320;&#38754;&#31449;&#30340;&#19978;&#34892;&#35338;&#34399;&#27839;&#22320;&#38754;&#20659;&#21040; 5G &#25509;&#25910;&#31471;,&#26371;&#36896;&#25104;&#22810;&#22823;&#30340;&#24178;&#25854;&#12290;</strong></p>
+<pre><code>python spectrum_28ghz/sim_ground_interference.py   # &#36890;&#29992;&#27169;&#22411; -&gt; results.json&#12289;fig1&#12289;fig2&#12289;fig5
+python spectrum_28ghz/site_cht_tl.py               # &#31449;&#22336;&#29256;   -&gt; site_cht_tl.json&#12289;fig3&#12289;fig4
+python spectrum_28ghz/interactive_data.py          # &#20114;&#21205;&#35430;&#31639;&#29992;&#30340;&#38928;&#20808;&#35336;&#31639; -&gt; interactive.json
+</code></pre>
+<p>&#38651;&#23376;&#26360;&#24310;&#20280;&#38913;(<code>book_web/spectrum_28ghz.html</code>)&#19978;&#26377;&#20114;&#21205;&#35430;&#31639;:&#29992;&#28369;&#26751;&#25913; EIRP &#23494;&#24230;&#12289;&#26368;&#20302;&#20208;&#35282;&#12289;&#23494;&#24230;&#12289;&#30332;&#23556;&#26178;&#38291;&#27604;&#20363;&#12289;&#21516;&#38971;&#27231;&#29575;&#33287;&#31227;&#38971;&#38548;&#38626;&#24230;,&#21363;&#26178;&#30475;&#36317;&#38626;&#33287;&#32858;&#21512;&#24178;&#25854;&#30340;&#35722;&#21270;&#12290;</p>
+<p>ITU-R &#24314;&#35696;&#26360;&#30340;&#20844;&#24335;&#33287;&#25976;&#20540;&#24050;&#36880;&#38917;&#23565;&#29031;&#21407;&#25991;,&#32080;&#26524;&#22312; <a href="#itu-r-verification">itu_r_verification.md</a>;&#23565;&#29031;&#24460;&#20462;&#27491;&#20102;&#20841;&#34389;(&#35211;&#12300;&#27169;&#22411;&#12301;&#19968;&#31680;)&#12290;</p>
+<h2>&#36889;&#20221;&#20998;&#26512;&#33021;&#22238;&#31572;&#20160;&#40636;</h2>
+<table>
+<thead>
+<tr>
+<th>&#21839;&#38988;</th>
+<th>&#33021;&#22238;&#31572;&#21040;&#20160;&#40636;&#31243;&#24230;</th>
+<th>&#36996;&#19981;&#33021;&#22238;&#31572;&#30340;&#37096;&#20998;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#38971;&#29575;&#26377;&#27794;&#26377;&#37325;&#30090;</td>
+<td>&#21487;&#20197;&#22238;&#31572;</td>
+<td>&#8212;</td>
+</tr>
+<tr>
+<td>&#21934;&#19968;&#32066;&#31471;&#35201;&#38626; 5G &#25509;&#25910;&#31471;&#22810;&#36960;</td>
+<td>&#22312;&#20551;&#35373;&#19979;&#21487;&#20197;&#20272;&#31639;</td>
+<td>&#38656;&#35201;&#23526;&#38555;&#30340; EIRP&#12289;&#22825;&#32218;&#22580;&#22411;&#33287;&#24314;&#29289;&#36039;&#26009;</td>
+</tr>
+<tr>
+<td>&#32066;&#31471;&#32858;&#21512;&#26371;&#19981;&#26371;&#36896;&#25104;&#39080;&#38570;</td>
+<td>&#22312;&#20551;&#35373;&#19979;&#21487;&#20197;&#20272;&#31639;</td>
+<td>&#38656;&#35201;&#23526;&#38555;&#30340;&#37096;&#32626;&#23494;&#24230;&#12289;&#29105;&#40670;&#38598;&#20013;&#24230;&#33287;&#30332;&#23556;&#26178;&#38291;&#32113;&#35336;</td>
+</tr>
+<tr>
+<td>&#31227;&#38971;&#33021;&#19981;&#33021;&#38477;&#20302;&#22320;&#38754;&#31471;&#24178;&#25854;</td>
+<td>&#21487;&#20197;&#21021;&#27493;&#22238;&#31572;(&#29992;&#25142;&#32066;&#31471;)</td>
+<td>&#38296;&#36947;&#31449;&#12289;&#37168;&#38971;&#33287;&#24118;&#22806;&#30332;&#23556;;&#31227;&#38971;&#30340;&#25104;&#26412;</td>
+</tr>
+<tr>
+<td>&#35442;&#19981;&#35442;&#31227;&#38971;</td>
+<td><strong>&#19981;&#33021;&#22238;&#31572;</strong></td>
+<td>&#38656;&#35201;&#27861;&#35215;&#12289;&#32147;&#28639;&#12289;&#29986;&#26989;&#33287;&#22283;&#38555;&#32147;&#39511;&#30340;&#35413;&#20272;</td>
+</tr>
+<tr>
+<td>&#29305;&#23450;&#31449;&#22336;&#33021;&#19981;&#33021;&#35373;&#31449;</td>
+<td>&#21487;&#20197;&#20570;&#21021;&#27493;&#31721;&#36984;</td>
+<td>&#38656;&#35201;&#23526;&#28204;&#12289;&#24314;&#29289;&#27169;&#22411;&#33287;&#24178;&#25854;&#21332;&#35519;</td>
+</tr>
+</tbody>
+</table>
+<h2>&#20551;&#35373;&#20540;&#32317;&#35261;</h2>
+<p>&#19979;&#38754;&#36889;&#20123;&#36664;&#20837;<strong>&#27794;&#26377;&#20844;&#38283;&#25976;&#20540;,&#26159;&#28858;&#20102;&#33021;&#31639;&#32780;&#35373;&#30340;&#20551;&#35373;</strong>(&#31561;&#32026; C)&#12290;&#22312;&#21462;&#24471;&#23526;&#38555;&#21443;&#25976;&#20043;&#21069;,&#36889;&#19968;&#38913;&#25152;&#26377;&#30340;&#36317;&#38626;&#12289;&#38754;&#31309;&#33287;&#27231;&#29575;&#37117;&#26159;&#12300;&#36889;&#32068;&#20551;&#35373;&#19979;&#30340;&#24773;&#22659;&#20540;&#12301;,&#19981;&#26159;&#21488;&#28771;&#23526;&#38555;&#37096;&#32626;&#30340;&#38928;&#28204;&#20540;&#12290;</p>
+<table>
+<thead>
+<tr>
+<th>&#20551;&#35373;&#30340;&#36664;&#20837;</th>
+<th>&#22522;&#28310;&#20540;</th>
+<th>&#35430;&#36942;&#30340;&#31684;&#22285;</th>
+<th>&#23565;&#32080;&#26524;&#30340;&#24433;&#38911;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#20027;&#27874;&#26463; EIRP &#23494;&#24230;</td>
+<td>23 dBW/MHz</td>
+<td>13&#8211;33 dBW/MHz</td>
+<td>&#21934;&#19968;&#32066;&#31471;&#30340;&#36317;&#38626;(&#22522;&#22320;&#21488;&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;&#12289;&#35222;&#36317;)0.56&#8211;5.25 km;&#32858;&#21512;&#36229;&#36942;&#38272;&#27323;&#30340;&#35430;&#39511;&#27604;&#20363;(&#37117;&#24066;&#38620;&#27874;&#12289;100 &#21488;/km&#178;)1%&#8211;33%</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#26368;&#20302;&#20208;&#35282;</td>
+<td>35&#176;</td>
+<td>20&#176;&#8211;55&#176;</td>
+<td>33&#176; &#20197;&#19978;&#19981;&#35722;;&#38477;&#21040; 20&#176; &#26178;&#36317;&#38626;&#30001; 1.74 &#22686;&#28858; 3.21 km</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#26377;&#22312;&#30332;&#23556;&#30340;&#26178;&#38291;&#27604;&#20363;</td>
+<td>0.2</td>
+<td>&#8212;</td>
+<td>&#33287;&#23494;&#24230;&#30456;&#20056;:&#27604;&#20363;&#21152;&#20493;,&#31561;&#26044;&#23494;&#24230;&#21152;&#20493;</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#33287;&#21463;&#23475;&#22522;&#22320;&#21488;&#21516;&#38971;&#30340;&#27231;&#29575;</td>
+<td>0.2</td>
+<td>&#8212;</td>
+<td>&#21516;&#19978;</td>
+</tr>
+<tr>
+<td>&#31227;&#38971;&#24460;&#30340;&#21512;&#35336;&#38548;&#38626;&#24230;</td>
+<td>40 dB</td>
+<td>20&#8211;60 dB</td>
+<td>&#26368;&#22750;&#24773;&#27841;(&#20027;&#27874;&#26463;&#27491;&#23565;&#12289;&#35222;&#36317;)&#30340;&#36317;&#38626; 825 m&#8211;8 m;40 dB &#26178; 83 m</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#23792;&#20540;&#22686;&#30410;&#12289;&#35037;&#35373;&#39640;&#24230;</td>
+<td>37 dBi&#12289;10 m</td>
+<td>&#27794;&#26377;&#35430;</td>
+<td>&#22686;&#30410;&#21482;&#24433;&#38911;&#26397;&#22320;&#24179;&#32218;&#30340; EIRP(&#33287;&#31532;&#19968;&#21015;&#21516;&#19968;&#20214;&#20107;);&#39640;&#24230;&#24433;&#38911;&#28961;&#32218;&#38651;&#22320;&#24179;&#32218;</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;(&#21475;&#24465;&#12289;EIRP &#23494;&#24230;&#12289;&#26368;&#20302;&#20208;&#35282;)</td>
+<td>2.4 m&#12289;45 dBW/MHz&#12289;20&#176;</td>
+<td>&#27794;&#26377;&#35430;</td>
+<td>&#26397;&#22320;&#24179;&#32218; -15.0 dBW/MHz;&#20854;&#20182;&#20540;&#21487;&#20197;&#22312;&#22294; 1 &#30340;&#27243;&#36600;&#19978;&#30452;&#25509;&#35712;</td>
+</tr>
+<tr>
+<td>&#31449;&#22336;&#29256;&#30340;&#22825;&#32218;&#38626;&#22320;&#39640;&#24230;</td>
+<td>20 m</td>
+<td>&#27794;&#26377;&#35430;</td>
+<td>&#24433;&#38911;&#22320;&#24418;&#35222;&#36317;&#30340;&#31684;&#22285;</td>
+</tr>
+</tbody>
+</table>
+<h2>&#32080;&#35542;</h2>
+<p>&#22312;&#30446;&#21069;&#30340;&#20551;&#35373;&#19979;,28 GHz &#21516;&#38971;&#20849;&#29992;&#30340;&#20027;&#35201;&#39080;&#38570;&#20358;&#33258;<strong>&#22320;&#24418;&#35222;&#36317;&#30340;&#36335;&#24465;&#12289;&#22522;&#22320;&#21488;&#27874;&#26463;&#27491;&#23565;&#22320;&#38754;&#31449;&#12289;&#32066;&#31471;&#32858;&#21512;</strong>&#19977;&#20214;&#20107;;&#31227;&#38971;&#21487;&#20197;&#22823;&#24133;&#38477;&#20302;&#29992;&#25142;&#32066;&#31471;&#30340;&#21516;&#38971;&#22320;&#38754;&#24178;&#25854;,&#20294;&#19981;&#33021;&#21462;&#20195;&#38296;&#36947;&#31449;&#21332;&#35519;&#12289;&#24178;&#25854;&#31649;&#29702;&#33287;&#38971;&#35676;&#27835;&#29702;&#12290;</p>
+<ol>
+<li><strong>&#38971;&#29575;&#30906;&#23526;&#37325;&#30090;&#12290;</strong> Amazon Kuiper &#29992;&#25142;&#32066;&#31471;&#30340;&#19978;&#34892;&#38971;&#27573; 28.35&#8211;29.1 GHz,&#33287;&#36960;&#20659;(&#21547;&#21407;&#20126;&#22826;)&#30340; 28.5&#8211;29.3 GHz &#37325;&#30090; 600 MHz,&#33287;&#20013;&#33775;&#38651;&#20449;&#30340; 27.9&#8211;28.5 GHz &#37325;&#30090; 150 MHz;&#38296;&#36947;&#31449;&#19978;&#34892; 27.5&#8211;30.0 GHz &#21063;&#28085;&#33995;&#22235;&#27573; 5G &#38971;&#35676;&#20840;&#37096;&#12290;</li>
+<li>
+<p><strong>&#21934;&#19968;&#32066;&#31471;&#30340;&#24433;&#38911;&#31684;&#22285;&#21462;&#27770;&#26044;&#12300;&#26377;&#27794;&#26377;&#35222;&#36317;&#12301;&#33287;&#12300;&#22522;&#22320;&#21488;&#27874;&#26463;&#26377;&#27794;&#26377;&#23565;&#21040;&#12301;&#12290;</strong> &#20197;&#20551;&#35373;&#30340;&#29992;&#25142;&#32066;&#31471;(&#26397;&#22320;&#24179;&#32218; -23 dBW/MHz)&#35336;&#31639;,I/N &#19981;&#36229;&#36942;&#21021;&#27493;&#20445;&#35703;&#38272;&#27323;&#25152;&#38656;&#30340;&#36317;&#38626;:</p>
+<table>
+<thead>
+<tr>
+<th>&#24773;&#22659;</th>
+<th>&#24615;&#36074;</th>
+<th>&#36317;&#38626;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#22522;&#22320;&#21488;&#20027;&#27874;&#26463;&#27491;&#23565;&#12289;&#20841;&#31471;&#35222;&#36317;</td>
+<td>&#26368;&#22750;&#24773;&#27841;</td>
+<td>7.5 km</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;&#12289;&#35222;&#36317;</td>
+<td>&#32113;&#35336;&#19978;&#30028;</td>
+<td>1.7 km</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#22686;&#30410;&#20013;&#20301;&#25976;&#12289;&#35222;&#36317;</td>
+<td>&#20856;&#22411;&#24773;&#27841;</td>
+<td>&#32004; 60 m</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#20027;&#27874;&#26463;&#27491;&#23565;&#12289;&#37117;&#24066;&#38620;&#27874;&#20013;&#20301;&#25976;</td>
+<td>&#26377;&#36974;&#34109;&#30340;&#26368;&#22750;&#24773;&#27841;</td>
+<td>&#32004; 370 m</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#22686;&#30410;&#20013;&#20301;&#25976;&#12289;&#37117;&#24066;&#38620;&#27874;&#20013;&#20301;&#25976;</td>
+<td>&#26377;&#36974;&#34109;&#30340;&#20856;&#22411;&#24773;&#27841;</td>
+<td>&#24190;&#20844;&#23610;</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>&#32066;&#31471;&#19968;&#22810;,&#21839;&#38988;&#22312;&#32858;&#21512;&#12290;</strong> &#22522;&#22320;&#21488;&#21608;&#22285; 5 km &#20839;&#27599;&#24179;&#26041;&#20844;&#37324;&#35037; 10 &#21488;&#32066;&#31471;&#12289;&#20840;&#37096;&#35222;&#36317;&#26178;,<strong>69% &#30340;&#33945;&#22320;&#21345;&#32645;&#35430;&#39511;</strong>&#36229;&#36942;&#21021;&#27493; I/N &#38272;&#27323;;&#21516;&#27171;&#23494;&#24230;&#33509;&#26377;&#37117;&#24066;&#38620;&#27874;&#36974;&#34109;,&#38477;&#21040; <strong>0.8%</strong>;&#27599;&#24179;&#26041;&#20844;&#37324; 100 &#21488;&#19988;&#26377;&#38620;&#27874;&#26178;&#26159; <strong>6.1%</strong>&#12290;&#36889;&#20491;&#27604;&#20363;&#26159;&#12300;&#22312;&#36889;&#32068;&#20551;&#35373;&#19979;,&#19968;&#24231;&#27874;&#26463;&#38568;&#27231;&#25351;&#21521;&#30340;&#22522;&#22320;&#21488;,&#22312;&#26576;&#19968;&#30636;&#38291;&#36229;&#36942;&#38272;&#27323;&#30340;&#27231;&#29575;&#12301;,&#19981;&#26159;&#12300;&#26377;&#36889;&#40636;&#22810;&#27604;&#20363;&#30340;&#22522;&#22320;&#21488;&#26371;&#21463;&#24178;&#25854;&#12301;&#12290;</p>
+</li>
+<li><strong>&#31227;&#38971;&#21487;&#20197;&#22823;&#24133;&#38477;&#20302;&#29992;&#25142;&#32066;&#31471;&#30340;&#21516;&#38971;&#22320;&#38754;&#24178;&#25854;,&#20294;&#38296;&#36947;&#31449;&#20173;&#38656;&#20491;&#21029;&#21332;&#35519;&#12290;</strong> 5G &#31227;&#21040; 26 GHz(24.25&#8211;27.5 GHz)&#24460;&#33287;&#29992;&#25142;&#32066;&#31471;&#19978;&#34892;&#30456;&#38548; 850 MHz;&#20551;&#35373;&#21512;&#35336;&#38548;&#38626; 40 dB,&#26368;&#22750;&#24773;&#27841;&#30340;&#36317;&#38626;&#30001; 7.5 km &#38477;&#21040;&#32004; 80 m,&#27599;&#24179;&#26041;&#20844;&#37324; 100 &#21488;&#32066;&#31471;&#26178;&#36229;&#36942;&#38272;&#27323;&#30340;&#35430;&#39511;&#27604;&#20363;&#26159; 0.4%&#12290;&#20294;&#38296;&#36947;&#31449;&#19978;&#34892;&#24478; 27.5 GHz &#36215;&#31639;,&#33287;&#31227;&#38971;&#24460;&#30340; 5G &#19978;&#32227;<strong>&#27794;&#26377;&#20445;&#35703;&#38971;&#24118;</strong>;&#31227;&#38971;&#20063;&#19981;&#26371;&#33258;&#21205;&#28040;&#38500;&#37168;&#38971;&#12289;&#24118;&#22806;&#30332;&#23556;&#33287;&#34907;&#26143;&#25509;&#25910;&#31471;&#30340;&#21839;&#38988;&#12290;</li>
+<li><strong>&#20841;&#37002;&#30340;&#35498;&#27861;&#21508;&#23565;&#19968;&#37096;&#20998;&#12290;</strong> &#20849;&#29992;&#22312;&#25216;&#34899;&#19978;&#20570;&#24471;&#21040;,&#20294;&#35201;&#38752;&#26781;&#20214;:&#32066;&#31471;&#33287;&#22522;&#22320;&#21488;&#20043;&#38291;&#26377;&#36974;&#34109;&#12289;&#38480;&#21046;&#32066;&#31471;&#23494;&#24230;&#25110;&#26368;&#20302;&#20208;&#35282;&#12289;&#38296;&#36947;&#31449;&#20491;&#21029;&#21332;&#35519;&#12290;&#31227;&#38971;&#26159;&#25226;&#36889;&#20123;&#26781;&#20214;&#25563;&#25104;&#38971;&#29575;&#38291;&#38548;,&#20195;&#20729;&#26159;&#25913;&#38971;&#12289;&#35373;&#20633;&#33287;&#26082;&#26377;&#22519;&#29031;&#30340;&#25104;&#26412;&#12290;<strong>&#21738;&#19968;&#20491;&#21010;&#31639;&#26159;&#25919;&#31574;&#33287;&#25104;&#26412;&#21839;&#38988;,&#36889;&#35041;&#30340;&#27169;&#25836;&#19981;&#22238;&#31572;&#12290;</strong></li>
+</ol>
+<p><img alt="&#20445;&#35703;&#36317;&#38626;" src="assets/spectrum_28ghz/fig1_separation.png" loading="lazy" /></p>
+<p><img alt="&#32858;&#21512;&#24178;&#25854;" src="assets/spectrum_28ghz/fig2_aggregate.png" loading="lazy" /></p>
+<h2>I/N &#38272;&#27323;&#20195;&#34920;&#20160;&#40636;</h2>
+<ul>
+<li>&#36889;&#35041;&#30340;&#12300;&#38272;&#27323;&#12301;&#26159; I/N = -6 dB,&#20849;&#29992;&#30740;&#31350;&#24120;&#29992;&#30340;<strong>&#21021;&#27493;&#20445;&#35703;&#28310;&#21063;</strong>&#12290;&#36229;&#36942;&#23427;&#19981;&#31561;&#26044; 5G &#26039;&#32218;&#12289;&#25481;&#35441;&#25110;&#36895;&#29575;&#27512;&#38646;&#12290;</li>
+<li>I/N = -6 dB &#30456;&#30070;&#26044;&#25509;&#25910;&#31471;&#30340;&#38620;&#35338;&#24213;&#25260;&#39640;&#32004; 1 dB(10 log&#8321;&#8320;(1 + I/N));&#22312;&#27794;&#26377;&#20854;&#20182;&#24178;&#25854;&#26178;,&#23601;&#26159; SINR &#23569; 1 dB&#12290;I/N = 0 dB &#26159;&#25260;&#39640; 3 dB,+10 dB &#26159;&#25260;&#39640; 10.4 dB&#12290;</li>
+<li>&#23526;&#38555;&#24433;&#38911;&#36996;&#35201;&#30475;&#35338;&#34399;&#26412;&#36523;&#30340;&#24375;&#24230;&#12289;&#35519;&#35722;&#33287;&#32232;&#30908;&#12289;&#25490;&#31243;&#12289;&#27874;&#26463;&#25104;&#24418;&#33287;&#24178;&#25854;&#25233;&#21046;;&#36889;&#20123;&#27794;&#26377;&#27169;&#25836;&#12290;</li>
+</ul>
+<p>&#32858;&#21512;&#24773;&#22659;&#25563;&#31639;&#25104;&#38620;&#35338;&#24213;&#25260;&#39640;&#30340;&#37327;(&#29992;&#25142;&#32066;&#31471;&#22522;&#28310;&#20540;):</p>
+<table>
+<thead>
+<tr>
+<th>&#24773;&#22659;</th>
+<th>&#32066;&#31471;&#23494;&#24230;(&#21488;/km&#178;)</th>
+<th>&#36229;&#36942;&#38272;&#27323;&#30340;&#35430;&#39511;&#27604;&#20363;</th>
+<th>I/N &#20013;&#20301;&#25976;</th>
+<th>I/N &#31532; 95 &#30334;&#20998;&#20301;</th>
+<th>&#38620;&#35338;&#24213;&#25260;&#39640;(&#20013;&#20301;&#25976; / &#31532; 95 &#30334;&#20998;&#20301;)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#21516;&#38971;&#12289;&#20840;&#37096;&#35222;&#36317;</td>
+<td>1</td>
+<td>10.6%</td>
+<td>-24.5 dB</td>
+<td>-1.9 dB</td>
+<td>0.0 / 2.2 dB</td>
+</tr>
+<tr>
+<td>&#21516;&#38971;&#12289;&#20840;&#37096;&#35222;&#36317;</td>
+<td>10</td>
+<td>68.8%</td>
+<td>-2.3 dB</td>
+<td>+8.8 dB</td>
+<td>2.0 / 9.4 dB</td>
+</tr>
+<tr>
+<td>&#21516;&#38971;&#12289;&#20840;&#37096;&#35222;&#36317;</td>
+<td>100</td>
+<td>96.6%</td>
+<td>+11.5 dB</td>
+<td>+19.1 dB</td>
+<td>11.8 / 19.1 dB</td>
+</tr>
+<tr>
+<td>&#21516;&#38971;&#12289;&#37117;&#24066;&#38620;&#27874;</td>
+<td>10</td>
+<td>0.8%</td>
+<td>-33.9 dB</td>
+<td>-19.9 dB</td>
+<td>0.0 / 0.0 dB</td>
+</tr>
+<tr>
+<td>&#21516;&#38971;&#12289;&#37117;&#24066;&#38620;&#27874;</td>
+<td>100</td>
+<td>6.1%</td>
+<td>-18.6 dB</td>
+<td>-4.3 dB</td>
+<td>0.1 / 1.4 dB</td>
+</tr>
+<tr>
+<td>&#31227;&#38971;&#24460;&#12289;&#35222;&#36317;</td>
+<td>100</td>
+<td>0.4%</td>
+<td>-20.2 dB</td>
+<td>-13.4 dB</td>
+<td>0.0 / 0.2 dB</td>
+</tr>
+</tbody>
+</table>
+<p>&#12300;&#20840;&#37096;&#35222;&#36317;&#12301;&#26159;&#19978;&#38480;&#24773;&#22659;(&#27599;&#19968;&#21488;&#32066;&#31471;&#37117;&#30475;&#24471;&#21040;&#22522;&#22320;&#21488;),&#23526;&#38555;&#22478;&#24066;&#35041;&#22810;&#25976;&#36335;&#24465;&#26377;&#36974;&#34109;&#12290;</p>
+<h3>&#25563;&#31639;&#25104;&#23565;&#26381;&#21209;&#30340;&#24433;&#38911;(&#36817;&#20284;)</h3>
+<p>&#19979;&#34920;&#29992;&#39321;&#36786;&#23481;&#37327;&#20844;&#24335;&#25226;&#38620;&#35338;&#24213;&#25260;&#39640;&#25563;&#31639;&#25104;&#12300;&#39321;&#36786;&#23481;&#37327;&#30340;&#29702;&#35542;&#36817;&#20284;&#25613;&#22833;&#12301;,&#20998;&#19977;&#31278;&#21407;&#26412;&#30340;&#35338;&#38620;&#27604;&#12290;&#23427;&#19981;&#31561;&#26044; 5G &#23526;&#38555;&#36895;&#29575;&#30340;&#19979;&#38477;&#12290;&#36889;&#26159;<strong>&#29702;&#35542;&#36817;&#20284;,&#19981;&#26159; 5G &#31995;&#32113;&#23652;&#30340;&#27169;&#25836;</strong>:&#27794;&#26377;&#32771;&#24942;&#35519;&#35722;&#32232;&#30908;&#30340;&#38542;&#26799;&#12289;&#25490;&#31243;&#12289;&#37325;&#20659;&#33287;&#24178;&#25854;&#25233;&#21046;,&#21482;&#29992;&#20358;&#30475;&#37327;&#32026;&#12290;</p>
+<table>
+<thead>
+<tr>
+<th>I/N</th>
+<th>&#38620;&#35338;&#24213;&#25260;&#39640;</th>
+<th>&#39321;&#36786;&#23481;&#37327;&#36817;&#20284;&#25613;&#22833;(&#21407;&#26412;&#35338;&#38620;&#27604; 5 dB)</th>
+<th>&#36817;&#20284;&#25613;&#22833;(15 dB)</th>
+<th>&#36817;&#20284;&#25613;&#22833;(25 dB)</th>
+<th>&#20998;&#32026;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-10 dB</td>
+<td>0.4 dB</td>
+<td>5%</td>
+<td>3%</td>
+<td>2%</td>
+<td>&#20302;&#26044;&#21021;&#27493;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>-6 dB</td>
+<td>1.0 dB</td>
+<td>12%</td>
+<td>6%</td>
+<td>4%</td>
+<td>&#21021;&#27493;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>3.0 dB</td>
+<td>34%</td>
+<td>19%</td>
+<td>12%</td>
+<td>&#36229;&#36942;&#38272;&#27323;;&#21487;&#33021;&#24433;&#38911;&#26381;&#21209;&#21697;&#36074;</td>
+</tr>
+<tr>
+<td>+6 dB</td>
+<td>7.0 dB</td>
+<td>66%</td>
+<td>43%</td>
+<td>28%</td>
+<td>&#21487;&#33021;&#24433;&#38911;&#26381;&#21209;&#21697;&#36074;</td>
+</tr>
+<tr>
+<td>+10 dB</td>
+<td>10.4 dB</td>
+<td>82%</td>
+<td>61%</td>
+<td>41%</td>
+<td>&#21487;&#33021;&#26126;&#39023;&#24433;&#38911;&#26381;&#21209;&#21697;&#36074;</td>
+</tr>
+<tr>
+<td>+20 dB</td>
+<td>20.0 dB</td>
+<td>98%</td>
+<td>92%</td>
+<td>75%</td>
+<td>&#21487;&#33021;&#26126;&#39023;&#24433;&#38911;&#26381;&#21209;&#21697;&#36074;</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>&#21083;&#36229;&#36942;&#21021;&#27493;&#38272;&#27323;(I/N = -6 dB)&#26178;,&#39321;&#36786;&#23481;&#37327;&#30340;&#36817;&#20284;&#25613;&#22833;&#22312; 4%&#8211;12% &#20043;&#38291;,<strong>&#19981;&#20195;&#34920;&#26039;&#32218;&#12289;&#25481;&#35441;&#25110;&#36895;&#29575;&#27512;&#38646;</strong>&#12290;</li>
+<li>&#35338;&#34399;&#26412;&#20358;&#23601;&#24369;&#30340;&#37832;&#36335;(&#32048;&#32990;&#37002;&#32227;)&#21463;&#30340;&#24433;&#38911;&#27604;&#35338;&#34399;&#24375;&#30340;&#37832;&#36335;&#22823;&#12290;</li>
+<li>&#12300;&#20998;&#32026;&#12301;&#27396;&#26159;&#20381;&#36889;&#24373;&#36817;&#20284;&#34920;&#30340;&#37327;&#32026;&#23531;&#30340;&#35498;&#26126;,&#19981;&#26159;&#27161;&#28310;&#23450;&#32681;&#30340;&#38272;&#27323;&#12290;</li>
+</ul>
+<h3>&#37096;&#32626;&#22411;&#24907;&#33287;&#20027;&#35201;&#24178;&#25854;&#28304;</h3>
+<p>&#21516;&#27171;&#30340;&#24179;&#22343;&#23494;&#24230;(&#20197;&#22522;&#22320;&#21488;&#21608;&#22285; 5 km &#30340;&#22291;&#35336;)&#19979;,&#27604;&#36611;&#22235;&#31278;&#37096;&#32626;&#12290;&#29105;&#40670;&#26159;&#25351;&#20843;&#25104;&#30340;&#32066;&#31471;&#38598;&#20013;&#22312;&#29105;&#40670;&#21608;&#22285;,&#38626;&#29105;&#40670;&#20013;&#24515;&#30340;&#36317;&#38626;&#27161;&#28310;&#24046; 0.3 km;&#37117;&#24066;&#38620;&#27874;&#12289;&#29992;&#25142;&#32066;&#31471;&#22522;&#28310;&#20540;:</p>
+<table>
+<thead>
+<tr>
+<th>&#37096;&#32626;</th>
+<th>&#24179;&#22343;&#23494;&#24230;(&#21488;/km&#178;)</th>
+<th>&#36229;&#36942;&#38272;&#27323;&#30340;&#35430;&#39511;&#27604;&#20363;</th>
+<th>I/N &#20013;&#20301;&#25976;</th>
+<th>I/N &#31532; 95 &#30334;&#20998;&#20301;</th>
+<th>I/N &#31532; 99 &#30334;&#20998;&#20301;</th>
+<th>&#36229;&#36942;&#38272;&#27323;&#26178;,&#26368;&#24375;&#19968;&#21488;&#32066;&#31471;&#21344;&#32858;&#21512;&#24178;&#25854;&#30340;&#27604;&#20363;(&#20013;&#20301;&#25976;)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#22343;&#21243;&#20998;&#24067;</td>
+<td>10</td>
+<td>0.7%</td>
+<td>-33.6 dB</td>
+<td>-19.9 dB</td>
+<td>-9.0 dB</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>&#22343;&#21243;&#20998;&#24067;</td>
+<td>100</td>
+<td>7.0%</td>
+<td>-18.6 dB</td>
+<td>-3.3 dB</td>
+<td>+5.0 dB</td>
+<td>98%</td>
+</tr>
+<tr>
+<td>&#19968;&#20491;&#29105;&#40670;,&#20301;&#32622;&#38568;&#27231;</td>
+<td>10</td>
+<td>0.6%</td>
+<td>-35.2 dB</td>
+<td>-21.6 dB</td>
+<td>-9.7 dB</td>
+<td>89%</td>
+</tr>
+<tr>
+<td>&#19968;&#20491;&#29105;&#40670;,&#20301;&#32622;&#38568;&#27231;</td>
+<td>100</td>
+<td>3.4%</td>
+<td>-22.4 dB</td>
+<td>-9.8 dB</td>
+<td>+5.0 dB</td>
+<td>79%</td>
+</tr>
+<tr>
+<td>&#19977;&#20491;&#29105;&#40670;,&#20301;&#32622;&#38568;&#27231;</td>
+<td>10</td>
+<td>0.8%</td>
+<td>-34.5 dB</td>
+<td>-20.2 dB</td>
+<td>-7.4 dB</td>
+<td>99%</td>
+</tr>
+<tr>
+<td>&#19977;&#20491;&#29105;&#40670;,&#20301;&#32622;&#38568;&#27231;</td>
+<td>100</td>
+<td>5.5%</td>
+<td>-21.2 dB</td>
+<td>-5.3 dB</td>
+<td>+5.1 dB</td>
+<td>74%</td>
+</tr>
+<tr>
+<td>&#19968;&#20491;&#29105;&#40670;,<strong>&#22522;&#22320;&#21488;&#23601;&#22312;&#29105;&#40670;&#35041;</strong>(&#38626;&#20013;&#24515; 0.3 km &#20839;)</td>
+<td>10</td>
+<td><strong>42%</strong></td>
+<td>-7.7 dB</td>
+<td>+7.8 dB</td>
+<td>+13.8 dB</td>
+<td>83%</td>
+</tr>
+<tr>
+<td>&#19968;&#20491;&#29105;&#40670;,<strong>&#22522;&#22320;&#21488;&#23601;&#22312;&#29105;&#40670;&#35041;</strong></td>
+<td>100</td>
+<td><strong>94%</strong></td>
+<td>+8.9 dB</td>
+<td>+18.1 dB</td>
+<td>+22.9 dB</td>
+<td>44%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>&#24179;&#22343;&#23494;&#24230;&#26371;&#20302;&#20272;&#29105;&#40670;&#30340;&#39080;&#38570;&#12290;</strong> &#23565;&#20301;&#32622;&#38568;&#27231;&#30340;&#22522;&#22320;&#21488;,&#29105;&#40670;&#37096;&#32626;&#30340;&#32080;&#26524;&#33287;&#22343;&#21243;&#20998;&#24067;&#24046;&#19981;&#22810;,&#29978;&#33267;&#30053;&#20302;,&#22240;&#28858;&#29105;&#40670;&#22810;&#21322;&#19981;&#22312;&#23427;&#26049;&#37002;;&#20294;&#23565;&#21083;&#22909;&#20301;&#22312;&#29105;&#40670;&#35041;&#30340;&#22522;&#22320;&#21488;,&#21516;&#27171;&#30340;&#24179;&#22343;&#23494;&#24230;&#19979;&#36229;&#36942;&#38272;&#27323;&#30340;&#27604;&#20363;&#30001;&#19981;&#21040; 1% &#35722;&#25104; 42%&#12290;</li>
+<li>&#12300;&#22522;&#22320;&#21488;&#22312;&#29105;&#40670;&#35041;&#12301;&#36889;&#20841;&#21015;&#30340;&#23616;&#37096;&#23494;&#24230;&#24456;&#39640;:&#24179;&#22343;&#27599;&#24179;&#26041;&#20844;&#37324; 10 &#21488;&#26178;,&#32004;&#26377; 630 &#21488;&#32066;&#31471;&#38598;&#20013;&#22312;&#24190;&#30334;&#20844;&#23610;&#20839;&#12290;&#36889;&#26159;&#29992;&#20358;&#39023;&#31034;&#26041;&#21521;&#30340;&#26997;&#31471;&#24773;&#22659;,&#19981;&#26159;&#23565;&#23526;&#38555;&#31038;&#21312;&#30340;&#38928;&#28204;&#12290;</li>
+<li>&#20301;&#32622;&#38568;&#27231;&#30340;&#24773;&#24418;&#19979;,<strong>&#36229;&#36942;&#38272;&#27323;&#24190;&#20046;&#37117;&#26159;&#30001;&#38626;&#22522;&#22320;&#21488;&#26368;&#36817;&#12289;&#22320;&#40670;&#38620;&#27874;&#25613;&#32791;&#21448;&#21083;&#22909;&#20559;&#20302;&#30340;&#37027;&#19968;&#21488;&#32066;&#31471;&#36896;&#25104;&#30340;</strong>(&#21344; 74%&#8211;100%),&#19981;&#26159;&#24456;&#22810;&#21488;&#36960;&#34389;&#32066;&#31471;&#32047;&#21152;;&#23565;&#20491;&#21029;&#36817;&#36317;&#38626;&#32066;&#31471;&#30340;&#31649;&#29702;(&#35037;&#35373;&#20301;&#32622;&#12289;&#36974;&#34109;&#12289;&#26368;&#20302;&#36317;&#38626;)&#27604;&#38480;&#21046;&#25972;&#21312;&#32317;&#21488;&#25976;&#26377;&#25928;&#12290;&#22522;&#22320;&#21488;&#22312;&#39640;&#23494;&#24230;&#29105;&#40670;&#35041;&#26178;,&#21934;&#19968;&#32066;&#31471;&#30340;&#21344;&#27604;&#38477;&#21040; 44%,&#35722;&#25104;&#30495;&#27491;&#30340;&#22810;&#21488;&#32047;&#21152;,&#36889;&#26178;&#25165;&#38656;&#35201;&#31649;&#32317;&#37327;&#12290;</li>
+<li>&#22343;&#21243;&#20998;&#24067;&#12289;&#27599;&#24179;&#26041;&#20844;&#37324; 100 &#21488;&#36889;&#19968;&#21015;(7.0%)&#33287;&#21069;&#19968;&#24373;&#34920;&#30340; 6.1% &#26159;&#21516;&#19968;&#24773;&#22659;&#30340;&#20841;&#27425;&#29544;&#31435;&#25277;&#27171;,&#24046;&#36317;&#23601;&#26159;&#25277;&#27171;&#35492;&#24046;&#30340;&#22823;&#23567;&#12290;</li>
+</ul>
+<h2>&#25935;&#24863;&#24615;&#20998;&#26512;</h2>
+<p><img alt="&#25935;&#24863;&#24615;" src="assets/spectrum_28ghz/fig5_sensitivity.png" loading="lazy" /></p>
+<p>&#24038;&#22294;&#19968;&#27425;&#21482;&#25913;&#19968;&#20491;&#36664;&#20837;,&#30475;&#21934;&#19968;&#29992;&#25142;&#32066;&#31471;&#30340;&#36317;&#38626;(&#22522;&#22320;&#21488;&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;&#12289;&#35222;&#36317;,&#22522;&#28310; 1.74 km)&#24590;&#40636;&#35722;:</p>
+<table>
+<thead>
+<tr>
+<th>&#36664;&#20837;</th>
+<th>&#35722;&#21205;&#31684;&#22285;</th>
+<th>&#36317;&#38626;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#32066;&#31471;&#20027;&#27874;&#26463; EIRP &#23494;&#24230;(&#20551;&#35373;&#20540; 23 dBW/MHz)</td>
+<td>13 &#8594; 33 dBW/MHz</td>
+<td>0.56 &#8594; 5.25 km</td>
+</tr>
+<tr>
+<td>&#32066;&#31471;&#26368;&#20302;&#20208;&#35282;(&#20551;&#35373;&#20540; 35&#176;)</td>
+<td>55&#176; &#8594; 20&#176;</td>
+<td>1.74 &#8594; 3.21 km</td>
+</tr>
+<tr>
+<td>&#20445;&#35703;&#38272;&#27323; I/N</td>
+<td>0 &#8594; -10 dB</td>
+<td>0.89 &#8594; 2.73 km</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#38620;&#35338;&#25351;&#25976;</td>
+<td>13 &#8594; 7 dB</td>
+<td>1.24 &#8594; 2.44 km</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#26397;&#32066;&#31471;&#30340;&#22686;&#30410;</td>
+<td>&#20302; 10 dB &#8594; &#20027;&#27874;&#26463;&#27491;&#23565;</td>
+<td>0.56 &#8594; 7.52 km</td>
+</tr>
+<tr>
+<td>&#37117;&#24066;&#38620;&#27874;</td>
+<td>&#26377;(&#20013;&#20301;&#25976;)&#8594; &#28961;</td>
+<td>0.13 &#8594; 1.74 km</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>&#24433;&#38911;&#26368;&#22823;&#30340;&#26159;<strong>&#26377;&#27794;&#26377;&#36974;&#34109;</strong>&#33287;<strong>&#22522;&#22320;&#21488;&#27874;&#26463;&#26377;&#27794;&#26377;&#23565;&#21040;</strong>,&#20854;&#27425;&#25165;&#26159;&#32066;&#31471;&#30340; EIRP&#12290;</li>
+<li>&#26368;&#20302;&#20208;&#35282;&#22312; 33&#176; &#20197;&#19978;&#26178;,&#21443;&#32771;&#22580;&#22411;&#30340;&#26049;&#27874;&#29923;&#26159;&#23450;&#20540;,&#25152;&#20197; 35&#176; &#33287; 55&#176; &#32080;&#26524;&#30456;&#21516;;&#20302;&#26044; 33&#176; &#25165;&#26371;&#35722;&#24046;&#12290;</li>
+</ul>
+<p>&#21491;&#22294;&#26159;&#32066;&#31471;&#26397;&#22320;&#24179;&#32218;&#30340; EIRP &#23494;&#24230;&#33287;&#35037;&#35373;&#23494;&#24230;&#21516;&#26178;&#35722;&#21205;&#26178;,&#32858;&#21512;&#24178;&#25854;&#36229;&#36942;&#38272;&#27323;&#30340;&#35430;&#39511;&#27604;&#20363;(&#37117;&#24066;&#38620;&#27874;)&#12290;</p>
+<ul>
+<li>&#22522;&#28310;&#21015;(-23 dBW/MHz)&#21040;&#27599;&#24179;&#26041;&#20844;&#37324; 30 &#21488;&#20173;&#22312; 2% &#20197;&#19979;;EIRP &#39640; 10 dB(-13 dBW/MHz)&#26178;,&#27599;&#24179;&#26041;&#20844;&#37324; 30 &#21488;&#26159; 8%&#12289;100 &#21488;&#21040; 33%&#12290;</li>
+<li>&#32066;&#31471;&#12300;&#26377;&#22312;&#30332;&#23556;&#30340;&#26178;&#38291;&#27604;&#20363;&#12301;&#33287;&#12300;&#21516;&#38971;&#27231;&#29575;&#12301;&#26159;&#21644;&#23494;&#24230;&#30456;&#20056;&#30340;,&#25152;&#20197;&#36889;&#20841;&#20491;&#20551;&#35373;&#21508;&#24046;&#24190;&#20493;,&#31561;&#26044;&#27243;&#36600;&#24038;&#21491;&#31227;&#21205;&#21516;&#27171;&#30340;&#20493;&#25976;&#12290;</li>
+<li>&#27599;&#26684;&#26159; 4000 &#27425;&#35430;&#39511;,&#27604;&#20363;&#22312; 1% &#20197;&#19979;&#30340;&#26684;&#23376;&#26377;&#25277;&#27171;&#35492;&#24046;(&#32004; &#177;0.2 &#20491;&#30334;&#20998;&#40670;)&#12290;</li>
+</ul>
+<h2>&#27169;&#25836;&#20102;&#20160;&#40636;&#12289;&#27794;&#27169;&#25836;&#20160;&#40636;</h2>
+<table>
+<thead>
+<tr>
+<th>&#24178;&#25854;&#36335;&#24465;</th>
+<th>&#26377;&#27794;&#26377;&#27169;&#25836;</th>
+<th>&#35498;&#26126;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#34907;&#26143;&#29992;&#25142;&#32066;&#31471;&#12289;&#38296;&#36947;&#31449;&#30332;&#23556; &#8594; 5G &#22522;&#22320;&#21488;&#25509;&#25910;&#12289;5G &#25163;&#27231;&#25509;&#25910;</td>
+<td>&#26377;</td>
+<td>&#36889;&#35041;&#30340;&#20840;&#37096;&#20839;&#23481;&#12290;5G &#26159;&#20998;&#26178;&#38617;&#24037;,&#22522;&#22320;&#21488;&#33287;&#25163;&#27231;&#37117;&#26371;&#22312; 28 GHz &#25509;&#25910;</td>
+</tr>
+<tr>
+<td>5G &#22522;&#22320;&#21488;&#12289;&#25163;&#27231;&#30332;&#23556; &#8594; &#34907;&#26143;&#25509;&#25910;&#31471;</td>
+<td>&#27794;&#26377;</td>
+<td>&#23660;&#26044;&#22826;&#31354;&#31471;&#30340;&#32858;&#21512;&#24178;&#25854;,&#35201;&#21478;&#22806;&#29992;&#34907;&#26143;&#27874;&#26463;&#33287;&#20840;&#21488; 5G &#20296;&#24314;&#37327;&#35336;&#31639;&#12290;&#27794;&#26377;&#36889;&#19968;&#21322;,&#19981;&#31639;&#23436;&#25972;&#30340;&#38617;&#21521;&#20849;&#29992;&#20998;&#26512;</td>
+</tr>
+<tr>
+<td>5G &#30332;&#23556; &#8594; &#34907;&#26143;&#29992;&#25142;&#32066;&#31471;&#25509;&#25910;</td>
+<td>&#19981;&#23384;&#22312;</td>
+<td>&#32066;&#31471;&#25509;&#25910;&#29992; 17.7&#8211;20.2 GHz,&#33287; 28 GHz &#19981;&#21516;&#38971;</td>
+</tr>
+</tbody>
+</table>
+<h2>&#27169;&#22411;</h2>
+<ul>
+<li><strong>&#38272;&#27323;</strong>:&#29105;&#38620;&#35338; kTB(1 MHz)&#21152;&#38620;&#35338;&#25351;&#25976; 10 dB &#26159; -134 dBW/MHz,&#21021;&#27493;&#20445;&#35703;&#28310;&#21063; I/N = -6 dB,&#25152;&#20197;&#24178;&#25854;&#19978;&#38480; -140 dBW/MHz&#12290;</li>
+<li><strong>5G &#25509;&#25910;&#31471;&#22825;&#32218;</strong>:ITU-R M.2101 &#30340;&#38499;&#21015;&#27169;&#22411;&#12290;&#22522;&#22320;&#21488; 8&#215;8&#12289;&#25163;&#27231; 4&#215;4&#12289;&#21934;&#20803;&#22686;&#30410; 5 dBi,&#23792;&#20540;&#22686;&#30410; 23.1 dBi&#12290;</li>
+<li><strong>&#22522;&#22320;&#21488;&#27874;&#26463;&#30340;&#20551;&#35373;</strong>:&#22522;&#22320;&#21488;&#39640; 6 m,&#27599;&#19968;&#27425;&#35430;&#39511;&#27874;&#26463;&#25351;&#21521; 10&#8211;100 m &#20839;&#12289;&#26041;&#20301; &#177;60&#176; &#20839;&#38568;&#27231;&#20301;&#32622;&#30340;&#19968;&#25903;&#25163;&#27231;,&#20006;&#22312;&#35442;&#30636;&#38291;&#22266;&#23450;;&#24178;&#25854;&#28304;&#30340;&#26041;&#20301;&#22312; 360&#176; &#20839;&#38568;&#27231;&#12290;&#36889;&#27171;&#24471;&#21040;&#26397;&#27700;&#24179;&#26041;&#21521;&#30340;&#22686;&#30410;&#20013;&#20301;&#25976; -20 dBi&#12289;&#31532; 95 &#30334;&#20998;&#20301; 9.7 dBi&#12290;&#12300;&#20027;&#27874;&#26463;&#27491;&#23565;&#12301;&#26159;&#25226;&#23792;&#20540;&#22686;&#30410;&#30452;&#25509;&#23565;&#33879;&#22320;&#38754;&#31449;,&#23526;&#38555;&#19978;&#22522;&#22320;&#21488;&#30340;&#27874;&#26463;&#26159;&#24448;&#19979;&#25351;&#21521;&#25163;&#27231;,&#25152;&#20197;&#36889;&#26159;&#19978;&#30028;&#12290;</li>
+<li><strong>&#20659;&#25773;</strong>:&#33258;&#30001;&#31354;&#38291;&#25613;&#32791;&#21152;&#22823;&#27683;&#27683;&#39636;&#34928;&#28187; 0.12 dB/km&#12290;&#26377;&#36974;&#34109;&#26178;&#20877;&#21152; ITU-R P.2108-1 &#167;3.2 &#30340;&#37117;&#24066;&#38620;&#27874;&#25613;&#32791;(28.7 GHz&#12289;1 km &#30340;&#20013;&#20301;&#25976; 32.7 dB;&#22320;&#40670;&#35722;&#30064;&#30340;&#27161;&#28310;&#24046;&#20381;&#21407;&#25991;&#24335; 3b &#35336;&#31639;,&#32004; 4 dB;&#36229;&#36942; 2 km &#20197; 2 km &#30340;&#20540;&#28858;&#19978;&#38480;)&#12290;&#36229;&#36942;&#28961;&#32218;&#38651;&#22320;&#24179;&#32218;(&#32066;&#31471; 10 m&#12289;&#22522;&#22320;&#21488; 6 m &#26178; 23 km)&#23601;&#19981;&#20877;&#35336;&#31639;&#12290;</li>
+<li><strong>&#22320;&#38754;&#31449;&#26397;&#22320;&#24179;&#32218;&#30340;&#36667;&#23556;</strong>:&#20027;&#27874;&#26463; EIRP &#23494;&#24230;&#28187;&#23792;&#20540;&#22686;&#30410;,&#20877;&#21152;&#38626;&#36600;&#26049;&#27874;&#29923;&#22686;&#30410;&#12290;&#26049;&#27874;&#29923;&#29992; ITU-R S.1428-1 &#30340;&#21443;&#32771;&#22580;&#22411;(&#29992;&#25142;&#32066;&#31471;&#29992; 25 &lt; D/&#955; &#8804; 100 &#37027;&#19968;&#27573;,&#38296;&#36947;&#31449;&#29992; D/&#955; &gt; 100 &#37027;&#19968;&#27573;),&#21508;&#26041;&#20301;&#21462;&#21516;&#19968;&#20491;&#20540;&#12290;S.1428 &#26159;&#20381;&#25291;&#29289;&#38754;&#22825;&#32218;&#35330;&#30340;,&#29992;&#22312;&#30456;&#20301;&#38499;&#21015;&#32066;&#31471;&#26159;&#20511;&#29992;&#12290;</li>
+<li><strong>&#32858;&#21512;</strong>:&#22522;&#22320;&#21488;&#21608;&#22285; 30 m &#21040; 5 km &#20839;<strong>&#22343;&#21243;</strong>&#25955;&#24067;&#32066;&#31471;,&#33945;&#22320;&#21345;&#32645; 4000 &#27425;;&#27599;&#27425;&#25277;&#32066;&#31471;&#25976;(&#21340;&#29926;&#26494;&#20998;&#24067;)&#12289;&#20301;&#32622;&#12289;&#38620;&#27874;&#30340;&#22320;&#40670;&#35722;&#30064;&#12289;&#22522;&#22320;&#21488;&#27874;&#26463;&#25351;&#21521;&#12290;&#21508;&#32066;&#31471;&#26159;&#21542;&#30332;&#23556;&#20114;&#30456;&#29544;&#31435;&#12290;</li>
+<li><strong>&#23565;&#29031;&#21407;&#25991;&#24460;&#30340;&#20462;&#27491;</strong>(2026-11-24):&#38620;&#27874;&#25613;&#32791;&#30340;&#22320;&#40670;&#35722;&#30064;&#21407;&#26412;&#23531;&#25104;&#22266;&#23450; 6 dB,&#19988;&#27794;&#26377; 2 km &#30340;&#19978;&#38480;;&#38296;&#36947;&#31449;&#30340;&#38626;&#36600;&#22686;&#30410;&#21407;&#26412;&#29992; S.580 &#30340; 29-25log &#966;(-3.5 dBi),&#25913;&#29992; S.1428 &#30340; 34-30log &#966;(-5.0 dBi)&#12290;&#29992;&#25142;&#32066;&#31471;&#30340;&#32080;&#26524;&#19981;&#21463;&#24433;&#38911;,&#38296;&#36947;&#31449;&#30340;&#31684;&#22285;&#32302;&#23567;&#32004;&#22235;&#20998;&#20043;&#19968;&#12290;</li>
+<li><strong>&#22522;&#22320;&#21488;&#30340;&#27472;&#22982;&#25613;&#32791;&#33287;&#27231;&#26800;&#19979;&#20670;&#27794;&#26377;&#35336;&#20837;&#12290;</strong> &#21443;&#32771;&#30340;&#20849;&#29992;&#30740;&#31350;&#21443;&#25976;&#34920;&#35041;,&#22522;&#22320;&#21488;&#38499;&#21015;&#26377; 3 dB &#27472;&#22982;&#25613;&#32791;&#33287; 10&#176; &#27231;&#26800;&#19979;&#20670;&#12290;&#21482;&#35336;&#20837; 3 dB &#25613;&#32791;,&#26368;&#22750;&#24773;&#27841;&#30340;&#36317;&#38626;&#23601;&#30001; 7.5 &#38477;&#28858; 5.5 km&#12289;&#31532; 95 &#30334;&#20998;&#20301;&#30001; 1.74 &#38477;&#28858; 1.24 km;&#19979;&#20670;&#26371;&#20877;&#38477;&#20302;&#26397;&#22320;&#24179;&#32218;&#30340;&#22686;&#30410;&#12290;&#25152;&#20197;&#30446;&#21069;&#30340;&#32080;&#26524;&#20559;&#20445;&#23432;&#12290;</li>
+<li><strong>&#27794;&#26377;&#35336;&#20837;</strong>:&#26997;&#21270;&#22833;&#37197;&#12289;&#32066;&#31471;&#33287;&#22522;&#22320;&#21488;&#36617;&#27874;&#21482;&#37096;&#20998;&#37325;&#30090;&#26178;&#30340;&#38971;&#23532;&#20462;&#27491;(&#21482;&#29992;&#37325;&#30090;&#27231;&#29575;&#34389;&#29702;)&#12289;&#22522;&#22320;&#21488;&#30340;&#26049;&#27874;&#29923;&#25233;&#21046;&#25216;&#34899;&#12289;&#38477;&#38632;&#12290;&#38477;&#38632;&#34928;&#28187;&#26371;&#35731;&#24178;&#25854;&#35722;&#23567;,&#19981;&#35336;&#20837;&#26159;&#20559;&#20445;&#23432;&#12290;</li>
+</ul>
+<h2>&#21443;&#25976;&#20358;&#28304;</h2>
+<p>&#31561;&#32026;:<strong>A</strong> = &#27161;&#28310;&#25110;&#27861;&#35215;&#25991;&#20214;&#30340;&#20540;;<strong>B</strong> = &#26989;&#32773;&#20844;&#38283;&#25991;&#20214;&#25110;&#26032;&#32862;&#22577;&#23566;&#30340;&#20540;;<strong>C</strong> = &#27794;&#26377;&#20844;&#38283;&#25976;&#20540;,&#25935;&#24863;&#24615;&#20998;&#26512;&#29992;&#30340;&#20551;&#35373;&#20540;&#12290;</p>
+<table>
+<thead>
+<tr>
+<th>&#21443;&#25976;</th>
+<th>&#20540;</th>
+<th>&#31561;&#32026;</th>
+<th>&#20358;&#28304;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#21488;&#28771; 5G 28 GHz &#21508;&#26989;&#32773;&#38971;&#27573;</td>
+<td>&#20013;&#33775; 27.9&#8211;28.5&#12289;&#36960;&#20659; 28.5&#8211;28.9&#12289;&#20126;&#22826; 28.9&#8211;29.3(2023 &#24180;&#20341;&#20837;&#36960;&#20659;)&#12289;&#21488;&#28771;&#22823; 29.3&#8211;29.5 GHz</td>
+<td>B</td>
+<td>2020 &#24180; 5G &#39318;&#27874;&#37323;&#29031;&#32080;&#26524;&#30340;&#26032;&#32862;&#22577;&#23566;;&#26410;&#23565;&#29031;&#20027;&#31649;&#27231;&#38364;&#20844;&#21578;</td>
+</tr>
+<tr>
+<td>Kuiper &#19978;&#34892;&#38971;&#27573;</td>
+<td>&#29992;&#25142;&#32066;&#31471; 28.35&#8211;29.1&#12289;29.5&#8211;30.0 GHz;&#38296;&#36947;&#31449; 27.5&#8211;30.0 GHz</td>
+<td>B</td>
+<td>Amazon Kuiper 2023 &#24180;&#20844;&#38283;&#31777;&#22577;&#12289;FCC &#30003;&#35531;&#26360; SAT-LOA-20190704-00057(2019 &#24180;)</td>
+</tr>
+<tr>
+<td>5G &#22522;&#22320;&#21488;&#22825;&#32218;&#30340;&#25976;&#20540;</td>
+<td>8&#215;8 &#38499;&#21015;&#12289;&#21934;&#20803; 5 dBi&#12289;&#27874;&#26463;&#23532; 65&#176;&#12289;Am 30 dB&#12289;&#38291;&#36317; &#955;/2&#12289;&#39640;&#24230; 6 m</td>
+<td>A(&#32147;&#31532;&#20108;&#25163;&#20358;&#28304;&#26680;&#23565;)</td>
+<td>&#27861;&#22283;&#25552;&#20132; ITU-R TG 5/1 &#30340;&#20849;&#29992;&#30740;&#31350;(&#25991;&#20214; 5-1/143,2017)&#34920; 2,&#33287;&#26412;&#27169;&#22411;&#30456;&#21516;&#12290;&#35442;&#34920;&#21478;&#26377;&#27472;&#22982;&#25613;&#32791; 3 dB &#33287;&#27231;&#26800;&#19979;&#20670; 10&#176;,&#26412;&#27169;&#22411;&#27794;&#26377;&#35336;&#20837;(&#20559;&#20445;&#23432;)</td>
+</tr>
+<tr>
+<td>5G &#25509;&#25910;&#31471;&#30340;&#20854;&#20182;&#25976;&#20540;</td>
+<td>&#38620;&#35338;&#25351;&#25976; 10 dB&#12289;&#25163;&#27231; 4&#215;4 &#38499;&#21015;&#12289;I/N = -6 dB</td>
+<td>A(&#26410;&#26680;&#23565;)</td>
+<td>&#24977;&#21360;&#35937;&#24341;&#29992; ITU-R &#30340; IMT-2020 &#20849;&#29992;&#30740;&#31350;&#21443;&#25976;,&#27794;&#26377;&#21462;&#24471;&#21407;&#25991;&#20214;</td>
+</tr>
+<tr>
+<td>5G &#38499;&#21015;&#22825;&#32218;&#27169;&#22411;</td>
+<td>&#21934;&#20803;&#22580;&#22411;&#21152;&#38499;&#21015;&#22240;&#23376;</td>
+<td>A(&#37096;&#20998;&#26680;&#23565;)</td>
+<td>ITU-R M.2101-0 &#167;5;&#32080;&#27083;&#33287;&#21407;&#25991;&#19968;&#33268;,&#38499;&#21015;&#22240;&#23376;&#30340;&#30456;&#20301;&#24335;&#27794;&#26377;&#36880;&#23383;&#27604;&#23565;</td>
+</tr>
+<tr>
+<td>&#20659;&#25773;&#33287;&#22320;&#38754;&#31449;&#21443;&#32771;&#22580;&#22411;</td>
+<td>P.2108-1 &#167;3.2&#12289;P.526-14 Bullington&#12289;S.1428-1</td>
+<td>A(&#24050;&#26680;&#23565;)</td>
+<td>ITU-R &#24314;&#35696;&#26360;;&#24050;&#36880;&#24335;&#23565;&#29031;&#21407;&#25991;&#20006;&#20462;&#27491;&#20841;&#34389;,&#35211;&#26680;&#23565;&#34920;</td>
+</tr>
+<tr>
+<td>&#22823;&#27683;&#27683;&#39636;&#34928;&#28187;</td>
+<td>0.12 dB/km</td>
+<td>A(&#26410;&#26680;&#23565;)</td>
+<td>ITU-R P.676 &#30340;&#37327;&#32026;;&#27794;&#26377;&#29992;&#21407;&#25991;&#30340;&#26041;&#27861;&#23526;&#38555;&#35336;&#31639;&#12290;&#25913;&#25104; 0.06&#8211;0.20 dB/km &#26178;,&#26368;&#22750;&#24773;&#27841;&#30340;&#36317;&#38626;&#26159; 7.9&#8211;7.1 km,&#24433;&#38911;&#24456;&#23567;</td>
+</tr>
+<tr>
+<td>&#27861;&#35215;&#19978;&#38480;&#21253;&#32097;</td>
+<td>4 dBW/MHz</td>
+<td>A(&#24050;&#26680;&#23565;)</td>
+<td>ITU-R S.524-9 recommends 4:27.5&#8211;30 GHz&#12289;&#38626;&#36600; 48&#176; &#20197;&#19978; -10 dBW/40 kHz&#12290;&#21407;&#25991;&#36969;&#29992;&#26044;&#21516;&#27493;&#36556;&#36947;&#32178;&#36335;&#30340;&#22320;&#38754;&#31449;,&#36889;&#35041;&#21482;&#20511;&#20358;&#27161;&#31034;&#37327;&#32026;</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#23792;&#20540;&#22686;&#30410;</td>
+<td>37 dBi</td>
+<td>C</td>
+<td>&#30001; 28 cm &#35211;&#26041;&#12289;&#23380;&#24465;&#25928;&#29575; 0.6 &#31639;&#20986;</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#20027;&#27874;&#26463; EIRP &#23494;&#24230;</td>
+<td>23 dBW/MHz</td>
+<td>C</td>
+<td>&#30456;&#30070;&#26044; 50 MHz &#20839; 40 dBW&#12289;&#39243;&#20837;&#32004; 2 W</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#26368;&#20302;&#20208;&#35282;</td>
+<td>35&#176;</td>
+<td>C</td>
+<td>&#8212;</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;</td>
+<td>2.4 m &#30879;&#22411;&#22825;&#32218;&#12289;&#20027;&#27874;&#26463; 45 dBW/MHz&#12289;&#26368;&#20302;&#20208;&#35282; 20&#176;</td>
+<td>C</td>
+<td>&#21482;&#29992;&#20358;&#34920;&#31034;&#12300;&#39640;&#21151;&#29575;&#31449;&#12301;&#30340;&#37327;&#32026;;&#26397;&#22320;&#24179;&#32218; -15.0 dBW/MHz</td>
+</tr>
+<tr>
+<td>&#32066;&#31471;&#30332;&#23556;&#26178;&#38291;&#27604;&#20363;&#12289;&#21516;&#38971;&#27231;&#29575;</td>
+<td>0.2&#12289;0.2</td>
+<td>C</td>
+<td>&#8212;</td>
+</tr>
+<tr>
+<td>&#31227;&#38971;&#24460;&#30340;&#38548;&#38626;&#24230;</td>
+<td>40 dB</td>
+<td>C</td>
+<td>&#32066;&#31471;&#24118;&#22806;&#30332;&#23556;&#21152;&#19978;&#25509;&#25910;&#31471;&#28670;&#27874;&#30340;&#21512;&#35336;</td>
+</tr>
+</tbody>
+</table>
+<p>&#36039;&#26009;&#26085;&#26399;:2026-11-24&#12290;&#31561;&#32026; C &#30340;&#20540;&#26159;&#32080;&#26524;&#30340;&#20027;&#35201;&#19981;&#30906;&#23450;&#20358;&#28304;,&#25343;&#21040;&#26989;&#32773;&#21521; FCC&#12289;ITU &#25110;&#21488;&#28771;&#20027;&#31649;&#27231;&#38364;&#30003;&#35531;&#30340;&#23526;&#38555;&#25976;&#20540;&#24460;&#25033;&#20778;&#20808;&#26356;&#26032;&#12290;</p>
+<h2>&#20351;&#29992;&#19978;&#30340;&#38480;&#21046;</h2>
+<ul>
+<li><strong>&#29992;&#25142;&#32066;&#31471;&#33287;&#38296;&#36947;&#31449;&#30340;&#30332;&#23556;&#21151;&#29575;&#26159;&#20551;&#35373;&#20540;&#12290;</strong> &#32080;&#35542;&#23565;&#23427;&#24456;&#25935;&#24863;:EIRP &#27599;&#24046; 10 dB,&#35222;&#36317;&#30340;&#36317;&#38626;&#24046;&#32004; 3 &#20493;&#12290;&#22294; 1 &#30340;&#27243;&#36600;&#23601;&#26159;&#36889;&#20491;&#37327;,&#25343;&#21040;&#23526;&#38555;&#25976;&#20540;&#24460;&#21487;&#20197;&#30452;&#25509;&#22312;&#22294;&#19978;&#35712;&#12290;</li>
+<li><strong>&#27794;&#26377;&#29992;&#30495;&#23526;&#24314;&#29289;&#12290;</strong> &#12300;&#35222;&#36317;&#12301;&#33287;&#12300;&#37117;&#24066;&#38620;&#27874;&#12301;&#26159;&#20841;&#20491;&#26997;&#31471;;&#12300;&#20840;&#37096;&#35222;&#36317;&#12301;&#30340;&#32858;&#21512;&#32080;&#26524;&#26159;&#19978;&#38480;&#12290;</li>
+<li><strong>&#32066;&#31471;&#26159;&#22343;&#21243;&#20998;&#24067;&#12290;</strong> &#23526;&#38555;&#19978;&#26371;&#38598;&#20013;&#22312;&#20303;&#23429;&#21312;&#12289;&#22290;&#21312;&#25110;&#29305;&#23450;&#31038;&#21312;,&#29105;&#40670;&#38468;&#36817;&#30340;&#22522;&#22320;&#21488;&#39080;&#38570;&#26371;&#27604;&#24179;&#22343;&#39640;&#12290;</li>
+<li>P.2108 &#30340;&#38620;&#27874;&#27169;&#22411;&#19979;&#38480;&#26159; 250 m,&#26356;&#36817;&#30340;&#36317;&#38626;&#27839;&#29992; 250 m &#30340;&#20540;,&#25152;&#20197;&#22294; 1 &#30340;&#38620;&#27874;&#26354;&#32218;&#22312; 250 m &#26377;&#36681;&#25240;&#12290;</li>
+<li>&#22522;&#22320;&#21488;&#21482;&#31639;&#20102;&#27231;&#26800;&#20670;&#35282;&#28858;&#38646;&#12289;&#26397;&#22320;&#24179;&#32218;&#26041;&#21521;&#30340;&#22686;&#30410;;&#25163;&#27231;&#30340;&#25351;&#21521;&#21482;&#20570;&#20102;&#31777;&#21270;&#12290;</li>
+<li>&#27794;&#26377;&#35336;&#31639;&#24178;&#25854;&#23565; 5G &#20659;&#36664;&#36895;&#29575;&#30340;&#23526;&#38555;&#24433;&#38911;,&#21482;&#21028;&#26039;&#26159;&#21542;&#36229;&#36942; I/N &#38272;&#27323;&#20006;&#25563;&#31639;&#38620;&#35338;&#24213;&#25260;&#39640;&#30340;&#37327;&#12290;</li>
+<li>&#20844;&#24335;&#24050;&#23565;&#29031; ITU-R &#21407;&#25991;(&#26680;&#23565;&#34920;&#21015;&#20986;&#36996;&#27794;&#26680;&#23565;&#30340;&#38917;&#30446;),&#25976;&#20540;&#21482;&#23565;&#36942;&#25163;&#31639;(&#20027;&#27874;&#26463;&#27491;&#23565;&#12289;&#35222;&#36317; 7.5 km &#37027;&#19968;&#31558;);<strong>&#27794;&#26377;&#33287;&#20854;&#20182;&#20659;&#25773;&#24037;&#20855;&#20132;&#21449;&#27604;&#23565;,&#20063;&#27794;&#26377;&#23526;&#28204;,&#26680;&#23565;&#34920;&#20063;&#27794;&#26377;&#31532;&#20108;&#20154;&#35079;&#26680;</strong>&#12290;</li>
+<li>&#27794;&#26377;&#28085;&#33995;:&#21488;&#28771;&#30340;&#38971;&#29575;&#26680;&#37197;&#33287;&#24178;&#25854;&#21332;&#35519;&#31243;&#24207;&#12289;26 GHz &#30340;&#26082;&#26377;&#29992;&#36884;&#33287;&#25913;&#38971;&#25104;&#26412;&#12289;&#20854;&#20182;&#22283;&#23478;&#30340;&#20849;&#29992;&#26696;&#20363;&#12290;&#36889;&#20123;&#26159;&#25919;&#31574;&#21028;&#26039;&#38656;&#35201;&#30340;&#36039;&#26009;,&#20294;&#19981;&#26159;&#27169;&#25836;&#31639;&#24471;&#20986;&#20358;&#30340;,&#36889;&#35041;&#19981;&#23531;&#27794;&#26377;&#26597;&#35657;&#36942;&#30340;&#20839;&#23481;&#12290;</li>
+</ul>
+<h2>&#31449;&#22336;&#29256;:&#22320;&#38754;&#31449;&#35373;&#22312;&#20013;&#33775;&#38651;&#20449;&#30740;&#31350;&#38498;(&#26954;&#26757;)</h2>
+<p>&#25226;&#34907;&#26143;&#22320;&#38754;&#31449;&#25918;&#22312;&#20013;&#33775;&#38651;&#20449;&#30740;&#31350;&#38498;(&#26691;&#22290;&#26954;&#26757;&#38651;&#30740;&#36335; 99 &#34399;,&#21271;&#32239; 24.9549&#176;&#12289;&#26481;&#32147; 121.1653&#176;,&#22320;&#38754;&#28023;&#25300; 151 m),&#22825;&#32218;&#20551;&#35373;&#35037;&#22312;&#38626;&#22320; 20 m &#30340;&#23627;&#38914;,
+&#29992;&#30495;&#23526;&#22320;&#24418;&#31639;&#23427;&#21608;&#22285; 25 km &#20839; 5G &#25509;&#25910;&#31471;&#30340;&#24178;&#25854;&#12290;&#20659;&#25773;&#26159;&#33258;&#30001;&#31354;&#38291;&#21152;&#22823;&#27683;&#34928;&#28187;,&#20877;&#21152; ITU-R P.526 Bullington &#27861;&#30340;&#22320;&#24418;&#32350;&#23556;&#25613;&#32791;;
+&#22320;&#24418;&#29992; SRTM 1 &#35282;&#31186;(&#32004; 30 m)&#36039;&#26009;,&#24478;&#31449;&#22336;&#24448; 360 &#20491;&#26041;&#20301;&#12289;&#27599; 100 m &#21462;&#19968;&#40670;&#12290;&#22320;&#38754;&#31449;&#33287; 5G &#25509;&#25910;&#31471;&#30340;&#21443;&#25976;&#33287;&#19978;&#38754;&#30456;&#21516;&#12290;</p>
+<p>&#19979;&#38754;&#35498;&#30340;&#12300;&#22320;&#24418;&#35222;&#36317;&#12301;&#26159;&#25351; SRTM &#22320;&#24418;&#19978;&#27794;&#26377;&#36974;&#25803;,<strong>&#19981;&#20195;&#34920;&#23526;&#38555;&#19978;&#27794;&#26377;&#24314;&#29289;&#25110;&#27193;&#26408;&#25803;&#20303;</strong>&#12290;</p>
+<p><img alt="&#31449;&#22336;&#22320;&#22294;" src="assets/spectrum_28ghz/fig3_site_map.png" loading="lazy" /></p>
+<p>&#36229;&#36942;&#21021;&#27493; I/N &#38272;&#27323;&#30340;&#31684;&#22285;(25 km &#22291;&#20839;;&#36889;&#20123;&#38754;&#31309;&#24190;&#20046;&#37117;&#33853;&#22312;&#22320;&#24418;&#35222;&#36317;&#30340;&#21312;&#22495;):</p>
+<table>
+<thead>
+<tr>
+<th>&#22320;&#38754;&#31449;</th>
+<th>5G &#25509;&#25910;&#31471;</th>
+<th>&#24615;&#36074;</th>
+<th>&#38754;&#31309;</th>
+<th>&#26368;&#36960;&#36317;&#38626;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;(-23 dBW/MHz)</td>
+<td>6 m &#22522;&#22320;&#21488;,&#20027;&#27874;&#26463;&#27491;&#23565;</td>
+<td>&#26368;&#22750;&#24773;&#27841;</td>
+<td>98.9 km&#178;(5.0%)</td>
+<td>7.5 km</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;</td>
+<td>6 m &#22522;&#22320;&#21488;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;</td>
+<td>&#32113;&#35336;&#19978;&#30028;</td>
+<td>9.1 km&#178;(0.5%)</td>
+<td>1.7 km</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;</td>
+<td>6 m &#22522;&#22320;&#21488;,&#22686;&#30410;&#20013;&#20301;&#25976;</td>
+<td>&#20856;&#22411;&#24773;&#27841;</td>
+<td>0</td>
+<td>&#8212;</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;</td>
+<td>1.5 m &#25163;&#27231;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;,&#21482;&#31639;&#22320;&#24418;</td>
+<td>&#32113;&#35336;&#19978;&#30028;</td>
+<td>4.8 km&#178;(0.2%)</td>
+<td>1.3 km</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;(-15.0 dBW/MHz)</td>
+<td>6 m &#22522;&#22320;&#21488;,&#20027;&#27874;&#26463;&#27491;&#23565;</td>
+<td>&#26368;&#22750;&#24773;&#27841;</td>
+<td>270.8 km&#178;(13.8%)</td>
+<td>16.6 km</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;</td>
+<td>6 m &#22522;&#22320;&#21488;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;</td>
+<td>&#32113;&#35336;&#19978;&#30028;</td>
+<td>40.8 km&#178;(2.1%)</td>
+<td>4.2 km</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;</td>
+<td>6 m &#22522;&#22320;&#21488;,&#22686;&#30410;&#20013;&#20301;&#25976;</td>
+<td>&#20856;&#22411;&#24773;&#27841;</td>
+<td>0.06 km&#178;</td>
+<td>0.1 km</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;</td>
+<td>1.5 m &#25163;&#27231;,&#22686;&#30410;&#31532; 95 &#30334;&#20998;&#20301;,&#21482;&#31639;&#22320;&#24418;</td>
+<td>&#32113;&#35336;&#19978;&#30028;</td>
+<td>20.0 km&#178;(1.0%)</td>
+<td>3.3 km</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;</td>
+<td>1.5 m &#25163;&#27231;,&#20877;&#21152;&#37117;&#24066;&#38620;&#27874;&#20013;&#20301;&#25976;</td>
+<td>&#26377;&#36974;&#34109;&#30340;&#32113;&#35336;&#19978;&#30028;</td>
+<td>0.19 km&#178;</td>
+<td>0.2 km</td>
+</tr>
+</tbody>
+</table>
+<p>&#20381;&#26041;&#20301;&#25159;&#21312;(&#27599; 45&#176;;&#22522;&#22320;&#21488;&#20027;&#27874;&#26463;&#27491;&#23565;&#30340;&#26368;&#22750;&#24773;&#27841;):</p>
+<table>
+<thead>
+<tr>
+<th>&#26041;&#20301;</th>
+<th>&#22320;&#24418;&#35222;&#36317;&#30340;&#38754;&#31309;&#27604;&#20363;</th>
+<th>&#29992;&#25142;&#32066;&#31471;:&#36229;&#36942;&#38272;&#27323;&#30340;&#38754;&#31309;</th>
+<th>&#38296;&#36947;&#31449;:&#36229;&#36942;&#38272;&#27323;&#30340;&#38754;&#31309;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#35199;&#21271;</td>
+<td>69%</td>
+<td>17.9 km&#178;</td>
+<td>63.1 km&#178;</td>
+</tr>
+<tr>
+<td>&#21271;</td>
+<td>54%</td>
+<td>15.7 km&#178;</td>
+<td>47.7 km&#178;</td>
+</tr>
+<tr>
+<td>&#26481;&#21271;</td>
+<td>39%</td>
+<td>11.8 km&#178;</td>
+<td>50.8 km&#178;</td>
+</tr>
+<tr>
+<td>&#35199;</td>
+<td>38%</td>
+<td>18.2 km&#178;</td>
+<td>46.9 km&#178;</td>
+</tr>
+<tr>
+<td>&#26481;</td>
+<td>15%</td>
+<td>7.6 km&#178;</td>
+<td>21.4 km&#178;</td>
+</tr>
+<tr>
+<td>&#35199;&#21335;</td>
+<td>10%</td>
+<td>14.6 km&#178;</td>
+<td>24.3 km&#178;</td>
+</tr>
+<tr>
+<td>&#26481;&#21335;</td>
+<td>10%</td>
+<td>3.6 km&#178;</td>
+<td>4.6 km&#178;</td>
+</tr>
+<tr>
+<td>&#21335;</td>
+<td>6%</td>
+<td>9.6 km&#178;</td>
+<td>12.1 km&#178;</td>
+</tr>
+</tbody>
+</table>
+<p>&#39080;&#38570;&#19981;&#26159;&#20840;&#26041;&#20301;&#30340;:&#35199;&#21271;&#12289;&#21271;&#12289;&#26481;&#21271;&#12289;&#35199;&#22235;&#20491;&#25159;&#21312;&#21512;&#35336;&#21344;&#38296;&#36947;&#31449;&#36229;&#36942;&#38272;&#27323;&#38754;&#31309;&#30340; 77%&#12290;</p>
+<p>&#21608;&#22285;&#22320;&#40670;(6 m &#22522;&#22320;&#21488;&#12289;&#20027;&#27874;&#26463;&#27491;&#23565;&#22320;&#38754;&#31449;&#26178;&#30340; I/N;&#21021;&#27493;&#38272;&#27323; -6 dB):</p>
+<table>
+<thead>
+<tr>
+<th>&#22320;&#40670;</th>
+<th>&#36317;&#38626;</th>
+<th>&#22320;&#24418;&#32350;&#23556;&#25613;&#32791;</th>
+<th>&#29992;&#25142;&#32066;&#31471;</th>
+<th>&#38296;&#36947;&#31449;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#20013;&#22754;&#21312;&#20844;&#25152;</td>
+<td>6.1 km</td>
+<td>0 dB(&#22320;&#24418;&#35222;&#36317;)</td>
+<td>-4.0 dB,&#36229;&#36942;&#38272;&#27323;</td>
+<td>+4.0 dB,&#36229;&#36942;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>&#26032;&#23627;&#21312;&#20844;&#25152;</td>
+<td>6.4 km</td>
+<td>0 dB(&#22320;&#24418;&#35222;&#36317;)</td>
+<td>-4.4 dB,&#36229;&#36942;&#38272;&#27323;</td>
+<td>+3.6 dB,&#36229;&#36942;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>&#39640;&#37941;&#26691;&#22290;&#31449;</td>
+<td>8.2 km</td>
+<td>0 dB(&#22320;&#24418;&#35222;&#36317;)</td>
+<td>-6.8 dB</td>
+<td>+1.2 dB,&#36229;&#36942;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>&#23500;&#23713;&#36554;&#31449;</td>
+<td>8.6 km</td>
+<td>0 dB(&#22320;&#24418;&#35222;&#36317;)</td>
+<td>-7.3 dB</td>
+<td>+0.7 dB,&#36229;&#36942;&#38272;&#27323;</td>
+</tr>
+<tr>
+<td>&#20013;&#22754;&#28779;&#36554;&#31449;</td>
+<td>6.2 km</td>
+<td>41.1 dB</td>
+<td>-45.2 dB</td>
+<td>-37.1 dB</td>
+</tr>
+<tr>
+<td>&#26954;&#26757;&#28779;&#36554;&#31449;</td>
+<td>5.0 km</td>
+<td>45.9 dB</td>
+<td>-47.9 dB</td>
+<td>-39.9 dB</td>
+</tr>
+<tr>
+<td>&#22484;&#24515;&#36554;&#31449;</td>
+<td>4.3 km</td>
+<td>50.1 dB</td>
+<td>-50.9 dB</td>
+<td>-42.9 dB</td>
+</tr>
+<tr>
+<td>&#40845;&#28525;&#21312;&#20844;&#25152;</td>
+<td>11.0 km</td>
+<td>40.5 dB</td>
+<td>-50.2 dB</td>
+<td>-42.2 dB</td>
+</tr>
+<tr>
+<td>&#35264;&#38899;&#21312;&#20844;&#25152;</td>
+<td>11.6 km</td>
+<td>35.0 dB</td>
+<td>-45.3 dB</td>
+<td>-37.3 dB</td>
+</tr>
+<tr>
+<td>&#28246;&#21475;&#28779;&#36554;&#31449;</td>
+<td>13.5 km</td>
+<td>43.6 dB</td>
+<td>-55.4 dB</td>
+<td>-47.4 dB</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="&#22320;&#24418;&#21078;&#38754;" src="assets/spectrum_28ghz/fig4_site_profile.png" loading="lazy" /></p>
+<p>&#36889;&#20491;&#31449;&#22336;&#30340;&#29305;&#24615;:</p>
+<ul>
+<li>&#30740;&#31350;&#38498;&#22312;&#26954;&#26757;&#21488;&#22320;&#19978;(&#28023;&#25300;&#32004; 150 m),&#24448;&#35199;&#21271;&#12289;&#21271;&#12289;&#26481;&#21271;&#26159;&#19968;&#36335;&#19979;&#38477;&#21040;&#28023;&#37002;&#30340;&#32233;&#22369;,&#25152;&#20197;<strong>&#24448;&#26032;&#23627;&#12289;&#35264;&#38899;&#12289;&#20013;&#22754;&#21271;&#20596;&#12289;&#39640;&#37941;&#26691;&#22290;&#31449;&#26041;&#21521;&#22823;&#29255;&#22320;&#24418;&#35222;&#36317;</strong>;25 km &#20839;&#32004; 30% &#30340;&#38754;&#31309;&#23565; 6 m &#39640;&#30340;&#22522;&#22320;&#21488;&#26159;&#22320;&#24418;&#35222;&#36317;&#25110;&#25509;&#36817;&#35222;&#36317;&#12290;</li>
+<li>&#24448;&#21335;(&#26954;&#26757;&#24066;&#21312;&#12289;&#22484;&#24515;)&#33287;&#26481;&#21335;(&#40845;&#28525;)&#26377;&#27604;&#31449;&#22336;&#39640;&#30340;&#19992;&#38517;&#25803;&#20303;,&#32350;&#23556;&#25613;&#32791; 40&#8211;50 dB,&#21363;&#20351;&#26159;&#38296;&#36947;&#31449;&#12289;&#20027;&#27874;&#26463;&#27491;&#23565;&#20063;&#36960;&#20302;&#26044;&#38272;&#27323;&#12290;</li>
+<li>&#21482;&#26377;&#22312;&#22522;&#22320;&#21488;&#27874;&#26463;&#21083;&#22909;&#23565;&#33879;&#30740;&#31350;&#38498;&#26178;&#25165;&#26371;&#22823;&#31684;&#22285;&#36229;&#36942;&#38272;&#27323;;&#21462;&#22522;&#22320;&#21488;&#22686;&#30410;&#30340;&#20013;&#20301;&#25976;&#26178;,&#20841;&#31278;&#22320;&#38754;&#31449;&#37117;&#24190;&#20046;&#27794;&#26377;&#36229;&#36942;&#38272;&#27323;&#30340;&#21312;&#22495;&#12290;&#25152;&#20197;<strong>&#39080;&#38570;&#38598;&#20013;&#22312;&#22320;&#24418;&#35222;&#36317;&#26041;&#21521;&#19978;&#12289;&#27874;&#26463;&#26371;&#25475;&#21040;&#30740;&#31350;&#38498;&#26041;&#20301;&#30340;&#22522;&#22320;&#21488;</strong>,&#32780;&#19981;&#26159;&#25972;&#20491;&#21312;&#22495;&#12290;</li>
+<li>&#25163;&#27231;(1.5 m)&#22240;&#28858;&#26356;&#20302;&#12289;&#22320;&#24418;&#36974;&#34109;&#26356;&#22810;,&#31684;&#22285;&#27604;&#22522;&#22320;&#21488;&#23567;;&#20877;&#21152;&#19978;&#24314;&#29289;&#38620;&#27874;&#24460;&#24190;&#20046;&#28040;&#22833;&#12290;</li>
+</ul>
+<p>&#31449;&#22336;&#29256;&#21478;&#22806;&#30340;&#38480;&#21046;:</p>
+<ul>
+<li><strong>&#22320;&#24418;&#36039;&#26009;&#19981;&#21547;&#24314;&#29289;&#12290;</strong> SRTM &#26159;&#38647;&#36948;&#37327;&#21040;&#30340;&#34920;&#38754;&#39640;&#24230;,&#24066;&#21312;&#26371;&#24118;&#21040;&#19968;&#37096;&#20998;&#24314;&#29289;&#33287;&#27193;&#20896;,&#20294; 30 m &#30340;&#35299;&#26512;&#24230;&#30475;&#19981;&#20986;&#20491;&#21029;&#24314;&#29289;&#12290;&#22294;&#19978;&#12300;&#22320;&#24418;&#35222;&#36317;&#12301;&#30340;&#22320;&#26041;&#23526;&#38555;&#19978;&#21487;&#33021;&#34987;&#24314;&#29289;&#25803;&#20303;,&#25152;&#20197;&#38754;&#31309;&#20559;&#20445;&#23432;(&#20559;&#22823;)&#12290;&#35201;&#25903;&#25744;&#35373;&#31449;&#21028;&#26039;,&#33267;&#23569;&#35201;&#23565;&#35199;&#21271;&#21040;&#26481;&#21271;&#30340;&#39640;&#39080;&#38570;&#26041;&#20301;&#29992;&#24314;&#29289;&#27169;&#22411;&#25110;&#29694;&#22320;&#37327;&#28204;&#25277;&#26597;&#12290;</li>
+<li><strong>28 GHz &#23565;&#36974;&#34109;&#26997;&#25935;&#24863;&#12290;</strong> &#27874;&#38263;&#32004; 1 cm,&#22320;&#24418;&#21482;&#35201;&#39640;&#20986;&#36899;&#32218;&#24190;&#20844;&#23610;,&#32350;&#23556;&#25613;&#32791;&#23601;&#26377; 30 dB &#20197;&#19978;&#12290;&#20013;&#22754;&#21312;&#20844;&#25152;&#33287;&#20013;&#22754;&#28779;&#36554;&#31449;&#21482;&#24046; 1 km,&#32080;&#26524;&#19968;&#20491;&#22320;&#24418;&#35222;&#36317;&#12289;&#19968;&#20491;&#25613;&#32791; 41 dB,&#23601;&#26159;&#36889;&#20491;&#21407;&#22240;;&#20491;&#21029;&#22320;&#40670;&#30340;&#25976;&#23383;&#35201;&#30070;&#25104;&#12300;&#36889;&#19968;&#24118;&#26377;&#27794;&#26377;&#36974;&#34109;&#12301;&#30340;&#25351;&#27161;,&#19981;&#26159;&#31934;&#30906;&#20540;&#12290;</li>
+<li>&#22825;&#32218;&#38626;&#22320; 20 m&#12289;&#22320;&#38754;&#31449;&#26397;&#21508;&#26041;&#20301;&#30340;&#26049;&#27874;&#29923;&#37117;&#21462;&#26368;&#22823;&#20540;,&#26159;&#20551;&#35373;&#12290;</li>
+<li>Bullington &#27861;&#26159;&#21934;&#19968;&#31561;&#25928;&#20995;&#24418;&#38556;&#31001;&#30340;&#36817;&#20284;;&#27794;&#26377;&#35336;&#20837;&#22823;&#27683;&#27874;&#23566;&#12289;&#23565;&#27969;&#23652;&#25955;&#23556;&#12289;&#38477;&#38632;&#34928;&#28187;&#33287;&#38477;&#38632;&#25955;&#23556;&#12290;</li>
+<li><strong>&#27794;&#26377;&#29992;&#20854;&#20182;&#20659;&#25773;&#24037;&#20855;(&#20363;&#22914; STK &#30340; TIREM)&#20132;&#21449;&#39511;&#35657;&#12290;</strong></li>
+<li>&#30740;&#31350;&#38498;&#23526;&#38555;&#19978;&#26377;&#27794;&#26377;&#12289;&#25110;&#26371;&#19981;&#26371;&#35373; 28 GHz &#30340;&#34907;&#26143;&#22320;&#38754;&#31449;,&#19981;&#22312;&#36889;&#20221;&#35336;&#31639;&#30340;&#31684;&#22285;&#20839;;&#36889;&#35041;&#21482;&#22238;&#31572;&#12300;&#22914;&#26524;&#35373;&#22312;&#36889;&#35041;&#12301;&#12290;</li>
+</ul>
+<h2>&#24460;&#32396;&#21487;&#20197;&#35036;&#24375;&#30340;&#38917;&#30446;</h2>
+<p>&#20381;&#23565;&#32080;&#35542;&#30340;&#24433;&#38911;&#25490;&#24207;:</p>
+<ol>
+<li>&#21462;&#24471;&#29992;&#25142;&#32066;&#31471;&#33287;&#38296;&#36947;&#31449;&#30340;&#23526;&#38555;&#30332;&#23556;&#21443;&#25976;(EIRP &#23494;&#24230;&#12289;&#38626;&#36600;&#22580;&#22411;&#12289;&#26368;&#20302;&#20208;&#35282;),&#25563;&#25481;&#31561;&#32026; C &#30340;&#20551;&#35373;&#20540;&#12290;</li>
+<li>&#25226;&#22522;&#22320;&#21488;&#30340;&#27472;&#22982;&#25613;&#32791;&#33287;&#27231;&#26800;&#19979;&#20670;&#32013;&#20837;&#27169;&#22411;;&#23436;&#25104;&#26680;&#23565;&#34920;&#35041;&#36996;&#27794;&#26680;&#23565;&#30340;&#38917;&#30446;(&#38620;&#35338;&#25351;&#25976;&#12289;&#25163;&#27231;&#38499;&#21015;&#12289;I/N &#28310;&#21063;&#30340;&#20986;&#34389;,M.2101 &#30340;&#30456;&#20301;&#24335;,&#22823;&#27683;&#34928;&#28187;),&#20006;&#35531;&#31532;&#20108;&#20154;&#35079;&#26680;&#12290;</li>
+<li>&#23565;&#26954;&#26757;&#31449;&#22336;&#30340;&#39640;&#39080;&#38570;&#26041;&#20301;,&#29992;&#21478;&#19968;&#22871;&#20659;&#25773;&#24037;&#20855;&#33287;&#24314;&#29289;&#36039;&#26009;&#20132;&#21449;&#39511;&#35657;&#12290;</li>
+<li>&#21152;&#20837; 5G &#23565;&#34907;&#26143;&#25509;&#25910;&#31471;&#30340;&#21453;&#21521;&#32858;&#21512;&#24178;&#25854;&#12290;</li>
+<li>&#32858;&#21512;&#24773;&#22659;&#21152;&#20837;&#29105;&#40670;&#38598;&#20013;&#30340;&#37096;&#32626;(&#37117;&#26371;&#12289;&#37066;&#21312;&#12289;&#22290;&#21312;),&#19981;&#21482;&#22343;&#21243;&#20998;&#24067;&#12290;</li>
+<li>&#25226; I/N &#25563;&#31639;&#25104;&#21534;&#21520;&#37327;&#25110;&#37679;&#35492;&#29575;&#30340;&#25613;&#22833;&#12290;</li>
+</ol><h2 id="itu-r-verification">ITU-R &#21443;&#25976;&#33287;&#20844;&#24335;&#26680;&#23565;&#34920;</h2>
+<p>&#26680;&#23565;&#26085;&#26399;:2026-11-24&#12290;&#26680;&#23565;&#26041;&#24335;:&#24478; ITU &#32178;&#31449;&#19979;&#36617;&#24314;&#35696;&#26360;&#30340;&#33521;&#25991; PDF,&#25226;&#31243;&#24335; <code>sim_ground_interference.py</code>&#12289;<code>site_cht_tl.py</code> &#35041;&#30340;&#20844;&#24335;&#33287;&#25976;&#20540;&#36880;&#38917;&#23565;&#29031;&#21407;&#25991;&#12290;
+&#26680;&#23565;&#32773;:&#26412;&#23560;&#26696;&#30340;&#20316;&#32773;(&#20197; AI &#21161;&#29702;&#23565;&#29031;&#21407;&#25991;&#23436;&#25104;),<strong>&#27794;&#26377;&#31532;&#20108;&#20154;&#35079;&#26680;</strong>&#12290;</p>
+<p>&#29376;&#24907;&#30340;&#24847;&#24605;:<strong>&#19968;&#33268;</strong> = &#33287;&#21407;&#25991;&#30456;&#21516;;<strong>&#24050;&#20462;&#27491;</strong> = &#21407;&#26412;&#23531;&#37679;&#25110;&#19981;&#23436;&#25972;,&#24050;&#25913;&#25104;&#21407;&#25991;&#30340;&#24418;&#24335;&#20006;&#37325;&#31639;;<strong>&#37096;&#20998;&#26680;&#23565;</strong> = &#32080;&#27083;&#19968;&#33268;&#20294;&#26377;&#32048;&#31680;&#28961;&#27861;&#36880;&#23383;&#27604;&#23565;;<strong>&#26410;&#26680;&#23565;</strong> = &#27794;&#26377;&#21462;&#24471;&#21407;&#25991;&#20214;&#12290;</p>
+<table>
+<thead>
+<tr>
+<th>&#38917;&#30446;</th>
+<th>&#31243;&#24335;&#20351;&#29992;&#30340;&#20540;&#25110;&#20844;&#24335;</th>
+<th>&#21407;&#25991;&#20214;&#33287;&#26781;&#27454;</th>
+<th>&#21407;&#25991;</th>
+<th>&#29376;&#24907;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#37117;&#24066;&#38620;&#27874;&#25613;&#32791;&#30340;&#20013;&#20301;&#25976;</td>
+<td>Ll = -2log(10^(-5log f - 12.5) + 10^(-16.5));Ls = 32.98 + 23.9log d + 3log f;Lctt = -5log(10^(-0.2Ll) + 10^(-0.2Ls))</td>
+<td>P.2108-1(2021-09)&#167;3.2.2,&#24335; (3a)(4a)(5a)</td>
+<td>&#30456;&#21516;</td>
+<td>&#19968;&#33268;</td>
+</tr>
+<tr>
+<td>&#38620;&#27874;&#25613;&#32791;&#30340;&#22320;&#40670;&#35722;&#30064;</td>
+<td>&#21407;&#26412;&#22266;&#23450; 6 dB;&#29694;&#22312; &#963;cb = &#8730;((&#963;l&#178;&#183;10^(-0.2Ll) + &#963;s&#178;&#183;10^(-0.2Ls)) / (10^(-0.2Ll) + 10^(-0.2Ls))),&#963;l = 4&#12289;&#963;s = 6 dB</td>
+<td>&#21516;&#19978;,&#24335; (3b)(4b)(5b)</td>
+<td>&#963;cb &#20381; Ll&#12289;Ls &#21152;&#27402;,&#19981;&#26159;&#23450;&#20540;</td>
+<td><strong>&#24050;&#20462;&#27491;</strong></td>
+</tr>
+<tr>
+<td>&#38620;&#27874;&#25613;&#32791;&#30340;&#19978;&#38480;</td>
+<td>&#21407;&#26412;&#27794;&#26377;;&#29694;&#22312;&#36317;&#38626;&#36229;&#36942; 2 km &#20197; 2 km &#30340;&#20540;&#28858;&#19978;&#38480;</td>
+<td>&#21516;&#19978;,&#24335; (6)</td>
+<td>Lctt &#19981;&#24471;&#36229;&#36942; d = 2 km &#26178;&#30340;&#20540;</td>
+<td><strong>&#24050;&#20462;&#27491;</strong></td>
+</tr>
+<tr>
+<td>&#38620;&#27874;&#27169;&#22411;&#30340;&#36969;&#29992;&#31684;&#22285;</td>
+<td>0.5&#8211;67 GHz;&#19968;&#31471;&#22312;&#38620;&#27874;&#20839;&#26178;&#26368;&#30701;&#36335;&#24465; 0.25 km;&#32066;&#31471;&#39640;&#24230;&#36960;&#20302;&#26044;&#38620;&#27874;&#39640;&#24230;</td>
+<td>&#21516;&#19978;,&#167;3.2</td>
+<td>&#30456;&#21516;;&#21407;&#25991;&#21478;&#35387;&#26126;&#37327;&#28204;&#36039;&#26009;&#30340;&#32066;&#31471;&#39640;&#24230;&#21040; 6 m</td>
+<td>&#19968;&#33268;(6 m &#22522;&#22320;&#21488;&#21083;&#22909;&#22312;&#37002;&#30028;)</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;&#38626;&#36600;&#22686;&#30410;(D/&#955; = 27)</td>
+<td>29 - 25log &#966;(&#21040; 33.1&#176;);-9 dBi(33.1&#176;&#8211;80&#176;);-4 dBi(80&#176;&#8211;120&#176;);-9 dBi(120&#176;&#8211;180&#176;)</td>
+<td>S.1428-1(2001-02)recommends 1,25 &lt; D/&#955; &#8804; 100</td>
+<td>&#30456;&#21516;</td>
+<td>&#19968;&#33268;</td>
+</tr>
+<tr>
+<td>&#38296;&#36947;&#31449;&#38626;&#36600;&#22686;&#30410;(D/&#955; = 230)</td>
+<td>&#21407;&#26412;&#29992; 29 - 25log &#966;(20&#176; &#26178; -3.5 dBi);&#29694;&#22312; 34 - 30log &#966;(10&#176;&#8211;34.1&#176;,20&#176; &#26178; -5.0 dBi),-12 dBi(34.1&#176;&#8211;80&#176;)</td>
+<td>S.1428-1 recommends 1,D/&#955; &gt; 100</td>
+<td>&#22914;&#29694;&#22312;&#30340;&#23531;&#27861;</td>
+<td><strong>&#24050;&#20462;&#27491;</strong></td>
+</tr>
+<tr>
+<td>S.1428 &#29992;&#22312;&#24179;&#38754;&#38499;&#21015;&#22825;&#32218;</td>
+<td>&#29992;&#25142;&#32066;&#31471;&#20551;&#35373;&#26159;&#30456;&#20301;&#38499;&#21015;,&#20173;&#22871;&#29992; S.1428</td>
+<td>S.1428-1 NOTE 2</td>
+<td>&#21407;&#25991;&#35498;&#36889;&#20491;&#22580;&#22411;&#26159;&#20381;&#25291;&#29289;&#38754;&#22825;&#32218;&#30740;&#31350;&#32780;&#20358;,&#29992;&#22312;&#24179;&#38754;&#38499;&#21015;&#38656;&#35201;&#36914;&#19968;&#27493;&#30740;&#31350;</td>
+<td>&#19968;&#33268;,&#20294;&#23660;&#26044;<strong>&#36229;&#20986;&#21407;&#25991;&#36969;&#29992;&#31684;&#22285;&#30340;&#20511;&#29992;</strong></td>
+</tr>
+<tr>
+<td>S.580 &#30340;&#36969;&#29992;&#31684;&#22285;</td>
+<td>&#29694;&#22312;&#24050;&#19981;&#20351;&#29992;</td>
+<td>S.580-6 recommends 1&#12289;NOTE 3</td>
+<td>29 - 25log &#966; &#21482;&#36969;&#29992;&#21040; 20&#176;&#12289;&#21516;&#27493;&#36556;&#36947;&#26041;&#21521; 3&#176; &#20839;&#12289;D/&#955; &#8805; 50</td>
+<td>&#24050;&#25913;&#29992; S.1428</td>
+</tr>
+<tr>
+<td>&#27861;&#35215;&#19978;&#38480;&#21253;&#32097;</td>
+<td>-10 dBW/40 kHz(&#38626;&#36600; 48&#176;&#8211;180&#176;),&#25563;&#25104; 4.0 dBW/MHz</td>
+<td>S.524-9(2006-04)recommends 4</td>
+<td>&#30456;&#21516;;&#20294;&#21407;&#25991;&#36969;&#29992;&#26044;<strong>&#21516;&#27493;&#36556;&#36947;</strong>&#32178;&#36335;&#30340;&#22320;&#38754;&#31449;&#12289;&#21516;&#27493;&#36556;&#36947;&#26041;&#21521; 3&#176; &#20839;,3&#176; &#20197;&#22806;&#21487;&#20877;&#39640; 3 dB</td>
+<td>&#19968;&#33268;,&#20294;&#21482;&#33021;&#30070;&#31034;&#24847;:Kuiper &#26159;&#38750;&#21516;&#27493;&#36556;&#36947;&#31995;&#32113;</td>
+</tr>
+<tr>
+<td>Bullington &#32350;&#23556;</td>
+<td>Stim&#12289;Str&#12289;&#957;max&#12289;Srim&#12289;db&#12289;&#957;b &#30340;&#24335;&#23376;;Lb = Luc + <a href="10 + 0.02d">1 - exp(-Luc/6)</a></td>
+<td>P.526-14(2018-01)&#167;4.5.1,&#24335; (49)&#8211;(57)</td>
+<td>&#30456;&#21516;</td>
+<td>&#19968;&#33268;(&#26680;&#23565;&#30340;&#26159;&#31532; 14 &#29256;,&#19981;&#26159;&#26368;&#26032;&#29256;)</td>
+</tr>
+<tr>
+<td>&#20995;&#24418;&#32350;&#23556;&#25613;&#32791; J(&#957;)</td>
+<td>6.9 + 20log(&#8730;((&#957; - 0.1)&#178; + 1) + &#957; - 0.1),&#957; &gt; -0.78 &#25165;&#35336;</td>
+<td>P.526-14 &#24335; (31)&#12289;&#167;4.5.1</td>
+<td>&#30456;&#21516;</td>
+<td>&#19968;&#33268;</td>
+</tr>
+<tr>
+<td>5G &#38499;&#21015;&#22825;&#32218;&#27169;&#22411;</td>
+<td>&#21934;&#20803;&#22580;&#22411;&#21462;&#27700;&#24179;&#12289;&#22402;&#30452;&#34928;&#28187;&#20043;&#21644;&#33287; Am &#30340;&#36611;&#23567;&#20540;;&#21512;&#25104;&#22580;&#22411; = &#21934;&#20803;&#22686;&#30410; + 10log(&#38499;&#21015;&#22240;&#23376;)</td>
+<td>M.2101-0(2017-02)&#167;5.1 &#34920; 3&#12289;&#167;5.2 &#34920; 4</td>
+<td>&#32080;&#27083;&#30456;&#21516;</td>
+<td><strong>&#37096;&#20998;&#26680;&#23565;</strong>:PDF &#30340;&#24076;&#33240;&#23383;&#27597;&#25847;&#21462;&#19981;&#20986;&#20358;,&#38499;&#21015;&#22240;&#23376;&#30340;&#30456;&#20301;&#24335;&#27794;&#26377;&#36880;&#23383;&#27604;&#23565;;&#21478;&#20197;&#23792;&#20540;&#22686;&#30410;&#39511;&#31639;(5 + 10log 64 = 23.06 dBi,&#31243;&#24335; 23.1 dBi)</td>
+</tr>
+<tr>
+<td>5G &#22522;&#22320;&#21488;&#22825;&#32218;&#30340;&#25976;&#20540;</td>
+<td>8&#215;8&#12289;&#21934;&#20803;&#22686;&#30410; 5 dBi&#12289;3 dB &#27874;&#26463;&#23532; 65&#176;&#12289;Am &#33287; SLA 30 dB&#12289;&#38291;&#36317; &#955;/2&#12289;&#22825;&#32218;&#39640;&#24230; 6 m</td>
+<td>&#27861;&#22283;&#25552;&#20132; ITU-R TG 5/1 &#30340;&#20849;&#29992;&#30740;&#31350;,&#25991;&#20214; 5-1/143(2017-09)&#34920; 2;&#36889;&#26159;&#24341;&#29992; WP 5D &#21443;&#25976;&#30340;&#31532;&#20108;&#25163;&#20358;&#28304;,&#19981;&#26159; WP 5D &#30340;&#21407;&#22987;&#25991;&#20214;</td>
+<td>&#30456;&#21516;;&#21512;&#25104;&#22686;&#30410;&#19978;&#38480; 23 dBi &#20063;&#30456;&#21516;</td>
+<td>&#19968;&#33268;(&#31532;&#20108;&#25163;&#20358;&#28304;)</td>
+</tr>
+<tr>
+<td>&#22522;&#22320;&#21488;&#30340;&#27472;&#22982;&#25613;&#32791;&#33287;&#27231;&#26800;&#19979;&#20670;</td>
+<td>&#27794;&#26377;&#35336;&#20837;</td>
+<td>&#21516;&#19978;,&#34920; 2</td>
+<td>&#38499;&#21015;&#27472;&#22982;&#25613;&#32791; 3 dB;&#27231;&#26800;&#19979;&#20670; 10&#176;(&#29105;&#40670;)</td>
+<td><strong>&#27169;&#22411;&#32570;&#38917;</strong>:&#30446;&#21069;&#30340;&#32080;&#26524;&#20559;&#20445;&#23432;&#12290;&#21482;&#35336;&#20837; 3 dB &#25613;&#32791;&#26178;,&#26368;&#22750;&#24773;&#27841; 7.5 &#8594; 5.5 km</td>
+</tr>
+<tr>
+<td>&#38499;&#21015;&#22686;&#30410;&#30340;&#27491;&#35215;&#21270;</td>
+<td>&#27794;&#26377;&#20570;</td>
+<td>&#21516;&#19978;,&#167;3.1.2.1</td>
+<td>&#35442;&#25991;&#20214;&#25351;&#20986;&#21512;&#25104;&#22580;&#22411;&#25033;&#20877;&#27491;&#35215;&#21270;,&#20351;&#32317;&#36667;&#23556;&#21151;&#29575;&#23432;&#24646;</td>
+<td><strong>&#27169;&#22411;&#32570;&#38917;</strong>,&#24433;&#38911;&#26410;&#35413;&#20272;</td>
+</tr>
+<tr>
+<td>5G &#25509;&#25910;&#31471;&#30340;&#20854;&#20182;&#25976;&#20540;</td>
+<td>&#38620;&#35338;&#25351;&#25976; 10 dB&#12289;&#25163;&#27231; 4&#215;4&#12289;I/N = -6 dB</td>
+<td>ITU-R &#30340; IMT-2020 &#20849;&#29992;&#30740;&#31350;&#21443;&#25976;&#25991;&#20214;</td>
+<td>&#27794;&#26377;&#21462;&#24471;&#21407;&#25991;&#20214;;&#19978;&#38754;&#37027;&#20221;&#25991;&#20214;&#27794;&#26377;&#21015;&#36889;&#19977;&#38917;</td>
+<td><strong>&#26410;&#26680;&#23565;</strong></td>
+</tr>
+<tr>
+<td>&#22823;&#27683;&#27683;&#39636;&#34928;&#28187;</td>
+<td>0.12 dB/km</td>
+<td>P.676-13</td>
+<td>&#21407;&#25991;&#26159;&#36880;&#35676;&#32218;&#35336;&#31639;&#30340;&#26041;&#27861;,&#27794;&#26377;&#30452;&#25509;&#21487;&#26597;&#30340;&#21934;&#19968;&#25976;&#20540;</td>
+<td><strong>&#26410;&#26680;&#23565;</strong>(&#21482;&#26159;&#37327;&#32026;;7.5 km &#26178;&#32004; 0.9 dB)</td>
+</tr>
+<tr>
+<td>&#29105;&#38620;&#35338;</td>
+<td>kTB = -228.6 + 10log 290 + 60 = -144.0 dBW/MHz</td>
+<td>&#29289;&#29702;&#24120;&#25976;</td>
+<td>&#8212;</td>
+<td>&#19968;&#33268;</td>
+</tr>
+</tbody>
+</table>
+<h3>&#20462;&#27491;&#23565;&#32080;&#26524;&#30340;&#24433;&#38911;</h3>
+<table>
+<thead>
+<tr>
+<th>&#20462;&#27491;</th>
+<th>&#24433;&#38911;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&#38296;&#36947;&#31449;&#38626;&#36600;&#22686;&#30410; -3.5 &#8594; -5.0 dBi</td>
+<td>&#38296;&#36947;&#31449;&#26397;&#22320;&#24179;&#32218;&#30340; EIRP &#23494;&#24230;&#30001; -13.5 &#38477;&#28858; -15.0 dBW/MHz&#12290;&#26954;&#26757;&#31449;&#22336;&#12300;&#22522;&#22320;&#21488;&#20027;&#27874;&#26463;&#27491;&#23565;&#12301;&#36229;&#36942;&#38272;&#27323;&#30340;&#38754;&#31309;&#30001; 356.1 &#38477;&#28858; 270.8 km&#178;,&#26368;&#36960;&#36317;&#38626;&#30001; 19.1 &#38477;&#28858; 16.6 km</td>
+</tr>
+<tr>
+<td>&#38620;&#27874;&#30340;&#22320;&#40670;&#35722;&#30064;&#33287;&#19978;&#38480;</td>
+<td>&#29992;&#25142;&#32066;&#31471;&#32858;&#21512;&#12289;&#37117;&#24066;&#38620;&#27874;&#24773;&#22659;:&#27599;&#24179;&#26041;&#20844;&#37324; 10 &#21488;&#20173;&#26159; 0.8%;100 &#21488;&#30001; 6.5% &#38477;&#28858; 6.1%(&#24046;&#36317;&#33287;&#25277;&#27171;&#35492;&#24046;&#21516;&#37327;&#32026;)</td>
+</tr>
+<tr>
+<td>&#29992;&#25142;&#32066;&#31471;</td>
+<td>&#27794;&#26377;&#35722;(&#21407;&#26412;&#30340;&#23531;&#27861;&#33287;&#21407;&#25991;&#19968;&#33268;)</td>
+</tr>
+</tbody>
+</table>
+<h3>&#36996;&#27794;&#20570;&#30340;&#26680;&#23565;</h3>
+<ul>
+<li>&#38620;&#35338;&#25351;&#25976;&#12289;&#25163;&#27231;&#38499;&#21015;&#33287; I/N &#28310;&#21063;&#35201;&#23565;&#29031; ITU-R WP 5D &#30340;&#21407;&#22987;&#21443;&#25976;&#25991;&#20214;;&#22522;&#22320;&#21488;&#22825;&#32218;&#30340;&#25976;&#20540;&#30446;&#21069;&#21482;&#23565;&#36942;&#31532;&#20108;&#25163;&#20358;&#28304;&#12290;</li>
+<li>&#22522;&#22320;&#21488;&#30340;&#27472;&#22982;&#25613;&#32791;&#12289;&#27231;&#26800;&#19979;&#20670;&#33287;&#38499;&#21015;&#22686;&#30410;&#27491;&#35215;&#21270;&#36996;&#27794;&#26377;&#32013;&#20837;&#27169;&#22411;&#12290;</li>
+<li>M.2101 &#38499;&#21015;&#22240;&#23376;&#30340;&#30456;&#20301;&#24335;&#35201;&#23565;&#29031;&#21407;&#25991;&#30340;&#20844;&#24335;&#22294;&#12290;</li>
+<li>P.526 &#35201;&#23565;&#29031;&#26368;&#26032;&#29256;&#12290;</li>
+<li>&#22823;&#27683;&#27683;&#39636;&#34928;&#28187;&#35201;&#29992; P.676 &#30340;&#26041;&#27861;&#31639;&#20986;&#21488;&#28771;&#27683;&#20505;&#19979;&#30340;&#20540;&#12290;</li>
+<li>&#38656;&#35201;&#31532;&#20108;&#20491;&#20154;&#35079;&#26680;&#36889;&#24373;&#34920;&#12290;</li>
+</ul><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

@@ -1,0 +1,1026 @@
+{
+ "params": {
+  "f_ghz": 28.7,
+  "gas_db_per_km": 0.12,
+  "k_factor": 1.3333333333333333,
+  "bs_nf_db": 10.0,
+  "ue_nf_db": 10.0,
+  "bs_array": [
+   8,
+   8
+  ],
+  "ue_array": [
+   4,
+   4
+  ],
+  "elem_gain_dbi": 5.0,
+  "elem_hpbw_deg": 65.0,
+  "elem_am_db": 30.0,
+  "bs_height_m": 6.0,
+  "ue_height_m": 1.5,
+  "ue_body_loss_db": 4.0,
+  "cell_radius_m": [
+   10.0,
+   100.0
+  ],
+  "in_protect_db": -6.0,
+  "ut_gain_dbi": 37.0,
+  "ut_eirp_dbw_mhz": 23.0,
+  "ut_min_elev_deg": 35.0,
+  "ut_height_m": 10.0,
+  "gw_diam_m": 2.4,
+  "gw_eirp_dbw_mhz": 45.0,
+  "gw_min_elev_deg": 20.0,
+  "envelope_dbw_mhz": 4.0,
+  "agg_radius_km": 5.0,
+  "agg_min_dist_km": 0.03,
+  "ut_activity": 0.2,
+  "ut_cochannel": 0.2,
+  "adjacent_isolation_db": 40.0,
+  "trials": 4000
+ },
+ "bands": {
+  "tw_5g": [
+   [
+    "中華電信",
+    27.9,
+    28.5
+   ],
+   [
+    "遠傳電信",
+    28.5,
+    28.9
+   ],
+   [
+    "遠傳電信(原亞太電信)",
+    28.9,
+    29.3
+   ],
+   [
+    "台灣大哥大",
+    29.3,
+    29.5
+   ]
+  ],
+  "sat_ul": [
+   [
+    "用戶終端上行",
+    28.35,
+    29.1
+   ],
+   [
+    "用戶終端上行",
+    29.5,
+    30.0
+   ],
+   [
+    "閘道站上行",
+    27.5,
+    30.0
+   ]
+  ],
+  "move_to": [
+   "移頻後的 5G 毫米波(26 GHz,3GPP n258)",
+   24.25,
+   27.5
+  ]
+ },
+ "overlap": [
+  {
+   "operator": "中華電信",
+   "band_5g": "27.90–28.50",
+   "sat_use": "用戶終端上行",
+   "sat_band": "28.35–29.10",
+   "overlap_mhz": 150
+  },
+  {
+   "operator": "中華電信",
+   "band_5g": "27.90–28.50",
+   "sat_use": "用戶終端上行",
+   "sat_band": "29.50–30.00",
+   "overlap_mhz": 0
+  },
+  {
+   "operator": "中華電信",
+   "band_5g": "27.90–28.50",
+   "sat_use": "閘道站上行",
+   "sat_band": "27.50–30.00",
+   "overlap_mhz": 600
+  },
+  {
+   "operator": "遠傳電信",
+   "band_5g": "28.50–28.90",
+   "sat_use": "用戶終端上行",
+   "sat_band": "28.35–29.10",
+   "overlap_mhz": 400
+  },
+  {
+   "operator": "遠傳電信",
+   "band_5g": "28.50–28.90",
+   "sat_use": "用戶終端上行",
+   "sat_band": "29.50–30.00",
+   "overlap_mhz": 0
+  },
+  {
+   "operator": "遠傳電信",
+   "band_5g": "28.50–28.90",
+   "sat_use": "閘道站上行",
+   "sat_band": "27.50–30.00",
+   "overlap_mhz": 400
+  },
+  {
+   "operator": "遠傳電信(原亞太電信)",
+   "band_5g": "28.90–29.30",
+   "sat_use": "用戶終端上行",
+   "sat_band": "28.35–29.10",
+   "overlap_mhz": 200
+  },
+  {
+   "operator": "遠傳電信(原亞太電信)",
+   "band_5g": "28.90–29.30",
+   "sat_use": "用戶終端上行",
+   "sat_band": "29.50–30.00",
+   "overlap_mhz": 0
+  },
+  {
+   "operator": "遠傳電信(原亞太電信)",
+   "band_5g": "28.90–29.30",
+   "sat_use": "閘道站上行",
+   "sat_band": "27.50–30.00",
+   "overlap_mhz": 400
+  },
+  {
+   "operator": "台灣大哥大",
+   "band_5g": "29.30–29.50",
+   "sat_use": "用戶終端上行",
+   "sat_band": "28.35–29.10",
+   "overlap_mhz": 0
+  },
+  {
+   "operator": "台灣大哥大",
+   "band_5g": "29.30–29.50",
+   "sat_use": "用戶終端上行",
+   "sat_band": "29.50–30.00",
+   "overlap_mhz": 0
+  },
+  {
+   "operator": "台灣大哥大",
+   "band_5g": "29.30–29.50",
+   "sat_use": "閘道站上行",
+   "sat_band": "27.50–30.00",
+   "overlap_mhz": 200
+  }
+ ],
+ "overlap_after_move": [
+  {
+   "sat_use": "用戶終端上行",
+   "sat_band": "28.35–29.10",
+   "overlap_mhz": 0,
+   "guard_mhz": 850
+  },
+  {
+   "sat_use": "用戶終端上行",
+   "sat_band": "29.50–30.00",
+   "overlap_mhz": 0,
+   "guard_mhz": 2000
+  },
+  {
+   "sat_use": "閘道站上行",
+   "sat_band": "27.50–30.00",
+   "overlap_mhz": 0,
+   "guard_mhz": 0
+  }
+ ],
+ "victim_gain_dbi": {
+  "bs_peak": 23.1,
+  "bs_median": -20.3,
+  "bs_p95": 9.7,
+  "bs_sector_median": -1.5,
+  "bs_sector_p95": 17.5,
+  "ue_peak": 13.0,
+  "ue_median": -19.5,
+  "ue_p95": 7.6
+ },
+ "threshold_dbw_mhz": {
+  "bs": -140.0,
+  "ue": -140.0
+ },
+ "radio_horizon_km": {
+  "bs": 23.1,
+  "ue": 18.1
+ },
+ "clutter_median_db": {
+  "0.25 km": 22.9,
+  "1 km": 32.7,
+  "5 km": 33.0
+ },
+ "sources": [
+  {
+   "key": "ut",
+   "name": "用戶終端(假設值)",
+   "eirp_h": -23.0,
+   "note": "主波束 23 dBW/MHz、峰值增益 37 dBi、仰角 35° 時朝地平線的旁波瓣 -9.0 dBi"
+  },
+  {
+   "key": "gw",
+   "name": "閘道站(假設值)",
+   "eirp_h": -14.974847502157274,
+   "note": "2.4 m 碟型天線、峰值增益 54.9 dBi、主波束 45 dBW/MHz、仰角 20° 時朝地平線 -5.0 dBi"
+  },
+  {
+   "key": "env",
+   "name": "法規上限包絡",
+   "eirp_h": 4.0,
+   "note": "ITU-R S.524-9 離軸 48° 以上的 EIRP 密度上限;實際設備通常低很多"
+  }
+ ],
+ "separation": [
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 7.523,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 1.744,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 0.057,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 0.372,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.004,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "同頻共用",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.1,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 0.083,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 0.018,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 0.0,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 0.006,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.0,
+   "horizon_limited": false
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.0,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 16.695,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 4.245,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 0.143,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 0.594,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.01,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "同頻共用",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.25,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 0.21,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 0.045,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 0.001,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 0.015,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.0,
+   "horizon_limited": false
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.003,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 23.131,
+   "horizon_limited": true
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 23.131,
+   "horizon_limited": true
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 1.253,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 3.965,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.091,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "同頻共用",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.766,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,視距",
+   "separation_km": 1.822,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台第 95 百分位增益,視距",
+   "separation_km": 0.398,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,視距",
+   "separation_km": 0.013,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台主波束正對,都市雜波中位數",
+   "separation_km": 0.133,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "基地台增益中位數,都市雜波中位數",
+   "separation_km": 0.0,
+   "horizon_limited": false
+  },
+  {
+   "source": "法規上限包絡",
+   "eirp_h_dbw_mhz": 4.0,
+   "band_case": "移頻後(隔離 40 dB)",
+   "victim": "手機第 95 百分位增益,都市雜波中位數",
+   "separation_km": 0.022,
+   "horizon_limited": false
+  }
+ ],
+ "aggregate": [
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 0.3,
+   "mean_active": 0.94,
+   "p_exceed": 0.031,
+   "in_median_db": -51.5,
+   "in_p95_db": -10.2,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.4
+  },
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 1,
+   "mean_active": 3.14,
+   "p_exceed": 0.1055,
+   "in_median_db": -24.5,
+   "in_p95_db": -1.9,
+   "desens_median_db": 0.02,
+   "desens_p95_db": 2.16
+  },
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 3,
+   "mean_active": 9.42,
+   "p_exceed": 0.287,
+   "in_median_db": -12.0,
+   "in_p95_db": 3.5,
+   "desens_median_db": 0.26,
+   "desens_p95_db": 5.08
+  },
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 10,
+   "mean_active": 31.41,
+   "p_exceed": 0.6877,
+   "in_median_db": -2.3,
+   "in_p95_db": 8.8,
+   "desens_median_db": 1.99,
+   "desens_p95_db": 9.37
+  },
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 30,
+   "mean_active": 94.24,
+   "p_exceed": 0.8912,
+   "in_median_db": 4.8,
+   "in_p95_db": 14.3,
+   "desens_median_db": 6.02,
+   "desens_p95_db": 14.43
+  },
+  {
+   "case": "同頻、視距(屋頂對屋頂)",
+   "density_per_km2": 100,
+   "mean_active": 314.15,
+   "p_exceed": 0.9657,
+   "in_median_db": 11.5,
+   "in_p95_db": 19.1,
+   "desens_median_db": 11.77,
+   "desens_p95_db": 19.11
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 0.3,
+   "mean_active": 0.94,
+   "p_exceed": 0.0003,
+   "in_median_db": -84.0,
+   "in_p95_db": -41.6,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.0
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 1,
+   "mean_active": 3.14,
+   "p_exceed": 0.001,
+   "in_median_db": -57.8,
+   "in_p95_db": -33.7,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.0
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 3,
+   "mean_active": 9.42,
+   "p_exceed": 0.001,
+   "in_median_db": -44.5,
+   "in_p95_db": -27.4,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.01
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 10,
+   "mean_active": 31.41,
+   "p_exceed": 0.0075,
+   "in_median_db": -33.9,
+   "in_p95_db": -19.9,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.04
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 30,
+   "mean_active": 94.24,
+   "p_exceed": 0.0217,
+   "in_median_db": -26.2,
+   "in_p95_db": -11.6,
+   "desens_median_db": 0.01,
+   "desens_p95_db": 0.29
+  },
+  {
+   "case": "同頻、都市雜波",
+   "density_per_km2": 100,
+   "mean_active": 314.15,
+   "p_exceed": 0.061,
+   "in_median_db": -18.6,
+   "in_p95_db": -4.3,
+   "desens_median_db": 0.06,
+   "desens_p95_db": 1.36
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 0.3,
+   "mean_active": 4.71,
+   "p_exceed": 0.0,
+   "in_median_db": -59.6,
+   "in_p95_db": -40.2,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.0
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 1,
+   "mean_active": 15.71,
+   "p_exceed": 0.0003,
+   "in_median_db": -47.2,
+   "in_p95_db": -34.3,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.0
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 3,
+   "mean_active": 47.12,
+   "p_exceed": 0.0,
+   "in_median_db": -39.4,
+   "in_p95_db": -29.9,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.0
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 10,
+   "mean_active": 157.07,
+   "p_exceed": 0.0,
+   "in_median_db": -32.4,
+   "in_p95_db": -23.7,
+   "desens_median_db": 0.0,
+   "desens_p95_db": 0.02
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 30,
+   "mean_active": 471.22,
+   "p_exceed": 0.0008,
+   "in_median_db": -26.4,
+   "in_p95_db": -19.1,
+   "desens_median_db": 0.01,
+   "desens_p95_db": 0.05
+  },
+  {
+   "case": "移頻後、視距",
+   "density_per_km2": 100,
+   "mean_active": 1570.74,
+   "p_exceed": 0.0043,
+   "in_median_db": -20.2,
+   "in_p95_db": -13.4,
+   "desens_median_db": 0.04,
+   "desens_p95_db": 0.19
+  }
+ ],
+ "deployment": [
+  {
+   "deployment": "均勻分布",
+   "density_per_km2": 10,
+   "p_exceed": 0.007,
+   "in_p95_db": -19.9,
+   "in_p99_db": -9.0,
+   "in_median_db": -33.6,
+   "top1_share_when_exceed": 1.0
+  },
+  {
+   "deployment": "均勻分布",
+   "density_per_km2": 100,
+   "p_exceed": 0.0695,
+   "in_p95_db": -3.3,
+   "in_p99_db": 5.0,
+   "in_median_db": -18.6,
+   "top1_share_when_exceed": 0.98
+  },
+  {
+   "deployment": "八成集中在一個熱點",
+   "density_per_km2": 10,
+   "p_exceed": 0.006,
+   "in_p95_db": -21.6,
+   "in_p99_db": -9.7,
+   "in_median_db": -35.2,
+   "top1_share_when_exceed": 0.89
+  },
+  {
+   "deployment": "八成集中在一個熱點",
+   "density_per_km2": 100,
+   "p_exceed": 0.0335,
+   "in_p95_db": -9.8,
+   "in_p99_db": 5.0,
+   "in_median_db": -22.4,
+   "top1_share_when_exceed": 0.79
+  },
+  {
+   "deployment": "八成集中在三個熱點",
+   "density_per_km2": 10,
+   "p_exceed": 0.0083,
+   "in_p95_db": -20.2,
+   "in_p99_db": -7.4,
+   "in_median_db": -34.5,
+   "top1_share_when_exceed": 0.99
+  },
+  {
+   "deployment": "八成集中在三個熱點",
+   "density_per_km2": 100,
+   "p_exceed": 0.0545,
+   "in_p95_db": -5.3,
+   "in_p99_db": 5.1,
+   "in_median_db": -21.2,
+   "top1_share_when_exceed": 0.74
+  },
+  {
+   "deployment": "八成集中在一個熱點,基地台在熱點裡",
+   "density_per_km2": 10,
+   "p_exceed": 0.4218,
+   "in_p95_db": 7.8,
+   "in_p99_db": 13.8,
+   "in_median_db": -7.7,
+   "top1_share_when_exceed": 0.83
+  },
+  {
+   "deployment": "八成集中在一個熱點,基地台在熱點裡",
+   "density_per_km2": 100,
+   "p_exceed": 0.94,
+   "in_p95_db": 18.1,
+   "in_p99_db": 22.9,
+   "in_median_db": 8.9,
+   "top1_share_when_exceed": 0.44
+  }
+ ],
+ "kpi": [
+  {
+   "in_db": -10,
+   "noise_rise_db": 0.41,
+   "capacity_loss_snr5": 0.05,
+   "capacity_loss_snr15": 0.026,
+   "capacity_loss_snr25": 0.016
+  },
+  {
+   "in_db": -6,
+   "noise_rise_db": 0.97,
+   "capacity_loss_snr5": 0.116,
+   "capacity_loss_snr15": 0.062,
+   "capacity_loss_snr25": 0.039
+  },
+  {
+   "in_db": 0,
+   "noise_rise_db": 3.01,
+   "capacity_loss_snr5": 0.335,
+   "capacity_loss_snr15": 0.19,
+   "capacity_loss_snr25": 0.12
+  },
+  {
+   "in_db": 6,
+   "noise_rise_db": 6.97,
+   "capacity_loss_snr5": 0.655,
+   "capacity_loss_snr15": 0.428,
+   "capacity_loss_snr25": 0.277
+  },
+  {
+   "in_db": 10,
+   "noise_rise_db": 10.41,
+   "capacity_loss_snr5": 0.823,
+   "capacity_loss_snr15": 0.611,
+   "capacity_loss_snr25": 0.411
+  },
+  {
+   "in_db": 20,
+   "noise_rise_db": 20.04,
+   "capacity_loss_snr5": 0.978,
+   "capacity_loss_snr15": 0.922,
+   "capacity_loss_snr25": 0.754
+  }
+ ],
+ "sensitivity": {
+  "metric": "單一用戶終端的保護距離(km):基地台增益第 95 百分位、視距",
+  "base_km": 1.744,
+  "single": [
+   {
+    "name": "終端主波束 EIRP 密度",
+    "unit": "dBW/MHz",
+    "low": 13.0,
+    "high": 33.0,
+    "km_low": 0.561,
+    "km_high": 5.255
+   },
+   {
+    "name": "終端最低仰角",
+    "unit": "°",
+    "low": 55,
+    "high": 20,
+    "km_low": 1.744,
+    "km_high": 3.21
+   },
+   {
+    "name": "保護門檻 I/N",
+    "unit": "dB",
+    "low": 0,
+    "high": -10,
+    "km_low": 0.885,
+    "km_high": 2.727
+   },
+   {
+    "name": "基地台雜訊指數",
+    "unit": "dB",
+    "low": 13,
+    "high": 7,
+    "km_low": 1.243,
+    "km_high": 2.44
+   },
+   {
+    "name": "基地台朝終端的增益",
+    "unit": "dBi",
+    "low": -0.3,
+    "high": 23.1,
+    "km_low": 0.561,
+    "km_high": 7.523
+   },
+   {
+    "name": "都市雜波(有 / 無)",
+    "unit": "",
+    "low": "有(中位數)",
+    "high": "無",
+    "km_low": 0.127,
+    "km_high": 1.744
+   }
+  ],
+  "isolation": [
+   {
+    "isolation_db": 20,
+    "worst_case_km": 0.825,
+    "p95_km": 0.178
+   },
+   {
+    "isolation_db": 30,
+    "worst_case_km": 0.263,
+    "p95_km": 0.056
+   },
+   {
+    "isolation_db": 40,
+    "worst_case_km": 0.083,
+    "p95_km": 0.018
+   },
+   {
+    "isolation_db": 50,
+    "worst_case_km": 0.026,
+    "p95_km": 0.006
+   },
+   {
+    "isolation_db": 60,
+    "worst_case_km": 0.008,
+    "p95_km": 0.002
+   }
+  ],
+  "gas": [
+   {
+    "gas_db_per_km": 0.06,
+    "worst_case_km": 7.903,
+    "p95_km": 1.765
+   },
+   {
+    "gas_db_per_km": 0.12,
+    "worst_case_km": 7.523,
+    "p95_km": 1.744
+   },
+   {
+    "gas_db_per_km": 0.2,
+    "worst_case_km": 7.089,
+    "p95_km": 1.717
+   }
+  ],
+  "bs_ohmic_loss": {
+   "loss_db": 3,
+   "worst_case_km": 5.478,
+   "p95_km": 1.243
+  },
+  "grid": {
+   "eirp_h_dbw_mhz": [
+    -43,
+    -38,
+    -33,
+    -28,
+    -23,
+    -18,
+    -13,
+    -8,
+    -3
+   ],
+   "density_per_km2": [
+    0.3,
+    1,
+    3,
+    10,
+    30,
+    100
+   ],
+   "p_exceed": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0003,
+     0.0008
+    ],
+    [
+     0.0,
+     0.0003,
+     0.0,
+     0.0,
+     0.0013,
+     0.0037
+    ],
+    [
+     0.0,
+     0.0003,
+     0.0003,
+     0.0013,
+     0.0045,
+     0.0132
+    ],
+    [
+     0.0,
+     0.0,
+     0.0018,
+     0.0027,
+     0.0095,
+     0.0318
+    ],
+    [
+     0.0,
+     0.0022,
+     0.0022,
+     0.007,
+     0.019,
+     0.0648
+    ],
+    [
+     0.0008,
+     0.0008,
+     0.005,
+     0.0143,
+     0.0387,
+     0.1358
+    ],
+    [
+     0.001,
+     0.0022,
+     0.0073,
+     0.0285,
+     0.081,
+     0.3287
+    ],
+    [
+     0.0005,
+     0.0063,
+     0.0152,
+     0.0602,
+     0.197,
+     0.6777
+    ],
+    [
+     0.004,
+     0.0138,
+     0.0372,
+     0.1388,
+     0.49,
+     0.8498
+    ]
+   ],
+   "note": "都市雜波、基地台波束與終端方位隨機;密度是裝設密度,同時同頻發射的比例固定為 0.20 × 0.20"
+  }
+ }
+}

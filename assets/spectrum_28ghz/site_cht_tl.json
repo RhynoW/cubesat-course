@@ -1,0 +1,277 @@
+{
+ "site": {
+  "name": "中華電信研究院(楊梅)",
+  "lat": 24.954916,
+  "lon": 121.165318,
+  "ground_m": 150.7,
+  "es_height_m": 20.0
+ },
+ "range_km": 25.0,
+ "gains_dbi": {
+  "bs_peak": 23.1,
+  "bs_p95": 9.7,
+  "bs_median": -20.3,
+  "ue_p95": 7.6
+ },
+ "line_of_sight_share": 0.3,
+ "exceed": [
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "victim": "基地台(6 m)主波束正對",
+   "area_km2": 98.87,
+   "share_of_25km_circle": 0.0504,
+   "farthest_km": 7.5
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "victim": "基地台(6 m)增益第 95 百分位",
+   "area_km2": 9.07,
+   "share_of_25km_circle": 0.0046,
+   "farthest_km": 1.7
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "victim": "基地台(6 m)增益中位數",
+   "area_km2": 0.0,
+   "share_of_25km_circle": 0.0,
+   "farthest_km": 0.0
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "victim": "手機(1.5 m)增益第 95 百分位,只算地形",
+   "area_km2": 4.79,
+   "share_of_25km_circle": 0.0024,
+   "farthest_km": 1.3
+  },
+  {
+   "source": "用戶終端(假設值)",
+   "eirp_h_dbw_mhz": -23.0,
+   "victim": "手機(1.5 m)增益第 95 百分位,再加都市雜波中位數",
+   "area_km2": 0.0,
+   "share_of_25km_circle": 0.0,
+   "farthest_km": 0.0
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "victim": "基地台(6 m)主波束正對",
+   "area_km2": 270.82,
+   "share_of_25km_circle": 0.1379,
+   "farthest_km": 16.6
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "victim": "基地台(6 m)增益第 95 百分位",
+   "area_km2": 40.77,
+   "share_of_25km_circle": 0.0208,
+   "farthest_km": 4.2
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "victim": "基地台(6 m)增益中位數",
+   "area_km2": 0.06,
+   "share_of_25km_circle": 0.0,
+   "farthest_km": 0.1
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "victim": "手機(1.5 m)增益第 95 百分位,只算地形",
+   "area_km2": 20.03,
+   "share_of_25km_circle": 0.0102,
+   "farthest_km": 3.3
+  },
+  {
+   "source": "閘道站(假設值)",
+   "eirp_h_dbw_mhz": -15.0,
+   "victim": "手機(1.5 m)增益第 95 百分位,再加都市雜波中位數",
+   "area_km2": 0.19,
+   "share_of_25km_circle": 0.0001,
+   "farthest_km": 0.2
+  }
+ ],
+ "sectors": [
+  {
+   "sector": "北",
+   "terrain_los_share": 0.542,
+   "ut_area_km2": 15.7,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 47.7,
+   "gw_farthest_km": 16.6
+  },
+  {
+   "sector": "東北",
+   "terrain_los_share": 0.385,
+   "ut_area_km2": 11.8,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 50.8,
+   "gw_farthest_km": 16.6
+  },
+  {
+   "sector": "東",
+   "terrain_los_share": 0.145,
+   "ut_area_km2": 7.6,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 21.4,
+   "gw_farthest_km": 16.6
+  },
+  {
+   "sector": "東南",
+   "terrain_los_share": 0.103,
+   "ut_area_km2": 3.6,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 4.6,
+   "gw_farthest_km": 15.6
+  },
+  {
+   "sector": "南",
+   "terrain_los_share": 0.061,
+   "ut_area_km2": 9.6,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 12.1,
+   "gw_farthest_km": 10.4
+  },
+  {
+   "sector": "西南",
+   "terrain_los_share": 0.098,
+   "ut_area_km2": 14.6,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 24.3,
+   "gw_farthest_km": 16.6
+  },
+  {
+   "sector": "西",
+   "terrain_los_share": 0.382,
+   "ut_area_km2": 18.2,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 46.9,
+   "gw_farthest_km": 16.6
+  },
+  {
+   "sector": "西北",
+   "terrain_los_share": 0.688,
+   "ut_area_km2": 17.9,
+   "ut_farthest_km": 7.5,
+   "gw_area_km2": 63.1,
+   "gw_farthest_km": 16.6
+  }
+ ],
+ "places": [
+  {
+   "place": "埔心車站",
+   "distance_km": 4.3,
+   "bearing_deg": 155,
+   "ground_m": 179,
+   "free_space_db": 134.9,
+   "diffraction_db": 50.1,
+   "in_ut_peak_db": -50.9,
+   "in_gw_peak_db": -42.9,
+   "in_gw_p95_db": -56.3
+  },
+  {
+   "place": "楊梅火車站",
+   "distance_km": 5.0,
+   "bearing_deg": 203,
+   "ground_m": 157,
+   "free_space_db": 136.1,
+   "diffraction_db": 45.9,
+   "in_ut_peak_db": -47.9,
+   "in_gw_peak_db": -39.9,
+   "in_gw_p95_db": -53.3
+  },
+  {
+   "place": "中壢火車站",
+   "distance_km": 6.2,
+   "bearing_deg": 91,
+   "ground_m": 137,
+   "free_space_db": 138.1,
+   "diffraction_db": 41.1,
+   "in_ut_peak_db": -45.2,
+   "in_gw_peak_db": -37.1,
+   "in_gw_p95_db": -50.5
+  },
+  {
+   "place": "中壢區公所",
+   "distance_km": 6.1,
+   "bearing_deg": 79,
+   "ground_m": 145,
+   "free_space_db": 138.1,
+   "diffraction_db": 0.0,
+   "in_ut_peak_db": -4.0,
+   "in_gw_peak_db": 4.0,
+   "in_gw_p95_db": -9.4
+  },
+  {
+   "place": "高鐵桃園站",
+   "distance_km": 8.2,
+   "bearing_deg": 37,
+   "ground_m": 83,
+   "free_space_db": 140.8,
+   "diffraction_db": 0.0,
+   "in_ut_peak_db": -6.8,
+   "in_gw_peak_db": 1.2,
+   "in_gw_p95_db": -12.2
+  },
+  {
+   "place": "新屋區公所",
+   "distance_km": 6.4,
+   "bearing_deg": 288,
+   "ground_m": 89,
+   "free_space_db": 138.4,
+   "diffraction_db": 0.0,
+   "in_ut_peak_db": -4.4,
+   "in_gw_peak_db": 3.6,
+   "in_gw_p95_db": -9.8
+  },
+  {
+   "place": "富岡車站",
+   "distance_km": 8.6,
+   "bearing_deg": 255,
+   "ground_m": 117,
+   "free_space_db": 141.3,
+   "diffraction_db": 0.0,
+   "in_ut_peak_db": -7.3,
+   "in_gw_peak_db": 0.7,
+   "in_gw_p95_db": -12.7
+  },
+  {
+   "place": "湖口火車站",
+   "distance_km": 13.5,
+   "bearing_deg": 245,
+   "ground_m": 80,
+   "free_space_db": 145.9,
+   "diffraction_db": 43.6,
+   "in_ut_peak_db": -55.4,
+   "in_gw_peak_db": -47.4,
+   "in_gw_p95_db": -60.8
+  },
+  {
+   "place": "龍潭區公所",
+   "distance_km": 11.0,
+   "bearing_deg": 148,
+   "ground_m": 230,
+   "free_space_db": 143.7,
+   "diffraction_db": 40.5,
+   "in_ut_peak_db": -50.2,
+   "in_gw_peak_db": -42.2,
+   "in_gw_p95_db": -55.6
+  },
+  {
+   "place": "觀音區公所",
+   "distance_km": 11.6,
+   "bearing_deg": 315,
+   "ground_m": 27,
+   "free_space_db": 144.3,
+   "diffraction_db": 35.0,
+   "in_ut_peak_db": -45.3,
+   "in_gw_peak_db": -37.3,
+   "in_gw_p95_db": -50.6
+  }
+ ]
+}
