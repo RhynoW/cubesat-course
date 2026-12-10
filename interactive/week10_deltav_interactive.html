@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10 互動:delta-V 預算與推進劑質量</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-hoh: #257de0; --c-sk: #00a888; --c-de: #ec4647; --c-mg: #9b6bd6; --c-dry: #8a8a86; --c-prop: #f47230;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-hoh: #338ced; --c-sk: #00b894; --c-de: #eb6263; --c-mg: #b08ae6; --c-dry: #77777a; --c-prop: #f5853f;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-hoh); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-hoh); color: var(--c-hoh); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-hoh); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-budget { height: 210px; } #c-mass { height: 150px; } #c-isp { height: 230px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 10 互動:delta-V 預算與推進劑質量</h1>
+<p class="sub">模型與 <code>week10_propulsion_deltav.py</code> 相同:兩體 Hohmann、降近地點去軌、Vallado 指數大氣阻力補償、火箭方程。預設值 = 實驗基準(400 → 550 km、1 年、乾重 4 kg、Isp 220 s:232.4 m/s、454.9 g)。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>推進器</legend>
+<div class="presets" role="group" aria-label="推進技術預設">
+  <button type="button" data-isp="70">冷氣 70 s</button>
+  <button type="button" data-isp="220">單推 220 s</button>
+  <button type="button" data-isp="300">雙推 300 s</button>
+  <button type="button" data-isp="1200">電推 1200 s</button>
+</div>
+<div class="ctl"><label for="isp">比衝 Isp <output id="isp-o" for="isp"></output></label>
+  <input type="range" id="isp" min="40" max="2000" step="5"></div>
+<div class="ctl"><label for="m_dry">乾質量 <output id="m_dry-o" for="m_dry"></output></label>
+  <input type="range" id="m_dry" min="2" max="8" step="0.1"></div>
+</fieldset>
+<fieldset>
+<legend>任務(決定 delta-V 分項)</legend>
+<div class="ctl"><label for="alt_deploy">部署高度 <output id="alt_deploy-o" for="alt_deploy"></output></label>
+  <input type="range" id="alt_deploy" min="300" max="600" step="10"></div>
+<div class="ctl"><label for="alt_mission">任務高度 <output id="alt_mission-o" for="alt_mission"></output></label>
+  <input type="range" id="alt_mission" min="300" max="900" step="10">
+  <small>FIREYE 在 700 km,但沒有推進系統</small></div>
+<div class="ctl"><label for="years">任務年限(阻力補償) <output id="years-o" for="years"></output></label>
+  <input type="range" id="years" min="0" max="5" step="0.5"></div>
+<div class="ctl"><label for="cdam">彈道係數 Cd·A/m <output id="cdam-o" for="cdam"></output></label>
+  <input type="range" id="cdam" min="0.005" max="0.04" step="0.00025">
+  <small>3U 翻滾平均:2.2 × 0.035 m² / 4 kg</small></div>
+<div class="ctl"><label for="reentry_km">去軌目標近地點 <output id="reentry_km-o" for="reentry_km"></output></label>
+  <input type="range" id="reentry_km" min="0" max="200" step="10"></div>
+<div class="ctl"><label for="margin_pct">delta-V 餘裕 <output id="margin_pct-o" for="margin_pct"></output></label>
+  <input type="range" id="margin_pct" min="0" max="50" step="1">
+  <small>實驗基準未加餘裕</small></div>
+</fieldset>
+<fieldset>
+<legend>限制</legend>
+<div class="ctl"><label for="tank_kg">貯箱容量 <output id="tank_kg-o" for="tank_kg"></output></label>
+  <input type="range" id="tank_kg" min="0.1" max="2" step="0.05">
+  <small>Astrogator 腳本 Deploy 段 FuelMass 0.5 kg</small></div>
+<div class="ctl"><label for="wet_limit">濕質量上限 <output id="wet_limit-o" for="wet_limit"></output></label>
+  <input type="range" id="wet_limit" min="3" max="12" step="0.5">
+  <small>3U 上限 6 kg(CDS Rev 14.1)</small></div>
+</fieldset>
+<button type="button" id="reset">回到實驗基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">總 delta-V</div><div class="v" id="k-dv"></div></div>
+  <div class="kpi"><div class="k">推進劑</div><div class="v" id="k-mp"></div></div>
+  <div class="kpi"><div class="k">推進劑 / 濕質量</div><div class="v" id="k-frac"></div></div>
+  <div class="kpi"><div class="k">濕質量</div><div class="v" id="k-wet"></div></div>
+  <div class="kpi"><div class="k">Hohmann 轉移時間</div><div class="v" id="k-tof"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-tank"></span>
+  <span class="badge" id="b-mass"></span>
+</div>
+
+<div class="card chart">
+  <h2>delta-V 預算(m/s)與各段推進劑</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-hoh)"></i>Hohmann 兩次點火</span>
+    <span><i class="sw" style="background:var(--c-sk)"></i>阻力補償</span>
+    <span><i class="sw" style="background:var(--c-de)"></i>去軌</span>
+    <span><i class="sw" style="background:var(--c-mg)"></i>餘裕</span>
+  </div>
+  <canvas id="c-budget" role="img" aria-label="delta-V 分項長條圖"></canvas>
+  <table aria-label="delta-V 與推進劑分項">
+    <thead><tr><th>項目</th><th>delta-V (m/s)</th><th>推進劑 (g)</th><th>佔總 delta-V</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  <p class="note">推進劑由最後一次點火往回推:越晚燒,衛星越輕,同樣 delta-V 花的推進劑越少。各段已含餘裕倍率。</p>
+</div>
+
+<div class="card chart">
+  <h2>質量 vs 限制</h2>
+  <canvas id="c-mass" role="img" aria-label="乾質量加推進劑對照濕質量上限與貯箱容量"></canvas>
+</div>
+
+<div class="card chart">
+  <h2>同一份 delta-V,換推進技術</h2>
+  <canvas id="c-isp" role="img" aria-label="推進劑質量對比衝的曲線"></canvas>
+  <p class="note">火箭方程是指數:Isp 從 70 s 提到 220 s,推進劑少 3.5 倍;電推再少 5.7 倍,但推力 µN–mN、功率數十 W。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 week10_propulsion_deltav.py / week10_concept_figures.scenario 同一套公式(單位:km、s、kg;delta-V 輸出 m/s)
+var W10 = (function () {
+  var C = {
+    MU: 398600.4418, RE: 6378.137, G0: 9.80665, YEAR_S: 365.25 * 86400.0,
+    CUBESAT_CD_A_M: 2.2 * (0.14 / 4.0) / 4.0,
+    ATMOS: [
+      [0, 1.225, 7.249], [25, 3.899e-2, 6.349], [30, 1.774e-2, 6.682],
+      [40, 3.972e-3, 7.554], [50, 1.057e-3, 8.382], [60, 3.206e-4, 7.714],
+      [70, 8.770e-5, 6.549], [80, 1.905e-5, 5.799], [90, 3.396e-6, 5.382],
+      [100, 5.297e-7, 5.877], [110, 9.661e-8, 7.263], [120, 2.438e-8, 9.473],
+      [130, 8.484e-9, 12.636], [140, 3.845e-9, 16.149], [150, 2.070e-9, 22.523],
+      [180, 5.464e-10, 29.740], [200, 2.789e-10, 37.105], [250, 7.248e-11, 45.546],
+      [300, 2.418e-11, 53.628], [350, 9.518e-12, 53.298], [400, 3.725e-12, 58.515],
+      [450, 1.585e-12, 60.828], [500, 6.967e-13, 63.822], [600, 1.454e-13, 71.835],
+      [700, 3.614e-14, 88.667], [800, 1.170e-14, 124.64], [900, 5.245e-15, 181.05],
+      [1000, 3.019e-15, 268.00]
+    ]
+  };
+  var BASELINE = { alt_deploy: 400, alt_mission: 550, years: 1, m_dry: 4, isp: 220, reentry_km: 50,
+                   margin_pct: 0, tank_kg: 0.5, wet_limit: 6, cdam: C.CUBESAT_CD_A_M };
+  function vCirc(r) { return Math.sqrt(C.MU / r); }
+  function hohmann(r1, r2) {
+    var at = 0.5 * (r1 + r2);
+    var vp = Math.sqrt(C.MU * (2 / r1 - 1 / at)), va = Math.sqrt(C.MU * (2 / r2 - 1 / at));
+    var dv1 = Math.abs(vp - vCirc(r1)), dv2 = Math.abs(vCirc(r2) - va);
+    return [dv1, dv2, Math.PI * Math.sqrt(at * at * at / C.MU)];
+  }
+  function deorbitDv(rc, rp) {
+    var at = 0.5 * (rc + rp);
+    return Math.abs(vCirc(rc) - Math.sqrt(C.MU * (2 / rc - 1 / at)));
+  }
+  function density(h) {
+    for (var i = C.ATMOS.length - 1; i >= 0; i--) {
+      if (h >= C.ATMOS[i][0]) return C.ATMOS[i][1] * Math.exp(-(h - C.ATMOS[i][0]) / C.ATMOS[i][2]);
+    }
+    return C.ATMOS[0][1];
+  }
+  function dragDvPerYear(h, cdam) {          // km/s per year
+    var v = vCirc(C.RE + h) * 1000.0;
+    return 0.5 * density(h) * v * v * cdam * C.YEAR_S / 1000.0;
+  }
+  function propMass(dvMs, mDry, isp) { return mDry * (Math.exp(dvMs / (isp * C.G0)) - 1); }
+  function scenario(p) {
+    var r1 = C.RE + p.alt_deploy, r2 = C.RE + p.alt_mission;
+    var h = hohmann(r1, r2);
+    var seq = [h[0] * 1000, h[1] * 1000, dragDvPerYear(p.alt_mission, p.cdam) * p.years * 1000,
+               deorbitDv(r2, C.RE + p.reentry_km) * 1000];
+    var raw = seq[0] + seq[1] + seq[2] + seq[3], k = 1 + p.margin_pct / 100, tot = raw * k;
+    var mp = propMass(tot, p.m_dry, p.isp), burns = [0, 0, 0, 0], mAfter = p.m_dry;
+    for (var i = 3; i >= 0; i--) {
+      var mBefore = mAfter * Math.exp(seq[i] * k / (p.isp * C.G0));
+      burns[i] = mBefore - mAfter; mAfter = mBefore;
+    }
+    var wet = p.m_dry + mp;
+    return { dv1: seq[0], dv2: seq[1], dv_sk: seq[2], dv_de: seq[3], dv_raw: raw, dv_total: tot,
+             tof_min: h[2] / 60, mp: mp, wet: wet, frac: mp / wet,
+             mp1: burns[0], mp2: burns[1], mp_sk: burns[2], mp_de: burns[3],
+             tank_margin: p.tank_kg - mp, wet_margin: p.wet_limit - wet,
+             pass_tank: mp <= p.tank_kg, pass_mass: wet <= p.wet_limit };
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, propMass: propMass, density: density };
+})();
+if (typeof module !== "undefined") module.exports = W10;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"alt_deploy":400,"alt_mission":550,"years":1,"m_dry":4,"isp":220,"reentry_km":50,"margin_pct":0,"tank_kg":0.5,"wet_limit":6,"cdam":0.019250000000000003},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":5.562025443416089,"dv_de":143.33034177131321,"dv_raw":232.35950810480642,"dv_total":232.35950810480642,"tof_min":47.0504579856213,"mp":0.45485585895949043,"wet":4.45485585895949,"frac":0.10210338411841006,"mp1":0.08557705919968495,"mp2":0.08347949326798876,"mp_sk":0.011034731012795618,"mp_de":0.2747645754790211,"tank_margin":0.04514414104050957,"wet_margin":1.5451441410405096,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":400.0,"alt_mission":550.0,"years":1.0,"m_dry":2.5,"isp":70.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":3.033832060045139,"dv_de":158.41483852768778,"dv_raw":244.91581147781002,"dv_total":269.40739262559106,"tof_min":47.0504579856213,"mp":1.201531190226926,"wet":3.701531190226926,"frac":0.3246038270322571,"mp1":0.24007538724336408,"mp2":0.22331969638396343,"mp_sk":0.015703822695989356,"mp_de":0.7224322839036077,"tank_margin":-0.2015311902269259,"wet_margin":0.7984688097730741,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":400.0,"alt_mission":550.0,"years":1.0,"m_dry":6.0,"isp":220.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":10.112773533483796,"dv_de":122.45129720896486,"dv_raw":216.03121163252578,"dv_total":270.0390145406572,"tof_min":47.0504579856213,"mp":0.800013126376836,"wet":6.800013126376836,"frac":0.11764876206983099,"mp1":0.16288995667912598,"mp2":0.15813080573791183,"mp_sk":0.037850596020496674,"mp_de":0.4411417679393015,"tank_margin":-0.550013126376836,"wet_margin":5.199986873623164,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":400.0,"alt_mission":550.0,"years":1.0,"m_dry":8.0,"isp":300.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":5.562025443416089,"dv_de":143.33034177131321,"dv_raw":232.35950810480642,"dv_total":232.35950810480642,"tof_min":47.0504579856213,"mp":0.6574636120563415,"wet":8.657463612056342,"frac":0.07594182794378262,"mp1":0.12227448496152071,"mp2":0.11989430815929403,"mp_sk":0.015894611259543723,"mp_de":0.39940020767598305,"tank_margin":-0.15746361205634152,"wet_margin":-2.6574636120563415,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":400.0,"alt_mission":550.0,"years":1.0,"m_dry":4.0,"isp":1200.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":3.033832060045139,"dv_de":158.41483852768778,"dv_raw":244.91581147781002,"dv_total":269.40739262559106,"tof_min":47.0504579856213,"mp":0.09262927608090799,"wet":4.092629276080908,"frac":0.022633194905356674,"mp1":0.015977772624133024,"mp2":0.015828708551625326,"mp_sk":0.0011514226282232087,"mp_de":0.05967137227692554,"tank_margin":0.907370723919092,"wet_margin":0.407370723919092,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":350.0,"alt_mission":700.0,"years":3.0,"m_dry":2.5,"isp":70.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":96.95191941774262,"dv2":95.73041342802746,"dv_sk":3.3718654018465464,"dv_de":162.04714057083703,"dv_raw":358.10133881845366,"dv_total":447.6266735230671,"tof_min":47.56631123406987,"mp":2.2987970384812244,"wet":4.798797038481224,"frac":0.47903610426682536,"mp1":0.7766196093098001,"mp2":0.6434274668577982,"mp_sk":0.020681641253754268,"mp_de":0.8580683210598714,"tank_margin":-2.0487970384812244,"wet_margin":7.201202961518776,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":350.0,"alt_mission":700.0,"years":3.0,"m_dry":6.0,"isp":220.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":96.95191941774262,"dv2":95.73041342802746,"dv_sk":1.8545259710156006,"dv_de":182.80131046517312,"dv_raw":377.3381692819588,"dv_total":377.3381692819588,"tof_min":47.56631123406987,"mp":1.1467556000738366,"wet":7.146755600073837,"frac":0.1604582084858182,"mp1":0.31405114445215343,"mp2":0.29655116706681905,"mp_sk":0.0056159747780508695,"mp_de":0.530537313776815,"tank_margin":-0.6467556000738366,"wet_margin":-1.1467556000738366,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":350.0,"alt_mission":700.0,"years":3.0,"m_dry":8.0,"isp":300.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":96.95191941774262,"dv2":95.73041342802746,"dv_sk":1.0115596205539639,"dv_de":197.79446865671613,"dv_raw":391.4883611230402,"dv_total":430.6371972353443,"tof_min":47.56631123406987,"mp":1.2610501774914749,"wet":9.261050177491475,"frac":0.13616708184525284,"mp1":0.3297005031043714,"mp2":0.31402814064194295,"mp_sk":0.0032586101891745045,"mp_de":0.614062923555986,"tank_margin":-0.26105017749147486,"wet_margin":-4.761050177491475,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":350.0,"alt_mission":700.0,"years":3.0,"m_dry":4.0,"isp":1200.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":96.95191941774262,"dv2":95.73041342802746,"dv_sk":3.3718654018465464,"dv_de":162.04714057083703,"dv_raw":358.10133881845366,"dv_total":447.6266735230671,"tof_min":47.56631123406987,"mp":0.1550814976972772,"wet":4.155081497697277,"frac":0.037323334760875924,"mp1":0.04257059559726617,"mp2":0.041606280409508756,"mp_sk":0.0014577782874916068,"mp_de":0.06944684340301155,"tank_margin":0.09491850230272281,"wet_margin":7.844918502302723,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":500.0,"alt_mission":500.0,"years":2.0,"m_dry":2.5,"isp":70.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":0.0,"dv2":0.0,"dv_sk":24.52717135758143,"dv_de":129.83112042403366,"dv_raw":154.3582917816151,"dv_total":154.3582917816151,"tof_min":47.30815023771549,"mp":0.6303669552666402,"wet":3.1303669552666404,"frac":0.20137158495303195,"mp1":0.0,"mp2":0.0,"mp_sk":0.10987237343587042,"mp_de":0.52049458183077,"tank_margin":-0.13036695526664022,"wet_margin":2.8696330447333596,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":500.0,"alt_mission":500.0,"years":2.0,"m_dry":6.0,"isp":220.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":0.0,"dv2":0.0,"dv_sk":13.378457104135325,"dv_de":144.94604174335103,"dv_raw":158.32449884748635,"dv_total":174.156948732235,"tof_min":47.30815023771549,"mp":0.5044235944404005,"wet":6.5044235944404,"frac":0.07755085244933191,"mp1":0.0,"mp2":0.0,"mp_sk":0.044216445922800496,"mp_de":0.4602071485175987,"tank_margin":0.4955764055595995,"wet_margin":-2.0044235944404,"pass_tank":true,"pass_mass":false}},{"p":{"alt_deploy":500.0,"alt_mission":500.0,"years":2.0,"m_dry":8.0,"isp":300.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":0.0,"dv2":0.0,"dv_sk":44.59485701378442,"dv_de":108.91049290281352,"dv_raw":153.50534991659794,"dv_total":191.8816873957474,"tof_min":47.30815023771549,"mp":0.539164456672653,"wet":8.539164456672653,"frac":0.06314018888011232,"mp1":0.0,"mp2":0.0,"mp_sk":0.1602729853399314,"mp_de":0.3788914713327216,"tank_margin":-0.289164456672653,"wet_margin":3.460835543327347,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":500.0,"alt_mission":500.0,"years":2.0,"m_dry":4.0,"isp":1200.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":0.0,"dv2":0.0,"dv_sk":24.52717135758143,"dv_de":129.83112042403366,"dv_raw":154.3582917816151,"dv_total":154.3582917816151,"tof_min":47.30815023771549,"mp":0.05281282814303445,"wet":4.0528128281430345,"frac":0.013031154011430835,"mp1":0.0,"mp2":0.0,"mp_sk":0.008438195530185766,"mp_de":0.044374632612848686,"tank_margin":0.44718717185696555,"wet_margin":1.9471871718569655,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":300.0,"alt_mission":450.0,"years":0.5,"m_dry":2.5,"isp":70.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":42.782495283849364,"dv2":42.545570197245475,"dv_sk":7.66475170793266,"dv_de":131.30092733230026,"dv_raw":224.29374452132777,"dv_total":246.72311897346057,"tof_min":46.02439357452488,"mp":1.0812128872329374,"wet":3.5812128872329376,"frac":0.3019124864337088,"mp1":0.23728413416760397,"mp2":0.2203765174136767,"mp_sk":0.0381290989759675,"mp_de":0.5854231366756895,"tank_margin":-0.0812128872329374,"wet_margin":0.9187871127670624,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":300.0,"alt_mission":450.0,"years":0.5,"m_dry":6.0,"isp":220.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":42.782495283849364,"dv2":42.545570197245475,"dv_sk":25.549172359775532,"dv_de":95.19341720774399,"dv_raw":206.07065504861436,"dv_total":257.58831881076793,"tof_min":46.02439357452488,"mp":0.7608833412667826,"wet":6.760883341266783,"frac":0.11254200122379517,"mp1":0.16552545506974692,"mp2":0.1605896817798511,"mp_sk":0.09455096828131815,"mp_de":0.3402172361358673,"tank_margin":-0.5108833412667826,"wet_margin":5.239116658733217,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":300.0,"alt_mission":450.0,"years":0.5,"m_dry":8.0,"isp":300.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":42.782495283849364,"dv2":42.545570197245475,"dv_sk":14.052044797876544,"dv_de":116.15559828145727,"dv_raw":215.53570856042865,"dv_total":215.53570856042865,"tof_min":46.02439357452488,"mp":0.6080971885298521,"wet":8.608097188529852,"frac":0.0706424631613281,"mp1":0.124273180626302,"mp2":0.12180569248889483,"mp_sk":0.039844827221875434,"mp_de":0.3221734881927798,"tank_margin":-0.10809718852985206,"wet_margin":-2.608097188529852,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":300.0,"alt_mission":450.0,"years":0.5,"m_dry":4.0,"isp":1200.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":42.782495283849364,"dv2":42.545570197245475,"dv_sk":7.66475170793266,"dv_de":131.30092733230026,"dv_raw":224.29374452132777,"dv_total":246.72311897346057,"tof_min":46.02439357452488,"mp":0.08474781289841893,"wet":4.084747812898419,"frac":0.020747379466318713,"mp1":0.016302493293815168,"mp2":0.016147686450239007,"mp_sk":0.002902248687178144,"mp_de":0.0493953844671875,"tank_margin":0.9152521871015811,"wet_margin":0.41525218710158107,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":600.0,"alt_mission":400.0,"years":0.0,"m_dry":2.5,"isp":70.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":55.1423833702982,"dv2":55.544735622152785,"dv_sk":0.0,"dv_de":81.29684952726635,"dv_raw":191.98396851971734,"dv_total":239.97996064964667,"tof_min":47.30815023771549,"mp":1.0462068068241204,"wet":3.54620680682412,"frac":0.2950213746166352,"mp1":0.33878140878834806,"mp2":0.3085410999398892,"mp_sk":0.0,"mp_de":0.3988842980958829,"tank_margin":-0.7962068068241204,"wet_margin":8.45379319317588,"pass_tank":false,"pass_mass":true}},{"p":{"alt_deploy":600.0,"alt_mission":400.0,"years":0.0,"m_dry":6.0,"isp":220.0,"reentry_km":50.0,"margin_pct":0.0,"tank_kg":0.5,"wet_limit":6.0,"cdam":0.019250000000000003},"out":{"dv1":55.1423833702982,"dv2":55.544735622152785,"dv_sk":0.0,"dv_de":102.300549421388,"dv_raw":212.98766841383897,"dv_total":212.98766841383897,"tof_min":47.30815023771549,"mp":0.6225521920880861,"wet":6.6225521920880865,"frac":0.09400487516456942,"mp1":0.1671203523863234,"mp2":0.1640764686614009,"mp_sk":0.0,"mp_de":0.29135537104036224,"tank_margin":-0.1225521920880861,"wet_margin":-0.6225521920880865,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":600.0,"alt_mission":400.0,"years":0.0,"m_dry":8.0,"isp":300.0,"reentry_km":0.0,"margin_pct":10.0,"tank_kg":1.0,"wet_limit":4.5,"cdam":0.0105},"out":{"dv1":55.1423833702982,"dv2":55.544735622152785,"dv_sk":0.0,"dv_de":117.47626557302394,"dv_raw":228.16338456547493,"dv_total":250.97972302202245,"tof_min":47.30815023771549,"mp":0.7124314313667881,"wet":8.712431431366788,"frac":0.08177182649631749,"mp1":0.1777895854109257,"mp2":0.1754191737249844,"mp_sk":0.0,"mp_de":0.359222672230878,"tank_margin":0.2875685686332119,"wet_margin":-4.212431431366788,"pass_tank":true,"pass_mass":false}},{"p":{"alt_deploy":600.0,"alt_mission":400.0,"years":0.0,"m_dry":4.0,"isp":1200.0,"reentry_km":120.0,"margin_pct":25.0,"tank_kg":0.25,"wet_limit":12.0,"cdam":0.035},"out":{"dv1":55.1423833702982,"dv2":55.544735622152785,"dv_sk":0.0,"dv_de":81.29684952726635,"dv_raw":191.98396851971734,"dv_total":239.97996064964667,"tof_min":47.30815023771549,"mp":0.08240788614688555,"wet":4.0824078861468855,"frac":0.020186098117859774,"mp1":0.02384178429734618,"mp2":0.023874983673107586,"mp_sk":0.0,"mp_de":0.03469111817643089,"tank_margin":0.16759211385311445,"wet_margin":7.9175921138531145,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":400,"alt_mission":300.0,"years":5.0,"m_dry":4,"isp":40.0,"reentry_km":50,"margin_pct":0,"tank_kg":0.5,"wet_limit":6,"cdam":0.04},"out":{"dv1":28.547495915741905,"dv2":28.653770968205983,"dv_sk":4554.52106546977,"dv_de":74.03856497233807,"dv_raw":4685.760897326057,"dv_total":4685.760897326057,"tof_min":45.76905795120652,"mp":616401.4684447536,"wet":616405.4684447536,"frac":0.9999935107649027,"mp1":43265.98486716626,"mp2":40373.47105548531,"mp_sk":532761.1815864093,"mp_de":0.8309356914478547,"tank_margin":-616400.9684447536,"wet_margin":-616399.4684447536,"pass_tank":false,"pass_mass":false}},{"p":{"alt_deploy":400,"alt_mission":900.0,"years":1,"m_dry":2.0,"isp":2000.0,"reentry_km":200.0,"margin_pct":0,"tank_kg":0.5,"wet_limit":6,"cdam":0.019250000000000003},"out":{"dv1":135.1985171426655,"dv2":132.813809701668,"dv_sk":0.08725046440751034,"dv_de":189.35303658360158,"dv_raw":457.4526138923426,"dv_total":457.4526138923426,"tof_min":48.864117805329705,"mp":0.04719542870835092,"wet":2.047195428708351,"frac":0.0230536997330676,"mp1":0.014063213801430052,"mp2":0.013721088837357343,"mp_sk":8.983402419726616e-06,"mp_de":0.019402142667143796,"tank_margin":0.4528045712916491,"wet_margin":3.952804571291649,"pass_tank":true,"pass_mass":true}},{"p":{"alt_deploy":400,"alt_mission":550,"years":1,"m_dry":4,"isp":215.0,"reentry_km":50,"margin_pct":0,"tank_kg":0.45,"wet_limit":6,"cdam":0.019250000000000003},"out":{"dv1":41.84775836383281,"dv2":41.61938252624431,"dv_sk":5.562025443416089,"dv_de":143.33034177131321,"dv_raw":232.35950810480642,"dv_total":232.35950810480642,"tof_min":47.0504579856213,"mp":0.4660277395820023,"wet":4.466027739582002,"frac":0.10434949506731458,"mp1":0.08776709153358375,"mp2":0.08557733921522992,"mp_sk":0.011309150359578801,"mp_de":0.2813741584736098,"tank_margin":-0.016027739582002265,"wet_margin":1.5339722604179977,"pass_tank":false,"pass_mass":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["isp", "m_dry", "alt_deploy", "alt_mission", "years", "cdam", "reentry_km", "margin_pct", "tank_kg", "wet_limit"];
+  var FMT = {
+    isp: function (v) { return v.toFixed(0) + " s"; }, m_dry: function (v) { return v.toFixed(1) + " kg"; },
+    alt_deploy: function (v) { return v.toFixed(0) + " km"; }, alt_mission: function (v) { return v.toFixed(0) + " km"; },
+    years: function (v) { return v.toFixed(1) + " 年"; }, cdam: function (v) { return v.toFixed(4) + " m²/kg"; },
+    reentry_km: function (v) { return v.toFixed(0) + " km"; }, margin_pct: function (v) { return v.toFixed(0) + " %"; },
+    tank_kg: function (v) { return v.toFixed(2) + " kg"; }, wet_limit: function (v) { return v.toFixed(1) + " kg"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() {
+    IDS.forEach(function (k) { el(k).value = W10.BASELINE[k]; });
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function niceMax(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  function drawBudget(s, p) {
+    var o = canvas("c-budget"), g = o.g, L = 92, R = o.w - 16, T = 8, B = o.h - 24;
+    var k = 1 + p.margin_pct / 100;
+    var rows = [["點火 1 抬遠地點", s.dv1, "--c-hoh"], ["點火 2 圓化", s.dv2, "--c-hoh"],
+                ["阻力補償", s.dv_sk, "--c-sk"], ["去軌", s.dv_de, "--c-de"]];
+    var xmax = Math.max(50, Math.ceil(s.dv_total * 1.2 / 50) * 50), x = function (v) { return L + (R - L) * v / xmax; };
+    var n = rows.length + 1, bh = (B - T) / n;
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    for (var i = 0; i <= 5; i++) {
+      var xv = xmax * i / 5; g.beginPath(); g.moveTo(x(xv), T); g.lineTo(x(xv), B); g.stroke();
+      g.fillText(xv.toFixed(0), x(xv), B + 12);
+    }
+    var acc = 0;
+    rows.forEach(function (r, i) {
+      var y = T + i * bh + bh * 0.18, hh = bh * 0.64;
+      g.fillStyle = css(r[2]); g.fillRect(x(acc), y, Math.max(x(acc + r[1]) - x(acc), 1), hh);
+      g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText(r[0], L - 6, y + hh / 2);
+      g.textAlign = "left"; g.fillText(r[1].toFixed(1), Math.min(x(acc + r[1]) + 4, R - 40), y + hh / 2);
+      acc += r[1];
+    });
+    var y = T + 4 * bh + bh * 0.18, hh = bh * 0.64, xx = L;
+    rows.forEach(function (r) {
+      var w = x(r[1] * k) - L; g.fillStyle = css(r[2]); g.fillRect(xx, y, w, hh); xx += w;
+    });
+    g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.font = "bold 12px system-ui, sans-serif";
+    g.fillText("總計", L - 6, y + hh / 2);
+    g.textAlign = "left"; g.fillText(s.dv_total.toFixed(1) + " m/s", xx + 4, y + hh / 2);
+    if (p.margin_pct > 0) {   // 餘裕以斜線框標在總計上
+      g.strokeStyle = css("--c-mg"); g.lineWidth = 2; g.strokeRect(x(s.dv_raw), y, x(s.dv_total) - x(s.dv_raw), hh);
+      g.lineWidth = 1;
+    }
+  }
+  function drawMass(s, p) {
+    var o = canvas("c-mass"), g = o.g, L = 92, R = o.w - 30, T = 10, B = o.h - 24;
+    var xmax = niceMax(Math.max(p.wet_limit, s.wet) * 1.05), x = function (v) { return L + (R - L) * v / xmax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    for (var i = 0; i <= 5; i++) {
+      var xv = xmax * i / 5; g.beginPath(); g.moveTo(x(xv), T); g.lineTo(x(xv), B); g.stroke();
+      g.fillText(xv.toFixed(1) + " kg", x(xv), B + 12);
+    }
+    var bh = (B - T) / 2;
+    // 列 1:乾 + 推進劑 vs 濕質量上限
+    var y = T + bh * 0.2, hh = bh * 0.6;
+    g.fillStyle = css("--c-dry"); g.fillRect(L, y, x(p.m_dry) - L, hh);
+    g.fillStyle = css("--c-prop"); g.fillRect(x(p.m_dry), y, Math.max(x(s.wet) - x(p.m_dry), 1), hh);
+    g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText("濕質量", L - 6, y + hh / 2);
+    g.strokeStyle = css(s.pass_mass ? "--limit" : "--bad"); g.lineWidth = 2; g.setLineDash([5, 3]);
+    g.beginPath(); g.moveTo(x(p.wet_limit), y - 4); g.lineTo(x(p.wet_limit), y + hh + 4); g.stroke();
+    g.setLineDash([]); g.lineWidth = 1;
+    // 列 2:推進劑 vs 貯箱
+    y = T + bh + bh * 0.2;
+    g.fillStyle = css("--c-prop"); g.fillRect(L, y, Math.max(x(s.mp) - L, 1), hh);
+    g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText("推進劑", L - 6, y + hh / 2);
+    g.strokeStyle = css(s.pass_tank ? "--limit" : "--bad"); g.lineWidth = 2; g.setLineDash([5, 3]);
+    g.beginPath(); g.moveTo(x(p.tank_kg), y - 4); g.lineTo(x(p.tank_kg), y + hh + 4); g.stroke();
+    g.setLineDash([]); g.lineWidth = 1;
+    g.textAlign = "left"; g.fillStyle = css("--text-secondary");
+    g.fillText("貯箱 " + p.tank_kg.toFixed(2), Math.min(x(p.tank_kg) + 4, R - 70), y - 2);
+    g.fillText("上限 " + p.wet_limit.toFixed(1), Math.min(x(p.wet_limit) + 4, R - 60), T + bh * 0.2 - 2);
+  }
+  function drawIsp(s, p) {
+    var o = canvas("c-isp"), g = o.g, L = 56, R = o.w - 16, T = 10, B = o.h - 38;
+    var lo = Math.log10(40), hi = Math.log10(2000);
+    var x = function (isp) { return L + (R - L) * (Math.log10(isp) - lo) / (hi - lo); };
+    var ymax = niceMax(Math.max(W10.propMass(s.dv_total, p.m_dry, 70) * 1250, p.tank_kg * 1000 * 1.2, 10));
+    var y = function (gm) { return B - (B - T) * Math.min(gm, ymax) / ymax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [50, 100, 200, 500, 1000, 2000].forEach(function (v) {
+      g.beginPath(); g.moveTo(x(v), T); g.lineTo(x(v), B); g.stroke(); g.textAlign = "center"; g.fillText(v, x(v), B + 12);
+    });
+    g.fillText("Isp (s,對數軸)", (L + R) / 2, B + 28);
+    for (var i = 0; i <= 4; i++) {
+      var v = ymax * i / 4; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke();
+      g.textAlign = "right"; g.fillText(v.toFixed(0) + " g", L - 4, y(v));
+    }
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([5, 3]);
+    g.beginPath(); g.moveTo(L, y(p.tank_kg * 1000)); g.lineTo(R, y(p.tank_kg * 1000)); g.stroke(); g.setLineDash([]);
+    g.textAlign = "right"; g.fillText("貯箱", R, y(p.tank_kg * 1000) - 8);
+    g.strokeStyle = css("--c-prop"); g.lineWidth = 2; g.beginPath();
+    for (var j = 0; j <= 200; j++) {
+      var isp = Math.pow(10, lo + (hi - lo) * j / 200), m = W10.propMass(s.dv_total, p.m_dry, isp) * 1000;
+      if (j) g.lineTo(x(isp), y(m)); else g.moveTo(x(isp), y(m));
+    }
+    g.stroke(); g.lineWidth = 1;
+    [[70, "冷氣"], [220, "單推"], [300, "雙推"], [1200, "電推"]].forEach(function (q) {
+      var m = W10.propMass(s.dv_total, p.m_dry, q[0]) * 1000;
+      g.fillStyle = css("--text-secondary"); g.beginPath(); g.arc(x(q[0]), y(m), 3, 0, 7); g.fill();
+      g.textAlign = "left"; g.fillText(q[1] + " " + m.toFixed(0) + " g", x(q[0]) + 5, y(m) + (q[0] === 300 ? 11 : -9));
+    });
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(x(p.isp), y(s.mp * 1000), 5, 0, 7); g.fill();
+  }
+  function table(s, p) {
+    var k = 1 + p.margin_pct / 100, rows = [
+      ["點火 1 抬遠地點", s.dv1 * k, s.mp1], ["點火 2 圓化", s.dv2 * k, s.mp2],
+      ["阻力補償 " + p.years.toFixed(1) + " 年", s.dv_sk * k, s.mp_sk], ["去軌", s.dv_de * k, s.mp_de],
+      ["總計", s.dv_total, s.mp]];
+    el("tbl").innerHTML = rows.map(function (r, i) {
+      var t = i === 4 ? "th" : "td";
+      return "<tr><" + t + ">" + r[0] + "</" + t + "><td>" + r[1].toFixed(1) + "</td><td>" + (r[2] * 1000).toFixed(1) +
+        "</td><td>" + (100 * r[1] / s.dv_total).toFixed(0) + "%</td></tr>";
+    }).join("");
+  }
+  function update() {
+    var p = params(), s = W10.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.dataset.isp) === p.isp));
+    });
+    el("k-dv").textContent = s.dv_total.toFixed(1) + " m/s";
+    el("k-mp").textContent = (s.mp * 1000).toFixed(1) + " g";
+    el("k-frac").textContent = (100 * s.frac).toFixed(1) + " %";
+    el("k-wet").textContent = s.wet.toFixed(2) + " kg";
+    el("k-tof").textContent = s.tof_min.toFixed(1) + " min";
+    var bt = el("b-tank"), bm = el("b-mass");
+    bt.className = "badge " + (s.pass_tank ? "ok" : "no");
+    bt.textContent = (s.pass_tank ? "PASS" : "FAIL") + " 貯箱:" + (s.mp * 1000).toFixed(0) + " / " + (p.tank_kg * 1000).toFixed(0) +
+      " g(餘裕 " + (s.tank_margin * 1000).toFixed(0) + " g)";
+    bm.className = "badge " + (s.pass_mass ? "ok" : "no");
+    bm.textContent = (s.pass_mass ? "PASS" : "FAIL") + " 濕質量:" + s.wet.toFixed(2) + " / " + p.wet_limit.toFixed(1) + " kg";
+    drawBudget(s, p); drawMass(s, p); drawIsp(s, p); table(s, p);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 week10_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = W10.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { el("isp").value = b.dataset.isp; update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

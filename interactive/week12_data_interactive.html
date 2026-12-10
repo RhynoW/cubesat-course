@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12 互動:記錄器存量與資料預算</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f4f5f7; --border: #d9dce1;
+    --text: #191919; --text-2: #5c5c5c;
+    --fill: #257de0; --img: #f47230; --dl: #257de0; --cap: #666666;
+    --good: #0a7d2c; --bad: #c62828; --warn: #a35f00;
+    --grid: rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --surface-2: #232427; --border: #3a3c40;
+      --text: #efefef; --text-2: #a3a3a3;
+      --fill: #338ced; --img: #e76624; --dl: #338ced; --cap: #9c9c9c;
+      --good: #3ccf6a; --bad: #ff6b6b; --warn: #f0b23c;
+      --grid: rgba(255,255,255,.09);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         background: var(--surface); color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p.lead { margin: 0 0 14px; color: var(--text-2); }
+  .layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+  .layout > * { min-width: 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 12px; padding: 8px 12px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .ctl { margin: 6px 0; }
+  .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  input[type=range] { width: 100%; accent-color: var(--fill); }
+  .hint { font-size: .8rem; color: var(--text-2); margin: 2px 0 0; }
+  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--surface-2); color: var(--text); cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--fill); outline-offset: 2px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 560px) { .status { grid-template-columns: 1fr; } }
+  .badge { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface-2); }
+  .badge b { display: block; font-size: 1.05rem; }
+  .badge.ok b { color: var(--good); } .badge.ng b { color: var(--bad); } .badge.warn b { color: var(--warn); }
+  .badge small { color: var(--text-2); }
+  canvas { width: 100%; display: block; }
+  #plotWrap { position: relative; }
+  #tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--border);
+         border-radius: 6px; padding: 3px 8px; font-size: .82rem; display: none; white-space: nowrap; }
+  .bars { display: grid; grid-template-columns: 7.5em 1fr 6.5em; gap: 6px 8px; align-items: center; font-size: .9rem; }
+  .bar { height: 14px; border-radius: 0 4px 4px 0; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  td, th { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: left; }
+  td.num { text-align: right; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--text-2); margin: 4px 0 0; }
+  .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  #selftest { font-size: .85rem; color: var(--text-2); }
+  #selftest.ok { color: var(--good); } #selftest.ng { color: var(--bad); }
+  footer { font-size: .8rem; color: var(--text-2); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 12 互動:記錄器存量與資料預算</h1>
+<p class="lead">access 窗取自 Week 4 FullScenario(與 <code>sample_access.csv</code> 相同)。拉動滑桿,存量曲線用與 <code>week12_data_budget.py</code> 相同的 1 s 夾限積分即時重算。</p>
+
+<div class="layout">
+<form id="controls" aria-label="參數" onsubmit="return false">
+  <fieldset>
+    <legend>酬載(產生端)</legend>
+    <div class="ctl"><label for="imgFrac">成像使用率 <output id="imgFracOut" for="imgFrac"></output></label>
+      <input type="range" id="imgFrac" min="0" max="1" step="0.01"></div>
+    <div class="ctl"><label for="npix">每邊像素數 <output id="npixOut" for="npix"></output></label>
+      <input type="range" id="npix" min="512" max="4096" step="128"></div>
+    <div class="ctl"><label for="bits">位元深度 <output id="bitsOut" for="bits"></output></label>
+      <input type="range" id="bits" min="8" max="16" step="1"></div>
+    <div class="ctl"><label for="bands">波段數 <output id="bandsOut" for="bands"></output></label>
+      <input type="range" id="bands" min="1" max="8" step="1"></div>
+    <div class="ctl"><label for="cr">壓縮比 <output id="crOut" for="cr"></output></label>
+      <input type="range" id="cr" min="1" max="10" step="0.5"></div>
+    <div class="ctl"><label for="cad">成像時每張間隔 <output id="cadOut" for="cad"></output></label>
+      <input type="range" id="cad" min="2" max="60" step="any"></div>
+    <p class="hint" id="genHint"></p>
+  </fieldset>
+  <fieldset>
+    <legend>下傳與儲存</legend>
+    <div class="ctl"><label for="rb"><span>下傳位元率 R<sub>b</sub></span> <output id="rbOut" for="rb"></output></label>
+      <input type="range" id="rb" min="1" max="50" step="0.5"></div>
+    <div class="ctl"><label for="eta">鏈路效率 η <output id="etaOut" for="eta"></output></label>
+      <input type="range" id="eta" min="0.5" max="1" step="0.01"></div>
+    <div class="ctl"><label for="passes">使用的下傳通聯 <output id="passesOut" for="passes"></output></label>
+      <input type="range" id="passes" min="0" step="1"></div>
+    <div class="ctl"><label for="capGB">記錄器容量 <output id="capGBOut" for="capGB"></output></label>
+      <input type="range" id="capGB" min="0.5" max="32" step="0.5"></div>
+    <div class="ctl"><label for="init">起始存量 <output id="initOut" for="init"></output></label>
+      <input type="range" id="init" min="0" max="1" step="0.01"></div>
+  </fieldset>
+  <button type="button" id="reset">回到實驗基準</button>
+</form>
+
+<section aria-label="結果">
+  <div class="status" aria-live="polite">
+    <div class="badge" id="bAvg"><small>必要條件:每日產生 ≤ 每日可下傳</small><b></b></div>
+    <div class="badge" id="bPeak"><small>充分條件:7 天內峰值 &lt; 容量</small><b></b></div>
+    <div class="badge" id="bAll"><small>綜合判定</small><b></b></div>
+  </div>
+  <div class="card">
+    <div id="plotWrap">
+      <canvas id="plot" height="320" role="img" aria-label="記錄器存量對時間"></canvas>
+      <div id="tip"></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--fill)"></span>記錄器存量</span>
+      <span><span class="sw" style="background:var(--cap)"></span>容量(虛線)</span>
+      <span><span class="sw" style="background:var(--img)"></span>成像窗</span>
+      <span><span class="sw" style="background:var(--dl);opacity:.6"></span>使用中的下傳窗</span>
+      <span><span class="sw" style="background:var(--bad)"></span>首次溢出</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="bars" id="bars" aria-label="每日資料收支">
+      <span>每日產生</span><div class="bar" id="barGen" style="background:var(--img)"></div><span class="num" id="numGen"></span>
+      <span>每日可下傳</span><div class="bar" id="barCap" style="background:var(--dl)"></div><span class="num" id="numCap"></span>
+    </div>
+  </div>
+  <div class="card">
+    <table aria-label="數值摘要"><tbody id="summary"></tbody></table>
+  </div>
+  <p id="selftest" role="status">自我檢查中…</p>
+</section>
+</div>
+<footer>模型:S(t+1 s) = clamp(S + R<sub>gen</sub>·img(t) − R<sub>b</sub>η·dl(t), 0, 容量);存量碰到容量即溢出(資料丟失)。每張影像位元數 = 像素數² × 位元深度 × 波段數 ÷ 壓縮比。基準的影像規格取自導論 2.1 的例子,間隔取成使產生率等於實驗的 5 Mbit/s。</footer>
+</main>
+
+<script id="data" type="application/json">{"step": 1.0, "span": 599802.718, "img": [[396.618, 572.828], [29055.936, 29157.514], [34251.973, 34406.134], [34818.74, 35001.74], [71695.81, 71984.88], [83324.156, 83636.73], [111723.875, 112033.668], [117960.242, 118168.262], [123785.906, 123964.826], [160666.844, 160869.4], [166430.896, 166610.033], [167108.911, 167216.529], [172454.703, 172658.462], [206905.533, 207091.911], [212821.896, 212886.105], [243813.488, 244043.082], [255395.866, 255689.088], [283826.969, 284112.732], [290050.302, 290247.826], [295328.051, 295433.645], [295860.382, 296044.717], [332734.955, 333012.328], [338535.198, 338656.484], [339161.387, 339332.364], [344506.152, 344733.306], [372811.076, 373016.936], [379002.947, 379201.94], [384859.942, 385005.693], [427473.15, 427746.045], [433560.459, 433677.41], [455977.814, 456180.631], [462148.402, 462322.324], [467377.945, 467548.815], [467944.686, 468130.322], [504814.172, 505119.933], [511242.881, 511417.619], [516502.042, 516795.683], [544863.778, 545152.376], [551095.1, 551298.157], [556924.802, 557100.823], [599555.303, 599774.193]], "dl": [[0.0, 390.552], [10867.935, 11119.448], [16630.784, 17051.14], [23138.839, 23494.783], [28919.508, 29391.901], [34872.31, 35235.547], [59824.719, 60269.305], [65824.897, 65946.665], [77226.36, 77649.116], [83089.638, 83549.777], [88997.807, 89291.978], [99727.946, 100170.707], [106363.504, 106560.047], [112057.168, 112486.956], [117905.588, 118366.077], [124006.754, 124119.385], [148795.946, 149241.986], [160390.711, 160625.651], [166191.667, 166660.699], [172076.694, 172487.326], [178019.394, 178152.647], [183046.407, 183120.412], [188696.718, 189144.549], [195241.066, 195569.699], [201003.576, 201471.814], [206930.529, 207325.774], [231919.11, 232333.9], [237841.779, 238108.806], [249313.872, 249712.313], [255168.886, 255636.457], [261071.593, 261396.887], [271827.571, 272241.347], [277784.935, 278029.321], [278482.813, 278623.742], [284151.54, 284564.295], [289980.369, 290448.738], [296020.523, 296246.467], [320872.354, 321333.044], [332513.008, 332644.462], [338274.215, 338735.808], [344153.97, 344581.944], [350082.126, 350273.037], [360770.663, 361232.304], [367345.692, 367643.62], [373089.994, 373551.13], [378993.257, 379413.533], [404021.33, 404388.303], [409891.009, 410235.963], [421403.777, 421771.098], [427248.728, 427720.799], [433146.406, 433499.377], [443935.937, 444305.716], [449814.308, 450153.144], [450623.611, 450667.013], [456248.067, 456641.057], [462057.918, 462530.501], [468058.822, 468351.207], [492953.318, 493417.156], [510357.813, 510807.978], [516231.796, 516674.399], [522150.589, 522386.564], [532851.788, 533315.235], [539452.996, 539716.185], [545178.688, 545629.877], [551059.83, 551499.431], [576136.146, 576427.729], [581951.956, 582348.847], [593497.063, 593824.441], [599329.217, 599802.718]]}</script>
+<script id="baseline" type="application/json">{"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 5.0, "init": 0.25}</script>
+<script id="selftestdata" type="application/json">[{"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 0.7458237693414387, "capDayGB": 3.995259386603847, "peakGB": 1.248875, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 10.0, "eta": 0.9, "passes": 0, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 0.7458237693414387, "capDayGB": 0.0, "peakGB": 5.0, "endGB": 5.0, "overflowMin": 7601.4}}, {"p": {"imgFrac": 0.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 0.0, "capDayGB": 3.995259386603847, "peakGB": 1.248875, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 2.6033611034482758, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 4.325777862180344, "capDayGB": 3.995259386603847, "peakGB": 4.429125, "endGB": 3.549, "overflowMin": null}}, {"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 2.359296, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 4.773272123785207, "capDayGB": 3.995259386603847, "peakGB": 5.0, "endGB": 4.202, "overflowMin": 6416.333333333333}}, {"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 10.0, "eta": 0.9, "passes": 69, "capGB": 0.5, "init": 1.0}, "ref": {"genDayGB": 0.7458237693414387, "capDayGB": 3.995259386603847, "peakGB": 0.498875, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 1.0, "npix": 2048, "bits": 12, "bands": 3, "cr": 2.0, "cad": 15.0994944, "rb": 4.0, "eta": 0.9, "passes": 23, "capGB": 5.0, "init": 0.25}, "ref": {"genDayGB": 0.7458237693414387, "capDayGB": 0.49845191665170147, "peakGB": 3.1753500000002295, "endGB": 2.9684250000003685, "overflowMin": null}}, {"p": {"imgFrac": 0.61, "npix": 1408, "bits": 16, "bands": 8, "cr": 1.5, "cad": 12.39890180425024, "rb": 10.0, "eta": 0.79, "passes": 24, "capGB": 15.5, "init": 0.23}, "ref": {"genDayGB": 1.2414717757367835, "capDayGB": 1.3234912707414574, "peakGB": 3.966886297025939, "endGB": 2.999032907189239, "overflowMin": null}}, {"p": {"imgFrac": 0.96, "npix": 2944, "bits": 13, "bands": 1, "cr": 2.5, "cad": 51.77156836686672, "rb": 45.0, "eta": 0.9, "passes": 0, "capGB": 15.5, "init": 0.54}, "ref": {"genDayGB": 0.12465941432401711, "capDayGB": 0.0, "peakGB": 9.23553220710153, "endGB": 9.23553220710153, "overflowMin": null}}, {"p": {"imgFrac": 0.47000000000000003, "npix": 896, "bits": 14, "bands": 3, "cr": 4.0, "cad": 28.309735067490035, "rb": 21.5, "eta": 0.9199999999999999, "passes": 32, "capGB": 24.0, "init": 0.93}, "ref": {"genDayGB": 0.02087534141457134, "capDayGB": 3.7301245436236914, "peakGB": 22.323089282460277, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.22, "npix": 1408, "bits": 13, "bands": 2, "cr": 7.5, "cad": 56.90388479441471, "rb": 34.0, "eta": 0.71, "passes": 64, "capGB": 31.5, "init": 0.88}, "ref": {"genDayGB": 0.003963367779419526, "capDayGB": 9.955139157938927, "peakGB": 27.720588775998714, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.3, "npix": 640, "bits": 15, "bands": 8, "cr": 4.0, "cad": 52.55023904046718, "rb": 33.0, "eta": 0.9299999999999999, "passes": 28, "capGB": 25.5, "init": 0.22}, "ref": {"genDayGB": 0.010463909559699832, "capDayGB": 5.821599752463943, "peakGB": 5.611549146140668, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.97, "npix": 3328, "bits": 15, "bands": 6, "cr": 1.0, "cad": 13.677992478302647, "rb": 39.5, "eta": 0.9299999999999999, "passes": 9, "capGB": 13.0, "init": 0.77}, "ref": {"genDayGB": 10.544469481975211, "capDayGB": 1.679814681586688, "peakGB": 13.0, "endGB": 12.759267161122398, "overflowMin": 571.8333333333334}}, {"p": {"imgFrac": 0.78, "npix": 512, "bits": 10, "bands": 8, "cr": 6.0, "cad": 36.806396560716856, "rb": 7.5, "eta": 0.5, "passes": 29, "capGB": 8.5, "init": 0.32}, "ref": {"genDayGB": 0.01104882706474277, "capDayGB": 0.7464657704335377, "peakGB": 2.721638115263464, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.63, "npix": 1024, "bits": 16, "bands": 7, "cr": 7.0, "cad": 44.27454014794999, "rb": 46.0, "eta": 0.95, "passes": 42, "capGB": 17.5, "init": 0.71}, "ref": {"genDayGB": 0.03561005152689572, "capDayGB": 12.802754794052134, "peakGB": 12.43025773664092, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.73, "npix": 2432, "bits": 12, "bands": 5, "cr": 7.5, "cad": 18.393143811571043, "rb": 45.5, "eta": 0.94, "passes": 15, "capGB": 21.0, "init": 0.9500000000000001}, "ref": {"genDayGB": 0.2801239474107805, "capDayGB": 4.47357688895301, "peakGB": 19.991482114412513, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.98, "npix": 3968, "bits": 15, "bands": 4, "cr": 2.0, "cad": 45.10849856951124, "rb": 40.5, "eta": 0.79, "passes": 66, "capGB": 11.5, "init": 0.08}, "ref": {"genDayGB": 1.5307296740134104, "capDayGB": 13.577412121843706, "peakGB": 1.1464447863246763, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.97, "npix": 3840, "bits": 14, "bands": 5, "cr": 10.0, "cad": 41.83208661370289, "rb": 23.0, "eta": 0.99, "passes": 43, "capGB": 10.5, "init": 0.44}, "ref": {"genDayGB": 0.3570170119296644, "capDayGB": 6.2159800683063935, "peakGB": 4.672742059471529, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.62, "npix": 1536, "bits": 9, "bands": 8, "cr": 8.5, "cad": 7.9428877255603805, "rb": 41.5, "eta": 0.96, "passes": 28, "capGB": 4.5, "init": 0.77}, "ref": {"genDayGB": 0.2326888020288614, "capDayGB": 7.557267322846643, "peakGB": 3.499281047930112, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.37, "npix": 3712, "bits": 13, "bands": 8, "cr": 2.0, "cad": 53.720737307831655, "rb": 12.5, "eta": 1.0, "passes": 48, "capGB": 32.0, "init": 0.06}, "ref": {"genDayGB": 0.7361142990136599, "capDayGB": 3.7055979379539923, "peakGB": 2.0283679065430693, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.81, "npix": 1280, "bits": 8, "bands": 2, "cr": 2.5, "cad": 41.8697785748378, "rb": 4.5, "eta": 0.8400000000000001, "passes": 21, "capGB": 15.0, "init": 0.6900000000000001}, "ref": {"genDayGB": 0.030258715207874175, "capDayGB": 0.5748226606869095, "peakGB": 10.354476569171874, "endGB": 6.569413313643159, "overflowMin": null}}, {"p": {"imgFrac": 0.74, "npix": 768, "bits": 14, "bands": 7, "cr": 2.5, "cad": 47.36548005107729, "rb": 35.0, "eta": 0.64, "passes": 42, "capGB": 9.0, "init": 0.46}, "ref": {"genDayGB": 0.05388209824211203, "capDayGB": 6.562510466516425, "peakGB": 4.147993332384482, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.73, "npix": 1152, "bits": 9, "bands": 8, "cr": 8.5, "cad": 32.23781318518045, "rb": 8.0, "eta": 0.72, "passes": 8, "capGB": 14.5, "init": 0.1}, "ref": {"genDayGB": 0.03797012532493278, "capDayGB": 0.29484664127847454, "peakGB": 1.4788549919225935, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.61, "npix": 3072, "bits": 12, "bands": 8, "cr": 7.5, "cad": 48.08630056852311, "rb": 23.5, "eta": 0.6, "passes": 60, "capGB": 14.0, "init": 0.54}, "ref": {"genDayGB": 0.22857413056781, "capDayGB": 5.679330744479887, "peakGB": 7.593912889449159, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.27, "npix": 3328, "bits": 15, "bands": 3, "cr": 5.5, "cad": 12.968104943817824, "rb": 8.0, "eta": 0.66, "passes": 0, "capGB": 12.5, "init": 0.07}, "ref": {"genDayGB": 0.2814296970332423, "capDayGB": 0.0, "peakGB": 2.832455116574139, "endGB": 2.832455116574139, "overflowMin": null}}, {"p": {"imgFrac": 0.67, "npix": 3200, "bits": 11, "bands": 8, "cr": 1.5, "cad": 43.813873916359654, "rb": 3.5, "eta": 0.8200000000000001, "passes": 54, "capGB": 10.0, "init": 0.68}, "ref": {"genDayGB": 1.3703160173388733, "capDayGB": 0.9870537935775076, "peakGB": 9.745335317186507, "endGB": 9.461747165838517, "overflowMin": null}}, {"p": {"imgFrac": 0.99, "npix": 2304, "bits": 9, "bands": 4, "cr": 1.5, "cad": 16.21305514436438, "rb": 35.0, "eta": 0.9199999999999999, "passes": 52, "capGB": 18.5, "init": 0.19}, "ref": {"genDayGB": 1.160413417601572, "capDayGB": 10.837569504178205, "peakGB": 3.68689347567039, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.3, "npix": 640, "bits": 9, "bands": 8, "cr": 5.0, "cad": 13.406727195594755, "rb": 5.0, "eta": 0.8, "passes": 3, "capGB": 24.0, "init": 0.01}, "ref": {"genDayGB": 0.01968734438361321, "capDayGB": 0.09662754745969657, "peakGB": 0.2831147372186252, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.59, "npix": 896, "bits": 11, "bands": 8, "cr": 7.0, "cad": 25.491658556901825, "rb": 35.0, "eta": 0.63, "passes": 0, "capGB": 26.0, "init": 0.8300000000000001}, "ref": {"genDayGB": 0.034843420823310316, "capDayGB": 0.0, "peakGB": 21.821953890070038, "endGB": 21.821953890070038, "overflowMin": null}}, {"p": {"imgFrac": 0.51, "npix": 2304, "bits": 9, "bands": 7, "cr": 8.0, "cad": 6.545138245301121, "rb": 25.5, "eta": 1.0, "passes": 5, "capGB": 5.5, "init": 0.79}, "ref": {"genDayGB": 0.4858845389192015, "capDayGB": 0.8419956409734043, "peakGB": 4.96773217268179, "endGB": 1.88023534950853, "overflowMin": null}}, {"p": {"imgFrac": 0.5700000000000001, "npix": 1280, "bits": 11, "bands": 2, "cr": 7.5, "cad": 17.167164853493638, "rb": 21.0, "eta": 0.76, "passes": 19, "capGB": 11.5, "init": 0.8}, "ref": {"genDayGB": 0.023802569977327874, "capDayGB": 1.9075019143477772, "peakGB": 9.20353438752703, "endGB": 0.0, "overflowMin": null}}, {"p": {"imgFrac": 0.23, "npix": 2176, "bits": 11, "bands": 8, "cr": 3.0, "cad": 19.079521888175787, "rb": 5.5, "eta": 0.58, "passes": 61, "capGB": 23.0, "init": 0.43}, "ref": {"genDayGB": 0.2497501534740803, "capDayGB": 1.2575701887899748, "peakGB": 9.927308310423337, "endGB": 2.8980137080311303, "overflowMin": null}}]</script>
+
+<script id="model">
+// ---- 純函式模型:week12_interactive_check.py 會把這一段拿去 node 跑,和 Python 比對 ----
+function genRateMbps(p) {
+  // 每張影像位元數 / 每張間隔 -> Mbit/s
+  return p.npix * p.npix * p.bits * p.bands / p.cr / p.cad / 1e6;
+}
+function selectPasses(dl, m) {
+  // 從 N 個下傳窗中均勻挑 m 個(整數運算,兩種語言結果相同)
+  var N = dl.length, out = [];
+  for (var i = 0; i < N; i++) {
+    if (Math.floor((i + 1) * m / N) > Math.floor(i * m / N)) out.push(dl[i]);
+  }
+  return out;
+}
+function simulate(p, D, keepSeries) {
+  var step = D.step, n = Math.floor(D.span / step) + 1;
+  var g = genRateMbps(p), d = p.rb * p.eta;
+  var cap = p.capGB * 8000, fill = cap * p.init;
+  var img = D.img.map(function (w) { return [w[0], w[0] + p.imgFrac * (w[1] - w[0])]; });
+  var dl = selectPasses(D.dl, p.passes);
+  var mi = new Uint8Array(n), md = new Uint8Array(n);
+  function mark(mask, ws) {
+    for (var k = 0; k < ws.length; k++) {
+      var i0 = Math.min(n, Math.max(0, Math.ceil(ws[k][0] / step)));
+      var i1 = Math.min(n, Math.max(0, Math.ceil(ws[k][1] / step)));
+      for (var i = i0; i < i1; i++) mask[i] = 1;
+    }
+  }
+  mark(mi, img); mark(md, dl);
+  var peak = -Infinity, ovf = null, series = keepSeries ? new Float32Array(n) : null;
+  for (var i = 0; i < n; i++) {
+    var rate = (mi[i] ? g : 0) - (md[i] ? d : 0);
+    fill = Math.min(Math.max(fill + rate * step, 0), cap);
+    if (ovf === null && fill >= cap - 1e-6) ovf = i * step / 60;
+    if (fill > peak) peak = fill;
+    if (series) series[i] = fill;
+  }
+  var spanHr = D.span / 3600, tImg = 0, tDl = 0;
+  for (var a = 0; a < img.length; a++) tImg += img[a][1] - img[a][0];
+  for (var b = 0; b < dl.length; b++) tDl += dl[b][1] - dl[b][0];
+  var genDay = g * tImg / spanHr * 24 / 8000, capDay = d * tDl / spanHr * 24 / 8000;
+  return { genMbps: g, dlMbps: d, genDayGB: genDay, capDayGB: capDay,
+           peakGB: peak / 8000, endGB: fill / 8000, overflowMin: ovf,
+           avgPass: genDay <= capDay, peakPass: ovf === null,
+           series: series, img: img, dl: dl, n: n, capGB: p.capGB };
+}
+if (typeof module !== "undefined") module.exports = { simulate: simulate, genRateMbps: genRateMbps };
+</script>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var B = JSON.parse(document.getElementById("baseline").textContent);
+  var T = JSON.parse(document.getElementById("selftestdata").textContent);
+  var days = D.span / 86400;
+  var ids = ["imgFrac", "npix", "bits", "bands", "cr", "cad", "rb", "eta", "passes", "capGB", "init"];
+  var el = {}; ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  el.passes.max = D.dl.length;
+  var tImgAll = D.img.reduce(function (s, w) { return s + w[1] - w[0]; }, 0);
+  var fmt = {
+    imgFrac: function (v) { return (v * 100).toFixed(0) + " %(" + (v * tImgAll / 60 / days).toFixed(1) + " min/天)"; },
+    npix: function (v) { return v + " × " + v; },
+    bits: function (v) { return v + " bit"; },
+    bands: function (v) { return v; },
+    cr: function (v) { return (+v).toFixed(1) + " : 1"; },
+    cad: function (v) { return (+v).toFixed(2) + " s"; },
+    rb: function (v) { return (+v).toFixed(1) + " Mbit/s"; },
+    eta: function (v) { return (+v).toFixed(2); },
+    passes: function (v) { return v + " / " + D.dl.length + "(" + (v / days).toFixed(1) + " 次/天)"; },
+    capGB: function (v) { return (+v).toFixed(1) + " GB"; },
+    init: function (v) { return (v * 100).toFixed(0) + " %"; }
+  };
+  function params() { var p = {}; ids.forEach(function (k) { p[k] = parseFloat(el[k].value); }); return p; }
+  function setBaseline() { ids.forEach(function (k) { el[k].value = B[k]; }); update(); }
+
+  var cv = document.getElementById("plot"), ctx = cv.getContext("2d"), tip = document.getElementById("tip");
+  var last = null, geom = null;
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  function draw(r) {
+    var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 320;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var L = 48, R = 12, Tp = 10, strip = 26, Bt = 34 + strip, pw = W - L - R, ph = H - Tp - Bt;
+    var raw = Math.max(r.capGB, r.peakGB) * 1.08 / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var tstep = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (v) { return v >= raw; })[0];
+    var nt = Math.ceil(Math.max(r.capGB, r.peakGB) * 1.08 / tstep), ymax = nt * tstep;
+    var X = function (s) { return L + s / D.span * pw; }, Y = function (gb) { return Tp + ph - gb / ymax * ph; };
+    geom = { L: L, pw: pw, X: X, Y: Y };
+    ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = css("--text-2"); ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    for (var k = 0; k <= nt; k++) {
+      var gy = tstep * k, y = Y(gy);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(+gy.toFixed(2), L - 6, y + 4);
+    }
+    ctx.textAlign = "center";
+    for (var dd = 0; dd <= Math.floor(days); dd++) {
+      var x = X(dd * 86400); ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
+      ctx.fillText(dd, x, H - 20);
+    }
+    ctx.fillText("天(自第一個 access 起)", L + pw / 2, H - 4);
+    ctx.save(); ctx.translate(12, Tp + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("存量 (GB)", 0, 0); ctx.restore();
+    // access 窗
+    var sy = Tp + ph + 6;
+    ctx.fillStyle = css("--img");
+    r.img.forEach(function (w) { ctx.fillRect(X(w[0]), sy, Math.max(1, X(w[1]) - X(w[0])), 8); });
+    ctx.fillStyle = css("--dl"); ctx.globalAlpha = 0.6;
+    r.dl.forEach(function (w) { ctx.fillRect(X(w[0]), sy + 10, Math.max(1, X(w[1]) - X(w[0])), 8); });
+    ctx.globalAlpha = 1;
+    // 容量
+    ctx.strokeStyle = css("--cap"); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, Y(r.capGB)); ctx.lineTo(L + pw, Y(r.capGB)); ctx.stroke(); ctx.setLineDash([]);
+    // 存量曲線:每像素取 min/max,不漏掉尖峰
+    ctx.strokeStyle = css("--fill"); ctx.lineWidth = 2; ctx.beginPath();
+    var per = r.n / pw;
+    for (var px = 0; px < pw; px++) {
+      var i0 = Math.floor(px * per), i1 = Math.min(r.n, Math.floor((px + 1) * per) + 1), lo = Infinity, hi = -Infinity;
+      for (var i = i0; i < i1; i++) { var v = r.series[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (px === 0) ctx.moveTo(L, Y(r.series[0] / 8000));
+      ctx.lineTo(L + px, Y(hi / 8000)); ctx.lineTo(L + px, Y(lo / 8000));
+    }
+    ctx.stroke();
+    if (r.overflowMin !== null) {
+      var ox = X(r.overflowMin * 60);
+      ctx.strokeStyle = css("--bad"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ox, Tp); ctx.lineTo(ox, Tp + ph); ctx.stroke();
+      ctx.fillStyle = css("--bad"); ctx.textAlign = ox > L + pw - 90 ? "right" : "left";
+      ctx.fillText(" ⚠ 溢出 第 " + (r.overflowMin / 1440).toFixed(2) + " 天 ", ox, Tp + 12);
+    }
+    cv.setAttribute("aria-label", "記錄器存量對時間:峰值 " + r.peakGB.toFixed(2) + " GB,容量 " +
+      r.capGB.toFixed(1) + " GB," + (r.overflowMin === null ? "未溢出" : "第 " + (r.overflowMin / 1440).toFixed(2) + " 天溢出"));
+  }
+
+  function badge(id, state, text) {
+    var b = document.getElementById(id); b.className = "badge " + state;
+    b.querySelector("b").textContent = (state === "ok" ? "✓ " : state === "ng" ? "✗ " : "! ") + text;
+  }
+
+  function update() {
+    var p = params();
+    ids.forEach(function (k) { document.getElementById(k + "Out").textContent = fmt[k](p[k]); });
+    var r = simulate(p, D, true); last = r;
+    var imgBits = p.npix * p.npix * p.bits * p.bands / p.cr;
+    document.getElementById("genHint").textContent = "每張 " + (imgBits / 1e6).toFixed(1) + " Mbit(" +
+      (imgBits / 8e6).toFixed(1) + " MB)→ 成像時產生率 " + r.genMbps.toFixed(2) + " Mbit/s";
+    badge("bAvg", r.avgPass ? "ok" : "ng", r.avgPass ? "PASS" : "FAIL:長期必溢出");
+    badge("bPeak", r.peakPass ? "ok" : "ng", r.peakPass ? "PASS(峰值 " + (r.peakGB / r.capGB * 100).toFixed(0) + " %)" : "FAIL:第 " + (r.overflowMin / 1440).toFixed(2) + " 天溢出");
+    if (r.avgPass && r.peakPass) badge("bAll", "ok", "可行");
+    else if (!r.avgPass && r.peakPass) badge("bAll", "warn", "7 天內沒滿,但存量逐日累積");
+    else badge("bAll", "ng", "不可行");
+    var mx = Math.max(r.genDayGB, r.capDayGB, 1e-9);
+    document.getElementById("barGen").style.width = (r.genDayGB / mx * 100) + "%";
+    document.getElementById("barCap").style.width = (r.capDayGB / mx * 100) + "%";
+    document.getElementById("numGen").textContent = r.genDayGB.toFixed(3) + " GB";
+    document.getElementById("numCap").textContent = r.capDayGB.toFixed(3) + " GB";
+    var rows = [
+      ["成像時產生率", r.genMbps.toFixed(2) + " Mbit/s"],
+      ["有效下傳率 R_b·η", r.dlMbps.toFixed(2) + " Mbit/s"],
+      ["下傳 / 產生", (r.genDayGB > 0 ? (r.capDayGB / r.genDayGB).toFixed(2) : "∞")],
+      ["收支打平的產生率", (r.genDayGB > 0 ? (r.genMbps * r.capDayGB / r.genDayGB).toFixed(2) + " Mbit/s" : "—")],
+      ["峰值存量", r.peakGB.toFixed(3) + " GB"],
+      ["窗末存量", r.endGB.toFixed(3) + " GB"],
+      ["分析窗", (D.span / 3600).toFixed(2) + " hr"]
+    ];
+    document.getElementById("summary").innerHTML = rows.map(function (x) {
+      return "<tr><th scope='row'>" + x[0] + "</th><td class='num'>" + x[1] + "</td></tr>"; }).join("");
+    draw(r);
+  }
+
+  cv.addEventListener("mousemove", function (e) {
+    if (!last || !geom) return;
+    var rect = cv.getBoundingClientRect(), x = e.clientX - rect.left;
+    if (x < geom.L || x > geom.L + geom.pw) { tip.style.display = "none"; return; }
+    var s = (x - geom.L) / geom.pw * D.span, i = Math.min(last.n - 1, Math.round(s / D.step));
+    tip.style.display = "block";
+    tip.textContent = "第 " + (s / 86400).toFixed(2) + " 天:" + (last.series[i] / 8000).toFixed(3) + " GB";
+    tip.style.left = Math.min(x + 10, rect.width - 150) + "px"; tip.style.top = "8px";
+  });
+  cv.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  ids.forEach(function (k) { el[k].addEventListener("input", update); });
+  document.getElementById("reset").addEventListener("click", setBaseline);
+  window.addEventListener("resize", function () { if (last) draw(last); });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (last) draw(last); });
+  setBaseline();
+
+  // ---- 載入時自我檢查:與 Python 參考實作(lab 的 integrate)逐組比對 ----
+  var ok = 0, worst = 0;
+  T.forEach(function (t) {
+    var r = simulate(t.p, D, false), good = true;
+    ["genDayGB", "capDayGB", "peakGB", "endGB"].forEach(function (k) {
+      var dlt = Math.abs(r[k] - t.ref[k]); worst = Math.max(worst, dlt); if (dlt > 1e-6) good = false;
+    });
+    var o1 = r.overflowMin, o2 = t.ref.overflowMin;
+    if ((o1 === null) !== (o2 === null) || (o1 !== null && Math.abs(o1 - o2) > 1e-9)) good = false;
+    if (good) ok++;
+  });
+  var st = document.getElementById("selftest");
+  st.textContent = (ok === T.length && T.length ? "✓ " : "✗ ") + "與 Python 參考實作一致 " + ok + "/" + T.length +
+    "(最大差 " + worst.toExponential(1) + " GB)";
+  st.className = ok === T.length && T.length ? "ok" : "ng";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 互動:1U 立方衛星節點熱網路</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e6e6e6;
+  --line: #d9d9d6; --accent: #257de0; --face: #8a8a8a; --sun: #f2a600; --ecl: #9aa3b5;
+  --op: #00b894; --good: #0b7a28; --good-bg: #e3f4e6; --bad: #c62828; --bad-bg: #fbe5e5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #2c2c2c;
+    --line: #333333; --accent: #338ced; --face: #9c9c9c; --sun: #d28e05; --ecl: #6b7385;
+    --op: #00a888; --good: #4cc463; --good-bg: #16301b; --bad: #ff6b6b; --bad-bg: #3a1a1a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header h1 { font-size: 1.35rem; margin: 18px 0 4px; }
+header p { margin: 0 0 12px; color: var(--ink2); }
+main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding-bottom: 24px; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } .stat .v { white-space: normal; } }
+header p, .note { overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 600; margin-bottom: 6px; }
+.ctl { margin: 10px 0 14px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .93rem; }
+.ctl output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ctl small { color: var(--ink2); display: block; font-size: .8rem; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: .85rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover, button:focus-visible { border-color: var(--accent); outline: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px; min-width: 0; }
+.stat .k { color: var(--ink2); font-size: .8rem; }
+.stat .v { font-size: 1rem; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+.verdict.pass { background: var(--good-bg); border-color: var(--good); }
+.verdict.fail { background: var(--bad-bg); border-color: var(--bad); }
+.verdict.pass .v { color: var(--good); } .verdict.fail .v { color: var(--bad); }
+.chartwrap { position: relative; }
+canvas { width: 100%; height: 380px; display: block; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; font-size: .82rem; white-space: nowrap; display: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ink2); margin: 6px 0 0; }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.note { color: var(--ink2); font-size: .85rem; margin: 10px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--ink2); }
+#selftest { font-size: .85rem; margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.bad { color: var(--bad); }
+.toggle { font-size: .88rem; color: var(--ink2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Week 6 互動:1U 立方衛星節點熱網路</h1>
+  <p>與 <code>week6_thermal_network.py</code> 同一個模型(6 面 + 1 內部節點、600 km、跑三圈、初溫 10 °C)。拖動滑桿,看電池(內部節點)能不能守住 0–40 °C。</p>
+</header>
+<main>
+  <section class="card" aria-label="設計變數">
+    <fieldset>
+      <legend>表面塗層</legend>
+      <div class="presets" role="group" aria-label="塗層預設">
+        <button type="button" data-a="0.65" data-e="0.85">實驗基準</button>
+        <button type="button" data-a="0.20" data-e="0.90">白漆</button>
+        <button type="button" data-a="0.95" data-e="0.90">黑漆</button>
+        <button type="button" data-a="0.15" data-e="0.05">拋光鋁</button>
+        <button type="button" data-a="0.08" data-e="0.80">OSR</button>
+      </div>
+      <div class="ctl"><label for="alpha"><span>太陽吸收率 α</span> <output id="alpha_o" for="alpha"></output></label>
+        <input id="alpha" type="range" min="0.05" max="1" step="0.01"></div>
+      <div class="ctl"><label for="eps"><span>紅外發射率 ε</span> <output id="eps_o" for="eps"></output></label>
+        <input id="eps" type="range" min="0.05" max="1" step="0.01">
+        <small id="ratio"></small></div>
+    </fieldset>
+    <fieldset>
+      <legend>內部與軌道</legend>
+      <div class="ctl"><label for="qint"><span>內部發熱 Q<sub>int</sub> (W)</span> <output id="qint_o" for="qint"></output></label>
+        <input id="qint" type="range" min="0" max="6" step="0.1"></div>
+      <div class="ctl"><label for="beta"><span>beta 角 β (°)</span> <output id="beta_o" for="beta"></output></label>
+        <input id="beta" type="range" min="0" max="75" step="1">
+        <small id="betanote"></small></div>
+      <div class="ctl"><label for="cint"><span>內部熱容 C<sub>int</sub> (J/K)</span> <output id="cint_o" for="cint"></output></label>
+        <input id="cint" type="range" min="60" max="1200" step="10">
+        <small>基準 240 J/K = 300 g × 800 J/(kg·K)</small></div>
+      <div class="ctl"><label for="kface"><span>面板↔內部熱導 K (W/K,每面)</span> <output id="kface_o" for="kface"></output></label>
+        <input id="kface" type="range" min="0.02" max="1" step="0.01"></div>
+    </fieldset>
+    <button type="button" id="reset">回到實驗基準</button>
+    <p id="selftest" role="status">自我檢查中…</p>
+  </section>
+
+  <section aria-label="結果">
+    <div class="stats">
+      <div class="stat verdict" id="verdict"><div class="k">電池 0–40 °C(三圈全段)</div><div class="v" id="v_verdict">—</div></div>
+      <div class="stat"><div class="k">電池範圍,三圈(實驗定義)</div><div class="v" id="v_all">—</div></div>
+      <div class="stat"><div class="k">電池範圍,第 3 圈</div><div class="v" id="v_last">—</div></div>
+      <div class="stat"><div class="k">日照比例 / 週期</div><div class="v" id="v_sun">—</div></div>
+      <div class="stat"><div class="k">整圈平均輻射平衡溫度</div><div class="v" id="v_teq">—</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>節點溫度隨時間(三圈)</strong>
+        <label class="toggle"><input type="checkbox" id="showfaces"> 分別畫出六個面</label>
+      </div>
+      <div class="chartwrap">
+        <canvas id="chart" role="img" aria-label="節點溫度時間圖"></canvas>
+        <div id="tip"></div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><span class="sw" style="background:var(--accent)"></span>內部節點(電池)</span>
+        <span><span class="sw" style="background:var(--face);opacity:.4"></span>六面 最低–最高</span>
+        <span><span class="sw" style="background:var(--op);opacity:.25"></span>電池工作區間 0–40 °C</span>
+        <span><span class="sw" style="background:var(--ecl);opacity:.45"></span>地影</span>
+      </div>
+      <p class="note">讀圖:電池最低溫出現在地影結束時;塗層 α/ε 決定平均溫度,熱容 C 決定擺動幅度,熱導 K 決定面板與電池差多少。三圈全段的最高溫含第 1 圈從 10 °C 起跳的暫態,第 3 圈較接近週期穩態。</p>
+      <details>
+        <summary>表格檢視:各節點溫度範圍</summary>
+        <table id="tbl"><thead><tr><th>節點</th><th>三圈 最低 °C</th><th>三圈 最高 °C</th><th>第 3 圈 最低 °C</th><th>第 3 圈 最高 °C</th></tr></thead><tbody></tbody></table>
+      </details>
+      <p class="note">模型限制(與 lab 相同):太陽固定在慣性 +X、姿態以軌道角速度繞 z 旋轉的教學近似;日照用 β 角圓柱陰影算比例,每圈前段為日照;反照與地球紅外用固定視角因子 0.3。要用真實時間線,在 Python lab 以 <code>load_stk_lighting()</code> 讀 STK Sunlight 報告。</p>
+    </div>
+  </section>
+</main>
+
+<script id="model">
+// ---- 與 week6_thermal_network.py 相同的模型(純函式,不碰 DOM;week6_interactive_check.py 會用 node 執行這一段) ----
+const LAB = {
+  SIGMA: 5.670374419e-8, T_SPACE: 2.7, SOLAR: 1361.0, ALBEDO: 0.30, EARTH_IR: 237.0,
+  q_earth_view: 0.3, MU: 3.986004418e14, RE: 6378.137e3, ALT: 600e3,
+  FACE_A: 0.01, C_FACE: 0.05 * 900, T0: 273.15 + 10, N_SAMPLES: 1500, N_ORBITS: 3,
+  NORMALS: [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+};
+const BASELINE = { alpha: 0.65, eps: 0.85, qint: 2.0, beta: 20, cint: 0.30 * 800, kface: 0.2 };
+
+function orbit() {
+  const sma = LAB.RE + LAB.ALT, n = Math.sqrt(LAB.MU / sma ** 3);
+  return { sma, n, period: 2 * Math.PI / n, rho: Math.asin(LAB.RE / sma) };
+}
+
+function sunlitFraction(betaRad) {
+  const o = orbit();
+  if (Math.abs(betaRad) >= o.rho) return 1.0;
+  return 1.0 - Math.acos(Math.cos(o.rho) / Math.cos(betaRad)) / Math.PI;
+}
+
+// p: {alpha, eps, qint, beta(deg), cint, kface}; nsub: RK4 substeps between output samples
+function simulate(p, nsub) {
+  nsub = nsub || 16;
+  const L = LAB, o = orbit(), P = o.period, beta = p.beta * Math.PI / 180;
+  const frac = sunlitFraction(beta);
+  const sx = Math.cos(beta), sz = Math.sin(beta);
+  const C = [L.C_FACE, L.C_FACE, L.C_FACE, L.C_FACE, L.C_FACE, L.C_FACE, p.cint];
+  const qa = p.alpha * L.ALBEDO * L.SOLAR * L.FACE_A * L.q_earth_view * 0.5;
+  const qir = p.eps * L.EARTH_IR * L.FACE_A * L.q_earth_view;
+  const kr = p.eps * L.SIGMA * L.FACE_A, ts4 = L.T_SPACE ** 4;
+  const isSun = t => ((t % P) / P) < frac;
+  function rhs(t, T, d) {
+    const sun = isSun(t), th = o.n * t, c = Math.cos(th), s = Math.sin(th);
+    const sb = [c * sx, -s * sx, sz];          // Rz(th) · [cos b, 0, sin b]
+    let cin = 0;
+    for (let i = 0; i < 6; i++) {
+      const nv = L.NORMALS[i];
+      const cs = Math.max(0, nv[0] * sb[0] + nv[1] * sb[1] + nv[2] * sb[2]);
+      const qs = sun ? p.alpha * L.SOLAR * L.FACE_A * cs : 0;
+      const qcond = p.kface * (T[6] - T[i]);
+      d[i] = (qs + (sun ? qa : 0) + qir - kr * (T[i] ** 4 - ts4) + qcond) / C[i];
+      cin -= qcond;
+    }
+    d[6] = (p.qint + cin) / C[6];
+  }
+  const N = L.N_SAMPLES, tEnd = L.N_ORBITS * P, dtS = tEnd / (N - 1), h = dtS / nsub;
+  const T = new Array(7).fill(L.T0);
+  const out = [[], [], [], [], [], [], []], tt = [], sun = [];
+  const k1 = new Array(7), k2 = new Array(7), k3 = new Array(7), k4 = new Array(7), y = new Array(7);
+  let t = 0;
+  for (let j = 0; j < N; j++) {
+    tt.push(t); sun.push(isSun(t) ? 1 : 0);
+    for (let i = 0; i < 7; i++) out[i].push(T[i] - 273.15);
+    if (j === N - 1) break;
+    for (let s = 0; s < nsub; s++) {
+      rhs(t, T, k1);
+      for (let i = 0; i < 7; i++) y[i] = T[i] + 0.5 * h * k1[i];
+      rhs(t + 0.5 * h, y, k2);
+      for (let i = 0; i < 7; i++) y[i] = T[i] + 0.5 * h * k2[i];
+      rhs(t + 0.5 * h, y, k3);
+      for (let i = 0; i < 7; i++) y[i] = T[i] + h * k3[i];
+      rhs(t + h, y, k4);
+      for (let i = 0; i < 7; i++) T[i] += h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+      t += h;
+    }
+    t = (j + 1) * dtS;   // 對齊 numpy linspace 的取樣時刻
+  }
+  return { t: tt, T: out, sun, frac, period: P };
+}
+
+// 整圈平均吸收由六面在 T_eq 輻射掉(與 week06_verify.py 的解析平衡溫度相同)
+function equilibriumTemp(p) {
+  const L = LAB, o = orbit(), P = o.period, beta = p.beta * Math.PI / 180;
+  const frac = sunlitFraction(beta), M = 2000;
+  let q = 0;
+  for (let j = 0; j < M; j++) {
+    const t = j * P / M, sun = ((t % P) / P) < frac, th = o.n * t;
+    const sb = [Math.cos(th) * Math.cos(beta), -Math.sin(th) * Math.cos(beta), Math.sin(beta)];
+    for (let i = 0; i < 6; i++) {
+      const nv = L.NORMALS[i];
+      if (sun) {
+        q += p.alpha * L.SOLAR * L.FACE_A * Math.max(0, nv[0] * sb[0] + nv[1] * sb[1] + nv[2] * sb[2]);
+        q += p.alpha * L.ALBEDO * L.SOLAR * L.FACE_A * L.q_earth_view * 0.5;
+      }
+      q += p.eps * L.EARTH_IR * L.FACE_A * L.q_earth_view;
+    }
+  }
+  q = q / M + p.qint;
+  return Math.pow(q / (6 * p.eps * L.SIGMA * L.FACE_A) + L.T_SPACE ** 4, 0.25) - 273.15;
+}
+
+function nodeRanges(r) {
+  const P = r.period, last = r.t.map(t => t >= 2 * P);
+  return r.T.map(a => {
+    let lo = Infinity, hi = -Infinity, llo = Infinity, lhi = -Infinity;
+    a.forEach((v, k) => { lo = Math.min(lo, v); hi = Math.max(hi, v);
+      if (last[k]) { llo = Math.min(llo, v); lhi = Math.max(lhi, v); } });
+    return { min: lo, max: hi, lastMin: llo, lastMax: lhi };
+  });
+}
+</script>
+
+<!-- Python 參考值:由 week6_interactive_check.py 從 week6_thermal_network.py 算出後寫入,勿手改 -->
+<script id="ref" type="application/json">
+{"tol": 0.05, "cases": [{"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-22.89, -23.0229, -23.023, -22.89, -22.8898, -23.0232, -19.0441], "max": [32.2358, 41.7189, 30.5882, 39.4547, 21.8495, 10.0, 20.4373]}, {"p": {"alpha": 0.2, "eps": 0.9, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-46.959, -46.9588, -46.9588, -46.959, -46.9589, -46.959, -44.4137], "max": [10.0858, 10.0, 10.0, 10.0, 10.0, 10.0, 10.1516]}, {"p": {"alpha": 0.95, "eps": 0.9, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-17.2939, -17.4, -17.4, -17.2939, -17.2937, -17.4002, -12.9388], "max": [46.969, 67.0087, 52.5685, 61.5954, 40.1362, 22.9799, 37.3116]}, {"p": {"alpha": 0.15, "eps": 0.05, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [10.0, 9.9822, 9.9822, 9.992, 10.0, 9.9822, 10.0], "max": [93.1288, 99.4323, 97.8455, 93.1361, 95.6415, 93.1288, 95.7872]}, {"p": {"alpha": 0.08, "eps": 0.8, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-52.5786, -52.5796, -52.5797, -52.5798, -52.5793, -52.5798, -50.4995], "max": [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.1435]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 0.0, "cint": 240.0, "kface": 0.2}, "min": [-27.2463, -27.2462, -27.2463, -27.2467, -27.2467, -27.2467, -23.5976], "max": [33.2944, 38.6717, 24.7208, 38.1661, 10.0, 10.0, 13.368]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 66.0, "cint": 240.0, "kface": 0.2}, "min": [5.8035, 3.1522, 3.1522, 5.8831, 10.0, 3.1522, 10.0], "max": [21.9264, 22.1472, 22.5044, 21.3928, 40.6281, 10.0, 18.6219]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 70.0, "cint": 240.0, "kface": 0.2}, "min": [4.923, 2.9846, 2.9846, 5.5924, 10.0, 2.9846, 10.0], "max": [19.0892, 19.0992, 19.1007, 19.096, 40.2665, 10.0, 16.9787]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 0.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-32.2722, -32.3815, -32.3815, -32.273, -32.2724, -32.3817, -29.8387], "max": [30.9827, 36.3233, 24.5682, 35.6848, 16.0803, 10.0, 12.9303]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 6.0, "beta": 20.0, "cint": 240.0, "kface": 0.2}, "min": [-6.3741, -6.4541, -6.4541, -6.3754, -6.3748, -6.4542, 0.4802], "max": [35.0723, 52.062, 41.975, 47.0285, 33.3236, 21.3381, 35.1344]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 20.0, "cint": 60.0, "kface": 0.2}, "min": [-32.1026, -32.268, -32.2681, -32.1295, -32.1027, -32.2684, -29.8691], "max": [33.269, 42.8894, 31.6465, 41.0949, 23.1215, 10.8703, 21.9065]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 20.0, "cint": 1200.0, "kface": 0.2}, "min": [-11.2044, -11.2048, -11.2049, -11.2053, -11.2047, -11.2053, -3.9734], "max": [31.3466, 37.8849, 26.7642, 36.3229, 18.0058, 10.0, 15.4861]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 0.02}, "min": [-34.1956, -29.0599, -30.1762, -32.4007, -29.7888, -34.6347, 2.8624], "max": [58.8722, 77.2075, 24.0931, 77.2061, 27.8164, 10.0, 25.8276]}, {"p": {"alpha": 0.65, "eps": 0.85, "qint": 2.0, "beta": 20.0, "cint": 240.0, "kface": 1.0}, "min": [-22.325, -22.325, -22.325, -22.325, -22.325, -22.325, -21.5317], "max": [17.4886, 24.6534, 23.3477, 21.8848, 20.36, 17.4886, 20.0668]}, {"p": {"alpha": 0.56, "eps": 0.38, "qint": 2.2, "beta": 49.0, "cint": 490.0, "kface": 0.99}, "min": [10.0, 9.627, 9.627, 9.7112, 10.0, 9.627, 10.0], "max": [56.0485, 57.7439, 60.7376, 56.0485, 61.6795, 56.0485, 58.1356]}, {"p": {"alpha": 0.65, "eps": 0.69, "qint": 2.0, "beta": 51.0, "cint": 840.0, "kface": 0.14}, "min": [2.3412, 2.3214, 2.3358, 2.2986, 2.4136, 2.2975, 10.0], "max": [28.0751, 39.7227, 39.1651, 36.0492, 49.6235, 12.2479, 25.1977]}, {"p": {"alpha": 0.1, "eps": 0.86, "qint": 0.1, "beta": 73.0, "cint": 1180.0, "kface": 0.83}, "min": [-47.4709, -47.9362, -47.9096, -47.9362, -46.4096, -47.9362, -47.2976], "max": [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0]}, {"p": {"alpha": 0.8, "eps": 0.1, "qint": 1.2, "beta": 41.0, "cint": 1030.0, "kface": 0.44}, "min": [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "max": [140.8609, 151.8964, 156.0351, 140.8609, 156.3968, 140.8609, 144.5568]}, {"p": {"alpha": 0.65, "eps": 0.17, "qint": 1.1, "beta": 43.0, "cint": 630.0, "kface": 0.76}, "min": [10.0, 9.9727, 9.9727, 9.9894, 10.0, 9.9727, 10.0], "max": [111.5525, 115.352, 118.8822, 111.5525, 119.2183, 111.5525, 114.0901]}, {"p": {"alpha": 0.56, "eps": 0.15, "qint": 5.2, "beta": 16.0, "cint": 220.0, "kface": 0.45}, "min": [10.0, 9.992, 9.992, 10.0, 10.0, 9.992, 10.0], "max": [146.7389, 158.3573, 157.281, 147.3666, 151.1106, 146.7389, 152.4101]}, {"p": {"alpha": 0.61, "eps": 0.35, "qint": 2.5, "beta": 61.0, "cint": 1080.0, "kface": 0.47}, "min": [10.0, 9.2451, 9.2451, 9.5479, 10.0, 9.2451, 10.0], "max": [62.4824, 64.0825, 67.6878, 60.0396, 74.5157, 60.0396, 64.151]}, {"p": {"alpha": 0.56, "eps": 0.97, "qint": 1.7, "beta": 57.0, "cint": 1080.0, "kface": 0.37}, "min": [-14.858, -14.858, -14.858, -14.858, -14.8579, -14.858, -10.8527], "max": [13.3529, 12.1086, 11.4496, 12.9882, 18.9018, 10.0, 10.0412]}, {"p": {"alpha": 0.35, "eps": 0.89, "qint": 0.4, "beta": 39.0, "cint": 1050.0, "kface": 0.83}, "min": [-32.8226, -32.8233, -32.8233, -32.8233, -32.8228, -32.8233, -31.7948], "max": [11.1334, 10.0, 10.0, 10.0, 10.4604, 10.0, 10.0]}, {"p": {"alpha": 0.9, "eps": 0.11, "qint": 1.4, "beta": 53.0, "cint": 950.0, "kface": 0.45}, "min": [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "max": [161.9021, 168.4629, 177.0645, 161.9021, 182.5658, 161.9021, 166.4034]}]}
+</script>
+
+<script>
+(function () {
+  const ids = ["alpha", "eps", "qint", "beta", "cint", "kface"];
+  const fmt = { alpha: 2, eps: 2, qint: 1, beta: 0, cint: 0, kface: 2 };
+  const el = id => document.getElementById(id);
+  const NAMES = ["+X", "-X", "+Y", "-Y", "+Z", "-Z", "內部(電池)"];
+  const OP = [0, 40];
+  let res = null, rng = null;
+
+  function params() { const p = {}; ids.forEach(k => p[k] = parseFloat(el(k).value)); return p; }
+  function setParams(p) { ids.forEach(k => { if (k in p) el(k).value = p[k]; }); update(); }
+  const f1 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+
+  function update() {
+    const p = params();
+    ids.forEach(k => el(k + "_o").textContent = p[k].toFixed(fmt[k]));
+    el("ratio").textContent = "α/ε = " + (p.alpha / p.eps).toFixed(2) + "(基準 0.76)";
+    const o = orbit(), rhoDeg = o.rho * 180 / Math.PI;
+    el("betanote").textContent = p.beta >= rhoDeg
+      ? "β ≥ " + rhoDeg.toFixed(1) + "°:全日照,沒有地影"
+      : "β < " + rhoDeg.toFixed(1) + "°(地球角半徑)才有地影";
+    res = simulate(p); rng = nodeRanges(res);
+    const b = rng[6], ok = b.min >= OP[0] && b.max <= OP[1];
+    const vd = el("verdict");
+    vd.className = "stat verdict " + (ok ? "pass" : "fail");
+    el("v_verdict").textContent = ok ? "✓ PASS" : (b.min < OP[0] ? "✗ FAIL:過冷" : "✗ FAIL:過熱");
+    el("v_all").textContent = f1(b.min) + " … " + f1(b.max) + " °C";
+    el("v_last").textContent = f1(b.lastMin) + " … " + f1(b.lastMax) + " °C";
+    el("v_sun").textContent = (res.frac * 100).toFixed(1) + "% / " + (res.period / 60).toFixed(1) + " min";
+    el("v_teq").textContent = f1(equilibriumTemp(p)) + " °C";
+    el("tbl").tBodies[0].innerHTML = rng.map((r, i) =>
+      `<tr><td>${NAMES[i]}</td><td>${r.min.toFixed(1)}</td><td>${r.max.toFixed(1)}</td><td>${r.lastMin.toFixed(1)}</td><td>${r.lastMax.toFixed(1)}</td></tr>`).join("");
+    draw();
+  }
+
+  // ---- 圖 ----
+  const cv = el("chart"), tip = el("tip");
+  let geo = null, hoverX = null;
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function draw() {
+    if (!res) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const m = { l: 58, r: 12, t: 10, b: 42 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    let lo = Math.min(...rng.map(r => r.min), OP[0]), hi = Math.max(...rng.map(r => r.max), OP[1]);
+    const span = hi - lo + 10, step = span > 140 ? 40 : span > 70 ? 20 : 10;
+    lo = Math.floor((lo - 5) / step) * step; hi = Math.ceil((hi + 5) / step) * step;
+    const tEnd = res.t[res.t.length - 1];
+    const X = t => m.l + t / tEnd * pw, Y = v => m.t + (hi - v) / (hi - lo) * ph;
+    geo = { m, pw, ph, X, Y, tEnd, W };
+    const ink2 = css("--ink2"), grid = css("--grid");
+    // eclipse
+    g.fillStyle = css("--ecl"); g.globalAlpha = 0.3;
+    let s0 = null;
+    for (let k = 0; k < res.t.length; k++) {
+      if (!res.sun[k] && s0 === null) s0 = k;
+      if ((res.sun[k] || k === res.t.length - 1) && s0 !== null) {
+        g.fillRect(X(res.t[s0]), m.t, X(res.t[k]) - X(res.t[s0]), ph); s0 = null; }
+    }
+    // op band
+    g.fillStyle = css("--op"); g.globalAlpha = 0.14;
+    g.fillRect(m.l, Y(OP[1]), pw, Y(OP[0]) - Y(OP[1]));
+    g.globalAlpha = 1;
+    // grid + axes
+    g.strokeStyle = grid; g.lineWidth = 1; g.fillStyle = ink2;
+    g.font = "12px system-ui, sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
+    for (let v = lo; v <= hi; v += step) {
+      g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(m.l + pw, Y(v)); g.stroke();
+      g.fillText(v, m.l - 6, Y(v));
+    }
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (let mn = 0; mn <= tEnd / 60; mn += 50) g.fillText(mn, X(mn * 60), m.t + ph + 6);
+    g.font = "13px system-ui, sans-serif";
+    g.fillText("時間 (min)", m.l + pw / 2, m.t + ph + 22);
+    g.save(); g.translate(8, m.t + ph / 2); g.rotate(-Math.PI / 2); g.fillText("溫度 (°C)", 0, 0); g.restore();
+    g.font = "12px system-ui, sans-serif";
+    // faces
+    const n = res.t.length;
+    if (el("showfaces").checked) {
+      g.strokeStyle = css("--face"); g.lineWidth = 1; g.globalAlpha = 0.7;
+      for (let i = 0; i < 6; i++) { g.beginPath();
+        for (let k = 0; k < n; k++) { const x = X(res.t[k]), yv = Y(res.T[i][k]); k ? g.lineTo(x, yv) : g.moveTo(x, yv); }
+        g.stroke(); }
+      g.globalAlpha = 1;
+    } else {
+      g.fillStyle = css("--face"); g.globalAlpha = 0.28; g.beginPath();
+      for (let k = 0; k < n; k++) { let mx = -1e9; for (let i = 0; i < 6; i++) mx = Math.max(mx, res.T[i][k]);
+        k ? g.lineTo(X(res.t[k]), Y(mx)) : g.moveTo(X(res.t[k]), Y(mx)); }
+      for (let k = n - 1; k >= 0; k--) { let mi = 1e9; for (let i = 0; i < 6; i++) mi = Math.min(mi, res.T[i][k]);
+        g.lineTo(X(res.t[k]), Y(mi)); }
+      g.closePath(); g.fill(); g.globalAlpha = 1;
+    }
+    // internal
+    g.strokeStyle = css("--accent"); g.lineWidth = 2.2; g.beginPath();
+    for (let k = 0; k < n; k++) { const x = X(res.t[k]), yv = Y(res.T[6][k]); k ? g.lineTo(x, yv) : g.moveTo(x, yv); }
+    g.stroke();
+    // hover crosshair
+    if (hoverX !== null) {
+      const k = Math.max(0, Math.min(n - 1, Math.round((hoverX - m.l) / pw * (n - 1))));
+      const x = X(res.t[k]);
+      g.strokeStyle = ink2; g.lineWidth = 1; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + ph); g.stroke(); g.setLineDash([]);
+      g.fillStyle = css("--accent"); g.strokeStyle = css("--surface"); g.lineWidth = 2;
+      g.beginPath(); g.arc(x, Y(res.T[6][k]), 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
+      let fmin = 1e9, fmax = -1e9; for (let i = 0; i < 6; i++) { fmin = Math.min(fmin, res.T[i][k]); fmax = Math.max(fmax, res.T[i][k]); }
+      tip.innerHTML = `t = ${(res.t[k] / 60).toFixed(1)} min · ${res.sun[k] ? "日照" : "地影"}<br>電池 <b>${res.T[6][k].toFixed(1)} °C</b><br>六面 ${fmin.toFixed(1)} … ${fmax.toFixed(1)} °C`;
+      tip.style.display = "block";
+      const tw = tip.offsetWidth;
+      tip.style.left = (x + 12 + tw > W ? x - 12 - tw : x + 12) + "px";
+      tip.style.top = (m.t + 8) + "px";
+    } else tip.style.display = "none";
+  }
+  function onMove(ev) {
+    if (!geo) return;
+    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
+    hoverX = (x >= geo.m.l && x <= geo.m.l + geo.pw) ? x : null; draw();
+  }
+  cv.addEventListener("pointermove", onMove);
+  cv.addEventListener("pointerdown", onMove);
+  cv.addEventListener("pointerleave", () => { hoverX = null; draw(); });
+  window.addEventListener("resize", draw);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+
+  ids.forEach(k => el(k).addEventListener("input", update));
+  el("showfaces").addEventListener("change", draw);
+  document.querySelectorAll(".presets button").forEach(b =>
+    b.addEventListener("click", () => setParams({ alpha: b.dataset.a, eps: b.dataset.e })));
+  el("reset").addEventListener("click", () => setParams(BASELINE));
+  setParams(BASELINE);
+
+  // ---- 自我檢查:與 Python 參考實作比對 ----
+  setTimeout(function () {
+    const st = el("selftest");
+    try {
+      const ref = JSON.parse(el("ref").textContent);
+      let ok = 0, worst = 0;
+      ref.cases.forEach(c => {
+        const r = nodeRanges(simulate(c.p));
+        let d = 0;
+        r.forEach((q, i) => { d = Math.max(d, Math.abs(q.min - c.min[i]), Math.abs(q.max - c.max[i])); });
+        worst = Math.max(worst, d); if (d <= ref.tol) ok++;
+      });
+      const N = ref.cases.length;
+      st.textContent = `與 Python 參考實作一致 ${ok}/${N}(各節點最低/最高溫最大差 ${worst.toFixed(3)} °C,容差 ${ref.tol} °C)`;
+      st.className = ok === N && N > 0 ? "ok" : "bad";
+    } catch (e) { st.textContent = "自我檢查失敗:" + e.message; st.className = "bad"; }
+  }, 50);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7 互動:FIREYE 電力收支與電池放電深度</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --gen: #257de0; --load: #191919; --soc: #00a888; --shade: rgba(120,120,120,0.18);
+  --surplus: rgba(0,138,23,0.18); --deficit: rgba(236,70,71,0.18);
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --gen: #338ced; --load: #efefef; --soc: #00a888; --shade: rgba(200,200,200,0.14);
+    --surplus: rgba(10,172,35,0.22); --deficit: rgba(235,98,99,0.22);
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.badge { white-space: normal; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 600; margin-bottom: 6px; }
+.ctl { margin: 8px 0 12px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--gen); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gen); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { position: relative; margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; height: 230px; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+       border-radius: 6px; padding: 4px 8px; font-size: 0.8rem; white-space: nowrap; display: none;
+       box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.sw.box { height: 10px; border: 0; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+.busy { color: var(--text-secondary); font-size: 0.85rem; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 7 互動:FIREYE 電力收支與電池放電深度</h1>
+<p class="sub">模型與 <code>week7_power_geometry.py</code>(軌道、太陽、地影,60 s 步長、2024 全年)相同;電池模型與 <code>week7_concept_figures.py</code> 相同。拖動滑桿,看發電、負載與電池怎麼互相牽動。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<fieldset>
+<legend id="ctl-title">設計變數</legend>
+<div class="ctl"><label for="area">朝天頂板面積 <output id="area-o" for="area"></output></label>
+  <input type="range" id="area" min="0.02" max="0.30" step="0.005"></div>
+<div class="ctl"><label for="eff">太陽電池效率 <output id="eff-o" for="eff"></output></label>
+  <input type="range" id="eff" min="0.15" max="0.34" step="0.01"></div>
+<div class="ctl"><label for="load">平均負載 <output id="load-o" for="load"></output></label>
+  <input type="range" id="load" min="2" max="20" step="any"><small>基準 = 第 3 週功率預算</small></div>
+<div class="ctl"><label for="cap">電池容量 <output id="cap-o" for="cap"></output></label>
+  <input type="range" id="cap" min="5" max="100" step="1"></div>
+<div class="ctl"><label for="dod">允許放電深度 DOD <output id="dod-o" for="dod"></output></label>
+  <input type="range" id="dod" min="0.05" max="0.60" step="0.01"><small>2 年約 1 萬次循環 → 10–20 %</small></div>
+<div class="ctl"><label for="alt">軌道高度(太陽同步) <output id="alt-o" for="alt"></output></label>
+  <input type="range" id="alt" min="400" max="1000" step="25"></div>
+<div class="ctl"><label for="ltdn">降交點地方時 <output id="ltdn-o" for="ltdn"></output></label>
+  <input type="range" id="ltdn" min="6" max="12" step="0.5"><small>12 = 正午軌道(FIREYE);6 = 晨昏軌道</small></div>
+<div class="ctl"><label for="doy">顯示日(2024 年第幾天) <output id="doy-o" for="doy"></output></label>
+  <input type="range" id="doy" min="-1" max="364" step="1"><small>最左 = 自動取全年最差一天</small></div>
+<button type="button" id="reset">回到 FIREYE 基準</button>
+<p class="busy" id="busy" aria-live="polite"></p>
+</fieldset>
+</section>
+
+<section>
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">全年最差一天軌道平均發電</div><div class="v" id="k-worst">–</div></div>
+  <div class="kpi"><div class="k">餘裕(最差一天 − 負載)</div><div class="v" id="k-margin">–</div></div>
+  <div class="kpi"><div class="k">顯示日最大 DOD</div><div class="v" id="k-dod">–</div></div>
+  <div class="kpi"><div class="k">DOD 上限下需要的容量</div><div class="v" id="k-req">–</div></div>
+  <div class="kpi"><div class="k">日照比例 / 最大 |β|</div><div class="v" id="k-sun">–</div></div>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<div class="card chart">
+  <h2 id="c1-t">兩圈的發電與負載</h2>
+  <div class="legend"><span><i class="sw" style="border-color:var(--gen)"></i>發電</span>
+    <span><i class="sw" style="border-color:var(--load);border-top-style:dashed"></i>平均負載</span>
+    <span><i class="sw box" style="background:var(--shade)"></i>地球陰影</span>
+    <span><i class="sw box" style="background:var(--surplus)"></i>充電</span>
+    <span><i class="sw box" style="background:var(--deficit)"></i>放電</span></div>
+  <canvas id="c1" role="img" aria-labelledby="c1-t"></canvas><div class="tip" id="t1"></div>
+  <p class="note">發電在進入地影前就歸零:朝天頂的板子在太陽落到衛星本地水平面以下時 cos θ = 0。</p>
+</div>
+<div class="card chart">
+  <h2 id="c2-t">電池電量(SOC)</h2>
+  <div class="legend"><span><i class="sw" style="border-color:var(--soc)"></i>SOC</span>
+    <span><i class="sw" style="border-color:var(--load);border-top-style:dashed"></i>DOD 上限</span></div>
+  <canvas id="c2" role="img" aria-labelledby="c2-t"></canvas><div class="tip" id="t2"></div>
+  <p class="note">起始滿電;充放電來回效率 0.90(充、放各 √0.90)。</p>
+</div>
+<div class="card chart">
+  <h2 id="c3-t">全年逐日軌道平均發電</h2>
+  <div class="legend"><span><i class="sw" style="border-color:var(--gen)"></i>軌道平均發電</span>
+    <span><i class="sw" style="border-color:var(--load);border-top-style:dashed"></i>平均負載</span></div>
+  <canvas id="c3" role="img" aria-labelledby="c3-t"></canvas><div class="tip" id="t3"></div>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// ---- 純模型:與 week7_power_geometry.py / week7_concept_figures.py 逐行對應 ----
+var W7 = (function () {
+  var C = { MU: 398600.4418, RE: 6378.137, J2: 1.08262668e-3, AU_KM: 149597870.7, R_SUN: 695700.0,
+            S_1AU: 1361.0, EPOCH_JD: 2460310.5, STEP_S: 60.0, DAYS: 365 };
+  var BASELINE = { area: 0.12, eff: 0.28, load: 7.207698412698413, alt: 700.0, ltdn: 12.0,
+                   cap: 35, dod: 0.20, roundTrip: 0.90, doy: -1 };
+  var D2R = Math.PI / 180;
+  function rad(x) { return x * D2R; }
+  function sunsyncInc(alt) {
+    var a = C.RE + alt, n = Math.sqrt(C.MU / (a * a * a));
+    var need = 2 * Math.PI / (365.2422 * 86400);
+    return Math.acos(-need / (1.5 * n * C.J2 * Math.pow(C.RE / a, 2)));
+  }
+  function sunEci(jd, out) {
+    var n = jd - 2451545.0;
+    var L = rad((280.460 + 0.9856474 * n) % 360), g = rad((357.528 + 0.9856003 * n) % 360);
+    var lam = L + rad(1.915) * Math.sin(g) + rad(0.020) * Math.sin(2 * g);
+    var eps = rad(23.439 - 4.0e-7 * n);
+    var r = (1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g)) * C.AU_KM;
+    out[0] = r * Math.cos(lam); out[1] = r * Math.cos(eps) * Math.sin(lam); out[2] = r * Math.sin(eps) * Math.sin(lam);
+  }
+  // 全年幾何:g = S*frac*cos(z)(W/m²)、frac、beta(度)、逐日平均 g
+  function year(alt, ltdn) {
+    var N = Math.round(C.DAYS * 86400 / C.STEP_S), per = Math.round(86400 / C.STEP_S);
+    var g = new Float64Array(N), frac = new Float64Array(N), beta = new Float64Array(N - 1);
+    var inc = sunsyncInc(alt), a = C.RE + alt, n = Math.sqrt(C.MU / (a * a * a));
+    var k = 1.5 * C.J2 * Math.pow(C.RE / a, 2) * n;
+    var si = Math.sin(inc), ci = Math.cos(inc), s2 = si * si;
+    var rate = n + k * (4 - 5 * s2) / 2 + k * (2 - 3 * s2) / 2;
+    var s0 = [0, 0, 0]; sunEci(C.EPOCH_JD, s0);
+    var raan0 = Math.atan2(s0[1], s0[0]) + Math.PI + rad(15.0 * (ltdn - 12.0));
+    var rs = [0, 0, 0], prev = null, prevSh = null;
+    for (var i = 0; i < N; i++) {
+      var t = i * C.STEP_S;
+      sunEci(C.EPOCH_JD + t / 86400, rs);
+      var raan = raan0 - k * ci * t, u = rate * t;
+      var cu = Math.cos(u), su = Math.sin(u), cO = Math.cos(raan), sO = Math.sin(raan);
+      var rx = a * (cO * cu - sO * su * ci), ry = a * (sO * cu + cO * su * ci), rz = a * (su * si);
+      var vx = rs[0] - rx, vy = rs[1] - ry, vz = rs[2] - rz;
+      var ds = Math.sqrt(vx * vx + vy * vy + vz * vz), de = Math.sqrt(rx * rx + ry * ry + rz * rz);
+      var as = Math.asin(C.R_SUN / ds), ae = Math.asin(C.RE / de);
+      var cc = -(rx * vx + ry * vy + rz * vz) / (de * ds);
+      var c = Math.acos(Math.min(1, Math.max(-1, cc)));
+      var f = 1.0;
+      if (c <= ae - as) f = 0.0;
+      else if (c > ae - as && c < ae + as) {
+        var r1 = as, r2 = ae, d = c;
+        var x1 = Math.acos(Math.min(1, Math.max(-1, (d * d + r1 * r1 - r2 * r2) / (2 * d * r1))));
+        var x2 = Math.acos(Math.min(1, Math.max(-1, (d * d + r2 * r2 - r1 * r1) / (2 * d * r2))));
+        var q = (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2);
+        var ov = r1 * r1 * x1 + r2 * r2 * x2 - 0.5 * Math.sqrt(Math.max(q, 0));
+        f = 1 - ov / (Math.PI * r1 * r1);
+      }
+      var shx = vx / ds, shy = vy / ds, shz = vz / ds;
+      var cosz = Math.max(0, shx * rx / de + shy * ry / de + shz * rz / de);
+      var S = C.S_1AU * Math.pow(C.AU_KM / ds, 2);
+      g[i] = S * f * cosz; frac[i] = f;
+      if (prev) {
+        var hx = prev[1] * rz - prev[2] * ry, hy = prev[2] * rx - prev[0] * rz, hz = prev[0] * ry - prev[1] * rx;
+        var hn = Math.sqrt(hx * hx + hy * hy + hz * hz);
+        beta[i - 1] = Math.asin((hx * prevSh[0] + hy * prevSh[1] + hz * prevSh[2]) / hn) / D2R;
+      }
+      prev = [rx, ry, rz]; prevSh = [shx, shy, shz];
+    }
+    var daily = new Float64Array(C.DAYS);
+    for (var dd = 0; dd < C.DAYS; dd++) {
+      var sum = 0; for (var j = dd * per; j < (dd + 1) * per; j++) sum += g[j];
+      daily[dd] = sum / per;
+    }
+    return { g: g, frac: frac, beta: beta, daily: daily, per: per, alt: alt, ltdn: ltdn };
+  }
+  function batterySim(P, load, cap, dt, rt) {
+    var eta = Math.sqrt(rt), E = cap, out = new Float64Array(P.length);
+    for (var i = 0; i < P.length; i++) {
+      var net = P[i] - load, dE = net >= 0 ? net * eta : net / eta;
+      E = Math.min(cap, Math.max(0.0, E + dE * dt / 3600.0)); out[i] = E;
+    }
+    return out;
+  }
+  function deficitWh(P, load, dt) {
+    var best = 0, cur = 0;
+    for (var i = 0; i < P.length; i++) {
+      if (P[i] < load) { cur += (load - P[i]) * dt / 3600.0; best = Math.max(best, cur); } else cur = 0;
+    }
+    return best;
+  }
+  function scenario(p, y) {
+    var rt = p.roundTrip == null ? BASELINE.roundTrip : p.roundTrip;
+    var dod = p.dod == null ? BASELINE.dod : p.dod;
+    var gmin = Infinity, wd = 0, gsum = 0;
+    for (var d = 0; d < y.daily.length; d++) { if (y.daily[d] < gmin) { gmin = y.daily[d]; wd = d; } gsum += y.daily[d]; }
+    var day = (p.doy == null || p.doy < 0) ? wd : p.doy, i0 = day * y.per, i1 = i0 + y.per;
+    var P = new Float64Array(y.per), fs = 0, bm = 0;
+    for (var i = i0; i < i1; i++) { P[i - i0] = p.eff * p.area * y.g[i]; fs += y.frac[i]; if (i < y.beta.length) bm = Math.max(bm, Math.abs(y.beta[i])); }
+    var E = batterySim(P, p.load, p.cap, C.STEP_S, rt);
+    var Emin = Infinity, psum = 0;
+    for (var j = 0; j < P.length; j++) { Emin = Math.min(Emin, E[j]); psum += P[j]; }
+    var Edef = deficitWh(P, p.load, C.STEP_S), worst = p.eff * p.area * gmin, maxDod = 1 - Emin / p.cap;
+    return { worst: worst, mean: p.eff * p.area * (gsum / y.daily.length), worst_day: wd, day: day,
+             day_avg: psum / P.length, sunfrac: fs / y.per, beta_max: bm, margin: worst - p.load,
+             E_def: Edef, cap_req: Edef / (dod * Math.sqrt(rt)), max_dod: maxDod, end_soc: E[E.length - 1] / p.cap,
+             pass_power: worst >= p.load, pass_dod: maxDod <= dod, P: P, E: E };
+  }
+  function period(alt) { var a = C.RE + alt; return 2 * Math.PI * Math.sqrt(a * a * a / C.MU); }
+  return { C: C, BASELINE: BASELINE, year: year, scenario: scenario, batterySim: batterySim,
+           deficitWh: deficitWh, period: period };
+})();
+if (typeof module !== "undefined") module.exports = W7;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":700.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":13.54238961080185,"mean":14.539074637250623,"worst_day":174.0,"day":174.0,"day_avg":13.542389610801855,"sunfrac":0.6321638430979639,"beta_max":3.439019875213546,"margin":6.334691198103437,"E_def":6.249740064845206,"cap_req":32.939022314865454,"max_dod":0.1882229846563762,"end_soc":0.8118145037321931,"pass_power":true,"pass_dod":true}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":700.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":7.254851577215275,"mean":7.7887899842414035,"worst_day":174.0,"day":0.0,"day_avg":8.006024881556698,"sunfrac":0.6411250640781424,"beta_max":3.2948479231124974,"margin":-2.245148422784725,"E_def":8.777257870983687,"cap_req":61.68028107321953,"max_dod":1.0,"end_soc":0.14291829881939766,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":700.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":17.7340816331929,"mean":19.039264405923436,"worst_day":174.0,"day":180.0,"day_avg":18.825855044442037,"sunfrac":0.648756299454932,"beta_max":3.1255429381770528,"margin":13.7340816331929,"E_def":3.371653117157714,"cap_req":11.846781478027689,"max_dod":0.059233907390135565,"end_soc":1.0,"pass_power":true,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":700.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":11.60776252354444,"mean":12.462063974786247,"worst_day":174.0,"day":364.0,"day_avg":13.272644219330171,"sunfrac":0.6574181447275821,"beta_max":3.1746676490950074,"margin":-0.3922374764555592,"E_def":10.831680727531555,"cap_req":57.08796997791569,"max_dod":1.0,"end_soc":0.8941576033327161,"pass_power":false,"pass_dod":false}},{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":700.0,"ltdn":10.5,"roundTrip":0.9},"out":{"worst":12.844972721357323,"mean":13.609086017052679,"worst_day":215.0,"day":215.0,"day_avg":12.844972721357312,"sunfrac":0.6410219927257892,"beta_max":19.36106925259872,"margin":5.63727430865891,"E_def":6.268465140356206,"cap_req":33.03771212815445,"max_dod":0.18878692644659922,"end_soc":0.811213675923234,"pass_power":true,"pass_dod":true}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":700.0,"ltdn":10.5,"roundTrip":0.9},"out":{"worst":6.881235386441421,"mean":7.290581794849648,"worst_day":215.0,"day":0.0,"day_avg":7.336294549248755,"sunfrac":0.654167626656489,"beta_max":23.958312632023386,"margin":-2.6187646135585787,"E_def":8.867321759789407,"cap_req":62.31318557001556,"max_dod":1.0,"end_soc":0.12304387061029906,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":700.0,"ltdn":10.5,"roundTrip":0.9},"out":{"worst":16.820797611301256,"mean":17.821422165188032,"worst_day":215.0,"day":180.0,"day_avg":18.048282161682774,"sunfrac":0.6575147330853861,"beta_max":17.137930129261655,"margin":12.820797611301256,"E_def":3.375727820431411,"cap_req":11.861098525954608,"max_dod":0.05930549262977025,"end_soc":1.0,"pass_power":true,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":700.0,"ltdn":10.5,"roundTrip":0.9},"out":{"worst":11.009976618306275,"mean":11.664930871759438,"worst_day":215.0,"day":364.0,"day_avg":12.165227598051429,"sunfrac":0.6700074793752638,"beta_max":23.822526745956697,"margin":-0.9900233816937245,"E_def":10.919730938290224,"cap_req":57.55203533534111,"max_dod":1.0,"end_soc":0.882568510192294,"pass_power":false,"pass_dod":false}},{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":700.0,"ltdn":6.0,"roundTrip":0.9},"out":{"worst":0.5994323070205445,"mean":3.9992392373528793,"worst_day":59.0,"day":59.0,"day_avg":0.5994323070205443,"sunfrac":1.0,"beta_max":87.6536917421695,"margin":-6.608266105677869,"E_def":158.5983865362677,"cap_req":835.8868911373146,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":700.0,"ltdn":6.0,"roundTrip":0.9},"out":{"worst":0.3211244501895773,"mean":2.142449591439042,"worst_day":59.0,"day":0.0,"day_avg":1.9882267561283704,"sunfrac":1.0,"beta_max":75.21078718589288,"margin":-9.178875549810423,"E_def":180.2825578529179,"cap_req":1266.896678258435,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":700.0,"ltdn":6.0,"roundTrip":0.9},"out":{"worst":0.7849708782411892,"mean":5.237099001295436,"worst_day":59.0,"day":180.0,"day_avg":9.886820242759724,"sunfrac":0.8196055286887852,"beta_max":58.672856787864596,"margin":-3.215029121758811,"E_def":3.4373222405961497,"cap_req":12.07751925804125,"max_dod":0.060387596290203405,"end_soc":0.9898719199222253,"pass_power":false,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":700.0,"ltdn":6.0,"roundTrip":0.9},"out":{"worst":0.5137991203033238,"mean":3.4279193463024673,"worst_day":59.0,"day":364.0,"day_avg":3.369700663001151,"sunfrac":1.0,"beta_max":75.11639268585854,"margin":-11.486200879696677,"E_def":207.1271840879703,"cap_req":1091.6561117582864,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":500.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":13.882884898273065,"mean":14.540902765478782,"worst_day":180.0,"day":180.0,"day_avg":13.88288489827306,"sunfrac":0.6144589278342083,"beta_max":2.8175554066589408,"margin":6.6751864855746526,"E_def":5.990373666086964,"cap_req":31.572041367212933,"max_dod":0.18041166495550454,"end_soc":0.8509649049446419,"pass_power":true,"pass_dod":true}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":500.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":7.437259766931998,"mean":7.789769338649346,"worst_day":180.0,"day":0.0,"day_avg":7.948739588797761,"sunfrac":0.6141668516532426,"beta_max":2.99284994830535,"margin":-2.062740233068002,"E_def":8.40857569913266,"cap_req":59.089446860448724,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":500.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":18.17996831916711,"mean":19.04165838336507,"worst_day":180.0,"day":180.0,"day_avg":18.179968319167106,"sunfrac":0.6144589278342083,"beta_max":2.8175554066589408,"margin":14.17996831916711,"E_def":3.2292315622661936,"cap_req":11.346363143183355,"max_dod":0.056731815715914014,"end_soc":0.9525336046894811,"pass_power":true,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":500.0,"ltdn":12.0,"roundTrip":0.9},"out":{"worst":11.899615627091197,"mean":12.463630941838954,"worst_day":180.0,"day":364.0,"day_avg":12.993424372351933,"sunfrac":0.6270618030384524,"beta_max":2.8689541250499344,"margin":-0.10038437290880253,"E_def":10.376810774201804,"cap_req":54.690594825088176,"max_dod":1.0,"end_soc":0.9383132933516098,"pass_power":false,"pass_dod":false}},{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":900.0,"ltdn":9.0,"roundTrip":0.9},"out":{"worst":9.863594594742562,"mean":10.887374290800242,"worst_day":44.0,"day":44.0,"day_avg":9.863594594742565,"sunfrac":0.7578984473855223,"beta_max":48.405465015632046,"margin":2.655896182044149,"E_def":6.652894356312941,"cap_req":35.063831997381165,"max_dod":0.20036475427075173,"end_soc":0.9050581745136462,"pass_power":true,"pass_dod":false}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":900.0,"ltdn":9.0,"roundTrip":0.9},"out":{"worst":5.2840685328978,"mean":5.832521941500128,"worst_day":44.0,"day":0.0,"day_avg":5.734815438483026,"sunfrac":0.7391849125696458,"beta_max":44.87625734795365,"margin":-4.2159314671022,"E_def":9.57204651923287,"cap_req":67.26548637747246,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":900.0,"ltdn":9.0,"roundTrip":0.9},"out":{"worst":12.916611969305736,"mean":14.257275857000316,"worst_day":44.0,"day":180.0,"day_avg":15.038995848692604,"sunfrac":0.702564181817145,"beta_max":35.60592041338604,"margin":8.916611969305736,"E_def":3.5308506134858835,"cap_req":12.40614446268692,"max_dod":0.06203072231343165,"end_soc":0.9674382292400366,"pass_power":true,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":900.0,"ltdn":9.0,"roundTrip":0.9},"out":{"worst":8.45450965263648,"mean":9.332035106400205,"worst_day":44.0,"day":364.0,"day_avg":9.16812154420656,"sunfrac":0.7357649153965469,"beta_max":44.72665395471141,"margin":-3.54549034736352,"E_def":11.699249969771639,"cap_req":61.66046136689073,"max_dod":1.0,"end_soc":0.6417471070285932,"pass_power":false,"pass_dod":false}},{"p":{"area":0.12,"eff":0.28,"load":7.207698412698413,"cap":35,"dod":0.2,"doy":-1,"alt":400.0,"ltdn":7.5,"roundTrip":0.9},"out":{"worst":4.923595912859065,"mean":6.955237973852414,"worst_day":61.0,"day":61.0,"day_avg":4.923595912859063,"sunfrac":0.9423332899874098,"beta_max":69.91473729895827,"margin":-2.2841024998393475,"E_def":6.3795933903912925,"cap_req":33.623409432320386,"max_dod":1.0,"end_soc":0.0,"pass_power":false,"pass_dod":false}},{"p":{"area":0.06,"eff":0.3,"load":9.5,"cap":20,"dod":0.15,"doy":0,"alt":400.0,"ltdn":7.5,"roundTrip":0.9},"out":{"worst":2.63764066760307,"mean":3.7260203431352212,"worst_day":61.0,"day":0.0,"day_avg":3.5795594793999763,"sunfrac":0.7627261913775835,"beta_max":63.210549645185445,"margin":-6.86235933239693,"E_def":9.427889795165246,"cap_req":66.25245618173444,"max_dod":1.0,"end_soc":0.000336560727128784,"pass_power":false,"pass_dod":false}},{"p":{"area":0.2,"eff":0.22,"load":4.0,"cap":60,"dod":0.3,"doy":180,"alt":400.0,"ltdn":7.5,"roundTrip":0.9},"out":{"worst":6.447566076363061,"mean":9.108049727663875,"worst_day":61.0,"day":180.0,"day_avg":10.809897661264186,"sunfrac":0.6792712289951017,"beta_max":52.75065965627625,"margin":2.447566076363061,"E_def":3.2022921372802653,"cap_req":11.251707652282485,"max_dod":0.05625853826140981,"end_soc":0.9467573087275966,"pass_power":true,"pass_dod":true}},{"p":{"area":0.09,"eff":0.32,"load":12.0,"cap":10,"dod":0.2,"doy":364,"alt":400.0,"ltdn":7.5,"roundTrip":0.9},"out":{"worst":4.220225068164912,"mean":5.961632549016354,"worst_day":61.0,"day":364.0,"day_avg":6.009591123679214,"sunfrac":0.775764456219746,"beta_max":63.048405451563184,"margin":-7.779774931835088,"E_def":11.276273575156841,"cap_req":59.43118002777583,"max_dod":1.0,"end_soc":0.1625943559574624,"pass_power":false,"pass_dod":false}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var ids = ["area", "eff", "load", "cap", "dod", "alt", "ltdn", "doy"];
+  var el = {}; ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  var fmt = {
+    area: function (v) { return v.toFixed(3) + " m²"; }, eff: function (v) { return v.toFixed(2); },
+    load: function (v) { return v.toFixed(2) + " W"; }, cap: function (v) { return v.toFixed(0) + " Wh"; },
+    dod: function (v) { return (v * 100).toFixed(0) + " %"; }, alt: function (v) { return v.toFixed(0) + " km"; },
+    ltdn: function (v) { var h = Math.floor(v), m = Math.round((v - h) * 60); return h + ":" + (m < 10 ? "0" : "") + m; },
+    doy: function (v) { return v < 0 ? "最差一天" : "第 " + v + " 天"; }
+  };
+  var cache = {}, last = null;
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; ids.forEach(function (k) { p[k] = parseFloat(el[k].value); }); p.roundTrip = W7.BASELINE.roundTrip; return p; }
+  function setBaseline() { ids.forEach(function (k) { el[k].value = W7.BASELINE[k]; }); }
+  function getYear(alt, ltdn) {
+    var key = alt + "|" + ltdn;
+    if (!cache[key]) { cache = {}; cache[key] = W7.year(alt, ltdn); }
+    return cache[key];
+  }
+  // ---- canvas 繪圖 ----
+  function setup(cv) {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h, l: 46, r: 12, t: 10, b: 30 };
+  }
+  function nice(span, n) {
+    var raw = span / n, m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / m;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * m;
+  }
+  function axes(c, x0, x1, y0, y1, xl, yl) {
+    var ys = nice(y1 - y0, 5); y1 = y0 + Math.ceil((y1 - y0) / ys - 1e-9) * ys;
+    var xs = nice(x1 - x0, 6);
+    var ctx = c.ctx, pw = c.w - c.l - c.r, ph = c.h - c.t - c.b;
+    c.X = function (x) { return c.l + (x - x0) / (x1 - x0) * pw; };
+    c.Y = function (y) { return c.t + ph - (y - y0) / (y1 - y0) * ph; };
+    c.x0 = x0; c.x1 = x1; c.pw = pw; c.ph = ph;
+    ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = css("--text-secondary"); ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    for (var yv = y0; yv <= y1 + 1e-9; yv += ys) {
+      var py = c.Y(yv);
+      ctx.beginPath(); ctx.moveTo(c.l, py); ctx.lineTo(c.l + pw, py); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(+yv.toFixed(2), c.l - 5, py);
+    }
+    for (var xv = x0; xv <= x1 - 0.35 * xs; xv += xs) {
+      ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(+xv.toFixed(1), c.X(xv), c.t + ph + 4);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(xl, c.l + pw, c.h - 1);
+    ctx.save(); ctx.translate(11, c.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(yl, 0, 0); ctx.restore();
+  }
+  function line(c, xs, ys, color, dash) {
+    var ctx = c.ctx; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash || []);
+    ctx.beginPath(); for (var i = 0; i < xs.length; i++) { var px = c.X(xs[i]), py = c.Y(ys[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  function hline(c, y, color) { line(c, [c.x0, c.x1], [y, y], color, [6, 4]); }
+  var hover = {};
+  function attachTip(cv, tip, key) {
+    function move(ev) {
+      var hv = hover[key]; if (!hv) return;
+      var rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, c = hv.c;
+      if (x < c.l || x > c.l + c.pw) { tip.style.display = "none"; return; }
+      var xv = c.x0 + (x - c.l) / c.pw * (c.x1 - c.x0), i = Math.max(0, Math.min(hv.xs.length - 1, Math.round((xv - hv.xs[0]) / (hv.xs[1] - hv.xs[0]))));
+      tip.innerHTML = hv.text(i); tip.style.display = "block";
+      var tx = Math.min(x + 12, cv.clientWidth - tip.offsetWidth - 4);
+      tip.style.left = tx + "px"; tip.style.top = (cv.offsetTop + 8) + "px";
+      draw(); var ctx = c.ctx; ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(c.X(hv.xs[i]), c.t); ctx.lineTo(c.X(hv.xs[i]), c.t + c.ph); ctx.stroke();
+    }
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("pointerleave", function () { tip.style.display = "none"; draw(); });
+  }
+  function draw() {
+    if (!last) return;
+    var p = last.p, s = last.s, y = last.y;
+    var T = W7.period(p.alt), n = Math.min(s.P.length, Math.ceil(2 * T / W7.C.STEP_S));
+    var xs = [], P = [], soc = [], fr = [], i0 = s.day * y.per;
+    for (var i = 0; i < n; i++) { xs.push(i * W7.C.STEP_S / 60); P.push(s.P[i]); soc.push(100 * s.E[i] / p.cap); fr.push(y.frac[i0 + i]); }
+    // 圖 1
+    var c = setup(document.getElementById("c1")), ymax = Math.max(p.load * 1.3, Math.max.apply(null, P) * 1.1, 1);
+    axes(c, 0, xs[n - 1], 0, ymax, "分鐘(自顯示日 0 時)", "W");
+    var ctx = c.ctx, k0 = -1;
+    ctx.fillStyle = css("--shade");
+    for (var k = 0; k <= n; k++) {          // 地影區段合併成一塊
+      var inE = k < n && fr[k] < 0.5;
+      if (inE && k0 < 0) k0 = k;
+      if (!inE && k0 >= 0) { ctx.fillRect(c.X(xs[k0]), c.t, c.X(xs[Math.min(k, n - 1)]) - c.X(xs[k0]), c.ph); k0 = -1; }
+    }
+    [[css("--surplus"), Math.max], [css("--deficit"), Math.min]].forEach(function (q) {
+      ctx.fillStyle = q[0]; ctx.beginPath();
+      for (var k = 0; k < n; k++) { var px = c.X(xs[k]), py = c.Y(q[1](P[k], p.load)); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.lineTo(c.X(xs[n - 1]), c.Y(p.load)); ctx.lineTo(c.X(xs[0]), c.Y(p.load)); ctx.closePath(); ctx.fill();
+    });
+    line(c, xs, P, css("--gen")); hline(c, p.load, css("--load"));
+    hover.c1 = { c: c, xs: xs, text: function (i) { return xs[i].toFixed(0) + " 分:發電 " + P[i].toFixed(2) + " W(負載 " + p.load.toFixed(2) + " W)"; } };
+    // 圖 2
+    var c2 = setup(document.getElementById("c2")); axes(c2, 0, xs[n - 1], 0, 100, "分鐘", "SOC %");
+    line(c2, xs, soc, css("--soc")); hline(c2, 100 * (1 - p.dod), css("--load"));
+    hover.c2 = { c: c2, xs: xs, text: function (i) { return xs[i].toFixed(0) + " 分:SOC " + soc[i].toFixed(1) + " %"; } };
+    // 圖 3
+    var dx = [], dv = []; for (var d = 0; d < y.daily.length; d++) { dx.push(d); dv.push(p.eff * p.area * y.daily[d]); }
+    var c3 = setup(document.getElementById("c3")), y3 = Math.max(Math.max.apply(null, dv), p.load) * 1.15;
+    axes(c3, 0, 364, 0, y3, "2024 年第幾天", "W");
+    line(c3, dx, dv, css("--gen")); hline(c3, p.load, css("--load"));
+    c3.ctx.fillStyle = css("--gen"); c3.ctx.beginPath(); c3.ctx.arc(c3.X(s.day), c3.Y(dv[s.day]), 4, 0, 2 * Math.PI); c3.ctx.fill();
+    hover.c3 = { c: c3, xs: dx, text: function (i) { return "第 " + i + " 天:" + dv[i].toFixed(2) + " W"; } };
+  }
+  function badge(ok, txt) { return '<span class="badge ' + (ok ? "ok" : "no") + '">' + (ok ? "✔ 通過" : "✘ 未通過") + ":" + txt + "</span>"; }
+  function update() {
+    var p = params();
+    ids.forEach(function (k) { document.getElementById(k + "-o").textContent = fmt[k](p[k]); });
+    var key = p.alt + "|" + p.ltdn, busy = document.getElementById("busy");
+    if (!cache[key]) busy.textContent = "重算全年幾何中…";
+    setTimeout(function () {
+      var y = getYear(p.alt, p.ltdn), s = W7.scenario(p, y);
+      busy.textContent = "";
+      last = { p: p, s: s, y: y };
+      document.getElementById("k-worst").textContent = s.worst.toFixed(2) + " W";
+      document.getElementById("k-margin").textContent = (s.margin >= 0 ? "+" : "") + s.margin.toFixed(2) + " W";
+      document.getElementById("k-dod").textContent = (s.max_dod * 100).toFixed(1) + " %";
+      document.getElementById("k-req").textContent = s.cap_req.toFixed(1) + " Wh";
+      document.getElementById("k-sun").textContent = (s.sunfrac * 100).toFixed(1) + " % / " + s.beta_max.toFixed(1) + "°";
+      document.getElementById("status").innerHTML =
+        badge(s.pass_power, "最差一天發電 ≥ 負載(第 3 週預算條件)") +
+        badge(s.pass_dod, "最大 DOD ≤ " + (p.dod * 100).toFixed(0) + " %(導論 2.5 壽命條件)");
+      draw();
+    }, 0);
+  }
+  ids.forEach(function (k) { el[k].addEventListener("input", update); });
+  document.getElementById("reset").addEventListener("click", function () { setBaseline(); update(); });
+  attachTip(document.getElementById("c1"), document.getElementById("t1"), "c1");
+  attachTip(document.getElementById("c2"), document.getElementById("t2"), "c2");
+  attachTip(document.getElementById("c3"), document.getElementById("t3"), "c3");
+  window.addEventListener("resize", draw);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  setBaseline(); update();
+
+  // ---- 自我檢查:與 Python 參考實作(week7_interactive_check.py 寫入)逐項比對 ----
+  setTimeout(function () {
+    var box = document.getElementById("selftest"), txt = document.getElementById("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:尚無參考資料(請執行 week7_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0, ys = {};
+    ref.forEach(function (r) {
+      var k = r.p.alt + "|" + r.p.ltdn; ys[k] = ys[k] || W7.year(r.p.alt, r.p.ltdn);
+      var s = W7.scenario(r.p, ys[k]), good = true;
+      Object.keys(r.out).forEach(function (q) {
+        var a = r.out[q], b = s[q];
+        if (typeof a === "boolean") { if (a !== b) good = false; }
+        else { var d = Math.abs(a - b); maxd = Math.max(maxd, d); if (!(d <= 1e-6)) good = false; }
+      });
+      if (good) ok++;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }, 300);
+})();
+</script>
+</body>
+</html>

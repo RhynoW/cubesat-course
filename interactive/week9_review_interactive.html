@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 期中複習:Week 1–8 自我檢核</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --accent: #257de0; --good: #008a17; --bad: #d03b3c; --edge: #b07800;
+  --good-bg: rgba(0,138,23,0.10); --bad-bg: rgba(208,59,60,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --accent: #338ced; --good: #0aac23; --bad: #eb6263; --edge: #e3a21a;
+    --good-bg: rgba(10,172,35,0.14); --bad-bg: rgba(235,98,99,0.14);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.6 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.map button { text-align: left; line-height: 1.35; padding: 8px 10px; }
+.map b { display: block; font-size: 0.95rem; }
+.map small { color: inherit; opacity: 0.8; font-size: 0.78rem; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.score { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter { flex: 1 1 200px; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--good); transition: width .2s; }
+.q { margin-bottom: 10px; }
+.q fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+       border: 1px solid var(--border); border-radius: 99px; padding: 0 8px; margin-right: 6px; }
+.choices label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+.choices label:hover { background: var(--surface-0); }
+.choices input { margin-top: 5px; accent-color: var(--accent); }
+.num { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.num input { font: inherit; width: 9em; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+             background: var(--surface-0); color: var(--text-primary); }
+.fb { margin-top: 8px; padding: 8px 10px; border-radius: 8px; display: none; }
+.fb.ok { display: block; background: var(--good-bg); border-left: 3px solid var(--good); }
+.fb.no { display: block; background: var(--bad-bg); border-left: 3px solid var(--bad); }
+.fb .ref { color: var(--text-secondary); font-size: 0.85rem; }
+.summary h2 { font-size: 1rem; margin: 0 0 6px; }
+.summary ul { margin: 4px 0 0; padding-left: 1.2em; }
+.note { color: var(--text-secondary); font-size: 0.82rem; margin-top: 16px; }
+code { overflow-wrap: anywhere; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 9 期中複習:Week 1–8 自我檢核</h1>
+<p class="sub">FIREYE 一條任務主線,共 <span id="nq"></span> 題。數值題的答案由各週實驗腳本現算(<code>week9_interactive_check.py</code>),容許誤差寫在題目旁。點下方的週次只看那一週。</p>
+
+<nav class="map" id="map" aria-label="依週次篩選題目"></nav>
+
+<div class="bar card" role="group" aria-label="成績">
+  <span class="score" id="score" aria-live="polite"></span>
+  <span class="meter" aria-hidden="true"><i id="meter"></i></span>
+  <button type="button" id="reset">全部重來</button>
+</div>
+
+<div id="quiz"></div>
+
+<section class="summary card" id="summary" aria-live="polite"></section>
+
+<p class="note" id="selftest"></p>
+</main>
+
+<script id="questions" type="application/json">
+[
+ {"id": "alt95", "week": 4, "type": "num", "key": "alt95", "unit": "km",
+  "text": "週期 95 分鐘的圓軌道,高度約幾 km?(用 T = 2π√(a³/μ),μ = 398600.4418 km³/s²,Re = 6378.137 km)",
+  "explain": "a = (μ (T/2π)²)^(1/3),減 Re 得約 {{alt95}} km。", "ref": "Week 4 導論 2.1"},
+ {"id": "t700", "week": 4, "type": "num", "key": "t700", "unit": "min",
+  "text": "FIREYE 的 700 km 圓軌道週期約幾分鐘?",
+  "explain": "a = 7078 km 代入 T = 2π√(a³/μ) 得 {{t700}} 分鐘,一天約 14.6 圈。", "ref": "Week 4 導論 2.1"},
+ {"id": "sso", "week": 4, "type": "num", "key": "sso", "unit": "°",
+  "text": "700 km 太陽同步軌道的傾角約幾度?(J2 讓昇交點每天東進 0.9856°)",
+  "explain": "dΩ/dt = −(3/2) n J2 (Re/a)² cos i = +0.9856°/天,解得 i = {{sso}}°。", "ref": "Week 4 導論 2.3"},
+ {"id": "retro", "week": 4, "type": "mc",
+  "text": "為什麼太陽同步軌道一定是逆行軌道(i > 90°)?",
+  "choices": ["J2 漂移式有負號,要得到 +0.9856°/天必須 cos i < 0", "逆行軌道比較省燃料", "只有逆行軌道能飛到極區", "地球自轉方向決定,與 J2 無關"],
+  "answer": 0, "explain": "dΩ/dt ∝ −cos i;要讓軌道面跟著太陽東進,cos i 必須為負。", "ref": "Week 4 導論 2.3"},
+ {"id": "lat56", "week": 4, "type": "mc",
+  "text": "傾角 56° 的衛星,能不能觀測緯度 60° 的火山?",
+  "choices": ["不能,任何感測器都看不到 56° 以上", "星下點不超過 ±56°,但有錐角的感測器可斜視看到,視角較差", "可以,而且視角和星下點一樣好", "只有在冬至才看得到"],
+  "answer": 1, "explain": "星下點緯度上限是 ±i;斜視可以多看幾度,但 GSD 與幾何變差。", "ref": "Week 4 導論 2.2、誤解 2"},
+ {"id": "el60", "week": 2, "type": "num", "key": "el60", "unit": "°",
+  "text": "FIREYE 在 700 km,S 頻段天線是 60° 半錐角。天線看得到的地面點,最低仰角約幾度?",
+  "explain": "錐角邊緣對應地面仰角 {{el60}}°,所以 5° 遮罩改到 15° 下傳一秒都不變:最緊的約束說了算。", "ref": "Week 2 導論 誤解 5"},
+ {"id": "mass", "week": 3, "type": "num", "key": "mass", "unit": "%",
+  "text": "FIREYE 質量預算(含各項 contingency 9.565 kg,6U 上限 12 kg)的餘裕是幾 %?",
+  "explain": "(12 − 9.565) / 9.565 = {{mass}}%,低於概念階段慣例 25–30% 的中點。", "ref": "Week 3 導論 2.1"},
+ {"id": "imgbreak", "week": 3, "type": "num", "key": "imgbreak", "unit": "min/day",
+  "text": "每日成像時間從基準 {{img_min}} 分鐘往上加,加到每天幾分鐘時資料預算開始破?",
+  "explain": "下傳容量固定,可容納 {{data_x}} 倍的產生量:{{img_min}} × {{data_x}} ≈ {{imgbreak}} 分鐘。", "ref": "Week 3 導論 2.6"},
+ {"id": "first", "week": 3, "type": "mc",
+  "text": "成像時間持續加長,四張預算表哪一張先破?",
+  "choices": ["質量", "功率", "鏈路", "資料"],
+  "answer": 3, "explain": "資料在 {{data_x}} 倍時先破,同一點功率餘裕還有 {{pwr_brk}}%。先破的是耦合鏈上餘裕最小的那一環。", "ref": "Week 3 導論 2.6"},
+ {"id": "f3mm", "week": 5, "type": "num", "key": "f3mm", "unit": "Hz",
+  "text": "基準懸臂板 2 mm 厚、第一模態 {{f1}} Hz。板厚改成 3 mm(其他不變),第一模態約幾 Hz?",
+  "explain": "梁模型重解得 {{f3mm}} Hz,過 100 Hz。剛度 ∝ t³、板質量 ∝ t,60 g 尖端質量不變,所以比 1.5 倍多。", "ref": "Week 5 導論 2.3、Part B"},
+ {"id": "miles", "week": 5, "type": "num", "key": "miles", "unit": "倍",
+  "text": "依 Miles 方程,第一模態從 {{f1}} Hz 提高到 120 Hz(Q 不變,GEVS 平坦段),3σ 響應加速度變成幾倍?",
+  "explain": "GRMS ∝ √(f_n · ASD(f_n)),兩點都在 0.16 g²/Hz 平坦段:√(120/{{f1}}) = {{miles}}。剛度需求過了,振動響應反而變大。", "ref": "Week 5 導論 2.4"},
+ {"id": "aehot", "week": 6, "type": "mc",
+  "text": "α/ε 高的表面比較熱還是比較冷?",
+  "choices": ["比較熱:T ∝ (α/ε)^(1/4)", "比較冷:發射率高的才熱", "一樣:溫度只看內部發熱", "比較熱:T ∝ α/ε(線性)"],
+  "answer": 0, "explain": "吸收 ∝ α、輻射 ∝ εT⁴,平衡時 T⁴ ∝ α/ε。", "ref": "Week 6 導論 第 2 節"},
+ {"id": "ae", "week": 6, "type": "num", "key": "ae", "unit": "倍",
+  "text": "拋光鋁(α/ε = 0.15/0.05)與白漆(0.20/0.90)在同樣條件下,平衡絕對溫度差幾倍?",
+  "explain": "(3.0 / 0.222)^(1/4) = {{ae}}:α/ε 差 13.5 倍,絕對溫度只差約兩倍。", "ref": "Week 6 導論 第 2 節"},
+ {"id": "batmin", "week": 6, "type": "num", "key": "batmin", "unit": "°C",
+  "text": "Week 6 基準(1U、600 km、β = 20°,α 0.65 / ε 0.85)的電池三圈最低溫約幾 °C?",
+  "explain": "電池 {{batmin}} .. {{batmax}} °C,低於 0 °C 工作下限,是刻意設計的 FAIL;只比存活下限 −20 °C 高約 1 °C。", "ref": "Week 6 導論 第 2 節"},
+ {"id": "cap", "week": 7, "type": "num", "key": "cap", "unit": "Wh",
+  "text": "最差一天每圈電池要補 {{e_def}} Wh。DOD 上限 20%、放電效率 √0.90,電池至少要幾 Wh?",
+  "explain": "{{e_def}} / (0.20 × √0.90) = {{cap}} Wh;只按耗電設計是 {{cap_small}} Wh,每圈放到 0%,活不過兩年約 1 萬次循環。", "ref": "Week 7 導論 2.5"},
+ {"id": "mtq", "week": 8, "type": "mc",
+  "text": "為什麼磁力矩器無法在單一瞬間控制三軸?",
+  "choices": ["線圈電流不夠大", "τ = m × B 必定垂直 B,沿 B 的角動量分量該瞬間不可控", "地磁太弱,只能控一軸", "B-dot 律只用一個線圈"],
+  "answer": 1, "explain": "欠致動:要等 B 隨軌道轉向才能收另一軸,所以消旋要好幾圈。", "ref": "Week 8 導論 2.4"},
+ {"id": "dipole", "week": 8, "type": "mc",
+  "text": "同一個 B-dot 律、初始 {{w0}} °/s、跑 8 圈,對齊偶極與 IGRF 哪一個磁場模型給的消旋結果比較樂觀?",
+  "choices": ["IGRF", "對齊偶極", "兩者相同", "看初始角速度而定"],
+  "answer": 1, "explain": "目前實驗腳本:IGRF 消旋 {{igrf}}%、偶極 {{dipole}}%。偶極場太規律,高估效能;用簡化模型設計、真實模型驗證。", "ref": "Week 8 導論 2.6"},
+ {"id": "ack", "week": 0, "type": "mc",
+  "text": "STK Connect 指令回了 ACK,證明了什麼?",
+  "choices": ["設定已生效", "只證明指令被收到;要回讀數值或檢查輸出才算生效", "STK 已重新傳播軌道", "報表一定有資料"],
+  "answer": 1, "explain": "實例:Week 4 的 SolarPanel DeleteData 讓 Week 7 報表變成 57 bytes 空檔,全程沒有錯誤訊息。", "ref": "Week 1 導論 誤解 1;Week 7 導論 2.7"},
+ {"id": "twomodels", "week": 0, "type": "mc",
+  "text": "兩個模型的答案差 20%,第一步該做什麼?",
+  "choices": ["取平均", "相信比較貴的那個", "核對兩邊輸入是否同一個問題:質量、邊界條件、元素、單位", "加密網格直到差距消失"],
+  "answer": 2, "explain": "Week 5 的 3D 模型漏了 60 g 尖端質量又用全積分 C3D8,算出 550 Hz;補齊後 74.1 Hz,與梁模型只差 4%。", "ref": "Week 5 導論 2.5"}
+]
+</script>
+
+<script id="key" type="application/json">
+{
+ "alt95": {
+  "value": 518.5828258073889,
+  "tol": 10,
+  "unit": "km",
+  "digits": 0,
+  "src": "week7_power_geometry MU, RE"
+ },
+ "t700": {
+  "value": 98.77298451890735,
+  "tol": 0.3,
+  "unit": "min",
+  "digits": 1,
+  "src": "week7_power_geometry"
+ },
+ "sso": {
+  "value": 98.18798163360589,
+  "tol": 0.3,
+  "unit": "°",
+  "digits": 2,
+  "src": "week7_power_geometry.sunsync_inclination"
+ },
+ "el60": {
+  "value": 16.03946321861202,
+  "tol": 1.0,
+  "unit": "°",
+  "digits": 1,
+  "src": "week3_mission_budgets"
+ },
+ "mass": {
+  "value": 25.457396759017257,
+  "tol": 1.0,
+  "unit": "%",
+  "digits": 1,
+  "src": "week3_mission_budgets"
+ },
+ "imgbreak": {
+  "value": 105.66,
+  "tol": 3,
+  "unit": "min/day",
+  "digits": 1,
+  "src": "week3_mission_budgets"
+ },
+ "f3mm": {
+  "value": 125.1240881183872,
+  "tol": 3,
+  "unit": "Hz",
+  "digits": 1,
+  "src": "week5_fea_launch_vibe (T = 3 mm)"
+ },
+ "miles": {
+  "value": 1.3004253421327021,
+  "tol": 0.05,
+  "unit": "×",
+  "digits": 2,
+  "src": "week5_fea_launch_vibe.gevs_psd"
+ },
+ "ae": {
+  "value": 1.9168293127388174,
+  "tol": 0.05,
+  "unit": "×",
+  "digits": 2,
+  "src": "week6_concept_figures.COATINGS"
+ },
+ "batmin": {
+  "value": -19.044138304108827,
+  "tol": 1.0,
+  "unit": "°C",
+  "digits": 1,
+  "src": "week6_thermal_network"
+ },
+ "cap": {
+  "value": 32.939022314865454,
+  "tol": 1.0,
+  "unit": "Wh",
+  "digits": 1,
+  "src": "week7_concept_figures"
+ },
+ "f1": {
+  "value": 70.95947563318181,
+  "digits": 1,
+  "unit": "Hz",
+  "src": "week5_fea_launch_vibe"
+ },
+ "img_min": {
+  "value": 19.72857142857143,
+  "digits": 1,
+  "unit": "min/day",
+  "src": "week3_mission_budgets"
+ },
+ "data_x": {
+  "value": 5.355684286748732,
+  "digits": 1,
+  "unit": "×",
+  "src": "week3_mission_budgets"
+ },
+ "pwr_brk": {
+  "value": 72.97835990888382,
+  "digits": 0,
+  "unit": "%",
+  "src": "week3_mission_budgets"
+ },
+ "link": {
+  "value": 3.0364284032287063,
+  "digits": 1,
+  "unit": "dB",
+  "src": "week3_mission_budgets"
+ },
+ "load": {
+  "value": 7.207698412698413,
+  "digits": 2,
+  "unit": "W",
+  "src": "week3_mission_budgets"
+ },
+ "worst": {
+  "value": 13.542389610801838,
+  "digits": 2,
+  "unit": "W",
+  "src": "week7_power_geometry"
+ },
+ "e_def": {
+  "value": 6.249740064845206,
+  "digits": 2,
+  "unit": "Wh",
+  "src": "week7_concept_figures"
+ },
+ "cap_small": {
+  "value": 6.587804462973091,
+  "digits": 1,
+  "unit": "Wh",
+  "src": "week7_concept_figures"
+ },
+ "batmax": {
+  "value": 20.437299968102593,
+  "digits": 1,
+  "unit": "°C",
+  "src": "week6_thermal_network"
+ },
+ "igrf": {
+  "value": 85.45767837411485,
+  "digits": 1,
+  "unit": "%",
+  "src": "week8_bdot_detumbling (IGRF)"
+ },
+ "dipole": {
+  "value": 98.70797606615604,
+  "digits": 1,
+  "unit": "%",
+  "src": "week8_bdot_detumbling (dipole)"
+ },
+ "w0": {
+  "value": 4.387482193696061,
+  "digits": 2,
+  "unit": "°/s",
+  "src": "week8_bdot_detumbling"
+ }
+}
+</script>
+
+<script id="model">
+// 純函式:week9_interactive_check.py 用 node 執行這一段
+var W9 = (function () {
+  function fmt(k) { return k.value.toFixed(k.digits); }
+  function fill(s, K) {
+    return String(s).replace(/\{\{(\w+)\}\}/g, function (m, id) { return K[id] ? fmt(K[id]) : m; });
+  }
+  function parse(s) {
+    s = String(s).trim().replace(/−|－/g, "-").replace(/[，,]/g, ".").replace(/\s+/g, "");
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function check(q, ans, K) {
+    if (q.type === "num") {
+      var k = K[q.key], x = parse(ans);
+      if (isNaN(x)) return {ok: false, invalid: true};
+      return {ok: Math.abs(x - k.value) <= k.tol + 1e-12, value: x, target: fmt(k), tol: k.tol};
+    }
+    return {ok: Number(ans) === q.answer};
+  }
+  function score(results) {
+    var a = 0, c = 0;
+    results.forEach(function (r) { if (r) { a++; if (r.ok) c++; } });
+    return {answered: a, correct: c, total: results.length};
+  }
+  return {fill: fill, parse: parse, check: check, score: score};
+})();
+if (typeof module !== "undefined") module.exports = W9;
+</script>
+
+<script>
+(function () {
+  var Q = JSON.parse(document.getElementById("questions").textContent);
+  var K = JSON.parse(document.getElementById("key").textContent);
+  var WEEKS = [
+    [0, "全部", "共 " + Q.length + " 題"], [2, "W2 需求", "最緊的約束"], [3, "W3 預算", "餘裕與耦合"],
+    [4, "W4 軌道", "週期、SSO、傾角"], [5, "W5 結構", "f1 與 Miles"], [6, "W6 熱", "α/ε 與電池"],
+    [7, "W7 電力", "DOD 與容量"], [8, "W8 姿態", "B-dot 與磁場模型"], [-1, "方法論", "ACK、兩個模型"]
+  ];
+  var results = Q.map(function () { return null; }), filter = 0;
+  document.getElementById("nq").textContent = Q.length;
+
+  var map = document.getElementById("map");
+  WEEKS.forEach(function (w) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.w = w[0];
+    b.innerHTML = "<b>" + w[1] + "</b><small>" + w[2] + "</small>";
+    b.setAttribute("aria-pressed", w[0] === 0 ? "true" : "false");
+    b.addEventListener("click", function () { filter = w[0]; render(); });
+    map.appendChild(b);
+  });
+
+  var quiz = document.getElementById("quiz");
+  Q.forEach(function (q, i) {
+    var card = document.createElement("section");
+    card.className = "q card"; card.id = "q-" + q.id; card.dataset.week = q.week;
+    var fs = document.createElement("fieldset");
+    var lg = document.createElement("legend");
+    lg.innerHTML = '<span class="tag">' + (q.week ? "W" + q.week : "方法論") + "</span>" + (i + 1) + ". ";
+    lg.appendChild(document.createTextNode(W9.fill(q.text, K)));
+    fs.appendChild(lg);
+    var fb = document.createElement("div");
+    fb.className = "fb"; fb.setAttribute("role", "status"); fb.setAttribute("aria-live", "polite");
+    function show(r) {
+      results[i] = r;
+      fb.className = "fb " + (r.ok ? "ok" : "no");
+      var head = r.ok ? "正確。" : (r.invalid ? "請輸入數字。" : "再想想。");
+      if (q.type === "num" && !r.invalid) head += " 參考答案 " + r.target + " " + q.unit + "(±" + r.tol + ")。";
+      if (q.type === "mc" && !r.ok) head += " 正解:" + q.choices[q.answer] + "。";
+      fb.innerHTML = "";
+      var p = document.createElement("div"); p.textContent = head + " " + W9.fill(q.explain, K);
+      var ref = document.createElement("div"); ref.className = "ref"; ref.textContent = "見 " + q.ref;
+      fb.appendChild(p); fb.appendChild(ref);
+      if (r.invalid) results[i] = null;
+      update();
+    }
+    if (q.type === "mc") {
+      var box = document.createElement("div"); box.className = "choices";
+      q.choices.forEach(function (c, j) {
+        var lb = document.createElement("label");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "r-" + q.id; inp.value = j;
+        inp.addEventListener("change", function () { show(W9.check(q, j, K)); });
+        lb.appendChild(inp); lb.appendChild(document.createTextNode(c));
+        box.appendChild(lb);
+      });
+      fs.appendChild(box);
+    } else {
+      var row = document.createElement("div"); row.className = "num";
+      var id = "in-" + q.id;
+      var lab = document.createElement("label"); lab.htmlFor = id; lab.className = "sr"; lab.textContent = "答案(" + q.unit + ")";
+      var inp = document.createElement("input");
+      inp.id = id; inp.type = "text"; inp.inputMode = "decimal"; inp.autocomplete = "off";
+      var unit = document.createElement("span"); unit.textContent = q.unit + "(±" + K[q.key].tol + ")";
+      var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "檢查";
+      function go() { show(W9.check(q, inp.value, K)); }
+      btn.addEventListener("click", go);
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+      row.appendChild(lab); row.appendChild(inp); row.appendChild(unit); row.appendChild(btn);
+      fs.appendChild(row);
+    }
+    fs.appendChild(fb);
+    card.appendChild(fs);
+    quiz.appendChild(card);
+  });
+
+  function inFilter(q) { return filter === 0 || q.week === filter || (filter === -1 && q.week === 0); }
+  function render() {
+    Array.prototype.forEach.call(map.children, function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.w) === filter));
+    });
+    Q.forEach(function (q) { document.getElementById("q-" + q.id).hidden = !inFilter(q); });
+    update();
+  }
+  function update() {
+    var idx = Q.map(function (q, i) { return i; }).filter(function (i) { return inFilter(Q[i]); });
+    var s = W9.score(idx.map(function (i) { return results[i]; }));
+    document.getElementById("score").textContent = "答對 " + s.correct + " / 已答 " + s.answered + " / 共 " + s.total;
+    document.getElementById("meter").style.width = (s.total ? 100 * s.correct / s.total : 0) + "%";
+    var sum = document.getElementById("summary");
+    if (s.answered < s.total) {
+      sum.innerHTML = "<h2>總結</h2><p>還有 " + (s.total - s.answered) + " 題沒答;答完這一組會列出要回頭複習的章節。</p>";
+      return;
+    }
+    var miss = idx.filter(function (i) { return !results[i].ok; });
+    sum.innerHTML = "<h2>總結:" + s.correct + " / " + s.total + "</h2>";
+    if (!miss.length) { sum.innerHTML += "<p>全部答對。下一步:改一個數字(例如高度 550 → 700 km),說出四張預算表各自怎麼動。</p>"; return; }
+    var ul = document.createElement("ul");
+    miss.forEach(function (i) {
+      var li = document.createElement("li"); li.textContent = Q[i].ref + ":" + W9.fill(Q[i].text, K).slice(0, 40) + "…";
+      ul.appendChild(li);
+    });
+    var p = document.createElement("p"); p.textContent = "回頭複習:";
+    sum.appendChild(p); sum.appendChild(ul);
+  }
+  document.getElementById("reset").addEventListener("click", function () {
+    results = results.map(function () { return null; });
+    Array.prototype.forEach.call(document.querySelectorAll("#quiz input"), function (x) {
+      if (x.type === "radio") x.checked = false; else x.value = "";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".fb"), function (x) { x.className = "fb"; x.innerHTML = ""; });
+    update();
+  });
+
+  // 自我檢查:每一題的參考答案代回判分函式必須判對
+  var bad = Q.filter(function (q) {
+    return !W9.check(q, q.type === "num" ? K[q.key].value.toFixed(K[q.key].digits) : q.answer, K).ok;
+  });
+  var n = Object.keys(K).length;
+  document.getElementById("selftest").textContent = (n ? "答案表 " + n + " 項,由各週實驗腳本產生(week9_interactive_check.py);" : "答案表尚未產生;") +
+    "頁面自我檢查 " + (Q.length - bad.length) + " / " + Q.length + " 題判分一致。";
+  render();
+})();
+</script>
+</body>
+</html>

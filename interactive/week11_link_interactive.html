@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11 互動:S 頻段鏈路預算與餘裕</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --main: #257de0; --gain: #008a17; --loss: #d03b3c; --req: #d03b3c; --need: #e0661f;
+  --shade: rgba(120,120,120,0.16); --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --main: #338ced; --gain: #0aac23; --loss: #eb6263; --req: #eb6263; --need: #f4883f;
+    --shade: rgba(200,200,200,0.12); --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 600; margin-bottom: 6px; }
+.ctl { margin: 8px 0 12px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); text-align: right; }
+.ctl input[type=range] { width: 100%; accent-color: var(--main); }
+.ctl select { width: 100%; font: inherit; padding: 4px; border-radius: 6px; border: 1px solid var(--border);
+              background: var(--surface-0); color: var(--text-primary); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { position: relative; margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; height: 280px; display: block; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.sw.box { height: 10px; border: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+       border-radius: 6px; padding: 4px 8px; font-size: 0.8rem; white-space: nowrap; display: none;
+       box-shadow: 0 2px 8px rgba(0,0,0,0.15); font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+td.n { text-align: right; }
+tr.sum td { font-weight: 600; }
+details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 11 互動:S 頻段鏈路預算與餘裕</h1>
+<p class="sub">基準 = 第 3 週 FIREYE 鏈路預算表(<code>week3_mission_budgets.py</code>:700 km、2.25 GHz、10 Mbit/s、4 W、地面 G/T 15 dB/K),仰角取 SBandFOV 60° 錐角邊緣。模型與 <code>week11_concept_figures.py</code> 的 <code>link()</code> 逐行相同。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<fieldset>
+<legend id="ctl-title">鏈路參數</legend>
+<div class="ctl"><label for="ptx_w">發射功率(RF) <output id="ptx_w-o" for="ptx_w"></output></label>
+  <input type="range" id="ptx_w" min="0.5" max="10" step="any"></div>
+<div class="ctl"><label for="gtx_dbi">衛星天線增益 <output id="gtx_dbi-o" for="gtx_dbi"></output></label>
+  <input type="range" id="gtx_dbi" min="-3" max="15" step="0.5"><small>增益愈高、波束愈窄,ADCS 指向要求愈嚴(導論 2.3)</small></div>
+<div class="ctl"><label for="freq_hz">頻率 <output id="freq_hz-o" for="freq_hz"></output></label>
+  <input type="range" id="freq_hz" min="400000000" max="8500000000" step="50000000"><small>天線增益固定時,頻率加倍損耗 +6 dB</small></div>
+<div class="ctl"><label for="rate">位元率 <output id="rate-o" for="rate"></output></label>
+  <input type="range" id="rate" min="3.98" max="7.7" step="any"></div>
+<div class="ctl"><label for="gt_dbk">地面站 G/T <output id="gt_dbk-o" for="gt_dbk"></output></label>
+  <input type="range" id="gt_dbk" min="-15" max="30" step="0.5"><small id="gt-lin"></small></div>
+<div class="ctl"><label for="alt_km">軌道高度 <output id="alt_km-o" for="alt_km"></output></label>
+  <input type="range" id="alt_km" min="400" max="1200" step="10"></div>
+<div class="ctl"><label for="el_deg">地面仰角 <output id="el_deg-o" for="el_deg"></output></label>
+  <input type="range" id="el_deg" min="5" max="90" step="any"></div>
+<div class="ctl"><label for="coding">調變 / 編碼(BER 1e-5 所需 Eb/N0)</label>
+  <select id="coding">
+    <option value="9.6">未編碼 BPSK — 9.6 dB</option>
+    <option value="4.5">卷積碼 k=7, r=1/2 — 4.5 dB(頻寬 ×2)</option>
+    <option value="2.5">卷積 + Reed-Solomon — 2.5 dB</option>
+    <option value="1">Turbo / LDPC — 約 1 dB</option>
+  </select></div>
+<div class="btns">
+  <button type="button" id="edge">仰角 = 錐角邊緣</button>
+  <button type="button" id="reset">回到第 3 週基準</button>
+</div>
+</fieldset>
+</section>
+
+<section>
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">Eb/N0</div><div class="v" id="k-ebno">–</div></div>
+  <div class="kpi"><div class="k">餘裕(Eb/N0 − 門檻)</div><div class="v" id="k-margin">–</div></div>
+  <div class="kpi"><div class="k">斜距 / 自由空間損耗</div><div class="v" id="k-fsl">–</div></div>
+  <div class="kpi"><div class="k">餘裕 3 dB 下最高位元率</div><div class="v" id="k-rbmax">–</div></div>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<div class="card chart">
+  <h2 id="c1-t">鏈路預算瀑布圖(dB 累加)</h2>
+  <div class="legend"><span><i class="sw box" style="background:var(--gain)"></i>增加</span>
+    <span><i class="sw box" style="background:var(--loss)"></i>損耗</span>
+    <span><i class="sw box" style="background:var(--main)"></i>Eb/N0</span>
+    <span><i class="sw" style="border-color:var(--req);border-top-style:dashed"></i>門檻</span>
+    <span><i class="sw" style="border-color:var(--need);border-top-style:dotted"></i>門檻 + 3 dB</span></div>
+  <canvas id="c1" role="img" aria-labelledby="c1-t"></canvas>
+  <p class="note">右側小圖把 Eb/N0 放大到 0–20 dB,與門檻、門檻 + 3 dB 對照。</p>
+</div>
+<div class="card chart">
+  <h2 id="c2-t">餘裕 vs 地面仰角(同一組參數)</h2>
+  <div class="legend"><span><i class="sw" style="border-color:var(--main)"></i>餘裕</span>
+    <span><i class="sw" style="border-color:var(--need);border-top-style:dotted"></i>需求 3 dB</span>
+    <span><i class="sw box" style="background:var(--shade)"></i>60° 錐角之外</span></div>
+  <canvas id="c2" role="img" aria-labelledby="c2-t"></canvas><div class="tip" id="t2"></div>
+  <p class="note">低仰角斜距最長、損耗最大;鏈路要用視野內最差仰角判定。大氣損耗沿用第 3 週固定 0.5 dB,不隨仰角變。</p>
+</div>
+<div class="card">
+<details>
+<summary>逐項數值表</summary>
+<table aria-describedby="c1-t"><thead><tr><th scope="col">項目</th><th scope="col">dB</th></tr></thead><tbody id="tbl"></tbody></table>
+</details>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// ---- 純模型:與 week11_concept_figures.py 的 link() 逐行對應 ----
+var W11 = (function () {
+  // 基準與常數由 week11_interactive_check.py 從第 3 週預算表寫入(地球半徑、光速由該表幾何反推)
+  var BASELINE = /*BASELINE_START*/{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0}/*BASELINE_END*/;
+  function slant(alt, el, re) {
+    var r = re + alt, e = el * Math.PI / 180;
+    return Math.sqrt(r * r - Math.pow(re * Math.cos(e), 2)) - re * Math.sin(e);
+  }
+  function edgeEl(alt, cone, re) {
+    return Math.acos(Math.min(1, (re + alt) / re * Math.sin(cone * Math.PI / 180))) * 180 / Math.PI;
+  }
+  function link(p) {
+    var re = p.RE_KM, c = p.C_MPS;
+    var d = slant(p.alt_km, p.el_deg, re);
+    var fsl = 20 * Math.log10(4 * Math.PI * d * 1e3 * p.freq_hz / c);
+    var ptx = 10 * Math.log10(p.ptx_w);
+    var eirp = ptx - p.tx_loss_db + p.gtx_dbi;
+    var rxIso = eirp - fsl - p.atm_db - p.pol_db;
+    var cn0 = rxIso + p.gt_dbk - p.k_dbw;
+    var rbDb = 10 * Math.log10(p.rate_bps);
+    var ebno = cn0 - rbDb, margin = ebno - p.req_ebno;
+    var r = re + p.alt_km;
+    return {
+      slant_km: d, fsl_db: fsl, ptx_dbw: ptx, eirp_dbw: eirp, rx_iso_dbw: rxIso, cn0_dbhz: cn0, rb_db: rbDb,
+      ebno_db: ebno, margin_db: margin, rb_max_bps: Math.pow(10, (cn0 - p.req_ebno - p.req_margin) / 10),
+      nadir_deg: Math.asin(re * Math.cos(p.el_deg * Math.PI / 180) / r) * 180 / Math.PI,
+      el_edge_deg: edgeEl(p.alt_km, p.cone_deg, re), gt_linear: Math.pow(10, p.gt_dbk / 10),
+      passed: margin >= p.req_margin
+    };
+  }
+  return { BASELINE: BASELINE, slant: slant, edgeEl: edgeEl, link: link };
+})();
+if (typeof module !== "undefined") module.exports = W11;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":70.0,"ebno_db":12.636428403228678,"margin_db":3.036428403228678,"rb_max_bps":10084232.272408003,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":0.5,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":-3.010299956639812,"eirp_dbw":-4.0102999566398125,"rx_iso_dbw":-169.99447146669075,"cn0_dbhz":73.60552853330924,"rb_db":70.0,"ebno_db":3.60552853330924,"margin_db":-5.99447146669076,"rb_max_bps":1260529.0340509997,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":10.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":10.0,"eirp_dbw":9.0,"rx_iso_dbw":-156.98417151005094,"cn0_dbhz":86.61582848994905,"rb_db":70.0,"ebno_db":16.615828489949052,"margin_db":7.015828489949053,"rb_max_bps":25210580.68102,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":-3.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":2.020599913279624,"rx_iso_dbw":-163.96357159677132,"cn0_dbhz":79.63642840322868,"rb_db":70.0,"ebno_db":9.636428403228678,"margin_db":0.03642840322867791,"rb_max_bps":5054088.47586303,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":6.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":11.020599913279625,"rx_iso_dbw":-154.96357159677132,"cn0_dbhz":88.63642840322868,"rb_db":70.0,"ebno_db":18.636428403228678,"margin_db":9.036428403228678,"rb_max_bps":40146051.7717261,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":15.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":20.020599913279625,"rx_iso_dbw":-145.96357159677132,"cn0_dbhz":97.63642840322868,"rb_db":70.0,"ebno_db":27.636428403228678,"margin_db":18.036428403228676,"rb_max_bps":318891424.3498484,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":435000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":150.21030628691645,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-146.68970637363682,"cn0_dbhz":96.91029362636317,"rb_db":70.0,"ebno_db":26.91029362636317,"margin_db":17.31029362636317,"rb_max_bps":269792183.2689414,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":8450000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":175.97765532681757,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-172.45705541353794,"cn0_dbhz":71.14294458646205,"rb_db":70.0,"ebno_db":1.1429445864620504,"margin_db":-8.45705541353795,"rb_max_bps":714980.9303464876,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":9600.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":39.82271233039568,"ebno_db":42.813716072832996,"margin_db":33.213716072832995,"rb_max_bps":10084232.272408003,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":50000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":76.98970004336019,"ebno_db":5.64672835986849,"margin_db":-3.9532716401315096,"rb_max_bps":10084232.272408003,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":-15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":52.63642840322868,"rb_db":70.0,"ebno_db":-17.363571596771322,"margin_db":-26.963571596771324,"rb_max_bps":10084.232272407982,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":0.03162277660168379,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":30.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":97.63642840322868,"rb_db":70.0,"ebno_db":27.636428403228678,"margin_db":18.036428403228676,"rb_max_bps":318891424.3498484,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":1000.0,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":400.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1130.4956815777389,"fsl_db":160.55681173825053,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-157.0362118249709,"cn0_dbhz":86.56378817502909,"rb_db":70.0,"ebno_db":16.56378817502909,"margin_db":6.963788175029089,"rb_max_bps":24910291.94892263,"nadir_deg":64.73663851956911,"el_edge_deg":23.024523970435045,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":1200.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":2693.4113267943503,"fsl_db":168.09748722728327,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-164.57688731400364,"cn0_dbhz":79.02311268599635,"rb_db":70.0,"ebno_db":9.023112685996352,"margin_db":-0.5768873140036472,"rb_max_bps":4388451.152271489,"nadir_deg":53.98720117986622,"el_edge_deg":0.0,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":5.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":2563.1481520755024,"fsl_db":167.66690777388476,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-164.14630786060513,"cn0_dbhz":79.45369213939486,"rb_db":70.0,"ebno_db":9.45369213939486,"margin_db":-0.14630786060513934,"rb_max_bps":4845841.6005134545,"nadir_deg":63.854112779502664,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":45.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":945.2219545083881,"fsl_db":159.00210959133068,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-155.48150967805105,"cn0_dbhz":88.11849032194894,"rb_db":70.0,"ebno_db":18.11849032194894,"margin_db":8.51849032194894,"rb_max_bps":35632724.67652521,"nadir_deg":39.581613297599944,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":90.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":700.0,"fsl_db":156.39339438439575,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-152.87279447111612,"cn0_dbhz":90.72720552888387,"rb_db":70.0,"ebno_db":20.72720552888387,"margin_db":11.127205528883872,"rb_max_bps":64971149.84613504,"nadir_deg":3.1613921286935634e-15,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":4.5,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":70.0,"ebno_db":12.636428403228678,"margin_db":8.136428403228678,"rb_max_bps":32631935.98356279,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":2.5,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":70.0,"ebno_db":12.636428403228678,"margin_db":10.136428403228678,"rb_max_bps":51718133.197175436,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":16.03946321861202,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":1.0,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1776.7932525734652,"fsl_db":164.48417151005094,"ptx_dbw":6.020599913279624,"eirp_dbw":5.020599913279624,"rx_iso_dbw":-160.96357159677132,"cn0_dbhz":82.63642840322868,"rb_db":70.0,"ebno_db":12.636428403228678,"margin_db":11.636428403228678,"rb_max_bps":73053804.87881081,"nadir_deg":59.99999999999999,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":2.0,"tx_loss_db":0.0,"gtx_dbi":0.0,"freq_hz":435000000.0,"rate_bps":9600.0,"gt_dbk":6.0,"alt_km":550.0,"el_deg":5.0,"cone_deg":60.0,"atm_db":0.0,"pol_db":0.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":2205.895436958545,"fsl_db":152.08926680748223,"ptx_dbw":3.010299956639812,"eirp_dbw":3.010299956639812,"rx_iso_dbw":-149.07896685084242,"cn0_dbhz":85.52103314915757,"rb_db":39.82271233039568,"ebno_db":45.69832081876189,"margin_db":36.09832081876189,"rb_max_bps":19593107.21210361,"nadir_deg":66.50722745988858,"el_edge_deg":19.829781149815744,"gt_linear":3.9810717055349722,"passed":true}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":6.0,"freq_hz":2250000000.0,"rate_bps":20000000.0,"gt_dbk":15.0,"alt_km":700.0,"el_deg":30.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":4.5,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1236.9398255335445,"fsl_db":161.33840503709092,"ptx_dbw":6.020599913279624,"eirp_dbw":11.020599913279625,"rx_iso_dbw":-151.8178051238113,"cn0_dbhz":91.7821948761887,"rb_db":73.01029995663981,"ebno_db":18.771894919548885,"margin_db":14.271894919548885,"rb_max_bps":268052268.9014855,"nadir_deg":51.295278996650055,"el_edge_deg":16.03946321861202,"gt_linear":31.622776601683793,"passed":true}},{"p":{"ptx_w":1.0,"tx_loss_db":1.0,"gtx_dbi":0.0,"freq_hz":2250000000.0,"rate_bps":10000000.0,"gt_dbk":10.0,"alt_km":500.0,"el_deg":10.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1695.0911959373275,"fsl_db":164.07529494848478,"ptx_dbw":0.0,"eirp_dbw":-1.0,"rx_iso_dbw":-166.57529494848478,"cn0_dbhz":72.02470505151521,"rb_db":70.0,"ebno_db":2.0247050515152125,"margin_db":-7.575294948484787,"rb_max_bps":875932.2272027371,"nadir_deg":65.9539188045838,"el_edge_deg":20.946353890954835,"gt_linear":10.0,"passed":false}},{"p":{"ptx_w":4.0,"tx_loss_db":1.0,"gtx_dbi":12.0,"freq_hz":8200000000.0,"rate_bps":50000000.0,"gt_dbk":25.0,"alt_km":900.0,"el_deg":20.0,"cone_deg":60.0,"atm_db":0.5,"pol_db":1.0,"k_dbw":-228.6,"req_ebno":9.6,"req_margin":3.0,"RE_KM":6378.137,"C_MPS":299792458.0},"out":{"slant_km":1947.6377343929007,"fsl_db":176.51422387292374,"ptx_dbw":6.020599913279624,"eirp_dbw":17.020599913279625,"rx_iso_dbw":-160.9936239596441,"cn0_dbhz":92.60637604035588,"rb_db":76.98970004336019,"ebno_db":15.616675996995696,"margin_db":6.016675996995696,"rb_max_bps":100146921.57891135,"nadir_deg":55.43590915680526,"el_edge_deg":8.800262465333017,"gt_linear":316.22776601683796,"passed":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var B = W11.BASELINE;
+  var ids = ["ptx_w", "gtx_dbi", "freq_hz", "rate", "gt_dbk", "alt_km", "el_deg"];
+  var el = {}; ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  var coding = document.getElementById("coding");
+  function fmtRate(bps) { return bps >= 1e6 ? (bps / 1e6).toFixed(bps >= 1e7 ? 1 : 2) + " Mbit/s" : (bps / 1e3).toFixed(1) + " kbit/s"; }
+  var fmt = {
+    ptx_w: function (v) { return v.toFixed(1) + " W(" + (10 * Math.log10(v)).toFixed(1) + " dBW)"; },
+    gtx_dbi: function (v) { return v.toFixed(1) + " dBi"; },
+    freq_hz: function (v) { return v >= 1e9 ? (v / 1e9).toFixed(2) + " GHz" : (v / 1e6).toFixed(0) + " MHz"; },
+    rate: function (v) { return fmtRate(Math.pow(10, v)); },
+    gt_dbk: function (v) { return v.toFixed(1) + " dB/K"; },
+    alt_km: function (v) { return v.toFixed(0) + " km"; },
+    el_deg: function (v) { return v.toFixed(1) + "°"; }
+  };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = {}; Object.keys(B).forEach(function (k) { p[k] = B[k]; });
+    ["ptx_w", "gtx_dbi", "freq_hz", "gt_dbk", "alt_km", "el_deg"].forEach(function (k) { p[k] = parseFloat(el[k].value); });
+    p.rate_bps = Math.pow(10, parseFloat(el.rate.value));
+    p.req_ebno = parseFloat(coding.value);
+    return p;
+  }
+  function setBaseline() {
+    ["ptx_w", "gtx_dbi", "freq_hz", "gt_dbk", "alt_km", "el_deg"].forEach(function (k) { el[k].value = B[k]; });
+    el.rate.value = Math.log10(B.rate_bps); coding.value = String(B.req_ebno);
+  }
+  // ---- canvas ----
+  function setup(cv) {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    ctx.font = "11px system-ui, sans-serif";
+    return { ctx: ctx, w: w, h: h };
+  }
+  function nice(span, n) {
+    var raw = span / n, m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / m;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * m;
+  }
+  function yaxis(ctx, X0, X1, T, H, y0, y1, label) {
+    var Y = function (v) { return T + H - (v - y0) / (y1 - y0) * H; }, s = nice(y1 - y0, 5);
+    ctx.strokeStyle = css("--grid"); ctx.fillStyle = css("--text-secondary"); ctx.lineWidth = 1;
+    for (var v = Math.ceil(y0 / s) * s; v <= y1 + 1e-9; v += s) {
+      ctx.beginPath(); ctx.moveTo(X0, Y(v)); ctx.lineTo(X1, Y(v)); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(+v.toFixed(1), X0 - 4, Y(v));
+    }
+    if (label) { ctx.save(); ctx.translate(10, T + H / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText(label, 0, 0); ctx.restore(); }
+    return Y;
+  }
+  function hdash(ctx, x0, x1, y, color, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  var last = null, hover = null;
+  function terms(p, o) {
+    return [["發射功率", o.ptx_dbw], ["饋線損耗", -p.tx_loss_db], ["天線增益", p.gtx_dbi], ["自由空間損耗", -o.fsl_db],
+            ["大氣損耗", -p.atm_db], ["極化損耗", -p.pol_db], ["地面 G/T", p.gt_dbk], ["−k", -p.k_dbw], ["−10log Rb", -o.rb_db]];
+  }
+  function drawWaterfall(p, o) {
+    var c = setup(document.getElementById("c1")), ctx = c.ctx, t = terms(p, o);
+    var zoomW = Math.min(150, c.w * 0.28), L = 44, R = c.w - zoomW - 20, T = 14, H = c.h - T - 66;
+    var lv = 0, lo = 0, hi = 0; t.forEach(function (q) { lv += q[1]; lo = Math.min(lo, lv); hi = Math.max(hi, lv); });
+    var Y = yaxis(ctx, L, R, T, H, Math.floor((lo - 10) / 50) * 50, Math.ceil((hi + 20) / 50) * 50, "dB");
+    var n = t.length + 1, bw = (R - L) / n;
+    ctx.font = (bw < 46 ? "9px" : "11px") + " system-ui, sans-serif";
+    lv = 0;
+    t.forEach(function (q, i) {
+      var a = lv, b = lv + q[1], x = L + i * bw + bw * 0.15;
+      ctx.fillStyle = q[1] >= 0 ? css("--gain") : css("--loss");
+      ctx.fillRect(x, Y(Math.max(a, b)), bw * 0.7, Math.max(1, Math.abs(Y(a) - Y(b))));
+      ctx.fillStyle = css("--text-primary"); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText((q[1] >= 0 ? "+" : "") + q[1].toFixed(1), x + bw * 0.35, Y(Math.max(a, b)) - 2);
+      ctx.save(); ctx.translate(x + bw * 0.35, T + H + 6); ctx.rotate(-0.5); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = css("--text-secondary"); ctx.fillText(q[0], 0, 0); ctx.restore();
+      lv = b;
+    });
+    var x = L + (n - 1) * bw + bw * 0.15;
+    ctx.fillStyle = css("--main"); ctx.fillRect(x, Y(Math.max(0, lv)), bw * 0.7, Math.max(1, Math.abs(Y(0) - Y(lv))));
+    ctx.fillStyle = css("--text-primary"); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText(lv.toFixed(2), x + bw * 0.35, Y(Math.max(0, lv)) - 2);
+    ctx.save(); ctx.translate(x + bw * 0.35, T + H + 6); ctx.rotate(-0.5); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = css("--text-secondary"); ctx.fillText("Eb/N0", 0, 0); ctx.restore();
+    // 放大小圖
+    var zx = c.w - zoomW + 26, zr = c.w - 6, zy0 = 0, zy1 = 20;
+    var Z = yaxis(ctx, zx, zr, T, H, zy0, zy1, "");
+    var bx = zx + (zr - zx) * 0.2, bwz = (zr - zx) * 0.3, e = Math.max(zy0, Math.min(zy1, o.ebno_db));
+    ctx.fillStyle = css("--main"); ctx.fillRect(bx, Math.min(Z(0), Z(e)), bwz, Math.abs(Z(0) - Z(e)));
+    hdash(ctx, zx, zr, Z(p.req_ebno), css("--req"), [5, 3]);
+    hdash(ctx, zx, zr, Z(p.req_ebno + p.req_margin), css("--need"), [2, 3]);
+    ctx.fillStyle = css("--text-primary"); ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(o.ebno_db.toFixed(2) + " dB", bx + bwz + 4, Z(e) - 1);
+    ctx.fillStyle = css("--text-secondary"); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("放大", (zx + zr) / 2, T + H + 6);
+  }
+  function drawCurve(p, o) {
+    var c = setup(document.getElementById("c2")), ctx = c.ctx, L = 44, R = c.w - 12, T = 12, H = c.h - T - 34;
+    var xs = [], ys = [];
+    for (var e = 5; e <= 90.0001; e += 0.5) { var q = {}; Object.keys(p).forEach(function (k) { q[k] = p[k]; }); q.el_deg = e; xs.push(e); ys.push(W11.link(q).margin_db); }
+    var lo = Math.min(Math.min.apply(null, ys), p.req_margin) - 1, hi = Math.max(Math.max.apply(null, ys), p.req_margin) + 1;
+    var Y = yaxis(ctx, L, R, T, H, lo, hi, "餘裕 dB"), X = function (v) { return L + (v - 5) / 85 * (R - L); };
+    ctx.fillStyle = css("--shade"); var edge = Math.max(5, o.el_edge_deg);
+    ctx.fillRect(X(5), T, X(edge) - X(5), H);
+    ctx.fillStyle = css("--text-secondary"); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (var g = 10; g <= 90; g += 10) {
+      ctx.fillText(g + "°", X(g), T + H + 4);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("地面仰角", R, c.h - 1);
+    hdash(ctx, L, R, Y(p.req_margin), css("--need"), [2, 3]);
+    ctx.strokeStyle = css("--main"); ctx.lineWidth = 2; ctx.beginPath();
+    xs.forEach(function (x, i) { i ? ctx.lineTo(X(x), Y(ys[i])) : ctx.moveTo(X(x), Y(ys[i])); }); ctx.stroke();
+    ctx.fillStyle = o.passed ? css("--good") : css("--bad");
+    ctx.beginPath(); ctx.arc(X(p.el_deg), Y(o.margin_db), 5, 0, 2 * Math.PI); ctx.fill();
+    hover = { X: X, L: L, R: R, T: T, H: H, Y: Y, xs: xs, ys: ys, p: p };
+  }
+  function draw() { if (last) { drawWaterfall(last.p, last.o); drawCurve(last.p, last.o); } }
+  var tip = document.getElementById("t2"), cv2 = document.getElementById("c2");
+  cv2.addEventListener("pointermove", function (ev) {
+    if (!hover) return;
+    var rect = cv2.getBoundingClientRect(), x = ev.clientX - rect.left;
+    if (x < hover.L || x > hover.R) { tip.style.display = "none"; return; }
+    var e = 5 + (x - hover.L) / (hover.R - hover.L) * 85, i = Math.max(0, Math.min(hover.xs.length - 1, Math.round((e - 5) / 0.5)));
+    var d = W11.slant(hover.p.alt_km, hover.xs[i], hover.p.RE_KM);
+    tip.textContent = "仰角 " + hover.xs[i].toFixed(1) + "°:斜距 " + d.toFixed(0) + " km,餘裕 " + hover.ys[i].toFixed(2) + " dB";
+    tip.style.display = "block";
+    tip.style.left = Math.min(x + 12, cv2.clientWidth - tip.offsetWidth - 4) + "px"; tip.style.top = (cv2.offsetTop + 8) + "px";
+  });
+  cv2.addEventListener("pointerleave", function () { tip.style.display = "none"; });
+  function badge(ok, txt) { return '<span class="badge ' + (ok ? "ok" : "no") + '">' + (ok ? "✔ 通過" : "✘ 未通過") + ":" + txt + "</span>"; }
+  function update() {
+    var p = params(), o = W11.link(p);
+    ids.forEach(function (k) { document.getElementById(k + "-o").textContent = fmt[k](parseFloat(el[k].value)); });
+    document.getElementById("gt-lin").textContent = "STK 的 Model.GOverT 要填線性值 " + o.gt_linear.toPrecision(4) + "(不是 " + p.gt_dbk.toFixed(1) + ")";
+    document.getElementById("k-ebno").textContent = o.ebno_db.toFixed(2) + " dB";
+    document.getElementById("k-margin").textContent = (o.margin_db >= 0 ? "+" : "") + o.margin_db.toFixed(2) + " dB";
+    document.getElementById("k-fsl").textContent = o.slant_km.toFixed(0) + " km / " + o.fsl_db.toFixed(1) + " dB";
+    document.getElementById("k-rbmax").textContent = fmtRate(o.rb_max_bps);
+    var inFov = p.el_deg >= o.el_edge_deg - 1e-9;
+    document.getElementById("status").innerHTML =
+      badge(o.passed, "餘裕 ≥ " + p.req_margin.toFixed(0) + " dB(門檻 " + p.req_ebno + " dB)") +
+      badge(inFov, "仰角在 60° 錐角內(邊緣 " + o.el_edge_deg.toFixed(1) + "°,離天底 " + o.nadir_deg.toFixed(1) + "°)");
+    var rows = terms(p, o).map(function (q) { return "<tr><td>" + q[0] + '</td><td class="n">' + q[1].toFixed(2) + "</td></tr>"; });
+    rows.push('<tr class="sum"><td>Eb/N0</td><td class="n">' + o.ebno_db.toFixed(2) + "</td></tr>");
+    rows.push('<tr><td>門檻</td><td class="n">' + p.req_ebno.toFixed(2) + '</td></tr><tr class="sum"><td>餘裕</td><td class="n">' + o.margin_db.toFixed(2) + "</td></tr>");
+    document.getElementById("tbl").innerHTML = rows.join("");
+    last = { p: p, o: o }; draw();
+  }
+  ids.forEach(function (k) { el[k].addEventListener("input", update); });
+  coding.addEventListener("change", update);
+  document.getElementById("reset").addEventListener("click", function () { setBaseline(); update(); });
+  document.getElementById("edge").addEventListener("click", function () {
+    var p = params(); el.el_deg.value = Math.max(5, W11.edgeEl(p.alt_km, p.cone_deg, p.RE_KM)); update();
+  });
+  window.addEventListener("resize", draw);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  setBaseline(); update();
+
+  // ---- 自我檢查:與 Python 參考實作(week11_interactive_check.py 寫入)逐項比對 ----
+  var box = document.getElementById("selftest");
+  var ref = JSON.parse(document.getElementById("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+  if (!ref.length) { box.textContent = "自我檢查:尚無參考資料(請執行 week11_interactive_check.py)"; return; }
+  var ok = 0, maxd = 0;
+  ref.forEach(function (r) {
+    var s = W11.link(r.p), good = true;
+    Object.keys(r.out).forEach(function (q) {
+      var a = r.out[q], b = s[q];
+      if (typeof a === "boolean") { if (a !== b) good = false; }
+      else { var d = Math.abs(a - b) / Math.max(1, Math.abs(a)); maxd = Math.max(maxd, d); if (!(d <= 1e-9)) good = false; }
+    });
+    if (good) ok++;
+  });
+  box.className = ok === ref.length ? "ok" : "no";
+  box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大相對差 " + maxd.toExponential(1) + ")";
+})();
+</script>
+</body>
+</html>
