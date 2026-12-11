@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 互動:面板第一模態與發射隨機振動</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-main: #257de0; --c-alt: #00a888; --c-resp: #ec4647; --c-miles: #f47230; --c-in: #191919;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --pass-band: rgba(0,168,136,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-main: #338ced; --c-alt: #00b894; --c-resp: #eb6263; --c-miles: #f5853f; --c-in: #efefef;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --pass-band: rgba(0,184,148,0.13);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-main); }
+.ctl select { width: 100%; font: inherit; font-size: 0.9rem; padding: 3px 6px; border-radius: 8px;
+              border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-main); color: var(--c-main); font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--c-main); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); } .badge.info { color: var(--text-secondary); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-thick { height: 240px; } #c-psd { height: 250px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 5 互動:面板第一模態與發射隨機振動</h1>
+<p class="sub">模型與 <code>week5_fea_launch_vibe.py</code> 相同:16 個 Euler-Bernoulli 梁元素的懸臂面板 + 尖端集中質量,解廣義特徵值;
+GEVS 鑑定級 PSD 當基礎激振,模態疊加算尖端響應,並以 Miles 方程(第一模態)對照。預設值 = 實驗基準(98 × 98 × 2 mm 鋁板、60 g、ζ = 0.03)。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>幾何與質量</legend>
+<div class="ctl"><label for="T_mm">板厚 T <output id="T_mm-o" for="T_mm"></output></label>
+  <input type="range" id="T_mm" min="0.5" max="6" step="0.1">
+  <small>Part B 的主要槓桿:剛度 ∝ T³</small></div>
+<div class="ctl"><label for="L_mm">懸臂長度 L <output id="L_mm-o" for="L_mm"></output></label>
+  <input type="range" id="L_mm" min="50" max="200" step="1"></div>
+<div class="ctl"><label for="B_mm">板寬 B <output id="B_mm-o" for="B_mm"></output></label>
+  <input type="range" id="B_mm" min="30" max="200" step="1"></div>
+<div class="ctl"><label for="m_tip_g">尖端元件質量 <output id="m_tip_g-o" for="m_tip_g"></output></label>
+  <input type="range" id="m_tip_g" min="0" max="200" step="5">
+  <small>集中在自由端;0 g = 裸板</small></div>
+</fieldset>
+<fieldset>
+<legend>材料</legend>
+<div class="presets" role="group" aria-label="材料預設(典型值)">
+  <button type="button" data-e="69" data-rho="2700">Al 6061</button>
+  <button type="button" data-e="114" data-rho="4430">Ti-6Al-4V</button>
+  <button type="button" data-e="200" data-rho="7850">鋼</button>
+  <button type="button" data-e="45" data-rho="1770">Mg AZ31B</button>
+  <button type="button" data-e="22" data-rho="1850">FR-4</button>
+</div>
+<div class="ctl"><label for="E_gpa">楊氏模數 E <output id="E_gpa-o" for="E_gpa"></output></label>
+  <input type="range" id="E_gpa" min="10" max="220" step="1"></div>
+<div class="ctl"><label for="rho">密度 ρ <output id="rho-o" for="rho"></output></label>
+  <input type="range" id="rho" min="1000" max="9000" step="10">
+  <small>除 Al 6061 外為教學用典型值</small></div>
+</fieldset>
+<fieldset>
+<legend>發射環境</legend>
+<div class="ctl"><label for="f_req">最低頻率要求 <output id="f_req-o" for="f_req"></output></label>
+  <input type="range" id="f_req" min="50" max="200" step="5">
+  <small>實驗用 100 Hz;實際值依載具 / dispenser 規格書</small></div>
+<div class="ctl"><label for="asd_scale">隨機振動等級</label>
+  <select id="asd_scale">
+    <option value="1">GEVS 鑑定級(14.1 GRMS)</option>
+    <option value="0.5">驗收級(鑑定級 −3 dB)</option>
+  </select></div>
+<div class="ctl"><label for="zeta">阻尼比 ζ <output id="zeta-o" for="zeta"></output></label>
+  <input type="range" id="zeta" min="0.01" max="0.1" step="0.005">
+  <small>Q = 1/(2ζ);結構常取 0.02–0.05</small></div>
+</fieldset>
+<button type="button" id="reset">回到實驗基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">第一模態 f1</div><div class="v" id="k-f1"></div></div>
+  <div class="kpi"><div class="k">第二彎曲 f2</div><div class="v" id="k-f2"></div></div>
+  <div class="kpi"><div class="k">板重 + 尖端</div><div class="v" id="k-mass"></div></div>
+  <div class="kpi"><div class="k">尖端響應(全解)</div><div class="v" id="k-full"></div></div>
+  <div class="kpi"><div class="k">Miles 3σ(第一模態)</div><div class="v" id="k-miles"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-freq"></span>
+  <span class="badge info" id="b-vibe"></span>
+</div>
+
+<div class="card chart">
+  <h2>第一模態 vs 板厚(其他參數照左邊)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-main)"></i>目前尖端質量</span>
+    <span><i class="sw" style="background:var(--c-alt)"></i>裸板(0 g)</span>
+    <span><i class="sw" style="background:var(--text-secondary)"></i>頻率要求</span>
+  </div>
+  <canvas id="c-thick" role="img" aria-label="第一模態頻率對板厚的曲線,含頻率要求線與目前設計點"></canvas>
+  <p class="note" id="n-thick"></p>
+</div>
+
+<div class="card chart">
+  <h2>隨機振動:輸入 PSD vs 尖端響應 PSD</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-in)"></i>輸入(GEVS)</span>
+    <span><i class="sw" style="background:var(--c-resp)"></i>尖端響應</span>
+    <span><i class="sw" style="background:var(--c-miles)"></i>第一模態 f1</span>
+  </div>
+  <canvas id="c-psd" role="img" aria-label="輸入與尖端響應功率譜密度的對數圖"></canvas>
+  <p class="note">提高 f1 滿足了剛度需求,但 Miles 響應 ∝ √(f1·Q·ASD(f1)):板加厚時尖端加速度跟著變大。兩個需求方向相反。</p>
+</div>
+
+<div class="card chart">
+  <h2>CalculiX 3D 對照(只對應實驗基準設定)</h2>
+  <table aria-label="梁模型與 CalculiX 3D 模態頻率對照">
+    <thead><tr><th>模態</th><th>梁 FEA(基準)</th><th>CalculiX 3D C3D8I 20×20×2</th><th>差</th></tr></thead>
+    <tbody id="tbl3d"></tbody>
+  </table>
+  <p class="note">梁每個節點只有 v、θ,看不到扭轉與寬度方向的板彎曲;3D 第一模態高約 4%,來自平板的泊松效應。
+  全積分 C3D8 一層、又漏掉尖端質量時 3D 算出 550 Hz(剪力鎖死),3D 不會自動比 1D 準。改了參數後,這張表不會跟著變。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 week5_fea_launch_vibe.py(solve_modal / random_response / gevs_psd)及
+// week5_concept_figures.scenario 同一套運算。單位:輸入 GPa、kg/m^3、mm、g;輸出 Hz、kg、g(重力加速度)。
+var W5 = (function () {
+  var N_ELEM = 16, NF = 4000, F_LO = 20, F_HI = 2000;
+  var BASELINE = { E_gpa: 69, rho: 2700, L_mm: 98, B_mm: 98, T_mm: 2, m_tip_g: 60, zeta: 0.03, f_req: 100, asd_scale: 1 };
+  // CalculiX 3D 基準結果(cubesat_panel_modal_results.npz;week5_interactive_check.py 會核對)
+  var C3D = { freqs: [74.1, 187.4, 544.5, 818.4, 1033.5, 1175.8],
+              kinds: ["bending", "torsion", "plate", "bending", "torsion", "torsion"], locked_f1: 550.2 };
+
+  function gevsPsd(f) {
+    if (f >= 20 && f < 50) return 0.026 * (f / 20) * (f / 20);
+    if (f >= 50 && f < 800) return 0.16;
+    if (f >= 800 && f <= 2000) return 0.16 * (800 / f) * (800 / f);
+    return 0;
+  }
+  function zeros(n) { var a = []; for (var i = 0; i < n; i++) { a.push(new Float64Array(n)); } return a; }
+  function beamKM(E, rho, L, B, T, mTip) {
+    var ne = N_ELEM, Le = L / ne, ndof = 2 * (ne + 1), I = B * T * T * T / 12, rhoA = rho * B * T;
+    var K = zeros(ndof), M = zeros(ndof), EI = E * I, k0 = EI / (Le * Le * Le), m0 = rhoA * Le / 420, L2 = Le * Le;
+    var ke = [[12, 6 * Le, -12, 6 * Le], [6 * Le, 4 * L2, -6 * Le, 2 * L2], [-12, -6 * Le, 12, -6 * Le], [6 * Le, 2 * L2, -6 * Le, 4 * L2]];
+    var me = [[156, 22 * Le, 54, -13 * Le], [22 * Le, 4 * L2, 13 * Le, -3 * L2], [54, 13 * Le, 156, -22 * Le], [-13 * Le, -3 * L2, -22 * Le, 4 * L2]];
+    for (var e = 0; e < ne; e++) {
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
+        K[2 * e + i][2 * e + j] += k0 * ke[i][j]; M[2 * e + i][2 * e + j] += m0 * me[i][j];
+      }
+    }
+    M[2 * ne][2 * ne] += mTip;
+    // 固定端:移除 DOF 0、1
+    var n = ndof - 2, Kf = zeros(n), Mf = zeros(n);
+    for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) { Kf[a][b] = K[a + 2][b + 2]; Mf[a][b] = M[a + 2][b + 2]; }
+    return { K: Kf, M: Mf, n: n };
+  }
+  // 對稱矩陣的循環 Jacobi 特徵分解(就地修改 A;回傳 {w, V},V 的第 k 行是第 k 個特徵向量)
+  function jacobi(A, n, wantV) {
+    var V = null, p, q, k;
+    if (wantV) { V = zeros(n); for (k = 0; k < n; k++) V[k][k] = 1; }
+    for (var sweep = 0; sweep < 100; sweep++) {
+      var off = 0, tot = 0;
+      for (p = 0; p < n; p++) for (q = 0; q < n; q++) { var v2 = A[p][q] * A[p][q]; tot += v2; if (p !== q) off += v2; }
+      if (off <= 1e-30 * tot) break;
+      for (p = 0; p < n - 1; p++) for (q = p + 1; q < n; q++) {
+        var apq = A[p][q];
+        if (apq === 0) continue;
+        var theta = (A[q][q] - A[p][p]) / (2 * apq);
+        var t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+        var c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (k = 0; k < n; k++) {
+          var akp = A[k][p], akq = A[k][q];
+          A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq;
+        }
+        for (k = 0; k < n; k++) {
+          var apk = A[p][k], aqk = A[q][k];
+          A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk;
+        }
+        if (wantV) for (k = 0; k < n; k++) {
+          var vkp = V[k][p], vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq;
+        }
+      }
+    }
+    var w = []; for (k = 0; k < n; k++) w.push(A[k][k]);
+    return { w: w, V: V };
+  }
+  // 廣義特徵值 K phi = w^2 M phi:M = L L^T,A = L^-1 K L^-T,phi = L^-T y(質量正規化,同 scipy eigh)
+  function modal(E, rho, L, B, T, mTip, wantV) {
+    var s = beamKM(E, rho, L, B, T, mTip), n = s.n, M = s.M, K = s.K, Lc = zeros(n), i, j, k;
+    for (j = 0; j < n; j++) {
+      var d = M[j][j]; for (k = 0; k < j; k++) d -= Lc[j][k] * Lc[j][k];
+      Lc[j][j] = Math.sqrt(d);
+      for (i = j + 1; i < n; i++) {
+        var v = M[i][j]; for (k = 0; k < j; k++) v -= Lc[i][k] * Lc[j][k];
+        Lc[i][j] = v / Lc[j][j];
+      }
+    }
+    var X = zeros(n);                       // X = L^-1 K
+    for (var col = 0; col < n; col++) for (i = 0; i < n; i++) {
+      var x = K[i][col]; for (k = 0; k < i; k++) x -= Lc[i][k] * X[k][col];
+      X[i][col] = x / Lc[i][i];
+    }
+    var A = zeros(n);                       // A = X L^-T = (L^-1 X^T)^T
+    for (var row = 0; row < n; row++) for (i = 0; i < n; i++) {
+      var y = X[row][i]; for (k = 0; k < i; k++) y -= Lc[i][k] * A[row][k];
+      A[row][i] = y / Lc[i][i];
+    }
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) { var m = 0.5 * (A[i][j] + A[j][i]); A[i][j] = m; A[j][i] = m; }
+    var r = jacobi(A, n, wantV), order = [];
+    for (i = 0; i < n; i++) order.push(i);
+    order.sort(function (a, b) { return r.w[a] - r.w[b]; });
+    var freqs = order.map(function (o) { return Math.sqrt(Math.max(r.w[o], 0)) / (2 * Math.PI); });
+    var phi = null;
+    if (wantV) {
+      phi = order.map(function (o) {          // phi_k = L^-T y_k
+        var yv = new Float64Array(n), z = new Float64Array(n);
+        for (i = 0; i < n; i++) yv[i] = r.V[i][o];
+        for (i = n - 1; i >= 0; i--) {
+          var acc = yv[i]; for (k = i + 1; k < n; k++) acc -= Lc[k][i] * z[k];
+          z[i] = acc / Lc[i][i];
+        }
+        return z;
+      });
+    }
+    return { freqs: freqs, phi: phi, M: M, n: n };
+  }
+  function firstMode(p) {
+    var f = modal(p.E_gpa * 1e9, p.rho, p.L_mm / 1e3, p.B_mm / 1e3, p.T_mm / 1e3, p.m_tip_g / 1e3, false).freqs;
+    for (var i = 0; i < f.length; i++) if (f[i] > 1) return f[i];
+    return NaN;
+  }
+  function fgrid() {
+    var step = (F_HI - F_LO) / (NF - 1), g = new Float64Array(NF);
+    for (var i = 0; i < NF; i++) g[i] = F_LO + i * step;
+    g[NF - 1] = F_HI; return g;
+  }
+  function trapz(y, x) { var s = 0; for (var i = 1; i < x.length; i++) s += (x[i] - x[i - 1]) * (y[i] + y[i - 1]) / 2; return s; }
+  function scenario(p, wantCurves) {
+    var mdl = modal(p.E_gpa * 1e9, p.rho, p.L_mm / 1e3, p.B_mm / 1e3, p.T_mm / 1e3, p.m_tip_g / 1e3, true);
+    var n = mdl.n, freqs = mdl.freqs, i, k, j;
+    // 基礎平移影響向量:自由 DOF 中平移分量 = 1(自由集合從 DOF 2 起,偶數索引 = 平移)
+    var Mr = new Float64Array(n);
+    for (i = 0; i < n; i++) { var s = 0; for (k = 0; k < n; k += 2) s += mdl.M[i][k]; Mr[i] = s; }
+    var tip = n - 2, coef = [];
+    for (k = 0; k < n; k++) {
+      var G = 0; for (i = 0; i < n; i++) G += mdl.phi[k][i] * Mr[i];
+      coef.push(G * mdl.phi[k][tip]);
+    }
+    var f = fgrid(), Win = new Float64Array(NF), Ttip = new Float64Array(NF), Sr = new Float64Array(NF);
+    for (j = 0; j < NF; j++) {
+      Win[j] = gevsPsd(f[j]);
+      var acc = 0;
+      for (k = 0; k < n; k++) {
+        if (freqs[k] < 1) continue;
+        var r = f[j] / freqs[k], zr = 2 * p.zeta * r, den = (1 - r * r) * (1 - r * r) + zr * zr;
+        acc += coef[k] * Math.sqrt((1 + zr * zr) / den);
+      }
+      Ttip[j] = Math.abs(acc); Sr[j] = Ttip[j] * Ttip[j] * Win[j];
+    }
+    var fnz = freqs.filter(function (v) { return v > 1; }), f1 = fnz[0], Q = 1 / (2 * p.zeta), sc = Math.sqrt(p.asd_scale);
+    var gIn = Math.sqrt(trapz(Win, f)) * sc, gOut = Math.sqrt(trapz(Sr, f)) * sc;
+    var gMiles = Math.sqrt((Math.PI / 2) * f1 * Q * gevsPsd(f1)) * sc, tpk = 0;
+    for (j = 0; j < NF; j++) tpk = Math.max(tpk, Ttip[j]);
+    var out = { f1: f1, f2: fnz[1], f3: fnz[2], m_panel: p.rho * (p.L_mm / 1e3) * (p.B_mm / 1e3) * (p.T_mm / 1e3),
+                margin_hz: f1 - p.f_req, pass_freq: f1 >= p.f_req, asd_f1: gevsPsd(f1) * p.asd_scale, Q: Q,
+                grms_in: gIn, grms_out: gOut, grms_miles: gMiles, a3s_miles: 3 * gMiles, a3s_full: 3 * gOut, t_peak: tpk };
+    if (wantCurves) {
+      for (j = 0; j < NF; j++) { Win[j] *= p.asd_scale; Sr[j] *= p.asd_scale; }
+      out.curves = { f: f, Win: Win, Sr: Sr };
+    }
+    return out;
+  }
+  return { BASELINE: BASELINE, C3D: C3D, scenario: scenario, firstMode: firstMode, gevsPsd: gevsPsd };
+})();
+if (typeof module !== "undefined") module.exports = W5;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":70.95947563318181,"f2":781.0946033608739,"f3":2456.0242432142322,"m_panel":0.05186160000000001,"margin_hz":-29.04052436681819,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":19.77014461629097,"grms_miles":17.24048596963121,"a3s_miles":51.721457908893626,"a3s_full":59.31043384887291,"t_peak":18.25444125439607}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":1.0,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":26.22972924416305,"f2":382.20256285377224,"f3":1218.5021871080187,"m_panel":0.025930800000000004,"margin_hz":-73.77027075583695,"pass_freq":false,"asd_f1":0.04471991525443666,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":6.370076873049153,"grms_miles":5.541555703083344,"a3s_miles":16.624667109250034,"a3s_full":19.11023061914746,"t_peak":16.84738079603049}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2.6,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":102.58261022726761,"f2":1027.363175660268,"f3":3206.932524512133,"m_panel":0.06742008000000001,"margin_hz":2.582610227267608,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":24.094798532339038,"grms_miles":20.72913488067939,"a3s_miles":62.18740464203817,"a3s_full":72.28439559701711,"t_peak":18.609861616885603}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":3.0,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":125.1240881183872,"f2":1194.1362067947996,"f3":3710.8196887619583,"m_panel":0.07779240000000001,"margin_hz":25.124088118387206,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":26.753997868663962,"grms_miles":22.89363568097321,"a3s_miles":68.68090704291963,"a3s_full":80.26199360599189,"t_peak":18.874446398253212}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":4.0,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":185.4598919854707,"f2":1619.260994173036,"f3":4981.327413588527,"m_panel":0.10372320000000002,"margin_hz":85.4598919854707,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":32.997928760559866,"grms_miles":27.87207525336931,"a3s_miles":83.61622576010794,"a3s_full":98.9937862816796,"t_peak":19.385684428985282}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":5.5,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":283.8152059729603,"f2":2275.9813590210415,"f3":6913.536573711182,"m_panel":0.1426194,"margin_hz":183.8152059729603,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":40.65662082748859,"grms_miles":34.47959330892649,"a3s_miles":103.43877992677946,"a3s_full":121.96986248246577,"t_peak":20.023470470134697}},{"p":{"E_gpa":114.0,"rho":4430.0,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":86.58919751523929,"f2":802.8227260957054,"f3":2487.329921559749,"m_panel":0.08509144,"margin_hz":-13.410802484760708,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":23.690947899791322,"grms_miles":19.044788851340634,"a3s_miles":57.1343665540219,"a3s_full":71.07284369937396,"t_peak":18.989568527446682}},{"p":{"E_gpa":114.0,"rho":4430.0,"L_mm":98,"B_mm":98,"T_mm":1.5,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":127.98821672561543,"f2":802.092454772738,"f3":2245.9599090568645,"m_panel":0.06381858,"margin_hz":27.98821672561543,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":57.051760435217744,"grms_miles":23.154174322318983,"a3s_miles":69.46252296695695,"a3s_full":171.15528130565323,"t_peak":25.56579267532172}},{"p":{"E_gpa":200.0,"rho":7850.0,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":104.86942804576938,"f2":829.8316224733129,"f3":2514.8169607931754,"m_panel":0.15078280000000002,"margin_hz":4.869428045769382,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":29.235774234140433,"grms_miles":20.958912972281507,"a3s_miles":62.876738916844516,"a3s_full":87.7073227024213,"t_peak":20.132695463785026}},{"p":{"E_gpa":200.0,"rho":7850.0,"L_mm":98,"B_mm":98,"T_mm":2.5,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":212.2503155131513,"f2":1330.1566423155787,"f3":3724.606151871211,"m_panel":0.18847850000000002,"margin_hz":112.25031551315129,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":57.259495873944594,"grms_miles":29.817311122639968,"a3s_miles":89.4519333679199,"a3s_full":171.7784876218338,"t_peak":25.568643111590404}},{"p":{"E_gpa":45.0,"rho":1770.0,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":59.06485630049034,"f2":767.8070166448366,"f3":2436.743056614189,"m_panel":0.033998160000000006,"margin_hz":-40.93514369950966,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":17.081471541333446,"grms_miles":15.729281341453897,"a3s_miles":47.18784402436169,"a3s_full":51.24441462400034,"t_peak":17.768098327872664}},{"p":{"E_gpa":45.0,"rho":1770.0,"L_mm":98,"B_mm":98,"T_mm":3.0,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":254.4304258419244,"f2":1594.496197143196,"f3":4464.790202973724,"m_panel":0.050997240000000006,"margin_hz":154.4304258419244,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":58.66220476955372,"grms_miles":32.64591361206304,"a3s_miles":97.93774083618912,"a3s_full":175.98661430866116,"t_peak":25.569384773016456}},{"p":{"E_gpa":22.0,"rho":1850.0,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":41.18829272517197,"f2":525.80531166851,"f3":1667.3159666911183,"m_panel":0.035534800000000005,"margin_hz":-58.81170727482803,"pass_freq":false,"asd_f1":0.11027090474493953,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":12.169281251654857,"grms_miles":10.904397576083133,"a3s_miles":32.713192728249396,"a3s_full":36.50784375496457,"t_peak":17.729042460289488}},{"p":{"E_gpa":22.0,"rho":1850.0,"L_mm":98,"B_mm":98,"T_mm":4.0,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":232.01370209832209,"f2":1454.012288349504,"f3":4071.417562238762,"m_panel":0.07106960000000001,"margin_hz":132.01370209832209,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":57.848239899038624,"grms_miles":31.174616641198323,"a3s_miles":93.52384992359497,"a3s_full":173.54471969711588,"t_peak":25.566265902400772}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":30.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":92.72994598425164,"f2":809.6304970917948,"f3":2490.6637067967804,"m_panel":0.05186160000000001,"margin_hz":-7.270054015748357,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":25.468022242539565,"grms_miles":19.708533416497648,"a3s_miles":59.12560024949295,"a3s_full":76.4040667276187,"t_peak":19.36409139480109}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":170.05947162304042,"f2":1065.7498208596644,"f3":2984.23374575936,"m_panel":0.05186160000000001,"margin_hz":70.05947162304042,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":56.67544020931472,"grms_miles":26.68976299942997,"a3s_miles":80.0692889982899,"a3s_full":170.02632062794416,"t_peak":25.562658838241376}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":4.5,"m_tip_g":150.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":152.77432121993036,"f2":1750.2762557825477,"f3":5517.712190232345,"m_panel":0.11668860000000002,"margin_hz":52.77432121993036,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":27.517358627792834,"grms_miles":25.297027103375882,"a3s_miles":75.89108131012765,"a3s_full":82.5520758833785,"t_peak":18.141452609202513}},{"p":{"E_gpa":69,"rho":2700,"L_mm":70.0,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":120.51609886461512,"f2":1512.6931462041655,"f3":4792.797034874487,"m_panel":0.03704400000000001,"margin_hz":20.516098864615117,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":24.10381213712865,"grms_miles":22.468125298813163,"a3s_miles":67.40437589643949,"a3s_full":72.31143641138596,"t_peak":17.876579050851568}},{"p":{"E_gpa":69,"rho":2700,"L_mm":150.0,"B_mm":98,"T_mm":3.5,"m_tip_g":60,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":76.44659712215616,"f2":617.0202973160814,"f3":1876.3170877928676,"m_panel":0.138915,"margin_hz":-23.553402877843837,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":24.97974662703169,"grms_miles":17.89465722539941,"a3s_miles":53.683971676198226,"a3s_full":74.93923988109508,"t_peak":19.96314886865381}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":50.0,"T_mm":2,"m_tip_g":30.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":71.55539650338972,"f2":781.7380795987908,"f3":2456.7751755462436,"m_panel":0.026460000000000004,"margin_hz":-28.444603496610284,"pass_freq":false,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":19.91128006111582,"grms_miles":17.312727802775772,"a3s_miles":51.93818340832732,"a3s_full":59.73384018334747,"t_peak":18.30200253836829}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.02,"f_req":100,"asd_scale":1},"out":{"f1":70.95947563318181,"f2":781.0946033608739,"f3":2456.0242432142322,"m_panel":0.05186160000000001,"margin_hz":-29.04052436681819,"pass_freq":false,"asd_f1":0.16,"Q":25.0,"grms_in":14.118596633825138,"grms_out":24.427344747119122,"grms_miles":21.11519677160447,"a3s_miles":63.34559031481341,"a3s_full":73.28203424135737,"t_peak":27.399226246037486}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.05,"f_req":100,"asd_scale":0.5},"out":{"f1":70.95947563318181,"f2":781.0946033608739,"f3":2456.0242432142322,"m_panel":0.05186160000000001,"margin_hz":-29.04052436681819,"pass_freq":false,"asd_f1":0.08,"Q":10.0,"grms_in":9.98335542061532,"grms_out":10.663561387622671,"grms_miles":9.443003067918339,"a3s_miles":28.329009203755017,"a3s_full":31.990684162868018,"t_peak":10.948430771908042}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":2,"m_tip_g":60,"zeta":0.03,"f_req":60.0,"asd_scale":1},"out":{"f1":70.95947563318181,"f2":781.0946033608739,"f3":2456.0242432142322,"m_panel":0.05186160000000001,"margin_hz":10.95947563318181,"pass_freq":true,"asd_f1":0.16,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":19.77014461629097,"grms_miles":17.24048596963121,"a3s_miles":51.721457908893626,"a3s_full":59.31043384887291,"t_peak":18.25444125439607}},{"p":{"E_gpa":69,"rho":2700,"L_mm":98,"B_mm":98,"T_mm":3.0,"m_tip_g":60,"zeta":0.03,"f_req":150.0,"asd_scale":0.5},"out":{"f1":125.1240881183872,"f2":1194.1362067947996,"f3":3710.8196887619583,"m_panel":0.07779240000000001,"margin_hz":-24.875911881612794,"pass_freq":false,"asd_f1":0.08,"Q":16.666666666666668,"grms_in":9.98335542061532,"grms_out":18.91793331678273,"grms_miles":16.18824503603046,"a3s_miles":48.564735108091384,"a3s_full":56.75379995034819,"t_peak":18.874446398253212}},{"p":{"E_gpa":69,"rho":2700,"L_mm":180.0,"B_mm":98,"T_mm":0.8,"m_tip_g":100.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":5.872665488616468,"f2":90.38487377369529,"f3":288.67387049236766,"m_panel":0.0381024,"margin_hz":-94.12733451138354,"pass_freq":false,"asd_f1":0.0,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":1.4092266483485307,"grms_miles":0.0,"a3s_miles":0.0,"a3s_full":4.227679945045592,"t_peak":1.0307249633868647}},{"p":{"E_gpa":200.0,"rho":7850.0,"L_mm":50.0,"B_mm":98,"T_mm":6.0,"m_tip_g":0.0,"zeta":0.03,"f_req":100,"asd_scale":1},"out":{"f1":1956.9139488867515,"f2":12263.831417091522,"f3":34340.27278327632,"m_panel":0.23079000000000002,"margin_hz":1856.9139488867515,"pass_freq":true,"asd_f1":0.02673969805096529,"Q":16.666666666666668,"grms_in":14.118596633825138,"grms_out":51.24279183541056,"grms_miles":37.012500578948504,"a3s_miles":111.03750173684551,"a3s_full":153.72837550623166,"t_peak":25.569230260521714}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["T_mm", "L_mm", "B_mm", "m_tip_g", "E_gpa", "rho", "f_req", "asd_scale", "zeta"];
+  var FMT = {
+    T_mm: function (v) { return v.toFixed(1) + " mm"; }, L_mm: function (v) { return v.toFixed(0) + " mm"; },
+    B_mm: function (v) { return v.toFixed(0) + " mm"; }, m_tip_g: function (v) { return v.toFixed(0) + " g"; },
+    E_gpa: function (v) { return v.toFixed(0) + " GPa"; }, rho: function (v) { return v.toFixed(0) + " kg/m³"; },
+    f_req: function (v) { return v.toFixed(0) + " Hz"; }, zeta: function (v) { return v.toFixed(3) + "(Q " + (1 / (2 * v)).toFixed(1) + ")"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() { IDS.forEach(function (k) { el(k).value = String(W5.BASELINE[k]); }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function niceMax(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  var sweepKey = "", sweep = null;
+  function thicknessSweep(p) {
+    var key = [p.L_mm, p.B_mm, p.m_tip_g, p.E_gpa, p.rho].join(",");
+    if (key === sweepKey) return sweep;
+    var ts = [], fm = [], fb = [];
+    for (var t = 0.5; t <= 6.0001; t += 0.125) {
+      var q = Object.assign({}, p, { T_mm: t });
+      ts.push(t); fm.push(W5.firstMode(q)); fb.push(W5.firstMode(Object.assign({}, q, { m_tip_g: 0 })));
+    }
+    sweepKey = key; sweep = { ts: ts, fm: fm, fb: fb };
+    return sweep;
+  }
+  var tpKey = "", tpVal = NaN;
+  function tPass(p) {                       // f1 = f_req 的板厚(二分法;參數不變就用快取)
+    var key = [p.L_mm, p.B_mm, p.m_tip_g, p.E_gpa, p.rho, p.f_req].join(",");
+    if (key === tpKey) return tpVal;
+    tpKey = key; tpVal = tPassSolve(p); return tpVal;
+  }
+  function tPassSolve(p) {
+    var lo = 0.2, hi = 20;
+    if (W5.firstMode(Object.assign({}, p, { T_mm: hi })) < p.f_req) return NaN;
+    for (var i = 0; i < 40; i++) {
+      var mid = 0.5 * (lo + hi);
+      if (W5.firstMode(Object.assign({}, p, { T_mm: mid })) < p.f_req) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+  function drawThick(s, p, tp) {
+    var o = canvas("c-thick"), g = o.g, L = 52, R = o.w - 14, T = 10, B = o.h - 34, sw = thicknessSweep(p);
+    var ymax = niceMax(Math.max(Math.max.apply(null, sw.fm) * 1.05, p.f_req * 1.6));   // 裸板曲線超出時截在頂端
+    var x = function (t) { return L + (R - L) * (t - 0.5) / 5.5; }, y = function (f) { return B - (B - T) * Math.min(f, ymax) / ymax; };
+    if (isFinite(tp) && tp < 6) { g.fillStyle = css("--pass-band"); g.fillRect(x(Math.max(tp, 0.5)), T, R - x(Math.max(tp, 0.5)), B - T); }
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 5; i++) {
+      var v = ymax * i / 5; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke();
+      g.textAlign = "right"; g.fillText(v.toFixed(0), L - 4, y(v));
+    }
+    for (var tt = 1; tt <= 6; tt++) { g.textAlign = "center"; g.fillText(tt + "", x(tt), B + 12); }
+    g.fillText("板厚 T (mm)", (L + R) / 2, B + 27);
+    g.save(); g.translate(12, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText("f1 (Hz)", 0, 0); g.restore();
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([5, 3]); g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(L, y(p.f_req)); g.lineTo(R, y(p.f_req)); g.stroke(); g.setLineDash([]);
+    [[sw.fb, "--c-alt"], [sw.fm, "--c-main"]].forEach(function (c) {
+      g.strokeStyle = css(c[1]); g.lineWidth = 2; g.beginPath();
+      sw.ts.forEach(function (t, k) { if (k) g.lineTo(x(t), y(c[0][k])); else g.moveTo(x(t), y(c[0][k])); });
+      g.stroke();
+    });
+    g.lineWidth = 1;
+    if (p.T_mm >= 0.5 && p.T_mm <= 6) {
+      g.fillStyle = css(s.pass_freq ? "--good" : "--bad"); g.beginPath(); g.arc(x(p.T_mm), y(s.f1), 5, 0, 7); g.fill();
+      g.textAlign = p.T_mm > 4.5 ? "right" : "left";
+      g.fillText(s.f1.toFixed(1) + " Hz", x(p.T_mm) + (p.T_mm > 4.5 ? -9 : 9), y(s.f1) + (s.f1 > p.f_req ? -10 : 10));
+    }
+  }
+  function drawPsd(s) {
+    var o = canvas("c-psd"), g = o.g, L = 58, R = o.w - 14, T = 10, B = o.h - 34, cv = s.curves;
+    var lx0 = Math.log10(20), lx1 = Math.log10(2000), pmax = 0;
+    for (var j = 0; j < cv.f.length; j++) pmax = Math.max(pmax, cv.Sr[j], cv.Win[j]);
+    var ly1 = Math.ceil(Math.log10(pmax)), ly0 = ly1 - 6;
+    var x = function (f) { return L + (R - L) * (Math.log10(f) - lx0) / (lx1 - lx0); };
+    var y = function (v) { var lv = v > 0 ? Math.log10(v) : ly0 - 1; return B - (B - T) * (Math.max(lv, ly0) - ly0) / (ly1 - ly0); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [20, 50, 100, 200, 500, 1000, 2000].forEach(function (f) {
+      g.beginPath(); g.moveTo(x(f), T); g.lineTo(x(f), B); g.stroke(); g.textAlign = "center"; g.fillText(f, x(f), B + 12);
+    });
+    g.fillText("頻率 (Hz,對數軸)", (L + R) / 2, B + 27);
+    for (var e = ly0; e <= ly1; e++) {
+      g.beginPath(); g.moveTo(L, y(Math.pow(10, e))); g.lineTo(R, y(Math.pow(10, e))); g.stroke();
+      g.textAlign = "right"; g.fillText("1e" + e, L - 4, y(Math.pow(10, e)));
+    }
+    g.save(); g.translate(11, (T + B) / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("g²/Hz", 0, 0); g.restore();
+    if (s.f1 >= 20 && s.f1 <= 2000) {
+      g.strokeStyle = css("--c-miles"); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x(s.f1), T); g.lineTo(x(s.f1), B); g.stroke(); g.setLineDash([]);
+    }
+    [[cv.Win, "--c-in", 1.6], [cv.Sr, "--c-resp", 1.4]].forEach(function (c) {
+      g.strokeStyle = css(c[1]); g.lineWidth = c[2]; g.beginPath();
+      for (var k = 0; k < cv.f.length; k += 2) { if (k) g.lineTo(x(cv.f[k]), y(c[0][k])); else g.moveTo(x(cv.f[k]), y(c[0][k])); }
+      g.stroke();
+    });
+    g.lineWidth = 1; g.fillStyle = css("--text-primary"); g.textAlign = "right";
+    g.fillText("輸入 " + s.grms_in.toFixed(1) + " GRMS,響應 " + s.grms_out.toFixed(1) + " GRMS", R - 4, T + 8);
+  }
+  function table3d() {
+    var b = W5.scenario(W5.BASELINE, false), C = W5.C3D;
+    var NAME = { bending: "彎曲", torsion: "扭轉", plate: "板彎曲(寬度方向)" };
+    var rows = [["1 第一彎曲", b.f1, C.freqs[0]], ["2 " + NAME[C.kinds[1]], null, C.freqs[1]],
+                ["3 " + NAME[C.kinds[2]], null, C.freqs[2]], ["4 第二彎曲", b.f2, C.freqs[3]]];
+    el("tbl3d").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + "</td><td>" + (r[1] === null ? "梁模型沒有" : r[1].toFixed(1) + " Hz") + "</td><td>" +
+        r[2].toFixed(1) + " Hz</td><td>" + (r[1] === null ? "—" : ((r[2] / r[1] - 1) * 100).toFixed(1) + " %") + "</td></tr>";
+    }).join("");
+  }
+  function update() {
+    var p = params(), s = W5.scenario(p, true), tp = tPass(p);
+    IDS.forEach(function (k) { var o = el(k + "-o"); if (o) o.textContent = FMT[k](p[k]); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.dataset.e) === p.E_gpa && parseFloat(b.dataset.rho) === p.rho));
+    });
+    el("k-f1").textContent = s.f1.toFixed(1) + " Hz";
+    el("k-f2").textContent = s.f2.toFixed(0) + " Hz";
+    el("k-mass").textContent = (s.m_panel * 1000).toFixed(1) + " + " + p.m_tip_g.toFixed(0) + " g";
+    el("k-full").textContent = s.grms_out.toFixed(1) + " GRMS";
+    el("k-miles").textContent = s.a3s_miles.toFixed(1) + " g";
+    var bf = el("b-freq");
+    bf.className = "badge " + (s.pass_freq ? "ok" : "no");
+    bf.textContent = (s.pass_freq ? "PASS" : "FAIL") + " 剛度:f1 " + s.f1.toFixed(1) + " Hz " + (s.pass_freq ? "≥ " : "< ") +
+      p.f_req.toFixed(0) + " Hz(餘裕 " + (s.margin_hz >= 0 ? "+" : "") + s.margin_hz.toFixed(1) + " Hz)";
+    el("b-vibe").textContent = "Miles:√(π/2 · " + s.f1.toFixed(0) + " · " + s.Q.toFixed(1) + " · " + s.asd_f1.toFixed(3) +
+      ") = " + s.grms_miles.toFixed(1) + " GRMS,3σ " + s.a3s_miles.toFixed(0) + " g";
+    el("n-thick").textContent = (isFinite(tp) ? "這組參數下 f1 = " + p.f_req.toFixed(0) + " Hz 的板厚約 " + tp.toFixed(2) + " mm(綠底 = PASS)。" :
+      "板厚加到 20 mm 仍達不到要求。") + "有尖端質量時 f1 對 E 敏感、對 ρ 不敏感;裸板只看 √(E/ρ)。";
+    drawThick(s, p, tp); drawPsd(s);
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 week5_interactive_check.py)"; return; }
+    var ok = 0, maxr = 0;
+    ref.forEach(function (r) {
+      var s = W5.scenario(r.p, false), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]) / Math.max(1, Math.abs(r.out[k])); maxr = Math.max(maxr, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大相對差 " + maxr.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { el("E_gpa").value = b.dataset.e; el("rho").value = b.dataset.rho; update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); table3d(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

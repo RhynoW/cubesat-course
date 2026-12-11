@@ -137,10 +137,10 @@ package FireyeTrade {
     part eps : ElectricalPower {
         attribute redefines panelArea = 0.12 [m^2];               // W7:39
         attribute redefines cellEfficiency = 0.28;                // W7:40
-        attribute redefines degradationPerYear = 0.025;           // week07_primer:43(2~3 %/年)
+        attribute redefines degradationPerYear = 0.025;           // week07_primer:21(2~3 %/年)
         attribute redefines missionYears = 1;
         attribute redefines batteryCapacity = 40 [Wh];            // [假設]
-        attribute redefines dischargeEfficiency = 0.9;            // week07_primer:87
+        attribute redefines dischargeEfficiency = 0.9;            // week07_primer:39
         attribute redefines batterySpecificEnergy = 100 [Wh/kg];  // [假設] 鋰離子電池組
         attribute redefines panelArealDensity = 3 [kg/m^2];       // [假設] 含基板
         attribute redefines coreMass = 1.24 [kg];                 // [假設] 使基準 EPS = 2.0 kg(W3:41)
@@ -301,7 +301,7 @@ package FireyeTrade {
         require constraint { fom.powerMargin >= 0 [W] }
     }
     requirement <'R-PWR-02'> batteryDepth {
-        doc /* 最長日蝕的電池放電深度 ≤ 20 %(week07_primer:90、week03_primer:58) */
+        doc /* 最長日蝕的電池放電深度 ≤ 20 %(week07_primer:47、week03_primer:36) */
         require constraint { fom.batteryDoD <= 0.20 }      // 20 %
     }
     requirement <'R-MASS-01'> massLimit {
@@ -321,7 +321,7 @@ package FireyeTrade {
         require constraint { fom.recorderPeak <= payload.recorderCapacity }
     }
     requirement <'R-REV-01'> revisit {
-        doc /* 火山群最長成像空窗 ≤ 24 h(week16_primer:179) */
+        doc /* 火山群最長成像空窗 ≤ 24 h(week16_primer:92) */
         require constraint { fom.revisitMaxGap <= 24 [h] }
     }
     requirement <'R-THM-01'> thermalRange {

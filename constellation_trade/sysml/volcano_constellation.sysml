@@ -138,7 +138,7 @@ package VolcanoConstellation {
 
     // ================================================================ 需求
     requirement <'R-REV-01'> monitoring {
-        doc /* 每座火山的平均重訪 ≤ 24 h(看最差的那座,P16:29-49) */
+        doc /* 每座火山的平均重訪 ≤ 24 h(看最差的那座,P16:20-25) */
         require constraint { fom.worstAvgRevisit <= need.monitoringRevisit }
     }
     requirement <'R-REV-02'> earlyWarning {
@@ -146,7 +146,7 @@ package VolcanoConstellation {
         require constraint { fom.worstAvgRevisit <= need.earlyWarningRevisit }
     }
     requirement <'R-COV-01'> allCovered {
-        doc /* 2 日內每座火山都至少被涵蓋一次(P16:40:600 km 單顆有格點 2 天完全沒有 access) */
+        doc /* 2 日內每座火山都至少被涵蓋一次(P16:24:600 km 單顆有格點 2 天完全沒有 access) */
         require constraint { fom.uncoveredVolcanoes == 0 }
     }
     requirement <'R-COST-01'> withinBudget {

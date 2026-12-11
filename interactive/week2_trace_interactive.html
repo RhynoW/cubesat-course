@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 互動:改一條任務需求,追溯會動到哪裡</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --accent: #257de0; --good: #008a17; --bad: #d03b3c; --stale: #a86a00; --info: #666666;
+  --good-bg: #e6f4ea; --bad-bg: #fbe9e9; --stale-bg: #fbf1dc; --hl: rgba(37,125,224,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --accent: #338ced; --good: #0aac23; --bad: #eb6263; --stale: #e0a43a; --info: #9c9c9c;
+    --good-bg: #13261a; --bad-bg: #2d1717; --stale-bg: #2c2312; --hl: rgba(51,140,237,0.18);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.card h2 { font-size: 1rem; margin: 0 0 6px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range], .ctl select { width: 100%; accent-color: var(--accent); }
+.ctl select { font: inherit; padding: 3px 4px; border-radius: 6px; border: 1px solid var(--border);
+              background: var(--surface-0); color: var(--text-primary); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+.col h3 { font-size: 0.86rem; color: var(--text-secondary); margin: 0 0 6px; font-weight: 600; }
+.node { border: 1.5px solid var(--border); border-radius: 9px; padding: 6px 9px; margin-bottom: 8px; font-size: 0.86rem;
+        background: var(--surface-1); cursor: default; transition: background 0.1s; }
+.node .t { font-weight: 600; }
+.node .v { font-variant-numeric: tabular-nums; }
+.node .from { color: var(--text-secondary); font-size: 0.76rem; }
+.node .st { float: right; font-size: 0.74rem; font-weight: 700; margin-left: 6px; }
+.node.ok { border-color: var(--good); } .node.ok .st { color: var(--good); }
+.node.no { border-color: var(--bad); background: var(--bad-bg); } .node.no .st { color: var(--bad); }
+.node.stale { border-color: var(--stale); border-style: dashed; background: var(--stale-bg); } .node.stale .st { color: var(--stale); }
+.node.info .st { color: var(--info); }
+.node.chg { box-shadow: inset 4px 0 0 var(--accent); }
+.node.hl { background: var(--hl); }
+.node.dim { opacity: 0.45; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 8px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 10px; margin-right: 4px; vertical-align: middle;
+                       border-radius: 2px; border: 1.5px solid var(--c); }
+#impact { margin: 0; padding-left: 1.2em; font-size: 0.9rem; }
+#impact li { margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+td.ok { color: var(--good); font-weight: 600; } td.no { color: var(--bad); font-weight: 600; } td.stale { color: var(--stale); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+.note { color: var(--text-secondary); font-size: 0.82rem; margin: 6px 0 0; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 2 互動:改一條任務需求,追溯會動到哪裡</h1>
+<p class="sub">需求三層:任務需求 → 系統需求 → 子系統配置。公式與 <code>week03_budgets/week3_mission_budgets.py</code> 相同(鏈路、功率、資料預算);預設值 = Week 3 基準(700 km SSO、GSD 30 m、S 頻段 10 Mbit/s:鏈路餘裕 3.04 dB、產生 0.74 / 下傳 3.96 GB/day、平均負載 7.21 W)。滑鼠移到(或 Tab 到)任一格,會標出它的上游與下游。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title">任務需求與設計選擇</h2>
+<fieldset>
+<legend>任務需求</legend>
+<div class="ctl"><label for="gsd_req_m">地面解析度 GSD 需求 <output id="gsd_req_m-o" for="gsd_req_m"></output></label>
+  <input type="range" id="gsd_req_m" min="5" max="60" step="1">
+  <small>[假設] 同刈幅、同位元深度:資料率 ∝ (30 m / GSD)²</small></div>
+<div class="ctl"><label for="revisit_req_h">白天重訪需求</label>
+  <select id="revisit_req_h">
+    <option value="72">≤ 72 hr(導論基準)</option>
+    <option value="48">≤ 48 hr</option>
+    <option value="24">≤ 24 hr</option>
+    <option value="3">≤ 3 hr(火山早期預警)</option>
+  </select>
+  <small>單顆 700 km SSO 全年最差:北緯 40–55° 48 hr、夏威夷 72 hr(STKER,第 4 週)</small></div>
+<div class="ctl"><label for="img_min">每日成像時間(目標數) <output id="img_min-o" for="img_min"></output></label>
+  <input type="range" id="img_min" min="0" max="140" step="any">
+  <small>20 座火山:7 天 138.1 分鐘(第 4 週場景)</small></div>
+</fieldset>
+<fieldset>
+<legend>設計選擇</legend>
+<div class="ctl"><label for="alt_km">軌道高度 <output id="alt_km-o" for="alt_km"></output></label>
+  <input type="range" id="alt_km" min="400" max="900" step="10">
+  <small>[假設] 固定光學 GSD ∝ 高度,700 km 恰好 30 m</small></div>
+<div class="ctl"><label for="rate_mbps">下傳速率 <output id="rate_mbps-o" for="rate_mbps"></output></label>
+  <input type="range" id="rate_mbps" min="1" max="25" step="0.5"></div>
+<div class="ctl"><label for="dl_min">每日下傳通聯時間 <output id="dl_min-o" for="dl_min"></output></label>
+  <input type="range" id="dl_min" min="10" max="150" step="any">
+  <small>AGI_HQ + Fairbanks:7 天 410.9 分鐘(STK access)</small></div>
+</fieldset>
+<button type="button" id="reset">回到 Week 3 基準</button>
+<p class="note">改高度後,access 分鐘數與重訪都要用 STK 重算(第 4 週);本頁不外推,只把受影響的格子標成「需重算」。</p>
+</section>
+
+<section aria-label="結果">
+<div class="card">
+  <h2>這次改動影響了</h2>
+  <ul id="impact" aria-live="polite"></ul>
+</div>
+
+<div class="card">
+  <h2>需求追溯</h2>
+  <div class="legend">
+    <span style="--c:var(--good)">符合</span><span style="--c:var(--bad)">不符合</span>
+    <span style="--c:var(--stale)">需 STK 重算 / 重估</span><span style="--c:var(--border)">本頁不計算</span>
+    <span style="--c:var(--accent)">左側藍條 = 與基準不同</span>
+  </div>
+  <div class="board" id="board">
+    <div class="col"><h3>任務需求</h3><div id="col-m"></div></div>
+    <div class="col"><h3>系統需求</h3><div id="col-s"></div></div>
+    <div class="col"><h3>子系統配置</h3><div id="col-u"></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>系統級數字:基準 vs 目前</h2>
+  <div class="tablewrap">
+  <table aria-label="系統級數字對照">
+    <thead><tr><th>項目</th><th>需求</th><th>基準</th><th>目前</th><th>狀態</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  </div>
+  <p class="note">鏈路取最差幾何:SBandFOV 60° 錐角邊緣。下傳峰值負載 14 W 高於發電 13.5 W,靠電池撐過通聯;預算看的是軌道平均。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 week2_concept_figures.impact() 同一套公式;常數由 week03_budgets/week3_mission_budgets.py 導出
+var W2 = (function () {
+  var C = {
+    RE_KM: 6378.137, C_LIGHT: 299792458.0, ALT0: 700.0, FREQ_HZ: 2.25e9, CONE_DEG: 60.0, RATE0_BPS: 10e6,
+    LINK_FIXED_DB: 247.12059991327962,   // Week 3 鏈路表中與高度、速率無關的項目合計(dB)
+    REQ_EBNO: 9.6, REQ_MARGIN: 3.0, DL_EFF: 0.9, IMG_RATE0: 5.0,
+    LOAD_BUS: 3.0, LOAD_ADCS: 3.5, LOAD_IMG: 10.0, LOAD_DL: 14.0, GEN_W: 13.5,
+    MASS_KG: 9.565, MASS_LIMIT: 12.0,
+    GSD0: 30.0, ALT_MIN: 500.0, ALT_MAX: 700.0, DL_REQ_GB: 1.0, PWR_REQ_W: 12.0,
+    SINGLE_SAT_WORST_H: 72.0, MIDLAT_WORST_H: 48.0
+  };
+  var BASELINE = { alt_km: 700, gsd_req_m: 30, img_min: 138.1 * 60 / 7 / 60, dl_min: 410.9 * 60 / 7 / 60,
+                   rate_mbps: 10, revisit_req_h: 72 };
+  var D2R = Math.PI / 180;
+  function impact(p) {
+    var r = C.RE_KM + p.alt_km;
+    var el = Math.acos(r / C.RE_KM * Math.sin(C.CONE_DEG * D2R)) / D2R;
+    var slant = Math.sqrt(C.RE_KM * C.RE_KM + r * r - 2 * C.RE_KM * r * Math.cos((90 - C.CONE_DEG - el) * D2R));
+    var fsl = 20 * Math.log10(4 * Math.PI * slant * 1e3 * C.FREQ_HZ / C.C_LIGHT);
+    var ebno = C.LINK_FIXED_DB - fsl - 10 * Math.log10(p.rate_mbps * 1e6);
+    var lm = ebno - C.REQ_EBNO;
+    var imgRate = C.IMG_RATE0 * Math.pow(C.GSD0 / p.gsd_req_m, 2);
+    var gsdFixed = C.GSD0 * p.alt_km / C.ALT0, optics = gsdFixed / p.gsd_req_m;
+    var gen = imgRate * p.img_min * 60 / 8 / 1000, dl = p.rate_mbps * C.DL_EFF * p.dl_min * 60 / 8 / 1000;
+    var avg = C.LOAD_BUS + C.LOAD_ADCS + C.LOAD_IMG * p.img_min * 60 / 86400 + C.LOAD_DL * p.dl_min * 60 / 86400;
+    var code = p.revisit_req_h >= C.SINGLE_SAT_WORST_H ? 0 : (p.revisit_req_h >= C.MIDLAT_WORST_H ? 1 : 2);
+    return {
+      el_deg: el, slant_km: slant, fsl_db: fsl, ebno: ebno, link_margin: lm,
+      img_rate: imgRate, gsd_fixed: gsdFixed, optics_scale: optics,
+      gen_gb: gen, dl_gb: dl, data_balance: dl - gen,
+      avg_load: avg, power_margin: C.GEN_W - avg,
+      img_duty: p.img_min * 60 / 86400, dl_duty: p.dl_min * 60 / 86400, revisit_code: code,
+      pass_link: lm >= C.REQ_MARGIN, pass_optics: optics <= 1 + 1e-9,
+      pass_data: dl >= gen, pass_dl_req: dl >= C.DL_REQ_GB,
+      pass_power: avg < C.GEN_W, pass_gen_req: C.GEN_W >= C.PWR_REQ_W,
+      pass_alt: p.alt_km >= C.ALT_MIN && p.alt_km <= C.ALT_MAX, pass_mass: C.MASS_KG <= C.MASS_LIMIT,
+      pass_revisit: code === 0, stale_access: Math.abs(p.alt_km - C.ALT0) > 1e-9
+    };
+  }
+  return { C: C, BASELINE: BASELINE, impact: impact };
+})();
+if (typeof module !== "undefined") module.exports = W2;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"alt_km":700,"gsd_req_m":30,"img_min":19.72857142857143,"dl_min":58.7,"rate_mbps":10,"revisit_req_h":72},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":12.636428403228706,"link_margin":3.0364284032287063,"img_rate":5.0,"gsd_fixed":30.0,"optics_scale":1.0,"gen_gb":0.7398214285714286,"dl_gb":3.9622500000000005,"data_balance":3.222428571428572,"avg_load":7.207698412698413,"power_margin":6.292301587301587,"img_duty":0.013700396825396826,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":false}},{"p":{"alt_km":500.0,"gsd_req_m":10.0,"img_min":60.0,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":72.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":19.35836091768138,"link_margin":9.758360917681381,"img_rate":45.0,"gsd_fixed":21.428571428571427,"optics_scale":2.142857142857143,"gen_gb":20.25,"dl_gb":1.0125,"data_balance":-19.2375,"avg_load":7.208333333333334,"power_margin":6.291666666666666,"img_duty":0.041666666666666664,"dl_duty":0.020833333333333332,"revisit_code":0,"pass_link":true,"pass_optics":false,"pass_data":false,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":true}},{"p":{"alt_km":500.0,"gsd_req_m":10.0,"img_min":5.0,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":48.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":16.34806096104157,"link_margin":6.748060961041569,"img_rate":45.0,"gsd_fixed":21.428571428571427,"optics_scale":2.142857142857143,"gen_gb":1.6875,"dl_gb":8.1,"data_balance":6.4125,"avg_load":7.701388888888889,"power_margin":5.798611111111111,"img_duty":0.003472222222222222,"dl_duty":0.08333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":500.0,"gsd_req_m":30.0,"img_min":19.72857142857143,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":48.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":19.35836091768138,"link_margin":9.758360917681381,"img_rate":5.0,"gsd_fixed":21.428571428571427,"optics_scale":0.7142857142857142,"gen_gb":0.7398214285714286,"dl_gb":0.405,"data_balance":-0.3348214285714286,"avg_load":6.753670634920635,"power_margin":6.746329365079365,"img_duty":0.013700396825396826,"dl_duty":0.008333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":true,"pass_data":false,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":500.0,"gsd_req_m":30.0,"img_min":60.0,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":24.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":16.34806096104157,"link_margin":6.748060961041569,"img_rate":5.0,"gsd_fixed":21.428571428571427,"optics_scale":0.7142857142857142,"gen_gb":2.25,"dl_gb":3.9622500000000005,"data_balance":1.7122500000000005,"avg_load":7.487361111111111,"power_margin":6.012638888888889,"img_duty":0.041666666666666664,"dl_duty":0.04076388888888889,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":500.0,"gsd_req_m":45.0,"img_min":5.0,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":24.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":19.35836091768138,"link_margin":9.758360917681381,"img_rate":2.2222222222222223,"gsd_fixed":21.428571428571427,"optics_scale":0.47619047619047616,"gen_gb":0.08333333333333333,"dl_gb":1.0125,"data_balance":0.9291666666666666,"avg_load":6.826388888888889,"power_margin":6.673611111111111,"img_duty":0.003472222222222222,"dl_duty":0.020833333333333332,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":500.0,"gsd_req_m":45.0,"img_min":19.72857142857143,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":3.0},"out":{"el_deg":20.946353890954835,"slant_km":1158.9248317869103,"fsl_db":160.77253895223805,"ebno":16.34806096104157,"link_margin":6.748060961041569,"img_rate":2.2222222222222223,"gsd_fixed":21.428571428571427,"optics_scale":0.47619047619047616,"gen_gb":0.32880952380952383,"dl_gb":8.1,"data_balance":7.771190476190476,"avg_load":7.8036706349206355,"power_margin":5.6963293650793645,"img_duty":0.013700396825396826,"dl_duty":0.08333333333333333,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":10.0,"img_min":60.0,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":3.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":16.51587400067021,"link_margin":6.915874000670209,"img_rate":45.0,"gsd_fixed":27.857142857142858,"optics_scale":2.7857142857142856,"gen_gb":20.25,"dl_gb":0.405,"data_balance":-19.845,"avg_load":7.033333333333333,"power_margin":6.466666666666667,"img_duty":0.041666666666666664,"dl_duty":0.008333333333333333,"revisit_code":2,"pass_link":true,"pass_optics":false,"pass_data":false,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":10.0,"img_min":5.0,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":72.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":13.505574044030396,"link_margin":3.9055740440303968,"img_rate":45.0,"gsd_fixed":27.857142857142858,"optics_scale":2.7857142857142856,"gen_gb":1.6875,"dl_gb":3.9622500000000005,"data_balance":2.2747500000000005,"avg_load":7.105416666666667,"power_margin":6.394583333333333,"img_duty":0.003472222222222222,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":true,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":30.0,"img_min":19.72857142857143,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":72.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":16.51587400067021,"link_margin":6.915874000670209,"img_rate":5.0,"gsd_fixed":27.857142857142858,"optics_scale":0.9285714285714286,"gen_gb":0.7398214285714286,"dl_gb":1.0125,"data_balance":0.2726785714285713,"avg_load":6.9286706349206355,"power_margin":6.5713293650793645,"img_duty":0.013700396825396826,"dl_duty":0.020833333333333332,"revisit_code":0,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":30.0,"img_min":60.0,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":48.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":13.505574044030396,"link_margin":3.9055740440303968,"img_rate":5.0,"gsd_fixed":27.857142857142858,"optics_scale":0.9285714285714286,"gen_gb":2.25,"dl_gb":8.1,"data_balance":5.85,"avg_load":8.083333333333334,"power_margin":5.416666666666666,"img_duty":0.041666666666666664,"dl_duty":0.08333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":45.0,"img_min":5.0,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":48.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":16.51587400067021,"link_margin":6.915874000670209,"img_rate":2.2222222222222223,"gsd_fixed":27.857142857142858,"optics_scale":0.6190476190476191,"gen_gb":0.08333333333333333,"dl_gb":0.405,"data_balance":0.3216666666666667,"avg_load":6.651388888888889,"power_margin":6.848611111111111,"img_duty":0.003472222222222222,"dl_duty":0.008333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":650.0,"gsd_req_m":45.0,"img_min":19.72857142857143,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":24.0},"out":{"el_deg":17.391898303789514,"slant_km":1607.6059845824363,"fsl_db":163.61502586924922,"ebno":13.505574044030396,"link_margin":3.9055740440303968,"img_rate":2.2222222222222223,"gsd_fixed":27.857142857142858,"optics_scale":0.6190476190476191,"gen_gb":0.32880952380952383,"dl_gb":3.9622500000000005,"data_balance":3.6334404761904766,"avg_load":7.207698412698413,"power_margin":6.292301587301587,"img_duty":0.013700396825396826,"dl_duty":0.04076388888888889,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":700.0,"gsd_req_m":10.0,"img_min":60.0,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":24.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":15.646728359868519,"link_margin":6.046728359868519,"img_rate":45.0,"gsd_fixed":30.0,"optics_scale":3.0,"gen_gb":20.25,"dl_gb":1.0125,"data_balance":-19.2375,"avg_load":7.208333333333334,"power_margin":6.291666666666666,"img_duty":0.041666666666666664,"dl_duty":0.020833333333333332,"revisit_code":2,"pass_link":true,"pass_optics":false,"pass_data":false,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":false}},{"p":{"alt_km":700.0,"gsd_req_m":10.0,"img_min":5.0,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":3.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":12.636428403228706,"link_margin":3.0364284032287063,"img_rate":45.0,"gsd_fixed":30.0,"optics_scale":3.0,"gen_gb":1.6875,"dl_gb":8.1,"data_balance":6.4125,"avg_load":7.701388888888889,"power_margin":5.798611111111111,"img_duty":0.003472222222222222,"dl_duty":0.08333333333333333,"revisit_code":2,"pass_link":true,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":false}},{"p":{"alt_km":700.0,"gsd_req_m":30.0,"img_min":19.72857142857143,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":3.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":15.646728359868519,"link_margin":6.046728359868519,"img_rate":5.0,"gsd_fixed":30.0,"optics_scale":1.0,"gen_gb":0.7398214285714286,"dl_gb":0.405,"data_balance":-0.3348214285714286,"avg_load":6.753670634920635,"power_margin":6.746329365079365,"img_duty":0.013700396825396826,"dl_duty":0.008333333333333333,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":false,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":false}},{"p":{"alt_km":700.0,"gsd_req_m":30.0,"img_min":60.0,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":72.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":12.636428403228706,"link_margin":3.0364284032287063,"img_rate":5.0,"gsd_fixed":30.0,"optics_scale":1.0,"gen_gb":2.25,"dl_gb":3.9622500000000005,"data_balance":1.7122500000000005,"avg_load":7.487361111111111,"power_margin":6.012638888888889,"img_duty":0.041666666666666664,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":false}},{"p":{"alt_km":700.0,"gsd_req_m":45.0,"img_min":5.0,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":72.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":15.646728359868519,"link_margin":6.046728359868519,"img_rate":2.2222222222222223,"gsd_fixed":30.0,"optics_scale":0.6666666666666666,"gen_gb":0.08333333333333333,"dl_gb":1.0125,"data_balance":0.9291666666666666,"avg_load":6.826388888888889,"power_margin":6.673611111111111,"img_duty":0.003472222222222222,"dl_duty":0.020833333333333332,"revisit_code":0,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":false}},{"p":{"alt_km":700.0,"gsd_req_m":45.0,"img_min":19.72857142857143,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":48.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":12.636428403228706,"link_margin":3.0364284032287063,"img_rate":2.2222222222222223,"gsd_fixed":30.0,"optics_scale":0.6666666666666666,"gen_gb":0.32880952380952383,"dl_gb":8.1,"data_balance":7.771190476190476,"avg_load":7.8036706349206355,"power_margin":5.6963293650793645,"img_duty":0.013700396825396826,"dl_duty":0.08333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":false}},{"p":{"alt_km":800.0,"gsd_req_m":10.0,"img_min":60.0,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":48.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":13.942168086479995,"link_margin":4.342168086479996,"img_rate":45.0,"gsd_fixed":34.285714285714285,"optics_scale":3.4285714285714284,"gen_gb":20.25,"dl_gb":0.405,"data_balance":-19.845,"avg_load":7.033333333333333,"power_margin":6.466666666666667,"img_duty":0.041666666666666664,"dl_duty":0.008333333333333333,"revisit_code":1,"pass_link":true,"pass_optics":false,"pass_data":false,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":800.0,"gsd_req_m":10.0,"img_min":5.0,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":24.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":10.931868129840183,"link_margin":1.331868129840183,"img_rate":45.0,"gsd_fixed":34.285714285714285,"optics_scale":3.4285714285714284,"gen_gb":1.6875,"dl_gb":3.9622500000000005,"data_balance":2.2747500000000005,"avg_load":7.105416666666667,"power_margin":6.394583333333333,"img_duty":0.003472222222222222,"dl_duty":0.04076388888888889,"revisit_code":2,"pass_link":false,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":800.0,"gsd_req_m":30.0,"img_min":19.72857142857143,"dl_min":30.0,"rate_mbps":5.0,"revisit_req_h":24.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":13.942168086479995,"link_margin":4.342168086479996,"img_rate":5.0,"gsd_fixed":34.285714285714285,"optics_scale":1.1428571428571428,"gen_gb":0.7398214285714286,"dl_gb":1.0125,"data_balance":0.2726785714285713,"avg_load":6.9286706349206355,"power_margin":6.5713293650793645,"img_duty":0.013700396825396826,"dl_duty":0.020833333333333332,"revisit_code":2,"pass_link":true,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":800.0,"gsd_req_m":30.0,"img_min":60.0,"dl_min":120.0,"rate_mbps":10.0,"revisit_req_h":3.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":10.931868129840183,"link_margin":1.331868129840183,"img_rate":5.0,"gsd_fixed":34.285714285714285,"optics_scale":1.1428571428571428,"gen_gb":2.25,"dl_gb":8.1,"data_balance":5.85,"avg_load":8.083333333333334,"power_margin":5.416666666666666,"img_duty":0.041666666666666664,"dl_duty":0.08333333333333333,"revisit_code":2,"pass_link":false,"pass_optics":false,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":800.0,"gsd_req_m":45.0,"img_min":5.0,"dl_min":12.0,"rate_mbps":5.0,"revisit_req_h":3.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":13.942168086479995,"link_margin":4.342168086479996,"img_rate":2.2222222222222223,"gsd_fixed":34.285714285714285,"optics_scale":0.7619047619047619,"gen_gb":0.08333333333333333,"dl_gb":0.405,"data_balance":0.3216666666666667,"avg_load":6.651388888888889,"power_margin":6.848611111111111,"img_duty":0.003472222222222222,"dl_duty":0.008333333333333333,"revisit_code":2,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":false,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":false,"stale_access":true}},{"p":{"alt_km":800.0,"gsd_req_m":45.0,"img_min":19.72857142857143,"dl_min":58.7,"rate_mbps":10.0,"revisit_req_h":72.0},"out":{"el_deg":12.928596013798105,"slant_km":2162.0459011276953,"fsl_db":166.18873178343944,"ebno":10.931868129840183,"link_margin":1.331868129840183,"img_rate":2.2222222222222223,"gsd_fixed":34.285714285714285,"optics_scale":0.7619047619047619,"gen_gb":0.32880952380952383,"dl_gb":3.9622500000000005,"data_balance":3.6334404761904766,"avg_load":7.207698412698413,"power_margin":6.292301587301587,"img_duty":0.013700396825396826,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":false,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":true,"stale_access":true}},{"p":{"alt_km":700,"gsd_req_m":30,"img_min":19.72857142857143,"dl_min":58.7,"rate_mbps":19.5,"revisit_req_h":72},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":9.73608228960353,"link_margin":0.13608228960353053,"img_rate":5.0,"gsd_fixed":30.0,"optics_scale":1.0,"gen_gb":0.7398214285714286,"dl_gb":7.726387500000001,"data_balance":6.986566071428573,"avg_load":7.207698412698413,"power_margin":6.292301587301587,"img_duty":0.013700396825396826,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":false,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":false}},{"p":{"alt_km":700,"gsd_req_m":12.0,"img_min":140.0,"dl_min":58.7,"rate_mbps":10,"revisit_req_h":72},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":12.636428403228706,"link_margin":3.0364284032287063,"img_rate":31.25,"gsd_fixed":30.0,"optics_scale":2.5,"gen_gb":32.8125,"dl_gb":3.9622500000000005,"data_balance":-28.85025,"avg_load":8.042916666666667,"power_margin":5.457083333333333,"img_duty":0.09722222222222222,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":true,"pass_optics":false,"pass_data":false,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":true,"stale_access":false}},{"p":{"alt_km":400.0,"gsd_req_m":60.0,"img_min":19.72857142857143,"dl_min":58.7,"rate_mbps":10,"revisit_req_h":72},"out":{"el_deg":23.024523970435045,"slant_km":894.4190862161107,"fsl_db":158.52225474714666,"ebno":18.598345166132958,"link_margin":8.998345166132959,"img_rate":1.25,"gsd_fixed":17.142857142857142,"optics_scale":0.2857142857142857,"gen_gb":0.18495535714285716,"dl_gb":3.9622500000000005,"data_balance":3.7772946428571434,"avg_load":7.207698412698413,"power_margin":6.292301587301587,"img_duty":0.013700396825396826,"dl_duty":0.04076388888888889,"revisit_code":0,"pass_link":true,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":false,"pass_mass":true,"pass_revisit":true,"stale_access":true}},{"p":{"alt_km":700,"gsd_req_m":30,"img_min":0.0,"dl_min":150.0,"rate_mbps":25.0,"revisit_req_h":50.0},"out":{"el_deg":16.03946321861202,"slant_km":1776.7932525734625,"fsl_db":164.4841715100509,"ebno":8.657028316508331,"link_margin":-0.9429716834916686,"img_rate":5.0,"gsd_fixed":30.0,"optics_scale":1.0,"gen_gb":0.0,"dl_gb":25.3125,"data_balance":25.3125,"avg_load":7.958333333333333,"power_margin":5.541666666666667,"img_duty":0.0,"dl_duty":0.10416666666666667,"revisit_code":1,"pass_link":false,"pass_optics":true,"pass_data":true,"pass_dl_req":true,"pass_power":true,"pass_gen_req":true,"pass_alt":true,"pass_mass":true,"pass_revisit":false,"stale_access":false}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var C = W2.C, IDS = ["gsd_req_m", "revisit_req_h", "img_min", "alt_km", "rate_mbps", "dl_min"];
+  var NAMES = { gsd_req_m: "GSD 需求", revisit_req_h: "重訪需求", img_min: "每日成像時間", alt_km: "軌道高度",
+                rate_mbps: "下傳速率", dl_min: "每日通聯時間" };
+  var FMT = {
+    gsd_req_m: function (v) { return v.toFixed(0) + " m"; }, revisit_req_h: function (v) { return "≤ " + v.toFixed(0) + " hr"; },
+    img_min: function (v) { return v.toFixed(1) + " min/day"; }, alt_km: function (v) { return v.toFixed(0) + " km"; },
+    rate_mbps: function (v) { return v.toFixed(1) + " Mbit/s"; }, dl_min: function (v) { return v.toFixed(1) + " min/day"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() { IDS.forEach(function (k) { el(k).value = String(W2.BASELINE[k]); }); }
+  var REV = ["單顆可(最差 72 hr)", "單顆不夠:夏威夷 72 hr", "需星座(第 16 週)"];
+
+  // 每一格:id、所在欄、上游、render(p, s) -> {t, v, st, cls}
+  var NODES = [
+    { id: "m_gsd", col: "m", code: "M1", up: [], f: function (p, s) {
+        return { t: "GSD ≤ " + p.gsd_req_m.toFixed(0) + " m",
+                 v: "現有相機在 " + p.alt_km.toFixed(0) + " km:" + s.gsd_fixed.toFixed(1) + " m",
+                 cls: s.pass_optics ? "ok" : "no", st: s.pass_optics ? "符合" : "相機不夠" }; } },
+    { id: "m_rev", col: "m", code: "M2", up: [], f: function (p, s) {
+        if (s.stale_access) return { t: "白天重訪 ≤ " + p.revisit_req_h.toFixed(0) + " hr", v: "高度已改,需 STK 重算重訪",
+                                     cls: "stale", st: "需重算" };
+        return { t: "白天重訪 ≤ " + p.revisit_req_h.toFixed(0) + " hr", v: REV[s.revisit_code],
+                 cls: s.pass_revisit ? "ok" : "no", st: s.pass_revisit ? "符合" : "不符合" }; } },
+    { id: "m_lat", col: "m", code: "M3", up: [], f: function () {
+        return { t: "延遲 ≤ 12 hr(取得 → 地面)", v: "由通聯排程決定(第 12、14 週)", cls: "info", st: "不計算" }; } },
+    { id: "m_img", col: "m", code: "M4", up: [], f: function (p, s) {
+        return { t: "20 座火山、壽命 2 年", v: "成像 " + p.img_min.toFixed(1) + " min/day(占空比 " + (100 * s.img_duty).toFixed(2) + "%)",
+                 cls: "info", st: "輸入" }; } },
+    { id: "s_alt", col: "s", code: "S1", up: ["m_gsd", "m_rev"], f: function (p, s) {
+        return { t: "高度 " + C.ALT_MIN + "–" + C.ALT_MAX + " km", v: "選定 " + p.alt_km.toFixed(0) + " km SSO",
+                 cls: s.pass_alt ? "ok" : "no", st: s.pass_alt ? "符合" : "超出" }; } },
+    { id: "s_link", col: "s", code: "S2", up: ["m_lat"], f: function (p, s) {
+        return { t: "鏈路餘裕 ≥ " + C.REQ_MARGIN.toFixed(0) + " dB", v: s.link_margin.toFixed(2) + " dB",
+                 cls: s.pass_link ? "ok" : "no", st: s.pass_link ? "符合" : "不符合" }; } },
+    { id: "s_dl", col: "s", code: "S3", up: ["m_lat", "m_img", "m_gsd"], f: function (p, s) {
+        var ok = s.pass_dl_req && s.pass_data;
+        return { t: "下傳 ≥ " + C.DL_REQ_GB.toFixed(1) + " GB/day 且 ≥ 產生",
+                 v: "下傳 " + s.dl_gb.toFixed(2) + " / 產生 " + s.gen_gb.toFixed(2) + " GB/day",
+                 cls: ok ? (s.stale_access ? "stale" : "ok") : "no",
+                 st: ok ? (s.stale_access ? "需重算" : "符合") : "不符合" }; } },
+    { id: "s_pwr", col: "s", code: "S4", up: ["m_img"], f: function (p, s) {
+        var ok = s.pass_gen_req && s.pass_power;
+        return { t: "發電 ≥ " + C.PWR_REQ_W.toFixed(0) + " W 且 > 平均負載",
+                 v: "發電 " + C.GEN_W.toFixed(1) + " W,負載 " + s.avg_load.toFixed(2) + " W",
+                 cls: ok ? (s.stale_access ? "stale" : "ok") : "no",
+                 st: ok ? (s.stale_access ? "需重算" : "符合") : "不符合" }; } },
+    { id: "s_mass", col: "s", code: "S5", up: ["m_gsd", "m_img"], f: function (p, s) {
+        var re = !s.pass_optics;
+        return { t: "質量 ≤ " + C.MASS_LIMIT.toFixed(0) + " kg(6U)", v: C.MASS_KG.toFixed(3) + " kg(含餘裕)" +
+                 (re ? ";相機要放大 ×" + s.optics_scale.toFixed(2) : ""),
+                 cls: re ? "stale" : (s.pass_mass ? "ok" : "no"), st: re ? "需重估" : "符合" }; } },
+    { id: "u_pl", col: "u", code: "P/L", up: ["s_alt", "s_dl", "s_mass"], f: function (p, s) {
+        return { t: "酬載", v: "成像率 " + s.img_rate.toFixed(2) + " Mbit/s;光學 ×" + s.optics_scale.toFixed(2),
+                 cls: s.pass_optics ? "ok" : "no", st: s.pass_optics ? "可用" : "需換相機" }; } },
+    { id: "u_comm", col: "u", code: "COMM", up: ["s_link", "s_dl"], f: function (p, s) {
+        return { t: "S 頻段下傳 " + p.rate_mbps.toFixed(1) + " Mbit/s",
+                 v: "錐角邊緣仰角 " + s.el_deg.toFixed(1) + "°、斜距 " + s.slant_km.toFixed(0) + " km、Eb/N0 " + s.ebno.toFixed(2) + " dB",
+                 cls: s.pass_link ? "ok" : "no", st: s.pass_link ? "符合" : "鏈路不夠" }; } },
+    { id: "u_cdh", col: "u", code: "C&DH", up: ["s_dl"], f: function (p, s) {
+        return { t: "記錄器 / 資料處理", v: "每日結餘 " + (s.data_balance >= 0 ? "+" : "") + s.data_balance.toFixed(2) + " GB",
+                 cls: s.pass_data ? "ok" : "no", st: s.pass_data ? "清得掉" : "積壓" }; } },
+    { id: "u_gs", col: "u", code: "GS", up: ["s_dl", "s_link"], f: function (p, s) {
+        return { t: "地面站通聯", v: p.dl_min.toFixed(1) + " min/day(STK access)",
+                 cls: s.stale_access ? "stale" : "info", st: s.stale_access ? "需重算" : "輸入" }; } },
+    { id: "u_eps", col: "u", code: "EPS", up: ["s_pwr"], f: function (p, s) {
+        return { t: "電力", v: "平均負載 " + s.avg_load.toFixed(2) + " W、餘裕 " + (s.power_margin >= 0 ? "+" : "") + s.power_margin.toFixed(2) + " W",
+                 cls: s.pass_power ? "ok" : "no", st: s.pass_power ? "符合" : "不夠" }; } },
+    { id: "u_orb", col: "u", code: "軌道", up: ["s_alt"], f: function (p, s) {
+        return { t: p.alt_km.toFixed(0) + " km 太陽同步", v: s.stale_access ? "access、重訪、去軌都要重算" : "第 4 週選定",
+                 cls: s.stale_access ? "stale" : "ok", st: s.stale_access ? "需重算" : "基準" }; } },
+    { id: "u_str", col: "u", code: "STR", up: ["s_mass"], f: function (p, s) {
+        return { t: "結構與總質量", v: C.MASS_KG.toFixed(3) + " kg / " + C.MASS_LIMIT.toFixed(0) + " kg",
+                 cls: s.pass_optics ? "ok" : "stale", st: s.pass_optics ? "符合" : "需重估" }; } }
+  ];
+  var BY = {}; NODES.forEach(function (n) { BY[n.id] = n; n.down = []; });
+  NODES.forEach(function (n) { n.up.forEach(function (u) { BY[u].down.push(n.id); }); });
+  function codes(ids) { return ids.map(function (i) { return BY[i].code; }).join("、"); }
+
+  function build() {
+    NODES.forEach(function (n) {
+      var d = document.createElement("div");
+      d.className = "node"; d.id = "n-" + n.id; d.tabIndex = 0;
+      d.innerHTML = '<span class="st"></span><div class="t"></div><div class="v"></div>' +
+        (n.up.length ? '<div class="from">來自 ' + codes(n.up) + '</div>' : "");
+      d.setAttribute("aria-label", n.code);
+      el("col-" + n.col).appendChild(d);
+      var on = function () { trace(n.id); }, off = function () { trace(null); };
+      d.addEventListener("mouseenter", on); d.addEventListener("focus", on);
+      d.addEventListener("mouseleave", off); d.addEventListener("blur", off);
+    });
+  }
+  function walk(id, dir, acc) {
+    BY[id][dir].forEach(function (k) { if (!acc[k]) { acc[k] = 1; walk(k, dir, acc); } });
+    return acc;
+  }
+  function trace(id) {
+    var keep = {};
+    if (id) { keep[id] = 1; walk(id, "up", keep); walk(id, "down", keep); }
+    NODES.forEach(function (n) {
+      var d = el("n-" + n.id);
+      d.classList.toggle("hl", !!id && !!keep[n.id] && n.id !== id);
+      d.classList.toggle("dim", !!id && !keep[n.id]);
+    });
+  }
+
+  var base = W2.impact(W2.BASELINE), baseR = {};
+  NODES.forEach(function (n) { baseR[n.id] = n.f(W2.BASELINE, base); });
+
+  function update() {
+    var p = params(), s = W2.impact(p);
+    IDS.forEach(function (k) { var o = el(k + "-o"); if (o) o.textContent = FMT[k](p[k]); });
+    var items = [];
+    NODES.forEach(function (n) {
+      var r = n.f(p, s), b = baseR[n.id], d = el("n-" + n.id);
+      var chg = r.v !== b.v || r.t !== b.t || r.cls !== b.cls;
+      d.className = "node " + r.cls + (chg ? " chg" : "") + (d.classList.contains("hl") ? " hl" : "") + (d.classList.contains("dim") ? " dim" : "");
+      d.querySelector(".st").textContent = r.st;
+      d.querySelector(".t").textContent = n.code + " " + r.t;
+      d.querySelector(".v").textContent = r.v;
+      d.setAttribute("aria-label", n.code + " " + r.t + ":" + r.v + "(" + r.st + ")");
+      if (chg && n.col !== "m") items.push({ n: n, r: r, b: b });
+    });
+    var changed = IDS.filter(function (k) { return Math.abs(p[k] - W2.BASELINE[k]) > 1e-9; });
+    var ul = el("impact"); ul.innerHTML = "";
+    if (!changed.length) {
+      ul.innerHTML = "<li>目前是 Week 3 基準:每一條系統需求都符合(鏈路餘裕只有 " + base.link_margin.toFixed(2) + " dB,剛好壓線)。</li>";
+    } else {
+      var li = document.createElement("li");
+      li.textContent = "改了:" + changed.map(function (k) { return NAMES[k] + " " + FMT[k](W2.BASELINE[k]) + " → " + FMT[k](p[k]); }).join(";");
+      ul.appendChild(li);
+      if (!items.length) { li = document.createElement("li"); li.textContent = "系統與子系統層都沒變。"; ul.appendChild(li); }
+      items.forEach(function (it) {
+        var x = document.createElement("li");
+        x.textContent = it.n.code + "(" + it.r.st + "):" + it.b.v + " → " + it.r.v;
+        ul.appendChild(x);
+      });
+    }
+    var rows = [
+      ["鏈路餘裕", "≥ " + C.REQ_MARGIN.toFixed(1) + " dB", base.link_margin.toFixed(2) + " dB", s.link_margin.toFixed(2) + " dB", s.pass_link],
+      ["每日下傳", "≥ " + C.DL_REQ_GB.toFixed(1) + " GB", base.dl_gb.toFixed(2) + " GB", s.dl_gb.toFixed(2) + " GB", s.pass_dl_req, s.stale_access],
+      ["每日產生", "≤ 下傳", base.gen_gb.toFixed(2) + " GB", s.gen_gb.toFixed(2) + " GB", s.pass_data, s.stale_access],
+      ["平均負載", "< " + C.GEN_W.toFixed(1) + " W", base.avg_load.toFixed(2) + " W", s.avg_load.toFixed(2) + " W", s.pass_power, s.stale_access],
+      ["光學倍數", "≤ 1", "×" + base.optics_scale.toFixed(2), "×" + s.optics_scale.toFixed(2), s.pass_optics],
+      ["軌道高度", C.ALT_MIN + "–" + C.ALT_MAX + " km", W2.BASELINE.alt_km.toFixed(0) + " km", p.alt_km.toFixed(0) + " km", s.pass_alt]
+    ];
+    el("tbl").innerHTML = rows.map(function (r) {
+      var c = r[4] ? (r[5] ? "stale" : "ok") : "no", t = r[4] ? (r[5] ? "需重算" : "PASS") : "FAIL";
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + '</td><td class="' + c + '">' + t + "</td></tr>";
+    }).join("");
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 week2_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = W2.impact(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-9; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  build();
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); el(k).addEventListener("change", update); });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

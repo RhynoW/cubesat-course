@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 互動:軌道根數、SSO、J2 進動與火山重訪</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f4f5f7; --border: #d9dce1;
+    --text: #191919; --text-2: #5c5c5c;
+    --accent: #257de0; --day: #f47230; --night: #8a9099; --track: #257de0; --volc: #c62828;
+    --good: #0a7d2c; --bad: #c62828; --warn: #a35f00;
+    --grid: rgba(0,0,0,.09); --land: rgba(0,0,0,.035);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --surface-2: #232427; --border: #3a3c40;
+      --text: #efefef; --text-2: #a3a3a3;
+      --accent: #338ced; --day: #e76624; --night: #6b7079; --track: #4f9cf0; --volc: #ff6b6b;
+      --good: #3ccf6a; --bad: #ff6b6b; --warn: #f0b23c;
+      --grid: rgba(255,255,255,.10); --land: rgba(255,255,255,.04);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         background: var(--surface); color: var(--text); }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 0 0 6px; }
+  p.lead { margin: 0 0 14px; color: var(--text-2); }
+  .layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+  .layout > * { min-width: 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 12px; padding: 8px 12px 10px; min-width: 0; }
+  form, section { min-width: 0; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .ctl { margin: 6px 0; }
+  .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .hint { font-size: .8rem; color: var(--text-2); margin: 2px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--surface-2); color: var(--text); cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select { width: 100%; font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); max-width: 100%; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+  .status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .status { grid-template-columns: 1fr 1fr; } }
+  .badge { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface-2); }
+  .badge b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .badge small { color: var(--text-2); }
+  .badge.ok b { color: var(--good); } .badge.ng b { color: var(--bad); } .badge.warn b { color: var(--warn); }
+  canvas { width: 100%; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--text-2); margin: 4px 0 0; }
+  .sw { display: inline-block; width: 14px; height: 6px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  td, th { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: left; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tablewrap { max-height: 320px; overflow: auto; }
+  #ssoMsg { margin: 0; }
+  #selftest { font-size: .85rem; color: var(--text-2); }
+  #selftest.ok { color: var(--good); } #selftest.ng { color: var(--bad); }
+  footer { font-size: .8rem; color: var(--text-2); margin-top: 8px; }
+  code { font-size: .88em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 4 互動:軌道根數、SSO、J2 進動與火山重訪</h1>
+<p class="lead">預設值 = FIREYE 任務軌道(<code>fireye_volcano_python.py</code>:700 km 太陽同步、Imager 半錐角 40°、20 座火山、2024/1/1 起 7 天)。調高度、傾角、RAAN、偏心率,看 SSO 條件、J2 進動、週期、地面軌跡,以及「白天」能拍到每座火山的重訪間隔。不需要 STK。</p>
+
+<div class="layout">
+<form id="controls" aria-label="參數" onsubmit="return false">
+  <fieldset>
+    <legend>預設軌道</legend>
+    <label for="preset" class="hint">選一組再微調</label>
+    <select id="preset"></select>
+  </fieldset>
+  <fieldset>
+    <legend>軌道根數(曆元 2024-01-01 00:00 UTC,True-of-Date)</legend>
+    <div class="ctl"><label for="alt">平均高度 a − Re <output id="altOut" for="alt"></output></label>
+      <input type="range" id="alt" min="250" max="1200" step="5"></div>
+    <div class="ctl"><label for="ecc">偏心率 e <output id="eccOut" for="ecc"></output></label>
+      <input type="range" id="ecc" min="0" max="0.03" step="0.001"></div>
+    <div class="ctl"><label for="inc">傾角 i <output id="incOut" for="inc"></output></label>
+      <input type="range" id="inc" min="0" max="180" step="any"></div>
+    <div class="row"><button type="button" id="toSso">傾角設成此高度的 SSO 值</button></div>
+    <div class="ctl"><label for="raan">升交點赤經 RAAN <output id="raanOut" for="raan"></output></label>
+      <input type="range" id="raan" min="0" max="360" step="any"></div>
+    <div class="ctl"><label for="argp">近地點幅角 ω <output id="argpOut" for="argp"></output></label>
+      <input type="range" id="argp" min="0" max="360" step="1"></div>
+    <p class="hint">真近點角固定為 0(與 lab 相同)。e = 0 時 ω 不影響結果。</p>
+  </fieldset>
+  <fieldset>
+    <legend>感測器、期間與白天門檻</legend>
+    <div class="ctl"><label for="cone">Imager 半錐角 <output id="coneOut" for="cone"></output></label>
+      <input type="range" id="cone" min="5" max="60" step="0.5"></div>
+    <div class="ctl"><label for="start_day">起始日(2024 年第幾天,0 = 1/1) <output id="start_dayOut" for="start_day"></output></label>
+      <input type="range" id="start_day" min="0" max="358" step="1"></div>
+    <div class="ctl"><label for="days">分析天數 <output id="daysOut" for="days"></output></label>
+      <input type="range" id="days" min="1" max="14" step="1"></div>
+    <div class="ctl"><label for="sun_min">白天門檻:目標處太陽仰角 > <output id="sun_minOut" for="sun_min"></output></label>
+      <input type="range" id="sun_min" min="0" max="30" step="1"></div>
+    <p class="hint">軌道一律從 1/1 的曆元用 J2 長期項推到起始日,所以非 SSO 軌道的過境地方時會隨起始日漂移。</p>
+  </fieldset>
+  <button type="button" id="reset">回到實驗基準</button>
+</form>
+
+<section aria-label="結果">
+  <div class="status" aria-live="polite">
+    <div class="badge" id="bPer"><small>週期 / 每天圈數</small><b></b></div>
+    <div class="badge" id="bHp"><small>近地點 / 遠地點高度</small><b></b></div>
+    <div class="badge" id="bRaan"><small>J2 升交點進動</small><b></b></div>
+    <div class="badge" id="bRel"><small>軌道面相對太陽漂移</small><b></b></div>
+    <div class="badge" id="bLt"><small>降交點地方時(起始日)</small><b></b></div>
+    <div class="badge" id="bArgp"><small>J2 近地點幅角進動</small><b></b></div>
+    <div class="badge" id="bShift"><small>每圈地面軌跡西移</small><b></b></div>
+    <div class="badge" id="bJ2k"><small>STK 以 J2000 讀回的傾角</small><b></b></div>
+  </div>
+  <div class="card">
+    <h2>太陽同步條件</h2>
+    <p id="ssoMsg"></p>
+  </div>
+  <div class="card">
+    <h2>地面軌跡(起始日起 24 小時)與 20 座火山</h2>
+    <canvas id="gt" height="380" role="img" aria-label="地面軌跡"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--track)"></span>星下點軌跡</span>
+      <span><span class="sw" style="background:var(--volc)"></span>火山</span>
+      <span>虛線:緯度 ±i(星下點到不了更高緯度;i &gt; 90° 時是 ±(180° − i))</span>
+    </div>
+  </div>
+  <div class="status" aria-live="polite">
+    <div class="badge" id="bAcc"><small>access 總時長 / 段數(聯集)</small><b></b></div>
+    <div class="badge" id="bSeen"><small>看得到的火山</small><b></b></div>
+    <div class="badge" id="bDay"><small>白天拍得到的火山</small><b></b></div>
+    <div class="badge" id="bGap"><small>最差的白天重訪間隔(需求 ≤ 72 hr)</small><b></b></div>
+  </div>
+  <div class="card">
+    <h2>過境時間線(橘 = 白天可拍、灰 = 太暗)</h2>
+    <canvas id="tl" height="400" role="img" aria-label="各火山過境時間線"></canvas>
+  </div>
+  <div class="card">
+    <h2>各火山</h2>
+    <div class="tablewrap"><table aria-label="各火山過境摘要">
+      <thead><tr><th scope="col">火山</th><th scope="col" class="num">緯度</th><th scope="col" class="num">過境</th><th scope="col" class="num">白天</th><th scope="col" class="num">最長白天間隔</th></tr></thead>
+      <tbody id="ptab"></tbody></table></div>
+  </div>
+  <p id="selftest" role="status">自我檢查中…</p>
+</section>
+</div>
+<footer>模型:J2 一階長期項(升交點、近地點幅角、平近點角等速變化;e &gt; 0 時解 Kepler 方程)、地球自轉用 GMST(IAU 1982 線性式)、火山用 WGS84 大地座標;Imager 指向地心天底,偏離天底角 &lt; 半錐角且仰角 &gt; 0 就算看得到;10 s 取樣、邊界線性內插。太陽方向用天文年曆低精度公式(同 <code>week7_power_geometry.py</code>),過境中點的太陽仰角超過門檻算「白天」。access 幾何與 <code>week13_access_model.py</code> 相同(基準下與 STK 報表 41/41 段吻合);J2000 傾角只換座標系(IAU 1976 歲差),不是另一條軌道。Python 參考:<code>week4_concept_figures.py</code>,比對:<code>week4_interactive_check.py</code>。</footer>
+</main>
+
+<script id="data" type="application/json">{"volcanoes": [["Mt_St_Helens", 46.2, -122.2, 2.55], ["Shishaldin", 54.76, -163.97, 2.86], ["Mt_Cleveland", 52.82, -169.94, 1.73], ["Fourpeaked", 58.77, -153.67, 2.1], ["Kasatochi", 52.18, -175.5, 0.31], ["South_Sister", 44.1, -121.77, 3.16], ["Lassen", 40.49, -121.51, 3.19], ["Mt_Hood", 45.37, -121.69, 3.43], ["Mt_Baker", 48.78, -121.81, 3.29], ["Mt_Rainier", 46.85, -121.76, 4.39], ["Mt_Adams", 46.21, -121.49, 3.74], ["Glacier_Peak", 48.11, -121.11, 3.21], ["Mt_Shasta", 41.41, -122.19, 4.32], ["Newberry", 43.72, -121.23, 2.43], ["Crater_Lake", 42.93, -122.12, 2.49], ["Redoubt", 60.49, -152.74, 3.11], ["Augustine", 59.36, -153.43, 1.25], ["Katmai", 58.28, -154.96, 2.05], ["Okmok", 53.43, -168.13, 1.07], ["Mauna_Loa", 19.47, -155.6, 4.17]], "baseline": {"alt": 700.0, "ecc": 0.0, "inc": 98.19278, "raan": 100.1513, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "presets": [{"label": "FIREYE 基準:700 km SSO(fireye_volcano_python.py)", "p": {}}, {"label": "Lab1 最大 access:550 km / 56°(Connect 註解的對照組)", "p": {"alt": 550.0, "inc": 56.0, "raan": 0.0}}, {"label": "Lab1 橢圓解:a = 6778 km、e = 0.0221、i = 56°、ω = 249°", "p": {"alt": 399.863, "ecc": 0.0221, "inc": 56.0, "raan": 0.0, "argp": 249.0}}, {"label": "Lab1 掃描起點:250 km / 0°(不是任務軌道)", "p": {"alt": 250.0, "inc": 0.0, "raan": 0.0}}, {"label": "FIREYE 基準、冬至前後(第 340 天起)", "p": {"start_day": 340.0}}]}</script>
+<script id="reference" type="application/json">[{"p": {"alt": 700.0, "ecc": 0.0, "inc": 98.19278, "raan": 100.1513, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 98.77298451890735, "revsPerDay": 14.578885178106084, "nodalPeriodMin": 98.89279402891106, "perigeeKm": 700.0, "apogeeKm": 700.0, "raanDotDeg": 0.9862210056855639, "argpDotDeg": -3.1089707869243868, "relSunDeg": 0.0005736735864801945, "ltanDriftMin": 0.002294694345920778, "ssoInc": 98.18798163360589, "ltanHr": 23.948384679272777, "dnLocalHr": 11.948384679272777, "j2000Inc": 98.32435681477101, "shiftDeg": 24.72315912109685}, "access": {"nUnion": 41, "nSeen": 20, "nPass": 211, "nDayPass": 80, "nDayVolc": 16, "nNoDay": 4, "totalSec": 8285.84649255017, "maxGapHr": 11.796491708763174, "worstDayGapHr": 47.801164276772454}}, {"p": {"alt": 550.0, "ecc": 0.0, "inc": 56.0, "raan": 0.0, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 95.64988025024662, "revsPerDay": 15.054906459188036, "nodalPeriodMin": 95.61687644721071, "perigeeKm": 550.0, "apogeeKm": 550.0, "raanDotDeg": -4.1712570245904885, "argpDotDeg": 2.101631263278898, "relSunDeg": -5.156904356689572, "ltanDriftMin": -20.627617426758288, "ssoInc": 97.59295481299085, "ltanHr": 17.271631345939443, "dnLocalHr": 5.2716313459394435, "j2000Inc": 55.99974653234338, "shiftDeg": 24.246640710652557}, "access": {"nUnion": 56, "nSeen": 20, "nPass": 263, "nDayPass": 3, "nDayVolc": 1, "nNoDay": 19, "totalSec": 10184.474678049168, "maxGapHr": 15.523058108177501, "worstDayGapHr": 23.913147907346623}}, {"p": {"alt": 399.863, "ecc": 0.0221, "inc": 56.0, "raan": 0.0, "argp": 249.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 92.55759828266451, "revsPerDay": 15.557879922535797, "nodalPeriodMin": 92.52419785779443, "perigeeKm": 250.0691999999999, "apogeeKm": 549.6568000000007, "raanDotDeg": -4.5080989609217195, "argpDotDeg": 2.271344503197653, "relSunDeg": -5.493746293020803, "ltanDriftMin": -21.974985172083212, "ssoInc": 97.02263887520215, "ltanHr": 17.271631345939443, "dnLocalHr": 5.2716313459394435, "j2000Inc": 55.99974653234338, "shiftDeg": 23.48403868952563}, "access": {"nUnion": 55, "nSeen": 20, "nPass": 266, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 10017.202322527972, "maxGapHr": 15.137504799383347, "worstDayGapHr": null}}, {"p": {"alt": 250.0, "ecc": 0.0, "inc": 0.0, "raan": 0.0, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 89.50492743855607, "revsPerDay": 16.088499719622035, "nodalPeriodMin": 89.10296255184669, "perigeeKm": 250.0, "apogeeKm": 250.0, "raanDotDeg": -8.709490838792986, "argpDotDeg": 17.418981677585972, "relSunDeg": -9.69513817089207, "ltanDriftMin": -38.78055268356828, "ssoInc": 96.49804663739226, "ltanHr": 17.271631345939443, "dnLocalHr": 5.2716313459394435, "j2000Inc": 0.13360627951138043, "shiftDeg": 22.875647268470004}, "access": {"nUnion": 0, "nSeen": 0, "nPass": 0, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 0, "maxGapHr": null, "worstDayGapHr": null}}, {"p": {"alt": 700.0, "ecc": 0.0, "inc": 98.19278, "raan": 100.1513, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 340.0, "days": 7.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 98.77298451890735, "revsPerDay": 14.578885178106084, "nodalPeriodMin": 98.89279402891106, "perigeeKm": 700.0, "apogeeKm": 700.0, "raanDotDeg": 0.9862210056855639, "argpDotDeg": -3.1089707869243868, "relSunDeg": 0.0005736735864801945, "ltanDriftMin": 0.002294694345920778, "ssoInc": 98.18798163360589, "ltanHr": 0.16274372797924563, "dnLocalHr": 12.162743727979246, "j2000Inc": 98.32435681477101, "shiftDeg": 24.72315912109685}, "access": {"nUnion": 44, "nSeen": 20, "nPass": 204, "nDayPass": 76, "nDayVolc": 16, "nNoDay": 4, "totalSec": 8326.354186832905, "maxGapHr": 11.792724412238845, "worstDayGapHr": 72.51440512027177}}, {"p": {"alt": 700.0, "ecc": 0.0, "inc": 98.19278, "raan": 100.1513, "argp": 0.0, "ta0": 0.0, "cone": 20.0, "start_day": 0.0, "days": 7.0, "step": 10.0, "sun_min": 0.0, "jd0": 2460310.5}, "orbit": {"periodMin": 98.77298451890735, "revsPerDay": 14.578885178106084, "nodalPeriodMin": 98.89279402891106, "perigeeKm": 700.0, "apogeeKm": 700.0, "raanDotDeg": 0.9862210056855639, "argpDotDeg": -3.1089707869243868, "relSunDeg": 0.0005736735864801945, "ltanDriftMin": 0.002294694345920778, "ssoInc": 98.18798163360589, "ltanHr": 23.948384679272777, "dnLocalHr": 11.948384679272777, "j2000Inc": 98.32435681477101, "shiftDeg": 24.72315912109685}, "access": {"nUnion": 28, "nSeen": 20, "nPass": 79, "nDayPass": 41, "nDayVolc": 20, "nNoDay": 0, "totalSec": 2257.490777979468, "maxGapHr": 23.016766689053554, "worstDayGapHr": 120.31588896902562}}, {"p": {"alt": 1200.0, "ecc": 0.0, "inc": 180.0, "raan": 100.1513, "argp": 0.0, "ta0": 0.0, "cone": 40.0, "start_day": 0.0, "days": 2.0, "step": 10.0, "sun_min": 10.0, "jd0": 2460310.5}, "orbit": {"periodMin": 109.42168760616133, "revsPerDay": 13.160096791624666, "nodalPeriodMin": 109.04536420170342, "perigeeKm": 1200.0, "apogeeKm": 1200.0, "raanDotDeg": 5.449973005868488, "argpDotDeg": 10.899946011736976, "relSunDeg": 4.464325673769404, "ltanDriftMin": 17.857302695077617, "ssoInc": 100.41948453539582, "ltanHr": 23.948384679272777, "dnLocalHr": 11.948384679272777, "j2000Inc": 179.86639372048862, "shiftDeg": 26.923275771816588}, "access": {"nUnion": 0, "nSeen": 0, "nPass": 0, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 0, "maxGapHr": null, "worstDayGapHr": null}}, {"p": {"alt": 955.0, "ecc": 0.029, "inc": 100.52, "raan": 184.08, "argp": 339.0, "ta0": 0.0, "cone": 59.0, "start_day": 348.0, "days": 1.0, "step": 10.0, "sun_min": 14.0, "jd0": 2460310.5}, "orbit": {"periodMin": 104.1584307411386, "revsPerDay": 13.825093079395396, "nodalPeriodMin": 104.26960916711913, "perigeeKm": 742.339027, "apogeeKm": 1167.660972999999, "raanDotDeg": 1.118226096878939, "argpDotDeg": -2.5519012178800495, "relSunDeg": 0.1325787647798553, "ltanDriftMin": 0.5303150591194212, "ssoInc": 99.26099077953143, "ltanHr": 8.760430122495253, "dnLocalHr": 20.76043012249525, "j2000Inc": 100.51082289367332, "shiftDeg": 26.057802348061884}, "access": {"nUnion": 13, "nSeen": 20, "nPass": 119, "nDayPass": 8, "nDayVolc": 7, "nNoDay": 13, "totalSec": 10272.225740388036, "maxGapHr": 1.569452419496245, "worstDayGapHr": 1.720386106265295}}, {"p": {"alt": 845.0, "ecc": 0.008, "inc": 60.12, "raan": 225.71, "argp": 289.0, "ta0": 0.0, "cone": 37.0, "start_day": 62.0, "days": 4.0, "step": 10.0, "sun_min": 27.0, "jd0": 2460310.5}, "orbit": {"periodMin": 101.82361423957323, "revsPerDay": 14.14210260315383, "nodalPeriodMin": 101.82454812056403, "perigeeKm": 787.2149040000004, "apogeeKm": 902.7850959999996, "raanDotDeg": -3.211950046042469, "argpDotDeg": 0.7767129592636414, "relSunDeg": -4.197597378141553, "ltanDriftMin": -16.79038951256621, "ssoInc": 98.79371758092971, "ltanHr": 14.821917352099497, "dnLocalHr": 2.821917352099497, "j2000Inc": 60.024657348313994, "shiftDeg": 25.75295541406849}, "access": {"nUnion": 39, "nSeen": 20, "nPass": 205, "nDayPass": 3, "nDayVolc": 1, "nNoDay": 19, "totalSec": 8760.26455525402, "maxGapHr": 13.19302024527634, "worstDayGapHr": 23.760391158490545}}, {"p": {"alt": 495.0, "ecc": 0.016, "inc": 57.05, "raan": 324.8, "argp": 21.0, "ta0": 0.0, "cone": 31.0, "start_day": 322.0, "days": 3.0, "step": 10.0, "sun_min": 4.0, "jd0": 2460310.5}, "orbit": {"periodMin": 94.51314852097678, "revsPerDay": 15.235975338186922, "nodalPeriodMin": 94.48890905800728, "perigeeKm": 385.02980800000023, "apogeeKm": 604.9701919999998, "raanDotDeg": -4.174143998960004, "argpDotDeg": 1.8386790681512721, "relSunDeg": -5.159791331059088, "ltanDriftMin": -20.63916532423635, "ssoInc": 97.37908670907845, "ltanHr": 0.46039375262304283, "dnLocalHr": 12.460393752623043, "j2000Inc": 56.97275959067626, "shiftDeg": 23.96079884038697}, "access": {"nUnion": 18, "nSeen": 18, "nPass": 104, "nDayPass": 30, "nDayVolc": 11, "nNoDay": 9, "totalSec": 3014.319440700114, "maxGapHr": 13.87821838965329, "worstDayGapHr": 23.620706870906677}}, {"p": {"alt": 1010.0, "ecc": 0.029, "inc": 108.74, "raan": 334.75, "argp": 133.0, "ta0": 0.0, "cone": 45.5, "start_day": 347.0, "days": 3.0, "step": 10.0, "sun_min": 28.0, "jd0": 2460310.5}, "orbit": {"periodMin": 105.33243893028363, "revsPerDay": 13.671002158728069, "nodalPeriodMin": 105.40744871609988, "perigeeKm": 795.7440269999997, "apogeeKm": 1224.2559729999994, "raanDotDeg": 1.9168903539026134, "argpDotDeg": -1.443643805319749, "relSunDeg": 0.9312430218035297, "ltanDriftMin": 3.7249720872141188, "ssoInc": 99.5086337020669, "ltanHr": 13.279939070991846, "dnLocalHr": 1.2799390709918441, "j2000Inc": 108.6826405941145, "shiftDeg": 26.283695558300366}, "access": {"nUnion": 36, "nSeen": 20, "nPass": 195, "nDayPass": 3, "nDayVolc": 1, "nNoDay": 19, "totalSec": 12275.694209262729, "maxGapHr": 10.815013856397321, "worstDayGapHr": 24.581885842545372}}, {"p": {"alt": 830.0, "ecc": 0.005, "inc": 67.12, "raan": 219.19, "argp": 109.0, "ta0": 0.0, "cone": 44.0, "start_day": 146.0, "days": 5.0, "step": 10.0, "sun_min": 6.0, "jd0": 2460310.5}, "orbit": {"periodMin": 101.50659941829852, "revsPerDay": 14.18626974258003, "nodalPeriodMin": 101.55765026304874, "perigeeKm": 793.9593150000001, "apogeeKm": 866.040684999999, "raanDotDeg": -2.524834651104825, "argpDotDeg": -0.7927840786431994, "relSunDeg": -3.510481983203909, "ltanDriftMin": -14.041927932815636, "ssoInc": 98.73015436624584, "ltanHr": 21.8161058805184, "dnLocalHr": 9.8161058805184, "j2000Inc": 67.03589291343411, "shiftDeg": 25.63699334221747}, "access": {"nUnion": 46, "nSeen": 19, "nPass": 250, "nDayPass": 127, "nDayVolc": 19, "nNoDay": 1, "totalSec": 12181.14408712089, "maxGapHr": 11.452569931914201, "worstDayGapHr": 23.69535990002565}}, {"p": {"alt": 900.0, "ecc": 0.002, "inc": 40.67, "raan": 187.64, "argp": 179.0, "ta0": 0.0, "cone": 32.5, "start_day": 177.0, "days": 5.0, "step": 10.0, "sun_min": 15.0, "jd0": 2460310.5}, "orbit": {"periodMin": 102.9888169865387, "revsPerDay": 13.98210060212865, "nodalPeriodMin": 102.82196520946205, "perigeeKm": 885.4437260000004, "apogeeKm": 914.5562739999996, "raanDotDeg": -4.761428543755519, "argpDotDeg": 5.88975497481555, "relSunDeg": -5.747075875854603, "ltanDriftMin": -22.98830350341841, "ssoInc": 99.03335937687491, "ltanHr": 9.968827993775221, "dnLocalHr": 21.96882799377522, "j2000Inc": 40.65277098486428, "shiftDeg": 26.115856338865825}, "access": {"nUnion": 22, "nSeen": 7, "nPass": 69, "nDayPass": 66, "nDayVolc": 7, "nNoDay": 13, "totalSec": 3668.468489035964, "maxGapHr": 20.351091986920476, "worstDayGapHr": 46.2143081401868}}, {"p": {"alt": 625.0, "ecc": 0.029, "inc": 100.71, "raan": 125.98, "argp": 72.0, "ta0": 0.0, "cone": 17.0, "start_day": 59.0, "days": 3.0, "step": 10.0, "sun_min": 17.0, "jd0": 2460310.5}, "orbit": {"periodMin": 97.20725147931502, "revsPerDay": 14.813709657313183, "nodalPeriodMin": 97.32039956395775, "perigeeKm": 421.9090269999997, "apogeeKm": 828.0909729999994, "raanDotDeg": 1.337224511223795, "argpDotDeg": -2.9765527959357203, "relSunDeg": 0.3515771791247113, "ltanDriftMin": 1.4063087164988453, "ssoInc": 97.87303522499657, "ltanHr": 2.8962399011277746, "dnLocalHr": 14.896239901127775, "j2000Inc": 100.81831727940258, "shiftDeg": 24.30633904678697}, "access": {"nUnion": 9, "nSeen": 13, "nPass": 21, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 675.3792108772323, "maxGapHr": 14.911615892914124, "worstDayGapHr": null}}, {"p": {"alt": 880.0, "ecc": 0.027, "inc": 105.13, "raan": 192.35, "argp": 210.0, "ta0": 0.0, "cone": 9.0, "start_day": 96.0, "days": 5.0, "step": 10.0, "sun_min": 28.0, "jd0": 2460310.5}, "orbit": {"periodMin": 102.56459565476558, "revsPerDay": 14.039932501143648, "nodalPeriodMin": 102.65836883532604, "perigeeKm": 684.0303009999998, "apogeeKm": 1075.9696989999993, "raanDotDeg": 1.6567822649488795, "argpDotDeg": -2.0926990472350675, "relSunDeg": 0.6711349328497958, "ltanDriftMin": 2.684539731399183, "ssoInc": 98.93298854779962, "ltanHr": 10.401465696223951, "dnLocalHr": 22.40146569622395, "j2000Inc": 105.10173403281826, "shiftDeg": 25.61674665278686}, "access": {"nUnion": 10, "nSeen": 6, "nPass": 20, "nDayPass": 5, "nDayVolc": 2, "nNoDay": 18, "totalSec": 437.4404274141416, "maxGapHr": 23.945976672374332, "worstDayGapHr": 23.955046851658263}}, {"p": {"alt": 320.0, "ecc": 0.015, "inc": 69.84, "raan": 243.29, "argp": 41.0, "ta0": 0.0, "cone": 31.0, "start_day": 131.0, "days": 2.0, "step": 10.0, "sun_min": 25.0, "jd0": 2460310.5}, "orbit": {"periodMin": 90.9265617650456, "revsPerDay": 15.836956462963622, "nodalPeriodMin": 90.99691854907685, "perigeeKm": 219.52794499999982, "apogeeKm": 420.4720549999993, "raanDotDeg": -2.8946006989729387, "argpDotDeg": -1.7054107827950307, "relSunDeg": -3.880248031072022, "ltanDriftMin": -15.520992124288089, "ssoInc": 96.73948678488372, "ltanHr": 23.71516471349933, "dnLocalHr": 11.715164713499334, "j2000Inc": 69.72082374506267, "shiftDeg": 22.994431462893594}, "access": {"nUnion": 7, "nSeen": 19, "nPass": 24, "nDayPass": 4, "nDayVolc": 4, "nNoDay": 16, "totalSec": 534.6536045372486, "maxGapHr": 24.20980972360923, "worstDayGapHr": null}}, {"p": {"alt": 925.0, "ecc": 0.005, "inc": 91.65, "raan": 193.73, "argp": 68.0, "ta0": 0.0, "cone": 41.5, "start_day": 165.0, "days": 3.0, "step": 10.0, "sun_min": 11.0, "jd0": 2460310.5}, "orbit": {"periodMin": 103.51991378361325, "revsPerDay": 13.910367072078703, "nodalPeriodMin": 103.64787415747887, "perigeeKm": 888.4843149999997, "apogeeKm": 961.5156849999994, "raanDotDeg": 0.1786088048206138, "argpDotDeg": -3.0886414474103936, "relSunDeg": -0.8070385272784699, "ltanDriftMin": -3.2281541091138797, "ssoInc": 99.14297064045293, "ltanHr": 21.356022298832038, "dnLocalHr": 9.356022298832038, "j2000Inc": 91.61863317076563, "shiftDeg": 25.97005732037507}, "access": {"nUnion": 24, "nSeen": 20, "nPass": 125, "nDayPass": 67, "nDayVolc": 20, "nNoDay": 0, "totalSec": 5868.188116490841, "maxGapHr": 8.933133179546955, "worstDayGapHr": 24.185107467341133}}, {"p": {"alt": 1180.0, "ecc": 0.005, "inc": 109.68, "raan": 79.68, "argp": 290.0, "ta0": 0.0, "cone": 58.0, "start_day": 45.0, "days": 5.0, "step": 10.0, "sun_min": 1.0, "jd0": 2460310.5}, "orbit": {"periodMin": 108.98879970701043, "revsPerDay": 13.21236681081988, "nodalPeriodMin": 109.05770876412485, "perigeeKm": 1142.209315, "apogeeKm": 1217.790684999999, "raanDotDeg": 1.8525161635472287, "argpDotDeg": -1.1907812508885847, "relSunDeg": 0.866868831448145, "ltanDriftMin": 3.46747532579258, "ssoInc": 100.32197742780426, "ltanHr": 1.0000849877338247, "dnLocalHr": 13.000084987733825, "j2000Inc": 109.81137832175385, "shiftDeg": 27.19877530857226}, "access": {"nUnion": 54, "nSeen": 20, "nPass": 876, "nDayPass": 312, "nDayVolc": 20, "nNoDay": 0, "totalSec": 83720.86923902389, "maxGapHr": 7.429149021725946, "worstDayGapHr": 21.87821565364203}}, {"p": {"alt": 645.0, "ecc": 0.016, "inc": 89.16, "raan": 61.51, "argp": 15.0, "ta0": 0.0, "cone": 21.0, "start_day": 328.0, "days": 2.0, "step": 10.0, "sun_min": 16.0, "jd0": 2460310.5}, "orbit": {"periodMin": 97.62396453717459, "revsPerDay": 14.75047655385535, "nodalPeriodMin": 97.75483894205878, "perigeeKm": 532.6298079999997, "apogeeKm": 757.3701920000003, "raanDotDeg": -0.10431996350663386, "argpDotDeg": -3.554097890806454, "relSunDeg": -1.0899672956057176, "ltanDriftMin": -4.35986918242287, "ssoInc": 97.96189553514955, "ltanHr": 21.812039038713227, "dnLocalHr": 9.812039038713223, "j2000Inc": 89.27725566182409, "shiftDeg": 24.512702508711545}, "access": {"nUnion": 11, "nSeen": 17, "nPass": 34, "nDayPass": 4, "nDayVolc": 4, "nNoDay": 16, "totalSec": 894.4152172505856, "maxGapHr": 11.065308281638556, "worstDayGapHr": null}}, {"p": {"alt": 360.0, "ecc": 0.025, "inc": 106.62, "raan": 99.34, "argp": 307.0, "ta0": 0.0, "cone": 25.5, "start_day": 109.0, "days": 2.0, "step": 10.0, "sun_min": 4.0, "jd0": 2460310.5}, "orbit": {"periodMin": 91.74227075387073, "revsPerDay": 15.696145170237621, "nodalPeriodMin": 91.8322625099539, "perigeeKm": 191.5465750000003, "apogeeKm": 528.4534249999997, "raanDotDeg": 2.354600868392683, "argpDotDeg": -2.4324317419366306, "relSunDeg": 1.3689535362935994, "ltanDriftMin": 5.475814145174398, "ssoInc": 96.87655259179175, "ltanHr": 9.908006559748962, "dnLocalHr": 21.908006559748962, "j2000Inc": 106.75189153978764, "shiftDeg": 22.870764179219762}, "access": {"nUnion": 6, "nSeen": 12, "nPass": 15, "nDayPass": 5, "nDayVolc": 5, "nNoDay": 15, "totalSec": 308.6524929087609, "maxGapHr": 11.175182493067243, "worstDayGapHr": null}}, {"p": {"alt": 1180.0, "ecc": 0.003, "inc": 64.36, "raan": 228.08, "argp": 180.0, "ta0": 0.0, "cone": 10.0, "start_day": 343.0, "days": 5.0, "step": 10.0, "sun_min": 27.0, "jd0": 2460310.5}, "orbit": {"periodMin": 108.98879970701043, "revsPerDay": 13.21236681081988, "nodalPeriodMin": 109.0204492901922, "perigeeKm": 1157.325589, "apogeeKm": 1202.674410999999, "raanDotDeg": -2.3802429361967934, "argpDotDeg": -0.17543868215776703, "relSunDeg": -3.3658902682958773, "ltanDriftMin": -13.46356107318351, "ssoInc": 100.32231136260742, "ltanHr": 3.6898540571039735, "dnLocalHr": 15.689854057103974, "j2000Inc": 64.26085999218948, "shiftDeg": 27.50993932749311}, "access": {"nUnion": 16, "nSeen": 14, "nPass": 36, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 1113.9018683843315, "maxGapHr": 21.74031377836441, "worstDayGapHr": null}}, {"p": {"alt": 425.0, "ecc": 0.012, "inc": 62.22, "raan": 110.65, "argp": 1.0, "ta0": 0.0, "cone": 49.5, "start_day": 264.0, "days": 1.0, "step": 10.0, "sun_min": 5.0, "jd0": 2460310.5}, "orbit": {"periodMin": 93.07296627144683, "revsPerDay": 15.471732101029716, "nodalPeriodMin": 93.09038768091902, "perigeeKm": 343.36235599999964, "apogeeKm": 506.63764400000036, "raanDotDeg": -3.7065017653144734, "argpDotDeg": 0.34252671738911045, "relSunDeg": -4.692149097413557, "ltanDriftMin": -18.768596389654228, "ssoInc": 97.11961706336844, "ltanHr": 14.233622850626782, "dnLocalHr": 2.23362285062678, "j2000Inc": 62.345158389397504, "shiftDeg": 23.575926082550808}, "access": {"nUnion": 10, "nSeen": 20, "nPass": 46, "nDayPass": 23, "nDayVolc": 14, "nNoDay": 6, "totalSec": 1306.5780821442604, "maxGapHr": 11.91091643398731, "worstDayGapHr": 23.260972487141068}}, {"p": {"alt": 650.0, "ecc": 0.028, "inc": 100.12, "raan": 46.33, "argp": 331.0, "ta0": 0.0, "cone": 21.0, "start_day": 83.0, "days": 5.0, "step": 10.0, "sun_min": 2.0, "jd0": 2460310.5}, "orbit": {"periodMin": 97.72823561065941, "revsPerDay": 14.734738543084228, "nodalPeriodMin": 97.84309172812782, "perigeeKm": 453.2121639999996, "apogeeKm": 846.7878360000004, "raanDotDeg": 1.248535248246345, "argpDotDeg": -3.004370230320075, "relSunDeg": 0.26288791614726126, "ltanDriftMin": 1.051551664589045, "ssoInc": 97.97339799329366, "ltanHr": 21.76191952562999, "dnLocalHr": 9.761919525629992, "j2000Inc": 100.21637997029357, "shiftDeg": 24.442910605288912}, "access": {"nUnion": 14, "nSeen": 20, "nPass": 43, "nDayPass": 25, "nDayVolc": 20, "nNoDay": 0, "totalSec": 951.1939289467409, "maxGapHr": 24.449944539355993, "worstDayGapHr": 71.75415015666202}}, {"p": {"alt": 330.0, "ecc": 0.024, "inc": 49.68, "raan": 223.84, "argp": 121.0, "ta0": 0.0, "cone": 18.0, "start_day": 145.0, "days": 3.0, "step": 10.0, "sun_min": 4.0, "jd0": 2460310.5}, "orbit": {"periodMin": 91.13026129504206, "revsPerDay": 15.801556799424466, "nodalPeriodMin": 91.03998163103643, "perigeeKm": 169.00471199999993, "apogeeKm": 490.9952880000001, "raanDotDeg": -5.4100153330406755, "argpDotDeg": 4.570971799445885, "relSunDeg": -6.395662665139759, "ltanDriftMin": -25.582650660559036, "ssoInc": 96.77015503622094, "ltanHr": 18.47183166574444, "dnLocalHr": 6.471831665744439, "j2000Inc": 49.58778623526177, "shiftDeg": 23.164343342776533}, "access": {"nUnion": 7, "nSeen": 8, "nPass": 11, "nDayPass": 0, "nDayVolc": 0, "nNoDay": 20, "totalSec": 137.19623554497957, "maxGapHr": 21.13828464776795, "worstDayGapHr": null}}]</script>
+
+<script id="model">
+// ---- 純函式模型:week4_concept_figures.py(orbit_summary / analyze)的逐行翻譯;
+//      access 幾何同 week13_access_model.py,太陽同 week7_power_geometry.py。
+//      week4_interactive_check.py 用 node 執行並與 Python 比對 ----
+var W4 = (function () {
+  var MU = 398600.4418, RE = 6378.137, J2 = 1.08262668e-3, F_WGS84 = 1 / 298.257223563;
+  var AU_KM = 149597870.7, SUN_RATE = 360.0 / 365.2422, D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function mod(x, m) { var r = x % m; return r < 0 ? r + m : r; }
+  function siteEcef(lat, lon, alt) {
+    var e2 = F_WGS84 * (2 - F_WGS84), la = lat * D2R, lo = lon * D2R;
+    var N = RE / Math.sqrt(1 - e2 * Math.pow(Math.sin(la), 2));
+    return [(N + alt) * Math.cos(la) * Math.cos(lo), (N + alt) * Math.cos(la) * Math.sin(lo),
+            (N * (1 - e2) + alt) * Math.sin(la)];
+  }
+  function gmstRad(jd0, t) {
+    var d = jd0 - 2451545.0 + t / 86400.0;
+    return mod(280.46061837 + 360.98564736629 * d, 360.0) * D2R;
+  }
+  function sunEci(jd) {
+    var n = jd - 2451545.0;
+    var L = mod(280.460 + 0.9856474 * n, 360) * D2R, g = mod(357.528 + 0.9856003 * n, 360) * D2R;
+    var lam = L + 1.915 * D2R * Math.sin(g) + 0.020 * D2R * Math.sin(2 * g);
+    var eps = (23.439 - 4.0e-7 * n) * D2R;
+    var r = (1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g)) * AU_KM;
+    return [r * Math.cos(lam), r * Math.cos(eps) * Math.sin(lam), r * Math.sin(eps) * Math.sin(lam)];
+  }
+  function j2Rates(a, e, inc) {
+    var n = Math.sqrt(MU / (a * a * a)), p = a * (1 - e * e), ci = Math.cos(inc * D2R);
+    var k = 1.5 * J2 * Math.pow(RE / p, 2) * n;
+    return [-k * ci, 0.5 * k * (5 * ci * ci - 1), n + 0.5 * k * Math.sqrt(1 - e * e) * (3 * ci * ci - 1)];
+  }
+  function ssoInclination(alt, e) {
+    var a = RE + alt, n = Math.sqrt(MU / (a * a * a)), p = a * (1 - e * e);
+    var c = -(SUN_RATE * D2R / 86400.0) / (1.5 * J2 * Math.pow(RE / p, 2) * n);
+    return (c >= -1 && c <= 1) ? Math.acos(c) * R2D : null;
+  }
+  function sunRaDeg(jd) { var s = sunEci(jd); return mod(Math.atan2(s[1], s[0]) * R2D, 360.0); }
+  function j2000Inclination(inc, raan, jd) {
+    var T = (jd - 2451545.0) / 36525.0;
+    var z = (2306.2181 * T + 1.09468 * T * T) / 3600.0 * D2R;
+    var th = (2004.3109 * T - 0.42665 * T * T) / 3600.0 * D2R;
+    var i = inc * D2R, O = raan * D2R;
+    var h = [Math.sin(i) * Math.sin(O), -Math.sin(i) * Math.cos(O), Math.cos(i)];
+    var hz = -Math.cos(z) * Math.sin(th) * h[0] - Math.sin(z) * Math.sin(th) * h[1] + Math.cos(th) * h[2];
+    return Math.acos(Math.max(-1, Math.min(1, hz))) * R2D;
+  }
+  function orbitSummary(p) {
+    var a = RE + p.alt, e = p.ecc, r = j2Rates(a, e, p.inc), rd = r[0], wd = r[1], md = r[2];
+    var per = 2 * Math.PI * Math.sqrt(a * a * a / MU), dday = 86400.0 / D2R;
+    var ts = p.start_day * 86400.0, jds = p.jd0 + p.start_day;
+    var raanS = mod(p.raan + rd * ts * R2D, 360.0);
+    var ltan = mod(12.0 + (raanS - sunRaDeg(jds)) / 15.0, 24.0);
+    return {
+      periodMin: per / 60.0, revsPerDay: 86400.0 / per, nodalPeriodMin: 2 * Math.PI / (wd + md) / 60.0,
+      perigeeKm: a * (1 - e) - RE, apogeeKm: a * (1 + e) - RE,
+      raanDotDeg: rd * dday, argpDotDeg: wd * dday,
+      relSunDeg: rd * dday - SUN_RATE, ltanDriftMin: (rd * dday - SUN_RATE) * 4.0,
+      ssoInc: ssoInclination(p.alt, e), ltanHr: ltan, dnLocalHr: mod(ltan + 12.0, 24.0),
+      j2000Inc: j2000Inclination(p.inc, p.raan, p.jd0),
+      shiftDeg: (360.0 / 86164.0905 - rd * R2D) * 2 * Math.PI / (wd + md)
+    };
+  }
+  function taToMean(ta, e) {
+    var nu = ta * D2R;
+    var E = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu / 2), Math.sqrt(1 + e) * Math.cos(nu / 2));
+    return E - e * Math.sin(E);
+  }
+  function satEcefFn(p) {
+    var a = RE + p.alt, e = p.ecc, r = j2Rates(a, e, p.inc), M0 = taToMean(p.ta0, e);
+    var ci = Math.cos(p.inc * D2R), si = Math.sin(p.inc * D2R);
+    return function (t) {
+      var W = p.raan * D2R + r[0] * t, w = p.argp * D2R + r[1] * t, M = M0 + r[2] * t;
+      var E = M + e * Math.sin(M);
+      for (var it = 0; it < 8; it++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      var nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+      var rr = a * (1 - e * Math.cos(E)), u = w + nu;
+      var x = rr * (Math.cos(W) * Math.cos(u) - Math.sin(W) * Math.sin(u) * ci);
+      var y = rr * (Math.sin(W) * Math.cos(u) + Math.cos(W) * Math.sin(u) * ci);
+      var th = gmstRad(p.jd0, t), c = Math.cos(th), s = Math.sin(th);
+      return [c * x + s * y, -s * x + c * y, rr * Math.sin(u) * si];
+    };
+  }
+  function groundTrack(p, hours, step) {
+    var f = satEcefFn(p), lat = [], lon = [], t0 = p.start_day * 86400.0;
+    var n = Math.floor((hours * 3600.0 + 1e-9) / step) + 1;
+    for (var k = 0; k < n; k++) {
+      var r = f(t0 + k * step), rn = Math.sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
+      lat.push(Math.asin(r[2] / rn) * R2D); lon.push(Math.atan2(r[1], r[0]) * R2D);
+    }
+    return { lat: lat, lon: lon };
+  }
+  function sunElevation(p, lat, lon, t) {
+    var s = sunEci(p.jd0 + t / 86400.0), th = gmstRad(p.jd0, t), c = Math.cos(th), sn = Math.sin(th);
+    var x = c * s[0] + sn * s[1], y = -sn * s[0] + c * s[1], z = s[2], m = Math.sqrt(x * x + y * y + z * z);
+    var la = lat * D2R, lo = lon * D2R;
+    var d = (x * Math.cos(la) * Math.cos(lo) + y * Math.cos(la) * Math.sin(lo) + z * Math.sin(la)) / m;
+    return Math.asin(Math.max(-1, Math.min(1, d))) * R2D;
+  }
+  function intervalsFrom(t, g) {
+    var out = [], start = g[0] > 0 ? t[0] : null;
+    for (var k = 1; k < t.length; k++) {
+      var on = g[k] > 0, was = g[k - 1] > 0;
+      if (on && !was) start = t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k]);
+      else if (was && !on) {
+        out.push([start, t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k])]);
+        start = null;
+      }
+    }
+    if (start !== null) out.push([start, t[t.length - 1]]);
+    return out;
+  }
+  function union(lists) {
+    var all = [];
+    lists.forEach(function (l) { l.forEach(function (w) { all.push([w[0], w[1]]); }); });
+    all.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+    var out = [];
+    all.forEach(function (w) {
+      if (out.length && w[0] <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], w[1]);
+      else out.push(w);
+    });
+    return out;
+  }
+  function analyze(p, volcanoes) {
+    var t0 = p.start_day * 86400.0, n = Math.floor(p.days * 86400.0 / p.step + 1e-9) + 1, f = satEcefFn(p);
+    var X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), t = new Float64Array(n);
+    for (var k = 0; k < n; k++) { t[k] = t0 + k * p.step; var r = f(t[k]); X[k] = r[0]; Y[k] = r[1]; Z[k] = r[2]; }
+    var per = [], perDay = [], gap = [], dayFlags = [], g = new Float64Array(n);
+    for (var v = 0; v < volcanoes.length; v++) {
+      var V = volcanoes[v], st = siteEcef(V[1], V[2], V[3]);
+      var sn = Math.sqrt(st[0] * st[0] + st[1] * st[1] + st[2] * st[2]), ux = st[0] / sn, uy = st[1] / sn, uz = st[2] / sn;
+      for (var k2 = 0; k2 < n; k2++) {
+        var lx = st[0] - X[k2], ly = st[1] - Y[k2], lz = st[2] - Z[k2];
+        var rl = Math.sqrt(lx * lx + ly * ly + lz * lz), rs = Math.sqrt(X[k2] * X[k2] + Y[k2] * Y[k2] + Z[k2] * Z[k2]);
+        var off = Math.acos(Math.min(1, Math.max(-1, -(lx * X[k2] + ly * Y[k2] + lz * Z[k2]) / (rl * rs)))) * R2D;
+        var el = Math.asin(Math.min(1, Math.max(-1, -(lx * ux + ly * uy + lz * uz) / rl))) * R2D;
+        g[k2] = Math.min(p.cone - off, el);
+      }
+      var w = intervalsFrom(t, g).map(function (x) { return [x[0] - t0, x[1] - t0]; });
+      var day = [], flags = [];
+      w.forEach(function (x) {
+        var mid = t0 + (x[0] + x[1]) / 2, ok = sunElevation(p, V[1], V[2], mid) > p.sun_min;
+        flags.push(ok); if (ok) day.push(mid);
+      });
+      var mg = null;
+      for (var j = 1; j < day.length; j++) { var d = (day[j] - day[j - 1]) / 3600.0; if (mg === null || d > mg) mg = d; }
+      per.push(w); perDay.push(day.length); gap.push(mg); dayFlags.push(flags);
+    }
+    var U = union(per), tot = 0, maxGap = null;
+    for (var q = 0; q < U.length; q++) {
+      tot += U[q][1] - U[q][0];
+      if (q + 1 < U.length) { var gp = U[q + 1][0] - U[q][1]; if (maxGap === null || gp > maxGap) maxGap = gp; }
+    }
+    var perN = per.map(function (x) { return x.length; }), gaps = gap.filter(function (x) { return x !== null; });
+    return { per: per, union: U, dayFlags: dayFlags, summary: {
+      nUnion: U.length, totalSec: tot, maxGapHr: maxGap === null ? null : maxGap / 3600.0,
+      nSeen: perN.filter(function (x) { return x > 0; }).length, perN: perN, perDay: perDay, perDayGapHr: gap,
+      nPass: perN.reduce(function (s, x) { return s + x; }, 0), nDayPass: perDay.reduce(function (s, x) { return s + x; }, 0),
+      nDayVolc: perDay.filter(function (x) { return x > 0; }).length, nNoDay: perDay.filter(function (x) { return x === 0; }).length,
+      worstDayGapHr: gaps.length ? Math.max.apply(null, gaps) : null } };
+  }
+  return { C: { MU: MU, RE: RE, J2: J2, F_WGS84: F_WGS84, SUN_RATE: SUN_RATE, AU_KM: AU_KM },
+           orbitSummary: orbitSummary, ssoInclination: ssoInclination, analyze: analyze, groundTrack: groundTrack };
+})();
+if (typeof module !== "undefined") module.exports = W4;
+</script>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var REF = JSON.parse(document.getElementById("reference").textContent);
+  var KEYS = ["alt", "ecc", "inc", "raan", "argp", "cone", "start_day", "days", "sun_min"];
+  var FMT = {
+    alt: function (v) { return v.toFixed(0) + " km"; }, ecc: function (v) { return v.toFixed(3); },
+    inc: function (v) { return v.toFixed(2) + "°"; }, raan: function (v) { return v.toFixed(2) + "°"; },
+    argp: function (v) { return v.toFixed(0) + "°"; }, cone: function (v) { return v.toFixed(1) + "°"; },
+    start_day: function (v) { return dateOf(v); }, days: function (v) { return v.toFixed(0) + " 天"; },
+    sun_min: function (v) { return v.toFixed(0) + "°"; }
+  };
+  var MON = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function dateOf(d) { var m = 0; d = Math.round(d); while (d >= MON[m]) { d -= MON[m]; m++; } return "第 " + (dayIdx()) + " 天(" + (m + 1) + "/" + (d + 1) + ")"; }
+  function dayIdx() { return +document.getElementById("start_day").value; }
+  var el = function (id) { return document.getElementById(id); };
+  var P = {};
+
+  var sel = el("preset");
+  D.presets.forEach(function (ps, i) { var o = document.createElement("option"); o.value = i; o.textContent = ps.label; sel.appendChild(o); });
+  function load(p) { KEYS.forEach(function (k) { el(k).value = p[k]; }); read(); }
+  function read() {
+    P = Object.assign({}, D.baseline);
+    KEYS.forEach(function (k) { P[k] = +el(k).value; el(k + "Out").textContent = FMT[k](P[k]); });
+  }
+  KEYS.forEach(function (k) { el(k).addEventListener("input", function () { read(); schedule(); }); });
+  sel.addEventListener("change", function () { load(Object.assign({}, D.baseline, D.presets[+sel.value].p)); schedule(); });
+  el("reset").addEventListener("click", function () { sel.value = 0; load(D.baseline); schedule(); });
+  el("toSso").addEventListener("click", function () {
+    var i = W4.ssoInclination(P.alt, P.ecc); if (i !== null) { el("inc").value = i.toFixed(2); read(); schedule(); }
+  });
+
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function setB(id, txt, cls) { var b = el(id); b.querySelector("b").textContent = txt; b.className = "badge" + (cls ? " " + cls : ""); }
+  function hhmm(h) { var m = Math.round(h * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function fit(cv) {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute("height");
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + "px";
+    var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, w: w, h: h };
+  }
+
+  function drawTrack(gt) {
+    var F = fit(el("gt")), c = F.c, w = F.w, h = F.h, L = 34, R = 8, T = 8, B = 22;
+    var X = function (lon) { return L + (lon + 180) / 360 * (w - L - R); }, Y = function (lat) { return T + (90 - lat) / 180 * (h - T - B); };
+    c.clearRect(0, 0, w, h); c.fillStyle = css("--land"); c.fillRect(L, T, w - L - R, h - T - B);
+    c.strokeStyle = css("--grid"); c.fillStyle = css("--text-2"); c.font = "11px system-ui"; c.lineWidth = 1;
+    for (var lo = -180; lo <= 180; lo += 60) { c.beginPath(); c.moveTo(X(lo), T); c.lineTo(X(lo), h - B); c.stroke(); c.fillText(lo + "°", X(lo) - 10, h - 6); }
+    for (var la = -90; la <= 90; la += 30) { c.beginPath(); c.moveTo(L, Y(la)); c.lineTo(w - R, Y(la)); c.stroke(); c.fillText(la + "°", 2, Y(la) + 4); }
+    var im = P.inc <= 90 ? P.inc : 180 - P.inc;
+    c.setLineDash([5, 4]); c.strokeStyle = css("--text-2");
+    [im, -im].forEach(function (v) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); });
+    c.setLineDash([]); c.strokeStyle = css("--track"); c.lineWidth = 1.5; c.beginPath();
+    for (var k = 0; k < gt.lat.length; k++) {
+      var x = X(gt.lon[k]), y = Y(gt.lat[k]);
+      if (k === 0 || Math.abs(gt.lon[k] - gt.lon[k - 1]) > 180) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.fillStyle = css("--volc");
+    D.volcanoes.forEach(function (v) { c.beginPath(); c.arc(X(v[2]), Y(v[1]), 3, 0, 2 * Math.PI); c.fill(); });
+  }
+
+  function drawTimeline(r) {
+    var F = fit(el("tl")), c = F.c, w = F.w, n = D.volcanoes.length, L = 104, R = 8, T = 6, B = 22;
+    var rowH = (F.h - T - B) / n, span = P.days * 86400, X = function (s) { return L + s / span * (w - L - R); };
+    c.clearRect(0, 0, w, F.h); c.font = "11px system-ui";
+    c.strokeStyle = css("--grid"); c.fillStyle = css("--text-2");
+    for (var d = 0; d <= P.days; d++) { c.beginPath(); c.moveTo(X(d * 86400), T); c.lineTo(X(d * 86400), F.h - B); c.stroke();
+      if (P.days <= 7 || d % 2 === 0) c.fillText("+" + d + "d", X(d * 86400) - 8, F.h - 6); }
+    for (var v = 0; v < n; v++) {
+      var y = T + v * rowH; c.fillStyle = css("--text-2"); c.fillText(D.volcanoes[v][0].replace(/_/g, " "), 2, y + rowH * 0.75);
+      r.per[v].forEach(function (wv, j) {
+        c.fillStyle = r.dayFlags[v][j] ? css("--day") : css("--night");
+        c.fillRect(X(wv[0]), y + 2, Math.max(2, X(wv[1]) - X(wv[0])), rowH - 4);
+      });
+    }
+  }
+
+  function render() {
+    var s = W4.orbitSummary(P), r = W4.analyze(P, D.volcanoes), m = r.summary;
+    setB("bPer", s.periodMin.toFixed(2) + " 分 / " + s.revsPerDay.toFixed(2));
+    setB("bHp", s.perigeeKm.toFixed(0) + " / " + s.apogeeKm.toFixed(0) + " km", s.perigeeKm < 200 ? "ng" : "");
+    setB("bRaan", (s.raanDotDeg >= 0 ? "+" : "") + s.raanDotDeg.toFixed(4) + " °/天");
+    var sso = Math.abs(s.relSunDeg) < 0.01;
+    setB("bRel", (s.relSunDeg >= 0 ? "+" : "") + s.relSunDeg.toFixed(3) + " °/天", sso ? "ok" : "warn");
+    setB("bLt", hhmm(s.dnLocalHr) + (sso ? "(固定)" : "(每天 " + (s.ltanDriftMin >= 0 ? "+" : "") + s.ltanDriftMin.toFixed(1) + " 分)"));
+    setB("bArgp", (s.argpDotDeg >= 0 ? "+" : "") + s.argpDotDeg.toFixed(3) + " °/天");
+    setB("bShift", s.shiftDeg.toFixed(2) + "°");
+    setB("bJ2k", s.j2000Inc.toFixed(3) + "°");
+    var msg;
+    if (s.ssoInc === null) msg = "這個高度沒有太陽同步解(J2 進動不夠快)。";
+    else msg = "此高度與偏心率的 SSO 傾角 = " + s.ssoInc.toFixed(3) + "°(True-of-Date);目前傾角 " + P.inc.toFixed(2) +
+      "°,差 " + (P.inc - s.ssoInc).toFixed(3) + "°。" + (sso ? "軌道面跟著太陽轉,過境地方時固定。"
+      : "軌道面相對太陽每天漂 " + Math.abs(s.relSunDeg).toFixed(2) + "°,同一緯度的過境地方時每天差 " + Math.abs(s.ltanDriftMin).toFixed(1) + " 分鐘,遲早轉到夜間。");
+    if (s.perigeeKm < 200) msg += " 近地點低於 200 km,實際上很快會再入(本模型不含阻力)。";
+    el("ssoMsg").textContent = msg;
+    drawTrack(W4.groundTrack(P, 24, 60));
+    setB("bAcc", (m.totalSec / 60).toFixed(1) + " 分 / " + m.nUnion + " 段");
+    setB("bSeen", m.nSeen + " / " + D.volcanoes.length, m.nSeen === D.volcanoes.length ? "ok" : "warn");
+    setB("bDay", m.nDayVolc + " / " + D.volcanoes.length, m.nDayVolc === D.volcanoes.length ? "ok" : (m.nDayVolc === 0 ? "ng" : "warn"));
+    setB("bGap", m.worstDayGapHr === null ? "—" : m.worstDayGapHr.toFixed(1) + " hr", m.worstDayGapHr !== null && m.worstDayGapHr <= 72 && m.nNoDay === 0 ? "ok" : "warn");
+    drawTimeline(r);
+    var rows = D.volcanoes.map(function (v, i) {
+      var gp = m.perDayGapHr[i];
+      return "<tr><td>" + v[0].replace(/_/g, " ") + "</td><td class='num'>" + v[1].toFixed(2) + "</td><td class='num'>" + m.perN[i] +
+        "</td><td class='num'>" + m.perDay[i] + "</td><td class='num'>" + (gp === null ? (m.perDay[i] ? "只有 1 次" : "拍不到") : gp.toFixed(1) + " hr") + "</td></tr>";
+    });
+    el("ptab").innerHTML = rows.join("");
+  }
+  var pending = null;
+  function schedule() { if (pending) cancelAnimationFrame(pending); pending = requestAnimationFrame(function () { pending = null; render(); }); }
+  window.addEventListener("resize", schedule);
+
+  function selftest() {
+    var ok = 0, tol = 1e-6, tolS = 1e-3;
+    REF.forEach(function (R) {
+      var s = W4.orbitSummary(R.p), m = W4.analyze(R.p, D.volcanoes).summary, good = true;
+      Object.keys(R.orbit).forEach(function (k) {
+        var a = R.orbit[k], b = s[k];
+        good = good && ((a === null && b === null) || (a !== null && b !== null && Math.abs(a - b) <= tol * Math.max(1, Math.abs(a))));
+      });
+      ["nUnion", "nSeen", "nPass", "nDayPass", "nDayVolc", "nNoDay"].forEach(function (k) { good = good && R.access[k] === m[k]; });
+      good = good && Math.abs(R.access.totalSec - m.totalSec) <= tolS;
+      [["maxGapHr", 1e-6], ["worstDayGapHr", 1e-6]].forEach(function (kt) {
+        var a = R.access[kt[0]], b = m[kt[0]];
+        good = good && ((a === null && b === null) || (a !== null && b !== null && Math.abs(a - b) <= kt[1]));
+      });
+      if (good) ok++;
+    });
+    var e = el("selftest");
+    e.textContent = "與 Python 參考實作一致 " + ok + "/" + REF.length + "(week4_concept_figures.py;week4_interactive_check.py 可重算)";
+    e.className = ok === REF.length && REF.length > 0 ? "ok" : "ng";
+  }
+
+  load(D.baseline);
+  render();
+  setTimeout(selftest, 50);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 互動:LEO 軌道、地面軌跡與可見時間</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c1: #257de0; --c2: #00a888; --c3: #f47230; --c4: #ec4647; --c-old: #a8a8a4;
+  --earth: rgba(37,125,224,0.10); --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c1: #338ced; --c2: #00b894; --c3: #f5853f; --c4: #eb6263; --c-old: #5c5c5e;
+    --earth: rgba(51,140,237,0.14); --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl label.chk { justify-content: flex-start; align-items: center; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c1); }
+.ctl input[type=range]:disabled { opacity: 0.45; }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-track { height: 300px; } #c-geom { height: 240px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.warn { color: var(--bad); font-weight: 600; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 1 互動:LEO 軌道、地面軌跡與可見時間</h1>
+<p class="sub">預設值取自場景腳本 <code>week01_eSatellite_scenario.txt</code>:700 km 太陽同步軌道、Imager 錐半角 30°、分析窗 24 h;仰角下限 5° 取自 Week 2 地面站(<code>week02_architecture.txt</code>)。模型是兩體 + J2 昇交點漂移、球形地球的教科書公式(<code>week1_concept_figures.py</code>),不是 STK 的輸出。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">參數</h2>
+<fieldset>
+<legend>軌道</legend>
+<div class="ctl"><label for="alt_km">高度 <output id="alt_km-o" for="alt_km"></output></label>
+  <input type="range" id="alt_km" min="300" max="1200" step="10"></div>
+<div class="ctl"><label class="chk" for="sso"><input type="checkbox" id="sso"> 太陽同步(傾角由高度決定)</label>
+  <small>腳本用 <code>OrbitWizard ... SunSynchronous</code></small></div>
+<div class="ctl"><label for="inc_deg">傾角 <output id="inc_deg-o" for="inc_deg"></output></label>
+  <input type="range" id="inc_deg" min="0" max="180" step="0.5">
+  <small>取消太陽同步後才能調;ISS 約 51.6°</small></div>
+</fieldset>
+<fieldset>
+<legend>感測器與約束</legend>
+<div class="ctl"><label for="cone_deg">Imager 錐半角 <output id="cone_deg-o" for="cone_deg"></output></label>
+  <input type="range" id="cone_deg" min="1" max="70" step="1">
+  <small>Week 2 的 SBandFOV 是 60°</small></div>
+<div class="ctl"><label for="el_min_deg">地面站仰角下限 <output id="el_min_deg-o" for="el_min_deg"></output></label>
+  <input type="range" id="el_min_deg" min="0" max="60" step="1"></div>
+</fieldset>
+<fieldset>
+<legend>時間</legend>
+<div class="ctl"><label for="window_h">分析窗長度 <output id="window_h-o" for="window_h"></output></label>
+  <input type="range" id="window_h" min="0.5" max="48" step="0.5">
+  <small>腳本原本只有 2.5 h,成像 access 為 0</small></div>
+<div class="presets" role="group" aria-label="分析窗預設">
+  <button type="button" data-win="2.5">2.5 h(原教學手冊)</button>
+  <button type="button" data-win="24">24 h(本週腳本)</button>
+</div>
+</fieldset>
+<button type="button" id="reset">回到場景腳本基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">週期</div><div class="v" id="k-T"></div></div>
+  <div class="kpi"><div class="k">圓軌道速度</div><div class="v" id="k-v"></div></div>
+  <div class="kpi"><div class="k">每天圈數 / 窗內圈數</div><div class="v" id="k-rev"></div></div>
+  <div class="kpi"><div class="k">傾角 / 昇交點漂移</div><div class="v" id="k-inc"></div></div>
+  <div class="kpi"><div class="k">每圈軌跡西移</div><div class="v" id="k-shift"></div></div>
+  <div class="kpi"><div class="k">Imager 刈幅 / 邊緣仰角</div><div class="v" id="k-swath"></div></div>
+  <div class="kpi"><div class="k">正上方成像時間</div><div class="v" id="k-img"></div></div>
+  <div class="kpi"><div class="k">地面站最長單次過境</div><div class="v" id="k-gs"></div></div>
+</div>
+
+<div class="card chart">
+  <h2>地面軌跡(分析窗內)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c1)"></i>第 1 圈</span>
+    <span><i class="sw" style="background:var(--c2)"></i>第 2 圈</span>
+    <span><i class="sw" style="background:var(--c3)"></i>第 3 圈</span>
+    <span><i class="sw" style="background:var(--c-old)"></i>其餘</span>
+  </div>
+  <canvas id="c-track" role="img" aria-label="分析窗內的地面軌跡,經緯度圖"></canvas>
+  <p class="note">經度相對於第一個昇交點;球形地球、不畫海岸線。軌道面在慣性系幾乎不動,地球在下面轉,所以每一圈往西移。</p>
+</div>
+
+<div class="card chart">
+  <h2>剖面幾何:感測器錐、仰角下限與地平</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c3)"></i>Imager 錐</span>
+    <span><i class="sw" style="background:var(--c2)"></i>仰角下限的可見範圍</span>
+    <span><i class="sw" style="background:var(--c-old)"></i>地平切線</span>
+  </div>
+  <canvas id="c-geom" role="img" aria-label="衛星、地球剖面、感測器錐與仰角下限的幾何"></canvas>
+  <p class="note" id="geom-note"></p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 week1_concept_figures.py 的 orbit() / track_point() / scenario() 同一套公式(km、s、deg)
+var W1 = (function () {
+  var C = { MU: 398600.4418, RE: 6378.137, J2: 1.08262668e-3, OMEGA_E: 7.292115e-5, YEAR_TROP: 365.2421897 };
+  C.SUN_RATE = 2 * Math.PI / (C.YEAR_TROP * 86400.0);
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  var BASELINE = { alt_km: 700, sso: 1, inc_deg: NaN, cone_deg: 30, el_min_deg: 5, window_h: 24, t_s: 0 };
+  function ssoInclination(alt) {
+    var r = C.RE + alt, n = Math.sqrt(C.MU / (r * r * r));
+    var c = -C.SUN_RATE / (1.5 * n * C.J2 * Math.pow(C.RE / r, 2));
+    return (c >= -1 && c <= 1) ? Math.acos(c) * R2D : NaN;
+  }
+  function coneGround(alt, half) {
+    var r = C.RE + alt, sinRho = C.RE / r, s = Math.sin(half * D2R) / sinRho;
+    if (s >= 1) return [90 - Math.asin(sinRho) * R2D, 0, Math.sqrt(r * r - C.RE * C.RE), true];
+    var el = Math.acos(s) * R2D, lam = 90 - half - el;
+    var slant = half > 0 ? C.RE * Math.sin(lam * D2R) / Math.sin(half * D2R) : alt;
+    return [lam, el, slant, false];
+  }
+  function elevGround(alt, el) {
+    var r = C.RE + alt, eta = Math.asin(Math.cos(el * D2R) * C.RE / r) * R2D, lam = 90 - el - eta;
+    return [lam, eta, Math.sqrt(C.RE * C.RE + r * r - 2 * C.RE * r * Math.cos(lam * D2R))];
+  }
+  function orbit(alt, sso, incIn, cone, elMin) {
+    var r = C.RE + alt, n = Math.sqrt(C.MU / (r * r * r)), T = 2 * Math.PI / n;
+    var inc = sso ? ssoInclination(alt) : incIn;
+    var raan = -1.5 * n * C.J2 * Math.pow(C.RE / r, 2) * Math.cos(inc * D2R);
+    var shift = (C.OMEGA_E - raan) * T * R2D;
+    var cg = coneGround(alt, cone), eg = elevGround(alt, elMin);
+    return {
+      period_min: T / 60, v_kms: Math.sqrt(C.MU / r), revs_day: 86400 / T, inc_deg: inc,
+      raan_deg_day: raan * R2D * 86400, shift_deg: shift, shift_km: shift * D2R * C.RE,
+      rho_deg: Math.asin(C.RE / r) * R2D,
+      fp_lam_deg: cg[0], fp_radius_km: cg[0] * D2R * C.RE, swath_km: 2 * cg[0] * D2R * C.RE,
+      fp_edge_el_deg: cg[1], fp_slant_km: cg[2], fp_horizon: cg[3],
+      img_pass_s: 2 * cg[0] / 360 * T,
+      gs_lam_deg: eg[0], gs_nadir_deg: eg[1], gs_slant_km: eg[2], gs_pass_min: 2 * eg[0] / 360 * T / 60,
+      max_lat_deg: inc <= 90 ? inc : 180 - inc
+    };
+  }
+  function trackPoint(alt, inc, t, lon0) {
+    var r = C.RE + alt, n = Math.sqrt(C.MU / (r * r * r)), i = inc * D2R;
+    var raan = -1.5 * n * C.J2 * Math.pow(C.RE / r, 2) * Math.cos(i), u = n * t;
+    var lat = Math.asin(Math.sin(i) * Math.sin(u)) * R2D;
+    var lon = (Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) + (raan - C.OMEGA_E) * t) * R2D + (lon0 || 0);
+    lon = (((lon + 180) % 360) + 360) % 360 - 180;
+    return [lat, lon];
+  }
+  function scenario(p) {
+    var o = orbit(p.alt_km, p.sso, p.inc_deg, p.cone_deg, p.el_min_deg);
+    var tp = trackPoint(p.alt_km, o.inc_deg, p.t_s);
+    o.lat_deg = tp[0]; o.lon_deg = tp[1]; o.revs_window = p.window_h * 60 / o.period_min;
+    return o;
+  }
+  BASELINE.inc_deg = ssoInclination(BASELINE.alt_km);      // SSO 基準的傾角由高度算出
+  return { C: C, BASELINE: BASELINE, scenario: scenario, orbit: orbit, trackPoint: trackPoint,
+           ssoInclination: ssoInclination };
+})();
+if (typeof module !== "undefined") module.exports = W1;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"alt_km":700,"sso":1,"inc_deg":98.18798186609563,"cone_deg":30,"el_min_deg":5,"window_h":24,"t_s":0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.18798186609563,"raan_deg_day":0.9856473598947988,"shift_deg":24.693243225916053,"shift_km":2748.839261943427,"rho_deg":64.30355418441498,"fp_lam_deg":3.702102631860143,"fp_radius_km":412.11617984310897,"swath_km":824.2323596862179,"fp_edge_el_deg":56.29789736813986,"fp_slant_km":823.6589574317067,"fp_horizon":false,"img_pass_s":121.889241981376,"gs_lam_deg":21.145887220497336,"gs_nadir_deg":63.854112779502664,"gs_slant_km":2563.1481520755015,"gs_pass_min":11.603568839270798,"max_lat_deg":81.81201813390437,"lat_deg":0.0,"lon_deg":0.0,"revs_window":14.578885178106086}},{"p":{"alt_km":300.0,"sso":1,"inc_deg":0.0,"cone_deg":10.0,"el_min_deg":0.0,"window_h":2.5,"t_s":1234.5},"out":{"period_min":90.51961881912011,"v_kms":7.725760232077136,"revs_day":15.90815360013242,"inc_deg":96.67201271488788,"raan_deg_day":0.9856473598947997,"shift_deg":22.629902043608592,"shift_km":2519.1491721961693,"rho_deg":72.76108371599754,"fp_lam_deg":0.4755450993446857,"fp_radius_km":52.9374383082871,"swath_km":105.8748766165742,"fp_edge_el_deg":79.52445490065531,"fp_slant_km":304.8510571019493,"fp_horizon":false,"img_pass_s":14.348720374660518,"gs_lam_deg":17.238916284002457,"gs_nadir_deg":72.76108371599754,"gs_slant_km":1979.1114673004154,"gs_pass_min":8.669222949347917,"max_lat_deg":83.32798728511212,"lat_deg":79.46425737183392,"lon_deg":-44.117614638872396,"revs_window":1.6570993333471271}},{"p":{"alt_km":300.0,"sso":0,"inc_deg":51.6,"cone_deg":45.0,"el_min_deg":10.0,"window_h":48.0,"t_s":5926.2},"out":{"period_min":90.51961881912011,"v_kms":7.725760232077136,"revs_day":15.90815360013242,"inc_deg":51.6,"raan_deg_day":-5.2694372489809815,"shift_deg":23.02310195643969,"shift_km":2562.9199862724868,"rho_deg":72.76108371599754,"fp_lam_deg":2.762604900231395,"fp_radius_km":307.53177075676115,"swath_km":615.0635415135223,"fp_edge_el_deg":42.237395099768605,"fp_slant_km":434.7471027569603,"fp_horizon":false,"img_pass_s":83.35664750559307,"gs_lam_deg":9.852916306097669,"gs_nadir_deg":70.14708369390233,"gs_slant_km":1160.3884625033975,"gs_pass_min":4.9549012682480775,"max_lat_deg":51.6,"lat_deg":25.129909542013266,"lon_deg":-3.296033477251541,"revs_window":31.81630720026484}},{"p":{"alt_km":300.0,"sso":0,"inc_deg":98.0,"cone_deg":60.0,"el_min_deg":30.0,"window_h":24.0,"t_s":43200.0},"out":{"period_min":90.51961881912011,"v_kms":7.725760232077136,"revs_day":15.90815360013242,"inc_deg":98.0,"raan_deg_day":1.1806593302588468,"shift_deg":22.617643426092954,"shift_km":2517.784549136499,"rho_deg":72.76108371599754,"fp_lam_deg":5.061310070132173,"fp_radius_km":563.4224597539811,"swath_km":1126.8449195079622,"fp_edge_el_deg":24.938689929867827,"fp_slant_km":649.7384258565804,"fp_horizon":false,"img_pass_s":152.7159527579128,"gs_lam_deg":4.195858890829811,"gs_nadir_deg":55.80414110917019,"gs_slant_km":564.2020867939094,"gs_pass_min":2.110041930092948,"max_lat_deg":82.0,"lat_deg":-16.36691188771305,"lon_deg":-177.53690380250487,"revs_window":15.90815360013242}},{"p":{"alt_km":300.0,"sso":0,"inc_deg":0.0,"cone_deg":5.0,"el_min_deg":5.0,"window_h":2.5,"t_s":86399.0},"out":{"period_min":90.51961881912011,"v_kms":7.725760232077136,"revs_day":15.90815360013242,"inc_deg":0.0,"raan_deg_day":-8.483387393930585,"shift_deg":23.22513358284559,"shift_km":2585.4100440481284,"rho_deg":72.76108371599754,"fp_lam_deg":0.23582033485011777,"fp_radius_km":26.251399594214377,"swath_km":52.50279918842875,"fp_edge_el_deg":84.76417966514988,"fp_slant_km":301.2001808438139,"fp_horizon":false,"img_pass_s":7.115455606809976,"gs_lam_deg":12.928214638449077,"gs_nadir_deg":72.07178536155092,"gs_slant_km":1499.8074704085566,"gs_pass_min":6.5014281171343296,"max_lat_deg":0.0,"lat_deg":-0.0,"lon_deg":-42.595704083678015,"revs_window":1.6570993333471271}},{"p":{"alt_km":500.0,"sso":1,"inc_deg":0.0,"cone_deg":30.0,"el_min_deg":0.0,"window_h":48.0,"t_s":0.0},"out":{"period_min":94.61630047543098,"v_kms":7.612608173223869,"revs_day":15.219364874384674,"inc_deg":97.40180774789664,"raan_deg_day":0.9856473598947975,"shift_deg":23.654072337248632,"shift_km":2633.1592877697763,"rho_deg":68.01867381444687,"fp_lam_deg":2.628950956583438,"fp_radius_km":292.65348180735776,"swath_km":585.3069636147155,"fp_edge_el_deg":57.37104904341656,"fp_slant_km":585.1016080726655,"fp_horizon":false,"img_pass_s":82.91387121442341,"gs_lam_deg":21.98132618555313,"gs_nadir_deg":68.01867381444687,"gs_slant_km":2574.5168478765067,"gs_pass_min":11.554398684559745,"max_lat_deg":82.59819225210336,"lat_deg":0.0,"lon_deg":0.0,"revs_window":30.438729748769344}},{"p":{"alt_km":500.0,"sso":0,"inc_deg":51.6,"cone_deg":10.0,"el_min_deg":10.0,"window_h":24.0,"t_s":1234.5},"out":{"period_min":94.61630047543098,"v_kms":7.612608173223869,"revs_day":15.219364874384674,"inc_deg":51.6,"raan_deg_day":-4.75236725856759,"shift_deg":24.03109297285478,"shift_km":2675.1290329440085,"rho_deg":68.01867381444687,"fp_lam_deg":0.7929789946485357,"fp_radius_km":88.274017894037,"swath_km":176.548035788074,"fp_edge_el_deg":79.20702100535146,"fp_slant_km":508.3335799159687,"fp_horizon":false,"img_pass_s":25.00957960945701,"gs_lam_deg":14.046081195416207,"gs_nadir_deg":65.9539188045838,"gs_slant_km":1695.0911959373263,"gs_pass_min":7.383267993821113,"max_lat_deg":51.6,"lat_deg":50.11810346477313,"lon_deg":66.31267465593675,"revs_window":15.219364874384672}},{"p":{"alt_km":500.0,"sso":0,"inc_deg":98.0,"cone_deg":45.0,"el_min_deg":30.0,"window_h":2.5,"t_s":5926.2},"out":{"period_min":94.61630047543098,"v_kms":7.612608173223869,"revs_day":15.219364874384674,"inc_deg":98.0,"raan_deg_day":1.0648056859827943,"shift_deg":23.648871178938723,"shift_km":2632.580297475182,"rho_deg":68.01867381444687,"fp_lam_deg":4.688532267229313,"fp_radius_km":521.9250245557995,"swath_km":1043.850049111599,"fp_edge_el_deg":40.31146773277069,"fp_slant_km":737.2899645556369,"fp_horizon":false,"img_pass_s":147.87052592830742,"gs_lam_deg":6.575681449966602,"gs_nadir_deg":53.4243185500334,"gs_slant_km":909.5037999225307,"gs_pass_min":3.456481399448654,"max_lat_deg":82.0,"lat_deg":15.646400143857113,"lon_deg":-26.942951017123193,"revs_window":1.5853505077484034}},{"p":{"alt_km":500.0,"sso":0,"inc_deg":0.0,"cone_deg":60.0,"el_min_deg":5.0,"window_h":48.0,"t_s":43200.0},"out":{"period_min":94.61630047543098,"v_kms":7.612608173223869,"revs_day":15.219364874384674,"inc_deg":0.0,"raan_deg_day":-7.650944605224627,"shift_deg":24.221546212564906,"shift_km":2696.330190608469,"rho_deg":68.01867381444687,"fp_lam_deg":9.053646109045182,"fp_radius_km":1007.8472746814123,"swath_km":2015.6945493628245,"fp_edge_el_deg":20.946353890954818,"fp_slant_km":1158.9248317869092,"fp_horizon":false,"img_pass_s":285.5408335505452,"gs_lam_deg":17.51531369461432,"gs_nadir_deg":67.48468630538568,"gs_slant_km":2077.9561276512077,"gs_pass_min":9.206856574728109,"max_lat_deg":0.0,"lat_deg":-0.0,"lon_deg":35.16740257384339,"revs_window":30.438729748769344}},{"p":{"alt_km":700.0,"sso":1,"inc_deg":0.0,"cone_deg":5.0,"el_min_deg":0.0,"window_h":24.0,"t_s":86399.0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.18798186609563,"raan_deg_day":0.9856473598947988,"shift_deg":24.693243225916053,"shift_km":2748.839261943427,"rho_deg":64.30355418441498,"fp_lam_deg":0.550386566476945,"fp_radius_km":61.26875231967173,"swath_km":122.53750463934345,"fp_edge_el_deg":84.44961343352306,"fp_slant_km":702.9692836800913,"fp_horizon":false,"img_pass_s":18.121107936680616,"gs_lam_deg":25.696445815585022,"gs_nadir_deg":64.30355418441498,"gs_slant_km":3069.1027679111685,"gs_pass_min":14.100636915187335,"max_lat_deg":81.81201813390437,"lat_deg":-28.02339685881197,"lon_deg":175.61208084640168,"revs_window":14.578885178106086}},{"p":{"alt_km":700.0,"sso":0,"inc_deg":51.6,"cone_deg":30.0,"el_min_deg":10.0,"window_h":2.5,"t_s":0.0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":51.6,"raan_deg_day":-4.298743150096056,"shift_deg":25.055711991218264,"shift_km":2789.1891003253354,"rho_deg":64.30355418441498,"fp_lam_deg":3.702102631860143,"fp_radius_km":412.11617984310897,"swath_km":824.2323596862179,"fp_edge_el_deg":56.29789736813986,"fp_slant_km":823.6589574317067,"fp_horizon":false,"img_pass_s":121.889241981376,"gs_lam_deg":17.449915475303392,"gs_nadir_deg":62.55008452469661,"gs_slant_km":2155.278643196249,"gs_pass_min":9.575445728324354,"max_lat_deg":51.6,"lat_deg":0.0,"lon_deg":0.0,"revs_window":1.518633872719384}},{"p":{"alt_km":700.0,"sso":0,"inc_deg":98.0,"cone_deg":10.0,"el_min_deg":30.0,"window_h":48.0,"t_s":1234.5},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.0,"raan_deg_day":0.9631675962226707,"shift_deg":24.694785165741866,"shift_km":2749.01090989967,"rho_deg":64.30355418441498,"fp_lam_deg":1.1107485095036225,"fp_radius_km":123.64795847733083,"swath_km":247.29591695466166,"fp_edge_el_deg":78.88925149049638,"fp_slant_km":712.0156126905,"fp_horizon":false,"img_pass_s":36.57064844453357,"gs_lam_deg":8.704721003349945,"gs_nadir_deg":51.295278996650055,"gs_slant_km":1236.939825533544,"gs_pass_min":4.776618182807176,"max_lat_deg":82.0,"lat_deg":73.03464800966603,"lon_deg":-32.57536027461077,"revs_window":29.157770356212172}},{"p":{"alt_km":700.0,"sso":0,"inc_deg":0.0,"cone_deg":45.0,"el_min_deg":5.0,"window_h":24.0,"t_s":5926.2},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":0.0,"raan_deg_day":-6.92064479111552,"shift_deg":25.235554387189456,"shift_km":2809.209064267891,"rho_deg":64.30355418441498,"fp_lam_deg":6.694021065960989,"fp_radius_km":745.1750164222236,"swath_km":1490.3500328444472,"fp_edge_el_deg":38.30597893403901,"fp_slant_km":1051.440792780313,"fp_horizon":false,"img_pass_s":220.39614637246814,"gs_lam_deg":21.145887220497336,"gs_nadir_deg":63.854112779502664,"gs_slant_km":2563.1481520755015,"gs_pass_min":11.603568839270798,"max_lat_deg":0.0,"lat_deg":-0.0,"lon_deg":-25.2456696107225,"revs_window":14.578885178106086}},{"p":{"alt_km":900.0,"sso":1,"inc_deg":0.0,"cone_deg":60.0,"el_min_deg":0.0,"window_h":2.5,"t_s":43200.0},"out":{"period_min":102.9888169865387,"v_kms":7.400461007984537,"revs_day":13.98210060212865,"inc_deg":99.03343250587328,"raan_deg_day":0.9856473598947973,"shift_deg":25.747201218883323,"shift_km":2866.165329038044,"rho_deg":61.20419873834416,"fp_lam_deg":21.199737534666983,"fp_radius_km":2359.9439873101774,"swath_km":4719.887974620355,"fp_edge_el_deg":8.800262465333017,"fp_slant_km":2663.2750035612,"fp_horizon":false,"img_pass_s":727.7786297068243,"gs_lam_deg":28.79580126165584,"gs_nadir_deg":61.20419873834416,"gs_slant_km":3505.8018483650753,"gs_pass_min":16.47580836731896,"max_lat_deg":80.96656749412672,"lat_deg":-3.1818887552041817,"lon_deg":-179.49358647961205,"revs_window":1.4564688127217345}},{"p":{"alt_km":900.0,"sso":0,"inc_deg":51.6,"cone_deg":5.0,"el_min_deg":10.0,"window_h":48.0,"t_s":86399.0},"out":{"period_min":102.9888169865387,"v_kms":7.400461007984537,"revs_day":13.98210060212865,"inc_deg":51.6,"raan_deg_day":-3.899303862745455,"shift_deg":26.09657298795045,"shift_km":2905.0572164681416,"rho_deg":61.20419873834416,"fp_lam_deg":0.7077320418238742,"fp_radius_km":78.78437051391747,"swath_km":157.56874102783493,"fp_edge_el_deg":84.29226795817613,"fp_slant_km":903.926288535644,"fp_horizon":false,"img_pass_s":24.296161910302775,"gs_lam_deg":20.34167141349772,"gs_nadir_deg":59.65832858650228,"gs_slant_km":2569.0386375708563,"gs_pass_min":11.638692635583459,"max_lat_deg":51.6,"lat_deg":-5.091375665172992,"lon_deg":-8.93008579822964,"revs_window":27.9642012042573}},{"p":{"alt_km":900.0,"sso":0,"inc_deg":98.0,"cone_deg":30.0,"el_min_deg":30.0,"window_h":24.0,"t_s":0.0},"out":{"period_min":102.9888169865387,"v_kms":7.400461007984537,"revs_day":13.98210060212865,"inc_deg":98.0,"raan_deg_day":0.8736700466363971,"shift_deg":25.75520983764847,"shift_km":2867.0568444009377,"rho_deg":61.20419873834416,"fp_lam_deg":4.7888332315158095,"fp_radius_km":533.0904768262467,"swath_km":1066.1809536524934,"fp_edge_el_deg":55.21116676848419,"fp_slant_km":1064.9400383619288,"fp_horizon":false,"img_pass_s":164.3987564198788,"gs_lam_deg":10.629651592442876,"gs_nadir_deg":49.370348407557124,"gs_slant_km":1550.2146206514965,"gs_pass_min":6.081862458248717,"max_lat_deg":82.0,"lat_deg":0.0,"lon_deg":0.0,"revs_window":13.98210060212865}},{"p":{"alt_km":900.0,"sso":0,"inc_deg":0.0,"cone_deg":10.0,"el_min_deg":5.0,"window_h":2.5,"t_s":1234.5},"out":{"period_min":102.9888169865387,"v_kms":7.400461007984537,"revs_day":13.98210060212865,"inc_deg":0.0,"raan_deg_day":-6.277578358242446,"shift_deg":26.266667207923017,"shift_km":2923.992018422367,"rho_deg":61.20419873834416,"fp_lam_deg":1.4288645167820277,"fp_radius_km":159.0604704207522,"swath_km":318.1209408415044,"fp_edge_el_deg":78.57113548321797,"fp_slant_km":915.8977988392929,"fp_horizon":false,"img_pass_s":49.052355405807766,"gs_lam_deg":24.189997167611168,"gs_nadir_deg":60.81000283238883,"gs_slant_km":2993.708949537947,"gs_pass_min":13.840551062222199,"max_lat_deg":0.0,"lat_deg":0.0,"lon_deg":66.67290219572567,"revs_window":1.4564688127217345}},{"p":{"alt_km":1200.0,"sso":1,"inc_deg":0.0,"cone_deg":45.0,"el_min_deg":0.0,"window_h":48.0,"t_s":5926.2},"out":{"period_min":109.42168760616133,"v_kms":7.252498734616008,"revs_day":13.160096791624666,"inc_deg":100.41948483251271,"raan_deg_day":0.9856473598947996,"shift_deg":27.355418684670074,"shift_km":3045.1912784142737,"rho_deg":57.314739802176625,"fp_lam_deg":12.155304437686787,"fp_radius_km":1353.1223004405115,"swath_km":2706.244600881023,"fp_edge_el_deg":32.84469556231321,"fp_slant_km":1899.2817055352407,"fp_horizon":false,"img_pass_s":443.3513083127834,"gs_lam_deg":32.685260197823375,"gs_nadir_deg":57.314739802176625,"gs_slant_km":4092.374469669167,"gs_pass_min":19.869312948290712,"max_lat_deg":79.58051516748729,"lat_deg":-34.38431162976556,"lon_deg":-17.463497872265236,"revs_window":26.320193583249328}},{"p":{"alt_km":1200.0,"sso":0,"inc_deg":51.6,"cone_deg":60.0,"el_min_deg":10.0,"window_h":24.0,"t_s":43200.0},"out":{"period_min":109.42168760616133,"v_kms":7.252498734616008,"revs_day":13.160096791624666,"inc_deg":51.6,"raan_deg_day":-3.385238635171923,"shift_deg":27.687550435999466,"shift_km":3082.16401584854,"rho_deg":57.314739802176625,"fp_lam_deg":32.685260197823375,"fp_radius_km":3638.50652166735,"swath_km":7277.0130433347,"fp_edge_el_deg":0.0,"fp_slant_km":4092.374469669168,"fp_horizon":true,"img_pass_s":1192.1587768974427,"gs_lam_deg":24.01786393125341,"gs_nadir_deg":55.98213606874659,"gs_slant_km":3132.0471633736993,"gs_pass_min":14.600417800293888,"max_lat_deg":51.6,"lat_deg":-22.194754064210358,"lon_deg":16.681152718485862,"revs_window":13.160096791624664}},{"p":{"alt_km":1200.0,"sso":0,"inc_deg":98.0,"cone_deg":5.0,"el_min_deg":30.0,"window_h":2.5,"t_s":86399.0},"out":{"period_min":109.42168760616133,"v_kms":7.252498734616008,"revs_day":13.160096791624666,"inc_deg":98.0,"raan_deg_day":0.7584896433753662,"shift_deg":27.372679782374462,"shift_km":3047.1127750212595,"rho_deg":57.314739802176625,"fp_lam_deg":0.9438316379724654,"fp_radius_km":105.06685733367617,"swath_km":210.13371466735234,"fp_edge_el_deg":84.05616836202753,"fp_slant_km":1205.452472602349,"fp_horizon":false,"img_pass_s":34.42521688101156,"gs_lam_deg":13.206576280526683,"gs_nadir_deg":46.79342371947332,"gs_slant_km":1999.157275512497,"gs_pass_min":8.028254800637391,"max_lat_deg":82.0,"lat_deg":56.71236420438667,"lon_deg":-12.582957393018262,"revs_window":1.370843415794236}},{"p":{"alt_km":1200.0,"sso":0,"inc_deg":0.0,"cone_deg":30.0,"el_min_deg":5.0,"window_h":48.0,"t_s":0.0},"out":{"period_min":109.42168760616133,"v_kms":7.252498734616008,"revs_day":13.160096791624666,"inc_deg":0.0,"raan_deg_day":-5.44997300586849,"shift_deg":27.84444399106896,"shift_km":3099.629326507623,"rho_deg":57.314739802176625,"fp_lam_deg":6.4464594926288825,"fp_radius_km":717.6165881389119,"swath_km":1435.2331762778238,"fp_edge_el_deg":53.55354050737112,"fp_slant_km":1432.2070045034325,"fp_horizon":false,"img_pass_s":235.12749225607027,"gs_lam_deg":28.02351140431059,"gs_nadir_deg":56.97648859568941,"gs_slant_km":3574.0656209797658,"gs_pass_min":17.035443947278736,"max_lat_deg":0.0,"lat_deg":0.0,"lon_deg":0.0,"revs_window":26.320193583249328}},{"p":{"alt_km":700,"sso":1,"inc_deg":98.18798186609563,"cone_deg":70.0,"el_min_deg":5,"window_h":24,"t_s":3000.0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.18798186609563,"raan_deg_day":0.9856473598947988,"shift_deg":24.693243225916053,"shift_km":2748.839261943427,"rho_deg":64.30355418441498,"fp_lam_deg":25.696445815585022,"fp_radius_km":2860.5152633878697,"swath_km":5721.030526775739,"fp_edge_el_deg":0.0,"fp_slant_km":3069.10276791117,"fp_horizon":true,"img_pass_s":846.0382149112402,"gs_lam_deg":21.145887220497336,"gs_nadir_deg":63.854112779502664,"gs_slant_km":2563.1481520755015,"gs_pass_min":11.603568839270798,"max_lat_deg":81.81201813390437,"lat_deg":-2.2132591622637654,"lon_deg":167.18137968605072,"revs_window":14.578885178106086}},{"p":{"alt_km":400.0,"sso":0,"inc_deg":130.0,"cone_deg":30,"el_min_deg":60.0,"window_h":24,"t_s":777.0},"out":{"period_min":92.56040452087046,"v_kms":7.668558175407055,"revs_day":15.557408240100221,"inc_deg":130.0,"raan_deg_day":5.176595519316143,"shift_deg":22.87071239727026,"shift_km":2545.9560581435344,"rho_deg":70.21793128127197,"fp_lam_deg":2.0971958175928833,"fp_radius_km":233.45877050822278,"swath_km":466.91754101644557,"fp_edge_el_deg":57.90280418240712,"fp_slant_km":466.81328705953547,"fp_horizon":false,"img_pass_s":64.70576441195831,"gs_lam_deg":1.9336731723335205,"gs_nadir_deg":28.06632682766648,"gs_slant_km":457.4233514505725,"gs_pass_min":0.994342061346364,"max_lat_deg":50.0,"lat_deg":36.15466527780476,"lon_deg":-41.01446332152574,"revs_window":15.557408240100223}},{"p":{"alt_km":1200.0,"sso":0,"inc_deg":180.0,"cone_deg":1.0,"el_min_deg":5,"window_h":24,"t_s":10000.0},"out":{"period_min":109.42168760616133,"v_kms":7.252498734616008,"revs_day":13.160096791624666,"inc_deg":180.0,"raan_deg_day":5.44997300586849,"shift_deg":27.016186708138193,"shift_km":3007.4281475259495,"rho_deg":57.314739802176625,"fp_lam_deg":0.18816755091495452,"fp_radius_km":20.946715951670114,"swath_km":41.89343190334023,"fp_edge_el_deg":88.81183244908505,"fp_slant_km":1200.2171948697592,"fp_horizon":false,"img_pass_s":6.8632036579442035,"gs_lam_deg":28.02351140431059,"gs_nadir_deg":56.97648859568941,"gs_slant_km":3574.0656209797658,"gs_pass_min":17.035443947278736,"max_lat_deg":0.0,"lat_deg":-1.0174334057192487e-15,"lon_deg":130.5126762726179,"revs_window":13.160096791624664}},{"p":{"alt_km":700,"sso":1,"inc_deg":98.18798186609563,"cone_deg":30,"el_min_deg":5,"window_h":2.5,"t_s":9000.0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.18798186609563,"raan_deg_day":0.9856473598947988,"shift_deg":24.693243225916053,"shift_km":2748.839261943427,"rho_deg":64.30355418441498,"fp_lam_deg":3.702102631860143,"fp_radius_km":412.11617984310897,"swath_km":824.2323596862179,"fp_edge_el_deg":56.29789736813986,"fp_slant_km":823.6589574317067,"fp_horizon":false,"img_pass_s":121.889241981376,"gs_lam_deg":21.145887220497336,"gs_nadir_deg":63.854112779502664,"gs_slant_km":2563.1481520755015,"gs_pass_min":11.603568839270798,"max_lat_deg":81.81201813390437,"lat_deg":-6.639502342912776,"lon_deg":141.54031482186952,"revs_window":1.518633872719384}},{"p":{"alt_km":700,"sso":1,"inc_deg":98.18798186609563,"cone_deg":60.0,"el_min_deg":5,"window_h":24,"t_s":0},"out":{"period_min":98.77298451890734,"v_kms":7.504286490416995,"revs_day":14.578885178106086,"inc_deg":98.18798186609563,"raan_deg_day":0.9856473598947988,"shift_deg":24.693243225916053,"shift_km":2748.839261943427,"rho_deg":64.30355418441498,"fp_lam_deg":13.96053678138798,"fp_radius_km":1554.079845704876,"swath_km":3108.159691409752,"fp_edge_el_deg":16.03946321861202,"fp_slant_km":1776.7932525734636,"fp_horizon":false,"img_pass_s":459.64129446122377,"gs_lam_deg":21.145887220497336,"gs_nadir_deg":63.854112779502664,"gs_slant_km":2563.1481520755015,"gs_pass_min":11.603568839270798,"max_lat_deg":81.81201813390437,"lat_deg":0.0,"lon_deg":0.0,"revs_window":14.578885178106086}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["alt_km", "inc_deg", "cone_deg", "el_min_deg", "window_h"];
+  var FMT = {
+    alt_km: function (v) { return v.toFixed(0) + " km"; }, inc_deg: function (v) { return v.toFixed(2) + "°"; },
+    cone_deg: function (v) { return v.toFixed(0) + "°"; }, el_min_deg: function (v) { return v.toFixed(0) + "°"; },
+    window_h: function (v) { return v.toFixed(1) + " h"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    p.sso = el("sso").checked ? 1 : 0; p.t_s = 0; return p;
+  }
+  function setBase() {
+    IDS.forEach(function (k) { el(k).value = W1.BASELINE[k]; }); el("sso").checked = !!W1.BASELINE.sso;
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function drawTrack(p, o) {
+    var c = canvas("c-track"), g = c.g, L = 34, R = c.w - 16, T = 8, B = c.h - 22;
+    var x = function (lon) { return L + (R - L) * (lon + 180) / 360; };
+    var y = function (lat) { return T + (B - T) * (90 - lat) / 180; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    for (var lo = -180; lo <= 180; lo += 60) {
+      g.beginPath(); g.moveTo(x(lo), T); g.lineTo(x(lo), B); g.stroke(); g.fillText(lo + "°", x(lo), B + 11);
+    }
+    g.textAlign = "right";
+    for (var la = -90; la <= 90; la += 30) {
+      g.beginPath(); g.moveTo(L, y(la)); g.lineTo(R, y(la)); g.stroke(); g.fillText(la + "°", L - 4, y(la));
+    }
+    var Tsec = o.period_min * 60, tEnd = p.window_h * 3600, N = Math.ceil(tEnd / Tsec);
+    var cols = [css("--c1"), css("--c2"), css("--c3")];
+    for (var k = N - 1; k >= 0; k--) {
+      g.strokeStyle = k < 3 ? cols[k] : css("--c-old"); g.lineWidth = k < 3 ? 2 : 1;
+      g.beginPath(); var prev = null;
+      for (var j = 0; j <= 240; j++) {
+        var t = k * Tsec + Tsec * j / 240; if (t > tEnd) break;
+        var q = W1.trackPoint(p.alt_km, o.inc_deg, t);
+        if (prev === null || Math.abs(q[1] - prev) > 180) g.moveTo(x(q[1]), y(q[0])); else g.lineTo(x(q[1]), y(q[0]));
+        prev = q[1];
+      }
+      g.stroke();
+    }
+    g.lineWidth = 1;
+    for (k = 0; k < Math.min(3, N); k++) {
+      if (k * Tsec > tEnd) break;
+      var a = W1.trackPoint(p.alt_km, o.inc_deg, k * Tsec);
+      g.fillStyle = cols[k]; g.beginPath(); g.arc(x(a[1]), y(a[0]), 4, 0, 7); g.fill();
+    }
+    var lbl = "窗內 " + o.revs_window.toFixed(2) + " 圈,每圈西移 " + o.shift_deg.toFixed(1) + "°";
+    g.fillStyle = css("--surface-1"); g.fillRect(L + 2, y(0) + 8, g.measureText(lbl).width + 10, 18);
+    g.fillStyle = css("--text-primary"); g.textAlign = "left"; g.fillText(lbl, L + 7, y(0) + 17);
+  }
+  function drawGeom(p, o) {
+    var c = canvas("c-geom"), g = c.g, W = c.w, H = c.h, RE = W1.C.RE, D2R = Math.PI / 180;
+    var span = Math.min(90 - o.rho_deg + 4, 89) * D2R;      // 地心角:顯示到地平再多 4°
+    var halfW = RE * Math.sin(span) * 1.04;
+    var depth = RE * (1 - Math.cos(span));
+    var s = Math.min((W - 20) / (2 * halfW), (H - 30) / (p.alt_km + depth));
+    var cx = W / 2, top = 14;
+    var X = function (xk) { return cx + xk * s; };
+    var Y = function (yk) { return top + (p.alt_km - yk) * s; };   // y 軸:地表星下點 = 0
+    function ground(lamDeg) { var a = lamDeg * D2R; return [RE * Math.sin(a), RE * Math.cos(a) - RE]; }
+    g.fillStyle = css("--earth"); g.strokeStyle = css("--c1"); g.beginPath();
+    for (var d = -span; d <= span + 1e-9; d += span / 120) { var q = ground(d / D2R); if (d === -span) g.moveTo(X(q[0]), Y(q[1])); else g.lineTo(X(q[0]), Y(q[1])); }
+    g.lineTo(X(ground(span / D2R)[0]), H); g.lineTo(X(ground(-span / D2R)[0]), H); g.closePath(); g.fill();
+    g.beginPath();
+    for (d = -span; d <= span + 1e-9; d += span / 120) { q = ground(d / D2R); if (d === -span) g.moveTo(X(q[0]), Y(q[1])); else g.lineTo(X(q[0]), Y(q[1])); }
+    g.stroke();
+    var sx = X(0), sy = Y(p.alt_km);
+    function ray(lamDeg, col, w, dash) {
+      [-1, 1].forEach(function (sg) {
+        var q = ground(sg * lamDeg); g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []);
+        g.beginPath(); g.moveTo(sx, sy); g.lineTo(X(q[0]), Y(q[1])); g.stroke();
+      });
+      g.setLineDash([]); g.lineWidth = 1;
+    }
+    ray(90 - o.rho_deg, css("--c-old"), 1, [4, 3]);
+    ray(o.gs_lam_deg, css("--c2"), 2);
+    ray(o.fp_lam_deg, css("--c3"), 2);
+    var a1 = ground(-o.gs_lam_deg), a2 = ground(o.gs_lam_deg);
+    g.strokeStyle = css("--c2"); g.lineWidth = 4; g.beginPath();
+    for (d = -o.gs_lam_deg; d <= o.gs_lam_deg + 1e-9; d += o.gs_lam_deg / 60) { q = ground(d); if (d === -o.gs_lam_deg) g.moveTo(X(q[0]), Y(q[1])); else g.lineTo(X(q[0]), Y(q[1])); }
+    g.stroke();
+    g.strokeStyle = css("--c3"); g.beginPath();
+    for (d = -o.fp_lam_deg; d <= o.fp_lam_deg + 1e-9; d += Math.max(o.fp_lam_deg, 0.01) / 60) { q = ground(d); if (d === -o.fp_lam_deg) g.moveTo(X(q[0]), Y(q[1])); else g.lineTo(X(q[0]), Y(q[1])); }
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.fill();
+    g.textAlign = "left"; g.fillText("FIREYE " + p.alt_km.toFixed(0) + " km", sx + 8, sy);
+    g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    g.fillText("仰角 " + p.el_min_deg.toFixed(0) + "° 可見弧 " + (2 * o.gs_lam_deg * D2R * RE).toFixed(0) + " km",
+               X(0), Y(ground(0)[1]) + 16);
+    el("geom-note").innerHTML = "剖面依真實比例。Imager 錐碰地的邊緣仰角 " + o.fp_edge_el_deg.toFixed(1) +
+      "°、斜距 " + o.fp_slant_km.toFixed(0) + " km;地面站仰角 " + p.el_min_deg.toFixed(0) + "° 時斜距 " +
+      o.gs_slant_km.toFixed(0) + " km。地球在衛星眼中的半角 " + o.rho_deg.toFixed(1) + "°" +
+      (o.fp_horizon ? ',<span class="warn">錐半角超過地平,錐的一部分看向太空</span>' : "") + "。";
+  }
+  function update() {
+    var p = params();
+    if (p.sso) el("inc_deg").value = W1.ssoInclination(p.alt_km);   // 只是讓滑桿跟著;模型用 sso 旗標
+    el("inc_deg").disabled = !!p.sso;
+    var o = W1.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](k === "inc_deg" ? o.inc_deg : p[k]); });
+    el("k-T").textContent = o.period_min.toFixed(2) + " min";
+    el("k-v").textContent = o.v_kms.toFixed(3) + " km/s";
+    el("k-rev").textContent = o.revs_day.toFixed(2) + " / " + o.revs_window.toFixed(2);
+    el("k-inc").textContent = o.inc_deg.toFixed(2) + "° / " + o.raan_deg_day.toFixed(3) + "°/天";
+    el("k-shift").textContent = o.shift_deg.toFixed(2) + "°(" + o.shift_km.toFixed(0) + " km)";
+    el("k-swath").textContent = o.swath_km.toFixed(0) + " km / " + o.fp_edge_el_deg.toFixed(1) + "°";
+    el("k-img").textContent = o.img_pass_s.toFixed(0) + " s";
+    el("k-gs").textContent = o.gs_pass_min.toFixed(2) + " min";
+    drawTrack(p, o); drawGeom(p, o);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 week1_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = W1.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  el("sso").addEventListener("change", update);
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { el("window_h").value = b.dataset.win; update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>
