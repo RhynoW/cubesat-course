@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 15 互動:發射方位、分節與酬載</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f4f5f7; --border: #d9dce1;
+    --text: #191919; --text-2: #5c5c5c;
+    --pl: #ec4647; --inc: #257de0; --band: rgba(37,125,224,.14); --mark: #7b3fc4;
+    --good: #0a7d2c; --bad: #c62828; --warn: #a35f00;
+    --grid: rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --surface-2: #232427; --border: #3a3c40;
+      --text: #efefef; --text-2: #a3a3a3;
+      --pl: #ff6b6b; --inc: #4c9cf0; --band: rgba(76,156,240,.18); --mark: #b48cf0;
+      --good: #3ccf6a; --bad: #ff6b6b; --warn: #f0b23c;
+      --grid: rgba(255,255,255,.09);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         background: var(--surface); color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p.lead { margin: 0 0 14px; color: var(--text-2); }
+  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+  .layout > * { min-width: 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 12px; padding: 8px 12px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .ctl { margin: 6px 0; }
+  .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  input[type=range] { width: 100%; accent-color: var(--inc); }
+  .hint { font-size: .8rem; color: var(--text-2); margin: 2px 0 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: .9rem; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--surface-2); color: var(--text); cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--inc); outline-offset: 2px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+  .card h2 { font-size: .95rem; margin: 0 0 4px; }
+  .status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .status { grid-template-columns: 1fr 1fr; } }
+  .badge { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface-2); }
+  .badge b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .badge.ok b { color: var(--good); } .badge.ng b { color: var(--bad); } .badge.warn b { color: var(--warn); }
+  .badge small { color: var(--text-2); }
+  canvas { width: 100%; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--text-2); margin: 4px 0 0; }
+  .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  td, th { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: left; font-weight: normal; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  #selftest { font-size: .85rem; color: var(--text-2); }
+  #selftest.ok { color: var(--good); } #selftest.ng { color: var(--bad); }
+  footer { font-size: .8rem; color: var(--text-2); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 15 互動:發射方位、分節與酬載</h1>
+<p class="lead">兩節火箭 + 火箭方程,公式與 <code>week15_launch_deploy.py</code> 相同。拉動滑桿看傾角、所需 delta-V、可送酬載,以及分節佔比的平原;預設是 lab 基準(屏東向東、550 km)。</p>
+
+<div class="layout">
+<form id="controls" aria-label="參數" onsubmit="return false">
+  <fieldset>
+    <legend>發射場與目標軌道</legend>
+    <div class="ctl"><label for="lat">發射場緯度 φ <output id="latOut" for="lat"></output></label>
+      <input type="range" id="lat" min="0" max="60" step="any"></div>
+    <div class="ctl"><label for="az">發射方位 β(0 = 北,90 = 東) <output id="azOut" for="az"></output></label>
+      <input type="range" id="az" min="0" max="360" step="0.5"></div>
+    <div class="ctl"><label for="alt">目標圓軌道高度 <output id="altOut" for="alt"></output></label>
+      <input type="range" id="alt" min="300" max="1500" step="10"></div>
+    <div class="btns">
+      <button type="button" id="bSSO">太陽同步(此高度)</button>
+      <button type="button" id="bFire">FIREYE 700 km SSO</button>
+      <button type="button" id="bPolar">極軌(向北)</button>
+      <button type="button" id="bEq">赤道向東</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>兩節火箭</legend>
+    <div class="ctl"><label for="mp_total">總推進劑 <output id="mp_totalOut" for="mp_total"></output></label>
+      <input type="range" id="mp_total" min="50000" max="200000" step="1000"></div>
+    <div class="ctl"><label for="share">第二節推進劑佔比 <output id="shareOut" for="share"></output></label>
+      <input type="range" id="share" min="0.05" max="0.45" step="any"></div>
+    <div class="ctl"><label for="isp1">第一節 Isp <output id="isp1Out" for="isp1"></output></label>
+      <input type="range" id="isp1" min="200" max="350" step="1"></div>
+    <div class="ctl"><label for="isp2">第二節 Isp <output id="isp2Out" for="isp2"></output></label>
+      <input type="range" id="isp2" min="250" max="460" step="1"></div>
+    <div class="ctl"><label for="eps1">第一節結構比 ε₁ <output id="eps1Out" for="eps1"></output></label>
+      <input type="range" id="eps1" min="0.02" max="0.15" step="any"></div>
+    <div class="ctl"><label for="eps2">第二節結構比 ε₂ <output id="eps2Out" for="eps2"></output></label>
+      <input type="range" id="eps2" min="0.02" max="0.15" step="any"></div>
+    <p class="hint">ε = 乾結構 /(乾結構 + 推進劑)。總推進劑與 ε 固定時,改佔比就是分節 trade。</p>
+  </fieldset>
+  <fieldset>
+    <legend>上升損失(導論 2.1 的表)</legend>
+    <div class="ctl"><label for="loss_g">重力損失 <output id="loss_gOut" for="loss_g"></output></label>
+      <input type="range" id="loss_g" min="1000" max="1500" step="10"></div>
+    <div class="ctl"><label for="loss_d">阻力損失 <output id="loss_dOut" for="loss_d"></output></label>
+      <input type="range" id="loss_d" min="100" max="300" step="10"></div>
+    <div class="ctl"><label for="loss_s">轉向損失 <output id="loss_sOut" for="loss_s"></output></label>
+      <input type="range" id="loss_s" min="100" max="300" step="10"></div>
+  </fieldset>
+  <button type="button" id="reset">回到實驗基準</button>
+</form>
+
+<section aria-label="結果">
+  <div class="status" aria-live="polite">
+    <div class="badge" id="bInc"><small>入軌傾角</small><b></b></div>
+    <div class="badge" id="bDv"><small>所需 delta-V</small><b></b></div>
+    <div class="badge" id="bPl"><small>可送酬載</small><b></b></div>
+    <div class="badge" id="bEast"><small>相對同緯度向東</small><b></b></div>
+  </div>
+  <div class="card">
+    <h2>酬載與傾角 vs 發射方位</h2>
+    <canvas id="cAz" height="260" role="img" aria-label="酬載與傾角對發射方位"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--pl)"></span>酬載(左軸)</span>
+      <span><span class="sw" style="background:var(--inc)"></span>傾角(右軸)</span>
+      <span><span class="sw" style="background:var(--mark)"></span>目前方位</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>分節 trade:總推進劑固定,改第二節佔比</h2>
+    <canvas id="cSh" height="220" role="img" aria-label="酬載對第二節推進劑佔比"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--pl)"></span>酬載</span>
+      <span><span class="sw" style="background:var(--band);height:10px"></span>平原(距峰值 1% 內)</span>
+      <span><span class="sw" style="background:var(--mark)"></span>目前佔比</span>
+    </div>
+  </div>
+  <div class="card">
+    <table aria-label="數值摘要"><tbody id="summary"></tbody></table>
+  </div>
+  <p id="selftest" role="status">自我檢查中…</p>
+</section>
+</div>
+<footer>模型:Δv = v<sub>circ</sub>(300 km) + 重力 + 阻力 + 轉向 − 465.1·cos φ·sin β + Hohmann(300 km → h);cos i = cos φ·sin β;酬載由逐節火箭方程二分搜尋。CDS 部署後:展開物 ≥ 30 min、無線電發射 ≥ 45 min。上升軌跡細節(重力轉向、FPA rate)要用 STK Aviator,此頁只做量級。</footer>
+</main>
+
+<script id="baseline" type="application/json">{"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}</script>
+<script id="reference" type="application/json">[{"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 9465.525989796104, "payload": 3354.107766179981, "payloadEast": 3354.107766179981, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.24, "bestPayload": 3464.447284553028, "bandLo": 0.185, "bandHi": 0.31, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 188.84300941541736, "alt": 700.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 98.18798163360589, "credit": -66.24031593239154, "dv": 10043.42746277216, "payload": 2658.976929509574, "payloadEast": 3247.855066324716, "vcirc": 7504.286490416995, "hohmann": 221.42691476263286, "periodMin": 98.77298451890735, "depRev": 0.30372677454387675, "rfRev": 0.45559016181581513, "bestShare": 0.21000000000000002, "bestPayload": 2709.390691854795, "bandLo": 0.16, "bandHi": 0.265, "atEdge": false, "ssoInc": 98.18798163360589, "ssoAz": 188.84300941541736}}, {"p": {"lat": 22.111607, "az": 45.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 49.072708551737, "credit": 304.68811553147486, "dv": 9591.731939543142, "payload": 3189.458476648391, "payloadEast": 3354.107766179981, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.235, "bestPayload": 3284.199861107604, "bandLo": 0.18, "bandHi": 0.3, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 0.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 90.0, "credit": 0.0, "dv": 9896.420055074617, "payload": 2822.1102589992825, "payloadEast": 3354.107766179981, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.21500000000000002, "bestPayload": 2885.100275022523, "bandLo": 0.165, "bandHi": 0.275, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 270.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 157.888393, "credit": -430.89406527851224, "dv": 10327.31412035313, "payload": 2367.5071820407875, "payloadEast": 3354.107766179981, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.195, "bestPayload": 2398.2870168116115, "bandLo": 0.15000000000000002, "bandHi": 0.245, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 0.0, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 0.0, "credit": 465.10113961660727, "dv": 9431.31891545801, "payload": 3400.0762740744576, "payloadEast": 3400.0762740744576, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.245, "bestPayload": 3514.9603439006755, "bandLo": 0.185, "bandHi": 0.315, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 187.59295481299085}}, {"p": {"lat": 28.5, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 28.5, "credit": 408.73884061365646, "dv": 9487.681214460961, "payload": 3324.6445750004505, "payloadEast": 3324.6445750004505, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.24, "bestPayload": 3432.163082133428, "bandLo": 0.185, "bandHi": 0.31, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.6474972915503}}, {"p": {"lat": 22.111607, "az": 137.89754671686694, "alt": 400.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 51.600000000000016, "credit": 288.89654047776804, "dv": 9524.064958483315, "payload": 3276.781071202165, "payloadEast": 3467.296179751942, "vcirc": 7668.558175407055, "hohmann": 57.20126688394789, "periodMin": 92.56040452087046, "depRev": 0.3241126716687546, "rfRev": 0.48616900750313197, "bestShare": 0.24, "bestPayload": 3379.7002921122917, "bandLo": 0.18, "bandHi": 0.305, "atEdge": false, "ssoInc": 97.03003821210655, "ssoAz": 187.59129229030788}}, {"p": {"lat": 22.111607, "az": 180.0, "alt": 1500.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 90.0, "credit": 5.276930378149207e-14, "dv": 10367.406596828605, "payload": 2328.694037566239, "payloadEast": 2776.7508988770137, "vcirc": 7113.070668207294, "hohmann": 611.6463647514676, "periodMin": 115.9831830613676, "depRev": 0.2586581882661969, "rfRev": 0.38798728239929536, "bestShare": 0.19, "bestPayload": 2357.1968221083057, "bandLo": 0.15000000000000002, "bandHi": 0.24, "atEdge": false, "ssoInc": 101.95695233038785, "ssoAz": 192.9219608666975}}, {"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.05, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 9465.525989796104, "payload": 2740.4371000856254, "payloadEast": 2740.4371000856254, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.24, "bestPayload": 3464.447284553028, "bandLo": 0.185, "bandHi": 0.31, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.45, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 9465.525989796104, "payload": 3244.6445416981906, "payloadEast": 3244.6445416981906, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.24, "bestPayload": 3464.447284553028, "bandLo": 0.185, "bandHi": 0.31, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 200.0, "isp2": 250.0, "eps1": 0.15, "eps2": 0.15, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 9465.525989796104, "payload": 0.0, "payloadEast": 0.0, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.05, "bestPayload": 0.0, "bandLo": 0.05, "bandHi": 0.45, "atEdge": true, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 460.0, "eps1": 0.03225806451612903, "eps2": 0.02, "mp_total": 200000.0, "share": 0.14285714285714285, "loss_g": 1450.0, "loss_d": 300.0, "loss_s": 280.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 9465.525989796104, "payload": 12360.235725146214, "payloadEast": 12360.235725146214, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.45, "bestPayload": 18592.62071696839, "bandLo": 0.44, "bandHi": 0.45, "atEdge": true, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 90.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1000.0, "loss_d": 100.0, "loss_s": 100.0}, "ref": {"inc": 22.111606999999996, "credit": 430.89406527851224, "dv": 8635.525989796104, "payload": 4654.464223293557, "payloadEast": 4654.464223293557, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.305, "bestPayload": 4911.55628699389, "bandLo": 0.22500000000000003, "bandHi": 0.4, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 22.111607, "az": 0.0, "alt": 550.0, "isp1": 280.0, "isp2": 320.0, "eps1": 0.03225806451612903, "eps2": 0.03225806451612903, "mp_total": 105000.0, "share": 0.14285714285714285, "loss_g": 1500.0, "loss_d": 300.0, "loss_s": 300.0}, "ref": {"inc": 90.0, "credit": 0.0, "dv": 9966.420055074617, "payload": 2743.3432246926386, "payloadEast": 3261.836858709926, "vcirc": 7585.088535158763, "hohmann": 140.65982299748114, "periodMin": 95.64988025024662, "depRev": 0.3136438845664174, "rfRev": 0.4704658268496261, "bestShare": 0.21000000000000002, "bestPayload": 2800.121276900031, "bandLo": 0.165, "bandHi": 0.27, "atEdge": false, "ssoInc": 97.59295481299085, "ssoAz": 188.1997244683791}}, {"p": {"lat": 41.56460207790914, "az": 254.0, "alt": 1280.0, "mp_total": 86000.0, "share": 0.06793527027616753, "isp1": 252.0, "isp2": 343.0, "eps1": 0.03901190547406768, "eps2": 0.11344027899381126, "loss_g": 1290.0, "loss_d": 190.0, "loss_s": 170.0}, "ref": {"inc": 135.99043423318648, "credit": -334.5118156389378, "dv": 10220.916154609335, "payload": 985.8275806682288, "payloadEast": 1444.866717940271, "vcirc": 7214.518014497406, "hohmann": 510.6441068932606, "periodMin": 111.1589477912855, "depRev": 0.26988380689180924, "rfRev": 0.40482571033771386, "bestShare": 0.07, "bestPayload": 986.2562982334339, "bandLo": 0.060000000000000005, "bandHi": 0.08, "atEdge": false, "ssoInc": 100.81418579747265, "ssoAz": 194.52279353812315}}, {"p": {"lat": 27.420580536532277, "az": 96.5, "alt": 1480.0, "mp_total": 82000.0, "share": 0.3875160181055904, "isp1": 318.0, "isp2": 279.0, "eps1": 0.14241077713616612, "eps2": 0.022382356518764274, "loss_g": 1280.0, "loss_d": 290.0, "loss_s": 280.0}, "ref": {"inc": 28.1222264491719, "credit": 410.1931978474115, "dv": 9768.214002288156, "payload": 1610.660026239582, "payloadEast": 1613.0102501156448, "vcirc": 7122.1167697091405, "hohmann": 602.6469680584298, "periodMin": 115.54179872992229, "depRev": 0.25964629536471623, "rfRev": 0.38946944304707437, "bestShare": 0.29, "bestPayload": 1660.671104891536, "bandLo": 0.24, "bandHi": 0.33999999999999997, "atEdge": false, "ssoInc": 101.84950394018708, "ssoAz": 193.37549607158846}}, {"p": {"lat": 23.385509000994816, "az": 155.5, "alt": 580.0, "mp_total": 83000.0, "share": 0.42787611146110266, "isp1": 280.0, "isp2": 447.0, "eps1": 0.13812075354152994, "eps2": 0.08075310962566112, "loss_g": 1160.0, "loss_d": 220.0, "loss_s": 300.0}, "ref": {"inc": 67.62739460006674, "credit": 177.0306483527918, "dv": 9385.753938880367, "payload": 4554.4706407221975, "payloadEast": 5077.635984701256, "vcirc": 7568.719321712119, "hohmann": 157.02435515602176, "periodMin": 96.2718224520202, "depRev": 0.31161765962155075, "rfRev": 0.4674264894323261, "bestShare": 0.45, "bestPayload": 4580.691848952521, "bandLo": 0.415, "bandHi": 0.45, "atEdge": true, "ssoInc": 97.70935268363783, "ssoAz": 188.40409541265532}}, {"p": {"lat": 45.853619003951096, "az": 328.5, "alt": 1240.0, "mp_total": 169000.0, "share": 0.2851151960853996, "isp1": 254.0, "isp2": 348.0, "eps1": 0.12401802450168632, "eps2": 0.05360845963249336, "loss_g": 1120.0, "loss_d": 120.0, "loss_s": 240.0}, "ref": {"inc": 111.34095186620182, "credit": -169.25823895255047, "dv": 9866.812279382599, "payload": 3487.9226759210724, "payloadEast": 4545.2442731623005, "vcirc": 7233.433590861181, "hohmann": 491.7938083529112, "periodMin": 110.28917748217559, "depRev": 0.27201218365100654, "rfRev": 0.4080182754765098, "bestShare": 0.31, "bestPayload": 3496.980994352415, "bandLo": 0.265, "bandHi": 0.36, "atEdge": false, "ssoInc": 100.61547621383306, "ssoAz": 195.33675102190236}}, {"p": {"lat": 4.520726079873154, "az": 92.0, "alt": 590.0, "mp_total": 168000.0, "share": 0.11882218649842931, "isp1": 254.0, "isp2": 291.0, "eps1": 0.046234422440640195, "eps2": 0.02516928062464566, "loss_g": 1130.0, "loss_d": 230.0, "loss_s": 170.0}, "ref": {"inc": 4.942535742060321, "credit": 463.37171175782976, "dv": 8954.84398309937, "payload": 4347.725999246224, "payloadEast": 4348.253119505681, "vcirc": 7563.2864228279195, "hohmann": 162.4554627800636, "periodMin": 96.47943492895044, "depRev": 0.31094709480929955, "rfRev": 0.46642064221394935, "bestShare": 0.31, "bestPayload": 4893.80082038549, "bandLo": 0.24, "bandHi": 0.39, "atEdge": false, "ssoInc": 97.74843903840029, "ssoAz": 187.7727697467201}}, {"p": {"lat": 28.094980913223836, "az": 35.0, "alt": 800.0, "mp_total": 177000.0, "share": 0.08554974667504617, "isp1": 335.0, "isp2": 413.0, "eps1": 0.06533578051030271, "eps2": 0.023375808727927314, "loss_g": 1310.0, "loss_d": 270.0, "loss_s": 260.0}, "ref": {"inc": 59.60285080652247, "credit": 235.33692017945788, "dv": 9604.263002910942, "payload": 8725.237673306388, "payloadEast": 9234.797150094993, "vcirc": 7451.831333486267, "hohmann": 273.8396910132641, "periodMin": 100.87355915820187, "depRev": 0.29740201743997596, "rfRev": 0.44610302615996394, "bestShare": 0.45, "bestPayload": 13370.552574985337, "bandLo": 0.425, "bandHi": 0.45, "atEdge": true, "ssoInc": 98.60311041637607, "ssoAz": 189.76280381966077}}, {"p": {"lat": 25.320854675067995, "az": 17.5, "alt": 1480.0, "mp_total": 189000.0, "share": 0.39752159725513464, "isp1": 316.0, "isp2": 364.0, "eps1": 0.06413685735284169, "eps2": 0.1310704540561973, "loss_g": 1280.0, "loss_d": 120.0, "loss_s": 180.0}, "ref": {"inc": 74.22763761250908, "credit": 126.42196524950745, "dv": 9781.98523488606, "payload": 0.0, "payloadEast": 782.0466644527651, "vcirc": 7122.1167697091405, "hohmann": 602.6469680584298, "periodMin": 115.54179872992229, "depRev": 0.25964629536471623, "rfRev": 0.38946944304707437, "bestShare": 0.095, "bestPayload": 4594.818079469558, "bandLo": 0.08, "bandHi": 0.11, "atEdge": false, "ssoInc": 101.84950394018708, "ssoAz": 193.13029621250897}}, {"p": {"lat": 52.27910052252408, "az": 214.0, "alt": 1400.0, "mp_total": 192000.0, "share": 0.3400861750407884, "isp1": 253.0, "isp2": 402.0, "eps1": 0.14972363460761826, "eps2": 0.07947138780656793, "loss_g": 1410.0, "loss_d": 160.0, "loss_s": 140.0}, "ref": {"inc": 110.00626838027887, "credit": -159.121772674635, "dv": 10161.170454575662, "payload": 3983.8545272389656, "payloadEast": 5263.064547122676, "vcirc": 7158.649410764713, "hohmann": 566.2884498238902, "periodMin": 113.78188191509084, "depRev": 0.26366236429792356, "rfRev": 0.39549354644688534, "bestShare": 0.305, "bestPayload": 4006.49498826884, "bandLo": 0.265, "bandHi": 0.35, "atEdge": false, "ssoInc": 101.426906071836, "ssoAz": 198.8940531225896}}, {"p": {"lat": 15.493844338084015, "az": 198.5, "alt": 760.0, "mp_total": 118000.0, "share": 0.3272314120148132, "isp1": 210.0, "isp2": 299.0, "eps1": 0.08044414006597243, "eps2": 0.14973897828366786, "loss_g": 1020.0, "loss_d": 260.0, "loss_s": 180.0}, "ref": {"inc": 107.8047078665142, "credit": -142.21562111926409, "dv": 9580.984836440482, "payload": 0.0, "payloadEast": 0.0, "vcirc": 7472.681090275176, "hohmann": 253.00898324408206, "periodMin": 100.03156158013651, "depRev": 0.2999053451341618, "rfRev": 0.4498580177012427, "bestShare": 0.05, "bestPayload": 78.51203178481398, "bandLo": 0.05, "bandHi": 0.05, "atEdge": true, "ssoInc": 98.43525704325627, "ssoAz": 188.7558145846437}}, {"p": {"lat": 12.632212909686256, "az": 187.5, "alt": 790.0, "mp_total": 183000.0, "share": 0.1308256828709395, "isp1": 239.0, "isp2": 317.0, "eps1": 0.05982614027716007, "eps2": 0.07944621981681203, "loss_g": 1130.0, "loss_d": 200.0, "loss_s": 150.0}, "ref": {"inc": 97.31744863333284, "credit": -59.238383538878146, "dv": 9533.647270153722, "payload": 2478.4385390332764, "payloadEast": 3387.660366645584, "vcirc": 7457.027407586072, "hohmann": 268.6486545377074, "periodMin": 100.66283926226919, "depRev": 0.29802457609840843, "rfRev": 0.4470368641476127, "bestShare": 0.125, "bestPayload": 2480.658885468118, "bandLo": 0.10500000000000001, "bandHi": 0.14500000000000002, "atEdge": false, "ssoInc": 98.56092014153613, "ssoAz": 188.774941932571}}, {"p": {"lat": 38.33387886324975, "az": 159.0, "alt": 1330.0, "mp_total": 183000.0, "share": 0.23611233303599644, "isp1": 203.0, "isp2": 278.0, "eps1": 0.08174829319510665, "eps2": 0.10592266784512966, "loss_g": 1310.0, "loss_d": 160.0, "loss_s": 140.0}, "ref": {"inc": 73.67369603555417, "credit": 130.74333353491778, "dv": 9739.009926995639, "payload": 0.0, "payloadEast": 0.0, "vcirc": 7191.080912799644, "hohmann": 533.9930284534198, "periodMin": 112.24935845625615, "depRev": 0.26726210655084565, "rfRev": 0.4008931598262685, "bestShare": 0.05, "bestPayload": 220.23650930789597, "bandLo": 0.05, "bandHi": 0.05, "atEdge": true, "ssoInc": 101.06643783922284, "ssoAz": 194.16426004881197}}, {"p": {"lat": 56.102135303720004, "az": 127.5, "alt": 1500.0, "mp_total": 154000.0, "share": 0.28382279291874934, "isp1": 325.0, "isp2": 443.0, "eps1": 0.10747749558171393, "eps2": 0.13252977263628862, "loss_g": 1420.0, "loss_d": 300.0, "loss_s": 200.0}, "ref": {"inc": 63.73877415564761, "credit": 205.7906986155546, "dv": 10051.615898213051, "payload": 4292.449909811603, "payloadEast": 4448.793535680801, "vcirc": 7113.070668207294, "hohmann": 611.6463647514676, "periodMin": 115.9831830613676, "depRev": 0.2586581882661969, "rfRev": 0.38798728239929536, "bestShare": 0.18, "bestPayload": 4733.4070203197825, "bandLo": 0.15000000000000002, "bandHi": 0.21000000000000002, "atEdge": false, "ssoInc": 101.95695233038785, "ssoAz": 201.80659693200778}}, {"p": {"lat": 16.93422955515364, "az": 307.5, "alt": 970.0, "mp_total": 135000.0, "share": 0.13386748274303822, "isp1": 274.0, "isp2": 252.0, "eps1": 0.11500821838085878, "eps2": 0.05431900666559681, "loss_g": 1340.0, "loss_d": 240.0, "loss_s": 130.0}, "ref": {"inc": 139.3720129118649, "credit": -352.9900610911381, "dv": 10149.17722876044, "payload": 564.8692986304491, "payloadEast": 1213.7829932583077, "vcirc": 7365.127432615678, "hohmann": 360.4269355921641, "periodMin": 104.47817967386209, "depRev": 0.28714129681094813, "rfRev": 0.4307119452164222, "bestShare": 0.09, "bestPayload": 626.3800963271527, "bandLo": 0.08, "bandHi": 0.1, "atEdge": false, "ssoInc": 99.343904181413, "ssoAz": 189.77148356940418}}, {"p": {"lat": 34.88041084170828, "az": 200.0, "alt": 850.0, "mp_total": 74000.0, "share": 0.34764317662832567, "isp1": 309.0, "isp2": 432.0, "eps1": 0.04736193175910184, "eps2": 0.13264559965517075, "loss_g": 1000.0, "loss_d": 200.0, "loss_s": 240.0}, "ref": {"inc": 106.29454636579035, "credit": -130.49591487721366, "dv": 9595.886188447295, "payload": 2279.0775645482026, "payloadEast": 3200.6548941402343, "vcirc": 7426.012913935727, "hohmann": 299.6300414929447, "periodMin": 101.92935904957726, "depRev": 0.294321481854981, "rfRev": 0.44148222278247157, "bestShare": 0.14500000000000002, "bestPayload": 2972.3821824719867, "bandLo": 0.12000000000000001, "bandHi": 0.18, "atEdge": false, "ssoInc": 98.81634827300192, "ssoAz": 190.76800691902918}}, {"p": {"lat": 47.403745190225976, "az": 172.5, "alt": 1200.0, "mp_total": 65000.0, "share": 0.1794163885657048, "isp1": 289.0, "isp2": 370.0, "eps1": 0.10071077120522151, "eps2": 0.10031676666233139, "loss_g": 1140.0, "loss_d": 300.0, "loss_s": 290.0}, "ref": {"inc": 84.93166789693745, "credit": 41.08878456409193, "dv": 9887.460821256564, "payload": 1257.3386537812737, "payloadEast": 1484.0685237074274, "vcirc": 7252.498734616008, "hohmann": 472.78937374351847, "periodMin": 109.42168760616133, "depRev": 0.2741686831588472, "rfRev": 0.41125302473827074, "bestShare": 0.16, "bestPayload": 1265.8710829762729, "bandLo": 0.135, "bandHi": 0.18, "atEdge": false, "ssoInc": 100.41948453539582, "ssoAz": 195.49817636763834}}]</script>
+
+<script id="model">
+// ---- 純函式模型:week15_interactive_check.py 會把這一段拿去 node 跑,和 Python 比對 ----
+var W15 = (function () {
+  var C = { MU: 398600.4418, RE: 6378.137, G0: 9.80665, REF_ALT_KM: 300.0,
+            V_EQUATOR_MS: 2 * Math.PI * 6378.137 * 1000 / 86164.0905,
+            J2: 1.08262668e-3, YEAR_DAYS: 365.2422,
+            CDS_DEPLOYABLES_MIN: 30.0, CDS_RF_SILENCE_MIN: 45.0 };
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function rotationCredit(lat, az) { return C.V_EQUATOR_MS * Math.cos(lat * D2R) * Math.sin(az * D2R); }
+  function inclinationFromAzimuth(lat, az) {
+    var c = Math.cos(lat * D2R) * Math.sin(az * D2R);
+    return Math.acos(Math.min(1, Math.max(-1, c))) * R2D;
+  }
+  function azimuthForInclination(inc, lat) {
+    return 180 - Math.asin(Math.cos(inc * D2R) / Math.cos(lat * D2R)) * R2D;
+  }
+  function sunsyncInclination(alt) {
+    var a = C.RE + alt, n = Math.sqrt(C.MU / Math.pow(a, 3));
+    var need = 2 * Math.PI / (C.YEAR_DAYS * 86400);
+    return Math.acos(-need / (1.5 * n * C.J2 * Math.pow(C.RE / a, 2))) * R2D;
+  }
+  function hohmannDv(h1, h2) {
+    var r1 = C.RE + h1, r2 = C.RE + h2, a = 0.5 * (r1 + r2);
+    var dv1 = Math.sqrt(C.MU * (2 / r1 - 1 / a)) - Math.sqrt(C.MU / r1);
+    var dv2 = Math.sqrt(C.MU / r2) - Math.sqrt(C.MU * (2 / r2 - 1 / a));
+    return (dv1 + dv2) * 1000;
+  }
+  function dvToOrbit(alt, lossesMs) {
+    return Math.sqrt(C.MU / (C.RE + C.REF_ALT_KM)) * 1000 + lossesMs + hohmannDv(C.REF_ALT_KM, alt);
+  }
+  function stageMs(st) { return ("ms" in st) ? st.ms : st.eps / (1 - st.eps) * st.mp; }
+  function payloadCapacity(dvReq, stages) {
+    function totalDv(mPay) {
+      var mUp = mPay, dv = 0;
+      for (var i = stages.length - 1; i >= 0; i--) {
+        var st = stages[i], ms = stageMs(st), m0 = mUp + st.mp + ms, mf = mUp + ms;
+        dv += st.isp * C.G0 * Math.log(m0 / mf); mUp = m0;
+      }
+      return dv;
+    }
+    var lo = 0;
+    if (totalDv(lo) < dvReq) return 0;
+    var hi = 1000, k;
+    for (k = 0; k < 40; k++) { if (totalDv(hi) < dvReq) break; hi *= 2; }
+    if (k === 40) throw new Error("payload upper bound");
+    for (var j = 0; j < 80; j++) {
+      var mid = 0.5 * (lo + hi);
+      if (totalDv(mid) >= dvReq) lo = mid; else hi = mid;
+    }
+    return lo;
+  }
+  function stagesFrom(p) {
+    var mp1 = p.mp_total * (1 - p.share), mp2 = p.mp_total * p.share;
+    return [{ isp: p.isp1, ms: p.eps1 / (1 - p.eps1) * mp1, mp: mp1 },
+            { isp: p.isp2, ms: p.eps2 / (1 - p.eps2) * mp2, mp: mp2 }];
+  }
+  function stagingTrade(dvReq, stages) {
+    var mpTot = stages[0].mp + stages[1].mp;
+    var eps = stages.map(function (s) { return s.ms / (s.ms + s.mp); });
+    var n = 81, step = (0.45 - 0.05) / (n - 1), share = [], pl = [];
+    for (var i = 0; i < n; i++) {
+      var f2 = (i === n - 1) ? 0.45 : i * step + 0.05;
+      share.push(f2);
+      pl.push(payloadCapacity(dvReq, [{ isp: stages[0].isp, eps: eps[0], mp: mpTot * (1 - f2) },
+                                      { isp: stages[1].isp, eps: eps[1], mp: mpTot * f2 }]));
+    }
+    var bi = 0;
+    for (var j = 1; j < n; j++) if (pl[j] > pl[bi]) bi = j;
+    var lo = null, hiS = null;
+    for (var m = 0; m < n; m++) if (pl[m] >= pl[bi] * 0.99) { if (lo === null) lo = share[m]; hiS = share[m]; }
+    return { share: share, payload: pl, bestShare: share[bi], bestPayload: pl[bi],
+             atEdge: bi === 0 || bi === n - 1, bandLo: lo, bandHi: hiS };
+  }
+  function scenario(p) {
+    var st = stagesFrom(p), gross = p.loss_g + p.loss_d + p.loss_s;
+    var credit = rotationCredit(p.lat, p.az);
+    var dv = dvToOrbit(p.alt, gross - credit);
+    var dvE = dvToOrbit(p.alt, gross - rotationCredit(p.lat, 90));
+    var tr = stagingTrade(dv, st);
+    var r = C.RE + p.alt, period = 2 * Math.PI * Math.sqrt(Math.pow(r, 3) / C.MU) / 60;
+    var sso = sunsyncInclination(p.alt);
+    return { inc: inclinationFromAzimuth(p.lat, p.az), credit: credit, dv: dv,
+             payload: payloadCapacity(dv, st), payloadEast: payloadCapacity(dvE, st),
+             vcirc: Math.sqrt(C.MU / r) * 1000, hohmann: hohmannDv(C.REF_ALT_KM, p.alt),
+             periodMin: period, depRev: C.CDS_DEPLOYABLES_MIN / period, rfRev: C.CDS_RF_SILENCE_MIN / period,
+             bestShare: tr.bestShare, bestPayload: tr.bestPayload, bandLo: tr.bandLo, bandHi: tr.bandHi,
+             atEdge: tr.atEdge, ssoInc: sso, ssoAz: azimuthForInclination(sso, p.lat),
+             _trade: tr };
+  }
+  function azimuthCurve(p) {
+    var st = stagesFrom(p), gross = p.loss_g + p.loss_d + p.loss_s, az = [], pl = [], inc = [];
+    for (var a = 0; a <= 360; a += 2) {
+      az.push(a);
+      pl.push(payloadCapacity(dvToOrbit(p.alt, gross - rotationCredit(p.lat, a)), st));
+      inc.push(inclinationFromAzimuth(p.lat, a));
+    }
+    return { az: az, payload: pl, inc: inc };
+  }
+  return { C: C, scenario: scenario, azimuthCurve: azimuthCurve, sunsyncInclination: sunsyncInclination,
+           azimuthForInclination: azimuthForInclination };
+})();
+if (typeof module !== "undefined") module.exports = W15;
+</script>
+
+<script>
+(function () {
+  var B = JSON.parse(document.getElementById("baseline").textContent);
+  var T = JSON.parse(document.getElementById("reference").textContent);
+  var ids = ["lat", "az", "alt", "mp_total", "share", "isp1", "isp2", "eps1", "eps2", "loss_g", "loss_d", "loss_s"];
+  var el = {}; ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  var fmt = {
+    lat: function (v) { return v.toFixed(2) + "° N"; },
+    az: function (v) { return v.toFixed(1) + "°"; },
+    alt: function (v) { return v.toFixed(0) + " km"; },
+    mp_total: function (v) { return (v / 1000).toFixed(0) + " t"; },
+    share: function (v) { return (v * 100).toFixed(1) + " %"; },
+    isp1: function (v) { return v.toFixed(0) + " s"; },
+    isp2: function (v) { return v.toFixed(0) + " s"; },
+    eps1: function (v) { return v.toFixed(4); },
+    eps2: function (v) { return v.toFixed(4); },
+    loss_g: function (v) { return v.toFixed(0) + " m/s"; },
+    loss_d: function (v) { return v.toFixed(0) + " m/s"; },
+    loss_s: function (v) { return v.toFixed(0) + " m/s"; }
+  };
+  function params() { var p = {}; ids.forEach(function (k) { p[k] = parseFloat(el[k].value); }); return p; }
+  function set(obj) { Object.keys(obj).forEach(function (k) { el[k].value = obj[k]; }); update(); }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function nice(max) {
+    var raw = max / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var st = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (v) { return v >= raw; })[0];
+    return { step: st, top: Math.ceil(max / st) * st };
+  }
+  function setup(cv, H) {
+    var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, ctx = cv.getContext("2d");
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.font = "11px system-ui, sans-serif"; return { ctx: ctx, W: W, H: H };
+  }
+  function line(ctx, xs, ys, X, Y, color, w, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
+    xs.forEach(function (x, i) { if (i) ctx.lineTo(X(x), Y(ys[i])); else ctx.moveTo(X(x), Y(ys[i])); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function drawAz(p, r, cur) {
+    var cv = document.getElementById("cAz"), g = setup(cv, 260), ctx = g.ctx;
+    var L = 52, R = 46, Tp = 10, Bt = 38, pw = g.W - L - R, ph = g.H - Tp - Bt;
+    var yA = nice(Math.max.apply(null, cur.payload.concat([1])) * 1.05);
+    var X = function (a) { return L + a / 360 * pw; }, Y = function (v) { return Tp + ph - v / yA.top * ph; };
+    var Y2 = function (d) { return Tp + ph - d / 180 * ph; };
+    ctx.strokeStyle = css("--grid"); ctx.fillStyle = css("--text-2"); ctx.lineWidth = 1;
+    for (var v = 0; v <= yA.top + 1e-9; v += yA.step) {
+      ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(v.toFixed(0), L - 6, Y(v) + 4);
+    }
+    ctx.textAlign = "left";
+    for (var d = 0; d <= 180; d += 45) ctx.fillText(d + "°", L + pw + 6, Y2(d) + 4);
+    ctx.textAlign = "center";
+    [[0, "0 N"], [90, "90 E"], [180, "180 S"], [270, "270 W"], [360, "360 N"]].forEach(function (t) {
+      var x = X(t[0]); ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
+      ctx.fillText(t[1], x, g.H - 22);
+    });
+    ctx.fillText("發射方位 (deg)", L + pw / 2, g.H - 6);
+    ctx.save(); ctx.translate(12, Tp + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("酬載 (kg)", 0, 0); ctx.restore();
+    line(ctx, cur.az, cur.inc, X, Y2, css("--inc"), 1.4, [5, 3]);
+    line(ctx, cur.az, cur.payload, X, Y, css("--pl"), 2);
+    ctx.strokeStyle = css("--mark"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(p.az), Tp); ctx.lineTo(X(p.az), Tp + ph); ctx.stroke();
+    ctx.fillStyle = css("--mark"); ctx.beginPath(); ctx.arc(X(p.az), Y(r.payload), 4, 0, 2 * Math.PI); ctx.fill();
+    cv.setAttribute("aria-label", "酬載與傾角對發射方位;目前方位 " + p.az.toFixed(1) + "°,酬載 " +
+      r.payload.toFixed(0) + " kg,傾角 " + r.inc.toFixed(2) + "°");
+  }
+
+  function drawShare(p, r) {
+    var cv = document.getElementById("cSh"), g = setup(cv, 220), ctx = g.ctx, tr = r._trade;
+    var L = 52, R = 14, Tp = 10, Bt = 38, pw = g.W - L - R, ph = g.H - Tp - Bt;
+    var yA = nice(Math.max(r.bestPayload, r.payload, 1) * 1.08);
+    var X = function (s) { return L + (s - 0.05) / 0.40 * pw; }, Y = function (v) { return Tp + ph - v / yA.top * ph; };
+    ctx.fillStyle = css("--band"); ctx.fillRect(X(r.bandLo), Tp, Math.max(1, X(r.bandHi) - X(r.bandLo)), ph);
+    ctx.strokeStyle = css("--grid"); ctx.fillStyle = css("--text-2"); ctx.lineWidth = 1;
+    for (var v = 0; v <= yA.top + 1e-9; v += yA.step) {
+      ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(v.toFixed(0), L - 6, Y(v) + 4);
+    }
+    ctx.textAlign = "center";
+    for (var s = 0.05; s <= 0.4501; s += 0.05) ctx.fillText((s * 100).toFixed(0) + "%", X(s), g.H - 22);
+    ctx.fillText("第二節佔總推進劑 (%)", L + pw / 2, g.H - 6);
+    ctx.save(); ctx.translate(12, Tp + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("酬載 (kg)", 0, 0); ctx.restore();
+    line(ctx, tr.share, tr.payload, X, Y, css("--pl"), 2);
+    ctx.fillStyle = css("--pl"); ctx.beginPath(); ctx.arc(X(r.bestShare), Y(r.bestPayload), 4, 0, 2 * Math.PI); ctx.fill();
+    ctx.textAlign = "left"; ctx.fillText("最佳 " + (r.bestShare * 100).toFixed(1) + "%," + r.bestPayload.toFixed(0) + " kg",
+      Math.min(X(r.bestShare) + 6, L + pw - 130), Y(r.bestPayload) - 8);
+    ctx.strokeStyle = css("--mark"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(p.share), Tp); ctx.lineTo(X(p.share), Tp + ph); ctx.stroke();
+    cv.setAttribute("aria-label", "分節 trade:最佳佔比 " + (r.bestShare * 100).toFixed(1) + "%,酬載 " +
+      r.bestPayload.toFixed(0) + " kg;平原 " + (r.bandLo * 100).toFixed(0) + "–" + (r.bandHi * 100).toFixed(0) + "%");
+  }
+
+  function badge(id, state, text) {
+    var b = document.getElementById(id); b.className = "badge " + state;
+    b.querySelector("b").textContent = text;
+  }
+  var base = null;
+  function update() {
+    var p = params();
+    ids.forEach(function (k) { document.getElementById(k + "Out").textContent = fmt[k](p[k]); });
+    var r = W15.scenario(p), cur = W15.azimuthCurve(p);
+    if (!base) base = W15.scenario(B);
+    badge("bInc", r.inc > 90 ? "warn" : "", r.inc.toFixed(2) + "°" + (r.inc > 90 ? "(逆行)" : ""));
+    badge("bDv", "", r.dv.toFixed(0) + " m/s");
+    badge("bPl", r.payload > 0 ? "ok" : "ng", r.payload > 0 ? r.payload.toFixed(0) + " kg" : "無法入軌");
+    var dE = r.payload - r.payloadEast;
+    badge("bEast", dE < -0.5 ? "ng" : "ok", (dE >= 0 ? "+" : "") + dE.toFixed(0) + " kg" +
+      (r.payloadEast > 0 ? "(" + (dE / r.payloadEast * 100).toFixed(1) + "%)" : ""));
+    var rows = [
+      ["自轉助益(向東為正)", (r.credit >= 0 ? "+" : "") + r.credit.toFixed(1) + " m/s"],
+      ["目標圓軌道速度", r.vcirc.toFixed(0) + " m/s"],
+      ["損失合計(未扣自轉)", (p.loss_g + p.loss_d + p.loss_s).toFixed(0) + " m/s"],
+      ["300 km → 目標 轉移", (r.hohmann >= 0 ? "+" : "") + r.hohmann.toFixed(0) + " m/s"],
+      ["所需 delta-V / 相對 lab 基準", r.dv.toFixed(0) + " / " + (r.dv - base.dv >= 0 ? "+" : "") + (r.dv - base.dv).toFixed(0) + " m/s"],
+      ["酬載 / 相對 lab 基準", r.payload.toFixed(0) + " / " + (r.payload - base.payload >= 0 ? "+" : "") + (r.payload - base.payload).toFixed(0) + " kg"],
+      ["此高度的太陽同步傾角 / 方位", r.ssoInc.toFixed(2) + "° / " + (isFinite(r.ssoAz) ? r.ssoAz.toFixed(1) + "°" : "—")],
+      ["分節最佳佔比 / 酬載", (r.bestShare * 100).toFixed(1) + "% / " + r.bestPayload.toFixed(0) + " kg" + (r.atEdge ? "(落在掃描端點)" : "")],
+      ["平原(距峰值 1% 內)", (r.bandLo * 100).toFixed(1) + "% ~ " + (r.bandHi * 100).toFixed(1) + "%"],
+      ["部署後軌道週期", r.periodMin.toFixed(1) + " min"],
+      ["CDS 展開物 30 min / 無線電 45 min", r.depRev.toFixed(2) + " / " + r.rfRev.toFixed(2) + " 圈"]
+    ];
+    document.getElementById("summary").innerHTML = rows.map(function (x) {
+      return "<tr><th scope='row'>" + x[0] + "</th><td class='num'>" + x[1] + "</td></tr>"; }).join("");
+    drawAz(p, r, cur); drawShare(p, r);
+  }
+
+  ids.forEach(function (k) { el[k].addEventListener("input", update); });
+  document.getElementById("reset").addEventListener("click", function () { set(B); });
+  document.getElementById("bSSO").addEventListener("click", function () {
+    var p = params(), a = W15.azimuthForInclination(W15.sunsyncInclination(p.alt), p.lat);
+    if (isFinite(a)) set({ az: a });
+  });
+  document.getElementById("bFire").addEventListener("click", function () {
+    set({ lat: B.lat, alt: 700, az: W15.azimuthForInclination(W15.sunsyncInclination(700), B.lat) });
+  });
+  document.getElementById("bPolar").addEventListener("click", function () { set({ az: 0 }); });
+  document.getElementById("bEq").addEventListener("click", function () { set({ lat: 0, az: 90 }); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  set(B);
+
+  // ---- 載入時自我檢查:與 Python 參考實作(lab 的函式)逐組比對 ----
+  var KEYS = ["inc", "credit", "dv", "payload", "payloadEast", "vcirc", "hohmann", "periodMin", "depRev", "rfRev",
+              "bestShare", "bestPayload", "bandLo", "bandHi", "ssoInc", "ssoAz"];
+  var ok = 0, worst = 0;
+  T.forEach(function (t) {
+    var r = W15.scenario(t.p), good = r.atEdge === t.ref.atEdge;
+    KEYS.forEach(function (k) { var d = Math.abs(r[k] - t.ref[k]); worst = Math.max(worst, d); if (!(d <= 1e-6)) good = false; });
+    if (good) ok++;
+  });
+  var st = document.getElementById("selftest");
+  st.textContent = (ok === T.length && T.length ? "✓ " : "✗ ") + "與 Python 參考實作一致 " + ok + "/" + T.length +
+    "(最大差 " + worst.toExponential(1) + ")";
+  st.className = ok === T.length && T.length ? "ok" : "ng";
+})();
+</script>
+</body>
+</html>

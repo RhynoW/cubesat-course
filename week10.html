@@ -292,9 +292,9 @@ details.mnav { display:none; }
 <strong>&#21443;&#32771;</strong>:<code>LaunchVehicleTradeStudiesAviator.py</code>(Aviator &#19977;&#37325;&#36852;&#22280; trade study);<br />
 <code>TASA...STKEngine&#31034;&#31684;.ipynb</code>(ansys.stk.core &#24392;&#36947;&#30332;&#23556;)&#12290;&#31243;&#24335;&#23614;&#38468;&#20841;&#32773;&#39592;&#26550;&#12290;</p>
 <p><strong>&#30446;&#27161;</strong>:&#29992;&#20841;&#31680;&#28779;&#31661;&#30340;&#28779;&#31661;&#26041;&#31243;&#20570; trade study,&#30475;&#33021;&#36865;&#22810;&#23569;&#37228;&#36617;&#21040;&#30446;&#27161; LEO;<br />
-&#29702;&#35299;&#30332;&#23556;&#24460;&#37096;&#32626;&#33287;&#39318;&#27425;&#36890;&#32879;&#24190;&#20309;&#12290;</p>
+&#29702;&#35299;&#37096;&#32626;&#24460;&#30340; CDS &#31105;&#20196;(&#23637;&#38283;&#29289; 30 min&#12289;&#28961;&#32218;&#38651; 45 min)&#33287;&#39318;&#27425;&#36890;&#32879;&#24190;&#20309;&#12290;</p>
 <p><strong>Python &#37027;&#36556;&#31639;&#20160;&#40636;</strong>:<br />
-- &#30446;&#27161;&#36556;&#36947;&#25152;&#38656; delta-V(&#36556;&#36947;&#36895;&#24230; + &#38568;&#39640;&#24230;&#22686;&#21152;&#30340;&#25613;&#22833;)&#12290;<br />
+- &#30446;&#27161;&#36556;&#36947;&#25152;&#38656; delta-V(300 km &#21443;&#32771;&#36556;&#36947;&#36895;&#24230; + &#37325;&#21147;/&#38459;&#21147;/&#36681;&#21521;&#25613;&#22833; &#8722; &#22320;&#29699;&#33258;&#36681;&#21161;&#30410; + 300 km &#8594; &#30446;&#27161;&#30340;&#20841;&#33032;&#34909;&#36681;&#31227;)&#12290;<br />
 - &#20841;&#31680;&#28779;&#31661;&#37228;&#36617;&#33021;&#21147;(&#36880;&#31680;&#28779;&#31661;&#26041;&#31243;,&#20108;&#20998;&#25628;&#23563;&#37228;&#36617;)&#12290;<br />
 - Trade 1:&#32317;&#25512;&#36914;&#21137;&#22266;&#23450;&#12289;&#31532;&#20108;&#31680;&#20308;&#27604;(staging split)vs &#37228;&#36617;&#12290;<br />
 - Trade 2:&#30446;&#27161;&#39640;&#24230; vs &#37228;&#36617;(&#39640;&#24230;&#36234;&#39640;&#37228;&#36617;&#36234;&#23569;)&#12290;<br />
@@ -305,9 +305,10 @@ details.mnav { display:none; }
 1. &#36305;&#22522;&#28310;,&#21028;&#35712;&#19977;&#24373;&#22294;(staging split / altitude trade / azimuth trade)&#12290;<br />
 2. Part B:&#25913;&#21508;&#31680; Isp/&#32080;&#27083;&#27604;,&#30475;&#23565;&#37228;&#36617;&#30340;&#25935;&#24863;&#24230;;&#25214;&#26368;&#20339; staging&#12290;<br />
 3. Part C(&#38656; Aviator + Astrogator):&#29031; <code>LaunchVehicleTradeStudiesAviator.py</code> &#30340;&#19977;&#37325;&#36852;&#22280;<br />
-   (&#29123;&#26009; &#215; &#30332;&#23556;&#26041;&#20301; &#215; pitch FPA rate),&#29992; DataProviders &#35712;&#20837;&#36556; apogee/perigee/inclination,<br />
+   (&#31532;&#20108;&#31680;&#37228;&#36617;/&#29123;&#26009;&#23565;&#25563;&#12289;&#32317;&#37325;&#23432;&#20303; &#215; &#30332;&#23556;&#26041;&#20301; &#215; pitch FPA rate;&#35506;&#31243;&#29256; <code>week15_launch_aviator.py</code>),&#29992; DataProviders &#35712;&#20837;&#36556; apogee/perigee/inclination,<br />
    &#20197; perigee &gt; 100 km &#28858;&#26377;&#25928;&#20837;&#36556;&#21028;&#25818;;&#25110;&#29031; TASA &#31684;&#26412;&#24314;&#24392;&#36947;&#30332;&#23556;&#36556;&#36321;&#20006;&#21295;&#20986;&#26143;&#26310;&#12290;<br />
-4. &#37096;&#32626;&#24460;:&#29992; Week 14 &#30340; pass scheduler &#31639; CubeSat &#20837;&#36556;&#24460;&#23565;&#22320;&#38754;&#31449;&#30340;&#39318;&#27425;&#36890;&#32879;&#12290;</p>
+4. &#37096;&#32626;&#24460;:&#29992; Week 14 &#30340; pass scheduler &#31639; CubeSat &#20837;&#36556;&#24460;&#23565;&#22320;&#38754;&#31449;&#30340;&#39318;&#27425;&#36890;&#32879;<br />
+   (CDS:&#37096;&#32626;&#24460; 45 min &#20839;&#19981;&#24471;&#30332;&#23556;&#35338;&#34399;,&#39318;&#27425;&#36890;&#32879;&#26159;&#37027;&#20043;&#24460;&#30340;&#31532;&#19968;&#27425;&#36942;&#22659;)&#12290;</p>
 <p><strong>&#20132;&#20184;</strong>:&#37228;&#36617; trade study &#34920;/&#22294; + &#26368;&#20339; staging + (&#36984;&#20316;)STK &#30332;&#23556;&#36556;&#36321; + &#39318;&#27425;&#36890;&#32879;&#26178;&#21051;&#12290;<br />
 <strong>&#35413;&#20998;</strong>:&#25152;&#38656; delta-V 30% / &#37228;&#36617; trade 30% / STK &#30332;&#23556;&#36556;&#36321; 25% / &#39318;&#27425;&#36890;&#32879;&#20018;&#25509; 15%&#12290;</p>
 <hr />
@@ -381,7 +382,357 @@ details.mnav { display:none; }
 <li>&#31532; 2 &#38988;&#30340;&#31532;&#19968;&#38917;&#26371;&#20986;&#29694; <code>status=Encountered an Error</code> &#19988; <code>delta-V = 0.00 m/s</code>&#12290;<br />
    &#35299;&#37323;:&#28858;&#20160;&#40636;&#20462;&#27491;&#22120;&#22833;&#25943;&#26178; delta-V &#26159; 0 &#32780;&#19981;&#26159;&#26576;&#20491;&#37679;&#35492;&#30340;&#25976;&#23383;?<br />
    &#22914;&#26524;&#27794;&#26377;&#39511;&#35657;&#27573;,&#20320;&#26371;&#24478;&#21738;&#35041;&#30475;&#20986;&#19981;&#23565;?</li>
-</ol><h2>&#22294;</h2><p><img alt="Week 10 &#8212; &#25512;&#36914;&#31995;&#32113;:week10 deltav" width="1820" height="585" src="assets/week10_propulsion/week10_deltav.png" loading="lazy"><br><code>week10_propulsion/week10_deltav.png</code></p><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week10_propulsion/week10_propulsion_astrogator.txt</div><pre><code># ================================================================
+</ol><h2>&#22294;</h2><p><img alt="Week 10 &#8212; &#25512;&#36914;&#31995;&#32113;:week10 altitude trade" width="988" height="598" src="assets/week10_propulsion/week10_altitude_trade.png" loading="lazy"><br><code>week10_propulsion/week10_altitude_trade.png</code></p><p><img alt="Week 10 &#8212; &#25512;&#36914;&#31995;&#32113;:week10 deltav" width="1820" height="585" src="assets/week10_propulsion/week10_deltav.png" loading="lazy"><br><code>week10_propulsion/week10_deltav.png</code></p><p><img alt="Week 10 &#8212; &#25512;&#36914;&#31995;&#32113;:week10 dv waterfall" width="988" height="598" src="assets/week10_propulsion/week10_dv_waterfall.png" loading="lazy"><br><code>week10_propulsion/week10_dv_waterfall.png</code></p><p><img alt="Week 10 &#8212; &#25512;&#36914;&#31995;&#32113;:week10 rocket eq" width="988" height="598" src="assets/week10_propulsion/week10_rocket_eq.png" loading="lazy"><br><code>week10_propulsion/week10_rocket_eq.png</code></p><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week10_propulsion/week10_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 10 &#23566;&#35542;&#27010;&#24565;&#22294; &#8212; &#28779;&#31661;&#26041;&#31243;&#12289;delta-V &#38928;&#31639;&#12289;&#20219;&#21209;&#39640;&#24230;&#27402;&#34913;
+#
+# &#20219;&#21209;&#25976;&#23383;&#20840;&#37096;&#24478;&#23526;&#39511;&#33139;&#26412;&#21295;&#20837;(week10_propulsion_deltav.py):
+#   hohmann / deorbit_dv / drag_makeup_dv_per_year / prop_mass / CUBESAT_CD_A_M / RE / G0
+#   &#22522;&#28310;&#24773;&#22659;(400 -&gt; 550 km&#12289;1 &#24180;&#12289;&#20094;&#37325; 4 kg&#12289;Isp 220 s)&#26159; lab main() &#30340;&#21312;&#22495;&#35722;&#25976;,
+#   &#36889;&#35041;&#22312; BASELINE &#37325;&#21015;&#19968;&#27425;,&#20006;&#30001; week10_interactive_check.py &#23565;&#29031; lab &#30340;&#36664;&#20986;(232.4 m/s&#12289;454.9 g)&#12290;
+#   FIREYE &#39640;&#24230; 700 km &#21462;&#33258; week03_budgets/week3_mission_budgets.py &#30340; ALT_KM(&#21807;&#35712;)&#12290;
+# &#36889;&#35041;&#21482;&#22810;&#20841;&#20491;&#25945;&#23416;&#38480;&#21046;(&#19981;&#26159; lab &#30340;&#35373;&#35336;&#20540;):
+#   TANK_KG   = 0.5   Astrogator &#33139;&#26412; Deploy &#27573;&#35373;&#30340; FuelMass(week10_propulsion_astrogator.txt)
+#   WET_LIMIT = 6.0   3U &#19978;&#38480;(CubeSat Design Specification Rev 14.1;dispenser &#21487;&#33021;&#26356;&#22196;)
+#
+# &#36664;&#20986;:week10_rocket_eq.png&#12289;week10_dv_waterfall.png&#12289;week10_altitude_trade.png
+# &#20114;&#21205;&#38913; week10_deltav_interactive.html &#30340; JS &#27169;&#22411;&#33287; scenario() &#36880;&#40670;&#23565;&#29031;
+# (week10_interactive_check.py)&#12290;
+# ================================================================
+
+import importlib.util
+import os
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+BASELINE = dict(alt_deploy=400.0, alt_mission=550.0, years=1.0, m_dry=4.0, isp=220.0,
+                reentry_km=50.0, margin_pct=0.0, tank_kg=0.5, wet_limit=6.0)
+TANK_KG, WET_LIMIT = BASELINE[&quot;tank_kg&quot;], BASELINE[&quot;wet_limit&quot;]
+# lab &#31532;&#20108;&#24373;&#22294;&#27161;&#30340;&#22235;&#31278;&#25512;&#36914;&#25216;&#34899;
+ISP_PRESETS = [(&quot;cold gas&quot;, 70.0), (&quot;monoprop&quot;, 220.0), (&quot;biprop&quot;, 300.0), (&quot;electric (EP)&quot;, 1200.0)]
+
+C1, C2, C3, C4 = &quot;#257de0&quot;, &quot;#00a888&quot;, &quot;#f47230&quot;, &quot;#ec4647&quot;
+C_TXT, C_MUTED = &quot;#191919&quot;, &quot;#666666&quot;
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)            # &#20841;&#25903;&#33139;&#26412;&#30340; main() &#37117;&#26377; __main__ &#20445;&#35703;
+    return mod
+
+
+def load_lab():
+    return _load(&quot;week10_propulsion_deltav&quot;, os.path.join(HERE, &quot;week10_propulsion_deltav.py&quot;))
+
+
+def fireye_alt_km():
+    w3 = _load(&quot;week3_mission_budgets&quot;, os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+    return float(w3.ALT_KM)
+
+
+def scenario(lab, alt_deploy, alt_mission, years, m_dry, isp, reentry_km=50.0, margin_pct=0.0,
+             tank_kg=TANK_KG, wet_limit=WET_LIMIT, cd_a_over_m=None):
+    &quot;&quot;&quot;&#33287; lab main() &#21516;&#19968;&#20018;&#36939;&#31639;,&#21443;&#25976;&#21487;&#35519;&#12290;delta-V &#21934;&#20301; m/s&#12289;&#36074;&#37327; kg&#12290;
+    &#36880;&#27425;&#40670;&#28779;&#30340;&#25512;&#36914;&#21137;&#30001;&#26368;&#24460;&#19968;&#27425;&#24448;&#22238;&#25512;(&#26368;&#24460;&#19968;&#27425;&#29138;&#26178;&#26368;&#36629;),&#21512;&#35336; = prop_mass(&#32317; delta-V)&#12290;&quot;&quot;&quot;
+    cdam = lab.CUBESAT_CD_A_M if cd_a_over_m is None else cd_a_over_m
+    r1, r2 = lab.RE + alt_deploy, lab.RE + alt_mission
+    dv1, dv2, _, tof = lab.hohmann(r1, r2)
+    dv_sk = lab.drag_makeup_dv_per_year(alt_mission, cdam)*years
+    dv_de = lab.deorbit_dv(r2, lab.RE + reentry_km)
+    seq = [float(dv1)*1000, float(dv2)*1000, float(dv_sk)*1000, float(dv_de)*1000]
+    dv_raw = sum(seq)
+    k = 1.0 + margin_pct/100.0
+    dv_total = dv_raw*k
+    mp = float(lab.prop_mass(dv_total, m_dry, isp))
+    burns, m_after = [], m_dry                  # &#30001;&#26368;&#24460;&#19968;&#27425;&#24448;&#22238;&#25512;
+    for dv in reversed(seq):
+        m_before = m_after*np.exp(dv*k/(isp*lab.G0))
+        burns.append(m_before - m_after); m_after = m_before
+    burns = burns[::-1]
+    wet = m_dry + mp
+    return dict(dv1=seq[0], dv2=seq[1], dv_sk=seq[2], dv_de=seq[3], dv_raw=dv_raw, dv_total=dv_total,
+                tof_min=float(tof)/60, mp=mp, wet=wet, frac=mp/wet,
+                mp1=burns[0], mp2=burns[1], mp_sk=burns[2], mp_de=burns[3],
+                tank_margin=tank_kg - mp, wet_margin=wet_limit - wet,
+                pass_tank=bool(mp &lt;= tank_kg), pass_mass=bool(wet &lt;= wet_limit))
+
+
+def _style(ax):
+    ax.grid(alpha=0.25, lw=0.6)
+    for s in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[s].set_visible(False)
+
+
+def fig_rocket_eq(lab, base):
+    &quot;&quot;&quot;&#25512;&#36914;&#21137; vs delta-V,&#22235;&#31278; Isp;&#27700;&#24179;&#32218; = 0.5 kg &#36015;&#31665;&#12290;&quot;&quot;&quot;
+    s = scenario(lab, **base)
+    dv = np.linspace(0, 400, 401)
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    cols = [C4, C1, C2, C3]
+    for (name, isp), c in zip(ISP_PRESETS, cols):
+        mp = lab.prop_mass(dv, base[&quot;m_dry&quot;], isp)*1000
+        ax.plot(dv, mp, color=c, lw=2)
+        m_b = lab.prop_mass(s[&quot;dv_total&quot;], base[&quot;m_dry&quot;], isp)*1000
+        ax.plot(s[&quot;dv_total&quot;], m_b, &quot;o&quot;, color=c, ms=6, zorder=5)
+        lbl = f&quot;{name}, Isp {isp:.0f} s: {m_b:.0f} g&quot;
+        off, ha = {70: ((8, 4), &quot;left&quot;), 1200: ((-8, 8), &quot;right&quot;)}.get(int(isp), ((8, -14), &quot;left&quot;))
+        ax.annotate(lbl, (s[&quot;dv_total&quot;], m_b), xytext=off, ha=ha,
+                    textcoords=&quot;offset points&quot;, fontsize=8.5, color=c)
+    ax.axhline(TANK_KG*1000, color=C_MUTED, ls=&quot;--&quot;, lw=1)
+    ax.text(4, TANK_KG*1000 + 25, f&quot;tank {TANK_KG*1000:.0f} g (Astrogator FuelMass)&quot;, fontsize=8.5, color=C_MUTED)
+    ax.axvline(s[&quot;dv_total&quot;], color=C_MUTED, ls=&quot;:&quot;, lw=1)
+    ax.text(s[&quot;dv_total&quot;] - 4, 1830, f&quot;lab budget {s[&#x27;dv_total&#x27;]:.1f} m/s&quot;, fontsize=8.5, color=C_MUTED,
+            ha=&quot;right&quot;)
+    ax.set_xlim(0, 400); ax.set_ylim(0, 2000)
+    ax.set_xlabel(&quot;delta-V (m/s)&quot;); ax.set_ylabel(f&quot;propellant (g), dry mass {base[&#x27;m_dry&#x27;]:.0f} kg&quot;)
+    ax.set_title(&quot;Rocket equation: propellant grows exponentially with delta-V&quot;, fontsize=11)
+    _style(ax)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week10_rocket_eq.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def fig_waterfall(lab, base):
+    &quot;&quot;&quot;delta-V &#28689;&#24067;&#22294;,&#27599;&#27573;&#27161;&#25512;&#36914;&#21137;(g)&#12290;&quot;&quot;&quot;
+    s = scenario(lab, **base)
+    names = [&quot;Burn 1\nraise apogee&quot;, &quot;Burn 2\ncircularize&quot;, f&quot;Drag makeup\n{base[&#x27;years&#x27;]:.0f} yr&quot;,
+             &quot;Deorbit\nperigee 50 km&quot;, &quot;Total&quot;]
+    dvs = [s[&quot;dv1&quot;], s[&quot;dv2&quot;], s[&quot;dv_sk&quot;], s[&quot;dv_de&quot;]]
+    mps = [s[&quot;mp1&quot;], s[&quot;mp2&quot;], s[&quot;mp_sk&quot;], s[&quot;mp_de&quot;]]
+    cols = [C1, C1, C2, C4]
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    bottom = 0.0
+    for i, (dv, mp, c) in enumerate(zip(dvs, mps, cols)):
+        ax.bar(i, dv, bottom=bottom, color=c, width=0.62)
+        ax.text(i, bottom + dv + 4, f&quot;{dv:.1f} m/s\n{mp*1000:.0f} g&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5)
+        if i &lt; 3:
+            ax.plot([i + 0.31, i + 0.69], [bottom + dv]*2, color=C_MUTED, lw=0.8)
+        bottom += dv
+    ax.bar(4, s[&quot;dv_total&quot;], color=&quot;#5a5a5a&quot;, width=0.62)
+    ax.text(4, s[&quot;dv_total&quot;] + 4, f&quot;{s[&#x27;dv_total&#x27;]:.1f} m/s\n{s[&#x27;mp&#x27;]*1000:.1f} g&quot;, ha=&quot;center&quot;,
+            va=&quot;bottom&quot;, fontsize=8.5, fontweight=&quot;bold&quot;)
+    share = s[&quot;dv_de&quot;]/s[&quot;dv_total&quot;]
+    ax.text(3, s[&quot;dv_raw&quot;] - s[&quot;dv_de&quot;]/2, f&quot;{share:.0%}\nof total&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, color=&quot;white&quot;,
+            fontsize=9, fontweight=&quot;bold&quot;)
+    ax.set_xticks(range(5)); ax.set_xticklabels(names, fontsize=8.5)
+    ax.set_ylim(0, s[&quot;dv_total&quot;]*1.22); ax.set_ylabel(&quot;delta-V (m/s)&quot;)
+    ax.set_title(f&quot;delta-V budget: {base[&#x27;alt_deploy&#x27;]:.0f} -&gt; {base[&#x27;alt_mission&#x27;]:.0f} km, &quot;
+                 f&quot;Isp {base[&#x27;isp&#x27;]:.0f} s, dry {base[&#x27;m_dry&#x27;]:.0f} kg&quot;, fontsize=11)
+    _style(ax); ax.grid(axis=&quot;x&quot;, visible=False)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week10_dv_waterfall.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def fig_altitude_trade(lab, base, alt_fireye):
+    &quot;&quot;&quot;&#20219;&#21209;&#39640;&#24230; vs delta-V &#20998;&#38917;:&#36234;&#39640;&#38459;&#21147;&#36234;&#23567;,&#20294;&#25260;&#21319;&#33287;&#21435;&#36556;&#36234;&#36020;&#12290;&quot;&quot;&quot;
+    alts = np.arange(400, 801, 5, dtype=float)
+    rows = [scenario(lab, **dict(base, alt_mission=a)) for a in alts]
+    hoh = np.array([r[&quot;dv1&quot;] + r[&quot;dv2&quot;] for r in rows])
+    sk = np.array([r[&quot;dv_sk&quot;] for r in rows])
+    de = np.array([r[&quot;dv_de&quot;] for r in rows])
+    tot = hoh + sk + de
+    mp = np.array([r[&quot;mp&quot;] for r in rows])
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    ax.stackplot(alts, hoh, sk, de, colors=[C1, C2, C4], alpha=0.85,
+                 labels=[&quot;Hohmann raise from 400 km&quot;, f&quot;drag makeup ({base[&#x27;years&#x27;]:.0f} yr)&quot;, &quot;deorbit&quot;])
+    i_tank = np.argmax(mp &gt; TANK_KG)
+    a_tank = alts[i_tank]
+    ax.axvspan(a_tank, alts[-1], color=&quot;#999999&quot;, alpha=0.15, lw=0)
+    ax.text(a_tank + 4, 30, f&quot;&gt; {TANK_KG*1000:.0f} g tank\n(Isp {base[&#x27;isp&#x27;]:.0f} s)&quot;, fontsize=8.5,
+            color=C_TXT)
+    for a, lbl in [(base[&quot;alt_mission&quot;], &quot;lab&quot;), (alt_fireye, &quot;FIREYE alt.\n(no propulsion)&quot;)]:
+        j = int(np.argmin(abs(alts - a)))
+        ax.plot(a, tot[j], &quot;o&quot;, color=C_TXT, ms=5)
+        ax.annotate(f&quot;{lbl} {a:.0f} km\n{tot[j]:.0f} m/s, {mp[j]*1000:.0f} g&quot;, (a, tot[j]),
+                    xytext=(-10, 12), textcoords=&quot;offset points&quot;, fontsize=8.5, ha=&quot;right&quot;)
+    ax.set_xlim(alts[0], alts[-1]); ax.set_ylim(0, tot.max()*1.25)
+    ax.set_xlabel(&quot;mission altitude (km)&quot;); ax.set_ylabel(&quot;delta-V (m/s)&quot;)
+    ax.set_title(&quot;Higher orbit: less drag, but raise + deorbit cost more&quot;, fontsize=11)
+    ax.legend(loc=&quot;upper left&quot;, fontsize=8.5, frameon=False)
+    _style(ax)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week10_altitude_trade.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out, a_tank
+
+
+def main():
+    lab = load_lab()
+    alt_f = fireye_alt_km()
+    s = scenario(lab, **BASELINE)
+    outs = [fig_rocket_eq(lab, BASELINE), fig_waterfall(lab, BASELINE)]
+    out3, a_tank = fig_altitude_trade(lab, BASELINE, alt_f)
+    outs.append(out3)
+    f = scenario(lab, **dict(BASELINE, alt_mission=alt_f))
+    print(f&quot;&#22522;&#28310;:&#32317; delta-V {s[&#x27;dv_total&#x27;]:.1f} m/s,&#25512;&#36914;&#21137; {s[&#x27;mp&#x27;]*1000:.1f} g &quot;
+          f&quot;({s[&#x27;frac&#x27;]:.1%} &#28629;&#36074;&#37327;),&#36015;&#31665;&#39192;&#35029; {s[&#x27;tank_margin&#x27;]*1000:.1f} g,&#21435;&#36556;&#20308; {s[&#x27;dv_de&#x27;]/s[&#x27;dv_total&#x27;]:.0%}&quot;)
+    print(&quot;&#36880;&#27425;&#25512;&#36914;&#21137; (g):&quot;, &quot;, &quot;.join(f&quot;{s[k]*1000:.1f}&quot; for k in (&quot;mp1&quot;, &quot;mp2&quot;, &quot;mp_sk&quot;, &quot;mp_de&quot;)))
+    for name, isp in ISP_PRESETS:
+        print(f&quot;  {name:14s} Isp {isp:5.0f} s -&gt; {lab.prop_mass(s[&#x27;dv_total&#x27;], BASELINE[&#x27;m_dry&#x27;], isp)*1000:7.1f} g&quot;)
+    print(f&quot;{alt_f:.0f} km(FIREYE &#39640;&#24230;):{f[&#x27;dv_total&#x27;]:.1f} m/s&#12289;{f[&#x27;mp&#x27;]*1000:.1f} g;&quot;
+          f&quot;&#36229;&#36942; {TANK_KG*1000:.0f} g &#36015;&#31665;&#30340;&#20219;&#21209;&#39640;&#24230; &#8805; {a_tank:.0f} km&quot;)
+    for o in outs:
+        print(&quot;Wrote&quot;, os.path.basename(o))
+    return outs
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><div class="filehead">week10_propulsion/week10_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 10 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week10_deltav_interactive.html &#30340; JS &#27169;&#22411; = Python &#23526;&#39511;?
+#
+# 1. &#20114;&#21205;&#38913;&#30340;&#24120;&#25976;(MU&#12289;RE&#12289;G0&#12289;&#22823;&#27683;&#34920;&#12289;&#24392;&#36947;&#20418;&#25976;)&#24517;&#38920;&#31561;&#26044; week10_propulsion_deltav.py
+# 2. &#20114;&#21205;&#38913;&#30340;&#22522;&#28310;&#24517;&#38920;&#31561;&#26044; week10_concept_figures.BASELINE,&#19988;&#22522;&#28310;&#32068;&#37325;&#29694; lab &#30340; 232.4 m/s&#12289;454.9 g
+# 3. Python &#21443;&#32771;(week10_concept_figures.scenario,&#24213;&#23652;&#26159; lab &#30340;&#20989;&#24335;)&#31639; 24 &#32068;&#21443;&#25976;,
+#    &#25277;&#20986; &lt;script id=&quot;model&quot;&gt; &#29992; node &#36305;&#21516; 24 &#32068;,&#36880;&#38917;&#27604;&#23565;(&#23481;&#24046; 1e-6)
+# 4. &#25226;&#21443;&#32771;&#20540;&#23531;&#22238;&#20114;&#21205;&#38913;&#30340; &lt;script id=&quot;reference&quot;&gt;,&#38913;&#38754;&#36617;&#20837;&#26178;&#33258;&#25105;&#27298;&#26597;
+#
+# &#22519;&#34892;:python week10_interactive_check.py     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# &#38656;&#35201; node(&#38928;&#35373; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;
+# ================================================================
+
+import importlib.util
+import itertools
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week10_deltav_interactive.html&quot;)
+NODE = os.environ.get(&quot;NODE&quot;, r&quot;C:\Program Files\nodejs\node.exe&quot;)
+TOL = 1e-6
+KEYS = [&quot;dv1&quot;, &quot;dv2&quot;, &quot;dv_sk&quot;, &quot;dv_de&quot;, &quot;dv_raw&quot;, &quot;dv_total&quot;, &quot;tof_min&quot;, &quot;mp&quot;, &quot;wet&quot;, &quot;frac&quot;,
+        &quot;mp1&quot;, &quot;mp2&quot;, &quot;mp_sk&quot;, &quot;mp_de&quot;, &quot;tank_margin&quot;, &quot;wet_margin&quot;, &quot;pass_tank&quot;, &quot;pass_mass&quot;]
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def vectors(base):
+    &quot;&quot;&quot;24 &#32068;:&#22522;&#28310; + 4 &#31278; Isp x &#39640;&#24230;/&#24180;&#38480;/&#20094;&#37325;/&#39192;&#35029;&#30340;&#32068;&#21512; + &#37002;&#30028;(&#38477;&#36556;&#12289;&#20302;&#20877;&#20837;&#12289;&#38459;&#21147;&#22823;)&#12290;&quot;&quot;&quot;
+    out = [dict(base)]
+    orbits = [(400, 550, 1.0), (350, 700, 3.0), (500, 500, 2.0), (300, 450, 0.5), (600, 400, 0.0)]
+    isps = [70.0, 220.0, 300.0, 1200.0]
+    i = 0
+    for (ad, am, yr), isp in itertools.product(orbits, isps):
+        i += 1
+        out.append(dict(base, alt_deploy=float(ad), alt_mission=float(am), years=yr, isp=isp,
+                        m_dry=[4.0, 2.5, 6.0, 8.0][i % 4], margin_pct=[0.0, 10.0, 25.0][i % 3],
+                        reentry_km=[50.0, 0.0, 120.0][i % 3], tank_kg=[0.5, 1.0, 0.25][i % 3],
+                        wet_limit=[6.0, 4.5, 12.0][i % 3],
+                        cdam=[base[&quot;cdam&quot;], 0.0105, 0.035][i % 3]))
+    out.append(dict(base, alt_mission=300.0, years=5.0, cdam=0.04, isp=40.0))
+    out.append(dict(base, alt_mission=900.0, isp=2000.0, m_dry=2.0, reentry_km=200.0))
+    out.append(dict(base, isp=215.0, tank_kg=0.45))           # &#24688;&#22909;&#36229;&#36942;&#36015;&#31665;
+    return out
+
+
+def run_node(model_js, vecs):
+    runner = model_js + r&quot;&quot;&quot;
+var vecs = JSON.parse(require(&quot;fs&quot;).readFileSync(process.argv[2], &quot;utf8&quot;));
+var res = vecs.map(function (p) { return W10.scenario(p); });
+process.stdout.write(JSON.stringify({ C: W10.C, BASELINE: W10.BASELINE, res: res }));
+&quot;&quot;&quot;
+    with tempfile.TemporaryDirectory() as td:
+        js, vj = os.path.join(td, &quot;run.js&quot;), os.path.join(td, &quot;vecs.json&quot;)
+        open(js, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(runner)
+        json.dump(vecs, open(vj, &quot;w&quot;, encoding=&quot;utf-8&quot;))
+        r = subprocess.run([NODE, js, vj], capture_output=True, text=True, encoding=&quot;utf-8&quot;)
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout)
+
+
+def main():
+    cf = _load(&quot;week10_concept_figures&quot;, os.path.join(HERE, &quot;week10_concept_figures.py&quot;))
+    lab = cf.load_lab()
+    html = open(HTML, encoding=&quot;utf-8&quot;).read()
+    model_js = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    fails = []
+
+    # ---- 1. &#24120;&#25976; ----
+    node0 = run_node(model_js, [])
+    C = node0[&quot;C&quot;]
+    for k in [&quot;MU&quot;, &quot;RE&quot;, &quot;G0&quot;, &quot;YEAR_S&quot;, &quot;CUBESAT_CD_A_M&quot;]:
+        if abs(C[k] - getattr(lab, k)) &gt; 1e-15*max(1.0, abs(getattr(lab, k))):
+            fails.append(f&quot;&#24120;&#25976; {k}: JS {C[k]} vs Python {getattr(lab, k)}&quot;)
+    if [tuple(r) for r in C[&quot;ATMOS&quot;]] != [tuple(float(x) for x in r) for r in lab.ATMOS]:
+        fails.append(&quot;&#22823;&#27683;&#34920; ATMOS &#33287; lab &#19981;&#21516;&quot;)
+
+    # ---- 2. &#22522;&#28310; ----
+    B = node0[&quot;BASELINE&quot;]
+    expect = dict(cf.BASELINE, cdam=lab.CUBESAT_CD_A_M)
+    for k, v in expect.items():
+        if abs(B[k] - v) &gt; 1e-12:
+            fails.append(f&quot;&#22522;&#28310; {k}: JS {B[k]} vs Python {v}&quot;)
+    b = cf.scenario(lab, **cf.BASELINE)
+    if round(b[&quot;dv_total&quot;], 1) != 232.4 or round(b[&quot;mp&quot;]*1000, 1) != 454.9:
+        fails.append(f&quot;&#22522;&#28310;&#32068;&#27794;&#26377;&#37325;&#29694; lab &#20027;&#25511;&#21488; 232.4 m/s / 454.9 g:{b[&#x27;dv_total&#x27;]:.2f} / {b[&#x27;mp&#x27;]*1000:.2f}&quot;)
+
+    # ---- 3. 24 &#32068;&#21443;&#25976; ----
+    vecs = vectors(B)
+    ref = []
+    for p in vecs:
+        q = dict(p); cdam = q.pop(&quot;cdam&quot;)
+        s = cf.scenario(lab, cd_a_over_m=cdam, **q)
+        ref.append(dict(p=p, out={k: (bool(s[k]) if isinstance(s[k], bool) else float(s[k])) for k in KEYS}))
+    node = run_node(model_js, vecs)[&quot;res&quot;]
+    ok, maxd = 0, 0.0
+    for i, (r, j) in enumerate(zip(ref, node)):
+        good = True
+        for k in KEYS:
+            a, c = r[&quot;out&quot;][k], j[k]
+            if isinstance(a, bool):
+                good &amp;= (a == c)
+            else:
+                d = abs(a - c); maxd = max(maxd, d); good &amp;= d &lt;= TOL
+        ok += good
+        if not good:
+            fails.append(f&quot;&#21443;&#25976;&#32068; {i} &#19981;&#19968;&#33268;: {r[&#x27;p&#x27;]}&quot;)
+    n_fail_tank = sum(not r[&quot;out&quot;][&quot;pass_tank&quot;] for r in ref)
+    n_fail_mass = sum(not r[&quot;out&quot;][&quot;pass_mass&quot;] for r in ref)
+
+    # ---- 4. &#23531;&#22238;&#20114;&#21205;&#38913; ----
+    blob = json.dumps(ref, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;))
+    new = re.sub(r&quot;/\*REFERENCE_START\*/.*?/\*REFERENCE_END\*/&quot;,
+                 lambda m: &quot;/*REFERENCE_START*/&quot; + blob + &quot;/*REFERENCE_END*/&quot;, html, count=1, flags=re.S)
+    if new != html:
+        open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;).write(new)
+
+    print(f&quot;JS vs Python: {ok}/{len(ref)} &#32068;&#19968;&#33268;,&#26368;&#22823;&#32085;&#23565;&#24046; {maxd:.2e}(&#23481;&#24046; {TOL:g})&quot;)
+    print(f&quot;&#22522;&#28310;:{b[&#x27;dv_total&#x27;]:.1f} m/s&#12289;{b[&#x27;mp&#x27;]*1000:.1f} g;&quot;
+          f&quot;&#21443;&#25976;&#32068;&#20013;&#36015;&#31665; FAIL {n_fail_tank} &#32068;&#12289;&#28629;&#36074;&#37327; FAIL {n_fail_mass} &#32068;(PASS/FAIL &#20841;&#20596;&#37117;&#26377;&#28204;&#21040;)&quot;)
+    for f in fails:
+        print(&quot;FAIL:&quot;, f)
+    print(&quot;PASS&quot; if not fails else f&quot;{len(fails)} &#38917; FAIL&quot;)
+    return 0 if not fails else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main()
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre><div class="filehead">week10_propulsion/week10_propulsion_astrogator.txt</div><pre><code># ================================================================
 # Week 10 &#20027;&#36556; - STK/Astrogator &#25512;&#36914;&#27231;&#21205;(MCS + &#24046;&#20998;&#20462;&#27491;&#22120;)
 # Python(week10_propulsion_deltav.py)&#38477;&#28858;&#37327;&#32026;&#39511;&#35657;&#29992;&#12290;
 #

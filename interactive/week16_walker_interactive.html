@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 16 互動:Walker 星座的覆蓋、重訪與成本</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-mean: #257de0; --c-worst: #ec4647; --c-an: #8a8a86; --c-stk: #191919;
+  --r0: #00a888; --r1: #9ccf5a; --r2: #f2b134; --r3: #ec4647; --r4: #5a5a5a;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-mean: #338ced; --c-worst: #eb6263; --c-an: #8f8f8b; --c-stk: #efefef;
+    --r0: #00b894; --r1: #8cc04c; --r2: #e0a32c; --r3: #eb6263; --r4: #77777a;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-mean); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.chk { display: flex; gap: 6px; align-items: center; font-size: 0.92rem; margin: 2px 0 4px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-mean); outline-offset: 2px; }
+details summary { cursor: pointer; font-weight: 600; margin: 6px 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--text-secondary); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-map { height: 330px; } #c-curve { height: 260px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+#busy { font-size: 0.8rem; color: var(--text-secondary); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 16 互動:Walker 星座的覆蓋、重訪與成本</h1>
+<p class="sub">美西 30–55°N、130–110°W 的 90 個格點(與 STK Coverage 相同),分析窗 2 天、步長 30 s,圓軌道 + J2、天底指向圓錐感測器。重訪 = 每格點空窗的平均(同 STK RevisitTime FOM,兩端空窗也算)。預設值 = 實驗基準:700 km 太陽同步、40° 半錐角、Walker 12/3/1。解析曲線來自 <code>week16_constellation_tradeoff.py</code>。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<div class="presets" role="group" aria-label="構型預設">
+  <button type="button" data-p="1" data-s="1" data-f="0">單顆 FIREYE</button>
+  <button type="button" data-p="3" data-s="4" data-f="1">實驗 12/3/1</button>
+  <button type="button" data-p="3" data-s="2" data-f="0">6/3/0</button>
+  <button type="button" data-p="4" data-s="2" data-f="1">8/4/1</button>
+</div>
+<fieldset>
+<legend>Walker Delta <span id="notation" style="font-weight:400;color:var(--text-secondary)"></span></legend>
+<div class="ctl"><label for="P">軌道面數 P <output id="P-o" for="P"></output></label>
+  <input type="range" id="P" min="1" max="8" step="1"></div>
+<div class="ctl"><label for="S">每面顆數 S <output id="S-o" for="S"></output></label>
+  <input type="range" id="S" min="1" max="8" step="1"></div>
+<div class="ctl"><label for="F">相位因子 F <output id="F-o" for="F"></output></label>
+  <input type="range" id="F" min="0" max="7" step="1">
+  <small>0 到 P−1;相鄰面相位差 F·360°/T,不花硬體錢</small></div>
+</fieldset>
+<fieldset>
+<legend>軌道與感測器</legend>
+<div class="ctl"><label for="alt">高度 <output id="alt-o" for="alt"></output></label>
+  <input type="range" id="alt" min="400" max="1000" step="10"></div>
+<label class="chk"><input type="checkbox" id="sso"> 太陽同步(傾角由 J2 與高度決定)</label>
+<div class="ctl"><label for="inc">傾角 <output id="inc-o" for="inc"></output></label>
+  <input type="range" id="inc" min="20" max="110" step="0.5">
+  <small>覆蓋區最高到 55°N:傾角 + 地心半角要夠</small></div>
+<div class="ctl"><label for="cone">感測器半錐角 <output id="cone-o" for="cone"></output></label>
+  <input type="range" id="cone" min="10" max="60" step="1"></div>
+<div class="ctl"><label for="node_lon">初始升交點經度 <output id="node_lon-o" for="node_lon"></output></label>
+  <input type="range" id="node_lon" min="-180" max="180" step="5">
+  <small>Connect 腳本用 OrbitWizard 預設;0° 與 STK 報告最接近</small></div>
+</fieldset>
+<details>
+<summary>成本參數 [假設]</summary>
+<div class="ctl"><label for="unit_cost">單顆成本 <output id="unit_cost-o" for="unit_cost"></output></label>
+  <input type="range" id="unit_cost" min="0.5" max="5" step="0.1"></div>
+<div class="ctl"><label for="mass">單顆質量 <output id="mass-o" for="mass"></output></label>
+  <input type="range" id="mass" min="4" max="24" step="0.005">
+  <small>基準 = Week 3 質量預算(含餘裕)</small></div>
+<div class="ctl"><label for="launch_per_kg">共乘發射單價 <output id="launch_per_kg-o" for="launch_per_kg"></output></label>
+  <input type="range" id="launch_per_kg" min="0.002" max="0.03" step="0.001"></div>
+<div class="ctl"><label for="ops">營運 / 顆 / 年 <output id="ops-o" for="ops"></output></label>
+  <input type="range" id="ops" min="0" max="0.5" step="0.01"></div>
+<div class="ctl"><label for="years">任務年限 <output id="years-o" for="years"></output></label>
+  <input type="range" id="years" min="1" max="7" step="0.5"></div>
+<div class="ctl"><label for="plane_cost">每多一個軌道面的額外發射成本 <output id="plane_cost-o" for="plane_cost"></output></label>
+  <input type="range" id="plane_cost" min="0" max="5" step="0.1">
+  <small>共乘只到一個軌道面;其他面要專屬發射或花 delta-V 改 RAAN。基準 0(同案例頁)</small></div>
+<div class="ctl"><label for="budget">預算 <output id="budget-o" for="budget"></output></label>
+  <input type="range" id="budget" min="5" max="60" step="1"></div>
+</details>
+<button type="button" id="reset">回到實驗基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">衛星數 T</div><div class="v" id="k-T"></div><div class="s" id="k-T2"></div></div>
+  <div class="kpi"><div class="k">平均重訪(90 點平均)</div><div class="v" id="k-mean"></div><div class="s" id="k-mean2"></div></div>
+  <div class="kpi"><div class="k">最差格點的平均重訪</div><div class="v" id="k-worst"></div><div class="s" id="k-worst2"></div></div>
+  <div class="kpi"><div class="k">最長單一空窗</div><div class="v" id="k-gap"></div><div class="s">任一格點</div></div>
+  <div class="kpi"><div class="k">刈幅全寬</div><div class="v" id="k-sw"></div><div class="s" id="k-sw2"></div></div>
+  <div class="kpi"><div class="k">計畫成本</div><div class="v" id="k-cost"></div><div class="s" id="k-cost2"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-24"></span>
+  <span class="badge" id="b-3"></span>
+  <span class="badge" id="b-bud"></span>
+</div>
+<div id="busy"></div>
+
+<div class="card chart">
+  <h2>每個格點的平均重訪(h)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--r0)"></i>≤ 3 h</span>
+    <span><i class="sw" style="background:var(--r1)"></i>3–12 h</span>
+    <span><i class="sw" style="background:var(--r2)"></i>12–24 h</span>
+    <span><i class="sw" style="background:var(--r3)"></i>&gt; 24 h</span>
+    <span><i class="sw" style="background:var(--r4)"></i>2 天內無 access</span>
+  </div>
+  <canvas id="c-map" role="img" aria-label="美西 90 個格點的平均重訪地圖"></canvas>
+  <p class="note">需求要對每一個格點成立:看最差那一格,不是平均。單顆時平均約 14 h,最差格點 24.0 h。</p>
+</div>
+
+<div class="card chart">
+  <h2>重訪 vs 衛星數</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-an)"></i>lab 解析模型 × k(平均,隨高度/錐角變)</span>
+    <span><i class="sw" style="background:var(--c-mean)"></i>本頁模擬:平均</span>
+    <span><i class="sw" style="background:var(--c-worst)"></i>本頁模擬:最差格點</span>
+    <span><i class="sw" style="background:var(--c-stk)"></i>STK 報告(700 km、40°)</span>
+  </div>
+  <canvas id="c-curve" role="img" aria-label="重訪時間對衛星數的對數圖"></canvas>
+  <p class="note">解析模型不分 P、F、傾角;k 是用兩份 STK 報告校準的比例因子。兩個 STK 案例的 k 是 5.1 與 6.7,所以曲線本身帶著約 ±14% 的不確定度。</p>
+</div>
+
+<div class="card chart">
+  <h2>限制與說明</h2>
+  <p class="note">球形地球、圓軌道、J2 長期項;不計光照(熱紅外不分日夜)、雲、指向機動與地面段。2 天分析窗下,太陽同步軌道的回歸特性讓 P 的影響比教科書直覺小;F 的影響要看最差格點。本頁模型與 STK 兩份報告相比:單顆平均 14.02 / 13.83 h、最差 23.98 / 23.98 h;12/3/1 平均 1.56 / 1.53 h、最差 1.89 / 1.88 h。成本模型與網站上的星座權衡案例相同,參數全是假設值。</p>
+  <div id="selftest">自我檢查:執行中…</div>
+</div>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 week16_walker_sim.py(scenario / per_point)和 week16_constellation_tradeoff.py(解析模型)同一套公式
+// 單位:km、s;輸出時間 h、成本 MUSD
+var W16 = (function () {
+  var C = {
+    RE: 6378.137, MU: 398600.4418, T_EARTH: 86164.0, J2: 1.08262668e-3,
+    YEAR_TROPICAL_S: 365.2421897 * 86400.0, DAYS: 2.0, DT_S: 30.0,
+    LAT_MID: 42.5, TARGET_REVISIT_HR: 3.0,
+    K: 5.895254104055777,
+    STK: { "1": { mean: 13.829515077160494, worst: 23.977451944444446 },
+           "12": { mean: 1.5286016172839507, worst: 1.8804402777777778 } }
+  };
+  var BASELINE = { P: 3, S: 4, F: 1, alt: 700, inc: 98.18798186609563, sso: true, cone: 40, node_lon: 0,
+                   unit_cost: 1.5, mass: 9.565, launch_per_kg: 0.006, ops: 0.1, years: 3, plane_cost: 0, budget: 20 };
+  function rad(d) { return d * Math.PI / 180; }
+  function grid() {
+    var pts = [], dlat = 25.0 / 12;
+    for (var k = 0; k < 12; k++) {
+      var lat = 30.0 + (k + 0.5) * dlat, n = lat < 42.5 ? 9 : 6;
+      for (var j = 0; j < n; j++) pts.push([lat, -130.0 + (j + 0.5) * 20.0 / n, 20.0 / n, dlat]);
+    }
+    return pts;
+  }
+  var GRID = grid();
+  function ssoInc(alt) {
+    var a = C.RE + alt, n = Math.sqrt(C.MU / (a * a * a));
+    var c = -(2 * Math.PI / C.YEAR_TROPICAL_S) / (1.5 * n * C.J2 * Math.pow(C.RE / a, 2));
+    return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+  }
+  function orbitPeriod(alt) { var a = C.RE + alt; return 2.0 * Math.PI * Math.sqrt(a * a * a / C.MU); }
+  function swathHalfWidth(alt, cone) {
+    var eta = rad(cone), s = Math.sin(eta) * (C.RE + alt) / C.RE, lam;
+    if (s >= 1.0) lam = Math.PI / 2 - Math.asin(C.RE / (C.RE + alt));
+    else lam = Math.asin(s) - eta;
+    return C.RE * lam;
+  }
+  function analytic(n, alt, cone) {          // lab mean_revisit_analytic,回傳 s
+    var T = orbitPeriod(alt), w = swathHalfWidth(alt, cone);
+    var dL = 2.0 * Math.PI * C.RE * Math.cos(rad(C.LAT_MID)) * (T / C.T_EARTH);
+    var frac = Math.min(1.0, 2.0 * w / dL);
+    var ppd = n * (C.T_EARTH / T) * frac;
+    return ppd ? C.T_EARTH / ppd : Infinity;
+  }
+  function perPoint(p) {
+    var P = Math.round(p.P), S = Math.round(p.S), F = Math.round(p.F), T = P * S;
+    var WE = 2 * Math.PI / C.T_EARTH;
+    var inc = rad(p.sso ? ssoInc(p.alt) : p.inc);
+    var a = C.RE + p.alt, n = Math.sqrt(C.MU / (a * a * a)), k = C.J2 * Math.pow(C.RE / a, 2);
+    var ci = Math.cos(inc), si = Math.sin(inc);
+    var od = -1.5 * n * k * ci - WE;
+    var ud = n * (1 + 0.75 * k * (5 * ci * ci - 1) + 0.75 * k * (3 * ci * ci - 1));
+    var NT = Math.round(C.DAYS * 86400.0 / C.DT_S) + 1, NG = GRID.length;
+    var gx = new Float64Array(NG), gy = new Float64Array(NG), gz = new Float64Array(NG);
+    for (var j = 0; j < NG; j++) {
+      var la = rad(GRID[j][0]), lo = rad(GRID[j][1]);
+      gx[j] = C.RE * Math.cos(la) * Math.cos(lo); gy[j] = C.RE * Math.cos(la) * Math.sin(lo); gz[j] = C.RE * Math.sin(la);
+    }
+    var re2 = C.RE * C.RE, a2 = a * a, cc = Math.cos(rad(p.cone));
+    var vis = new Uint8Array(NT * NG);
+    for (var ip = 0; ip < P; ip++) {
+      for (var js = 0; js < S; js++) {
+        for (var it = 0; it < NT; it++) {
+          var t = it * C.DT_S;
+          var O = rad(p.node_lon) + 2 * Math.PI * ip / P + od * t;
+          var u = 2 * Math.PI * js / S + 2 * Math.PI * F * ip / T + ud * t;
+          var cu = Math.cos(u), su = Math.sin(u), cO = Math.cos(O), sO = Math.sin(O);
+          var x = a * (cO * cu - sO * su * ci), y = a * (sO * cu + cO * su * ci), z = a * (su * si);
+          var row = it * NG;
+          for (var g = 0; g < NG; g++) {
+            if (vis[row + g]) continue;
+            var gr = x * gx[g] + y * gy[g] + z * gz[g];
+            if (gr < re2) continue;
+            var dist = Math.sqrt(re2 + a2 - 2 * gr);
+            if ((a2 - gr) >= cc * dist * a) vis[row + g] = 1;
+          }
+        }
+      }
+    }
+    var dur = (NT - 1) * C.DT_S, avg = new Float64Array(NG), mx = new Float64Array(NG);
+    for (var q = 0; q < NG; q++) {
+      var gaps = [], start = -1, prevEnd = -1, last = -1;
+      for (var i2 = 0; i2 < NT; i2++) {
+        if (!vis[i2 * NG + q]) continue;
+        var tt = i2 * C.DT_S;
+        if (last < 0) { if (tt > 0) gaps.push(tt); }
+        else if (i2 - last > 1) gaps.push(tt - last * C.DT_S);
+        last = i2;
+      }
+      if (last < 0) { avg[q] = dur; mx[q] = dur; continue; }
+      if (last * C.DT_S < dur) gaps.push(dur - last * C.DT_S);
+      var sum = 0, m = 0;
+      for (var gi = 0; gi < gaps.length; gi++) { sum += gaps[gi]; if (gaps[gi] > m) m = gaps[gi]; }
+      avg[q] = gaps.length ? sum / gaps.length : 0; mx[q] = m;
+    }
+    return { avg: avg, max: mx, dur: dur };
+  }
+  function scenario(p) {
+    var T = Math.round(p.P) * Math.round(p.S), pp = perPoint(p), NG = GRID.length;
+    var sum = 0, worst = 0, gap = 0, unc = 0, le3 = 0;
+    for (var j = 0; j < NG; j++) {
+      sum += pp.avg[j]; worst = Math.max(worst, pp.avg[j]); gap = Math.max(gap, pp.max[j]);
+      if (pp.avg[j] >= pp.dur) unc++;
+      if (pp.avg[j] <= C.TARGET_REVISIT_HR * 3600) le3++;
+    }
+    var sorted = Array.prototype.slice.call(pp.avg).sort(function (x, y) { return x - y; });
+    var med = NG % 2 ? sorted[(NG - 1) / 2] : 0.5 * (sorted[NG / 2 - 1] + sorted[NG / 2]);
+    var an = analytic(T, p.alt, p.cone) / 3600.0;
+    var perSat = p.unit_cost + p.mass * p.launch_per_kg + p.ops * p.years;
+    var cost = T * perSat + (Math.round(p.P) - 1) * p.plane_cost;
+    return { T: T, inc: p.sso ? ssoInc(p.alt) : p.inc, swath_km: 2 * swathHalfWidth(p.alt, p.cone),
+             mean_h: sum / NG / 3600, median_h: med / 3600, worst_h: worst / 3600, max_gap_h: gap / 3600,
+             n_uncovered: unc, n_le3: le3, analytic_h: an, analytic_cal_h: an * C.K,
+             per_sat_musd: perSat, cost_musd: cost,
+             pass_24: worst <= 24 * 3600, pass_3: worst <= C.TARGET_REVISIT_HR * 3600, pass_budget: cost <= p.budget,
+             per_point_h: Array.prototype.map.call(pp.avg, function (v) { return v / 3600; }) };
+  }
+  return { C: C, BASELINE: BASELINE, GRID: GRID, scenario: scenario, analytic: analytic, ssoInc: ssoInc };
+})();
+if (typeof module !== "undefined") module.exports = W16;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"P":3,"S":4,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":12,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":1.5626583435940202,"median_h":1.5716666666666668,"worst_h":1.8896666666666668,"max_gap_h":4.975,"n_uncovered":0,"n_le3":90,"analytic_h":0.227391488112686,"analytic_cal_h":1.3405306035236626,"per_sat_musd":1.85739,"cost_musd":22.28868,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":1,"S":1,"F":0,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":1,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":14.022509259259259,"median_h":15.972222222222221,"worst_h":23.983333333333334,"max_gap_h":36.766666666666666,"n_uncovered":0,"n_le3":0,"analytic_h":2.7286978573522322,"analytic_cal_h":16.086367242283952,"per_sat_musd":1.85739,"cost_musd":1.85739,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":1,"S":1,"F":0,"alt":600.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":1,"inc":97.78766974646996,"swath_km":1043.9054870473244,"mean_h":19.77307561728395,"median_h":15.983333333333333,"worst_h":48.0,"max_gap_h":48.0,"n_uncovered":9,"n_le3":0,"analytic_h":3.070828048544527,"analytic_cal_h":18.103311656031718,"per_sat_musd":1.85739,"cost_musd":1.85739,"pass_24":false,"pass_3":false,"pass_budget":true}},{"p":{"P":3,"S":4,"F":1,"alt":600.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":12,"inc":97.78766974646996,"swath_km":1043.9054870473244,"mean_h":1.7884875658348631,"median_h":1.8235576923076924,"worst_h":2.064855072463768,"max_gap_h":4.933333333333334,"n_uncovered":0,"n_le3":90,"analytic_h":0.2559023373787106,"analytic_cal_h":1.5086093046693096,"per_sat_musd":1.85739,"cost_musd":22.28868,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":3,"S":2,"F":0,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":6,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":3.0197135935239543,"median_h":3.1683333333333334,"worst_h":3.6628205128205127,"max_gap_h":5.433333333333334,"n_uncovered":0,"n_le3":43,"analytic_h":0.454782976225372,"analytic_cal_h":2.681061207047325,"per_sat_musd":1.85739,"cost_musd":11.14434,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":4,"S":2,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":8,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":2.3139533446325995,"median_h":2.3675,"worst_h":2.7916666666666665,"max_gap_h":5.5,"n_uncovered":0,"n_le3":90,"analytic_h":0.34108723216902903,"analytic_cal_h":2.010795905285494,"per_sat_musd":1.85739,"cost_musd":14.85912,"pass_24":true,"pass_3":true,"pass_budget":true}},{"p":{"P":2,"S":3,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":6,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":3.0273274002821,"median_h":3.0711805555555554,"worst_h":3.9680555555555554,"max_gap_h":11.508333333333333,"n_uncovered":0,"n_le3":45,"analytic_h":0.454782976225372,"analytic_cal_h":2.681061207047325,"per_sat_musd":1.85739,"cost_musd":11.14434,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":6,"S":1,"F":3,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":6,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":2.992627770612043,"median_h":2.972395833333333,"worst_h":3.6634615384615388,"max_gap_h":21.858333333333334,"n_uncovered":0,"n_le3":47,"analytic_h":0.454782976225372,"analytic_cal_h":2.681061207047325,"per_sat_musd":1.85739,"cost_musd":11.14434,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":1,"S":6,"F":0,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":6,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":3.029111283840397,"median_h":3.1686111111111113,"worst_h":3.6621794871794875,"max_gap_h":12.683333333333334,"n_uncovered":0,"n_le3":44,"analytic_h":0.454782976225372,"analytic_cal_h":2.681061207047325,"per_sat_musd":1.85739,"cost_musd":11.14434,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":4,"S":3,"F":2,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":12,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":1.5861010485335651,"median_h":1.5705555555555555,"worst_h":2.0547101449275362,"max_gap_h":5.233333333333333,"n_uncovered":0,"n_le3":90,"analytic_h":0.227391488112686,"analytic_cal_h":1.3405306035236626,"per_sat_musd":1.85739,"cost_musd":22.28868,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":8,"S":3,"F":5,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":24,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":0.771012735686813,"median_h":0.7829802259887004,"worst_h":0.948469387755102,"max_gap_h":2.158333333333333,"n_uncovered":0,"n_le3":90,"analytic_h":0.113695744056343,"analytic_cal_h":0.6702653017618313,"per_sat_musd":1.85739,"cost_musd":44.57736,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":2,"S":8,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":16,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":1.2040742831638191,"median_h":1.1848931623931624,"worst_h":1.5641666666666667,"max_gap_h":10.775,"n_uncovered":0,"n_le3":90,"analytic_h":0.17054361608451452,"analytic_cal_h":1.005397952642747,"per_sat_musd":1.85739,"cost_musd":29.71824,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":4,"S":2,"F":1,"alt":700.0,"inc":53.0,"sso":false,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":8,"inc":53.0,"swath_km":1226.0259073080474,"mean_h":1.451823266793861,"median_h":1.517204301075269,"worst_h":2.1496212121212124,"max_gap_h":5.15,"n_uncovered":0,"n_le3":90,"analytic_h":0.34108723216902903,"analytic_cal_h":2.010795905285494,"per_sat_musd":1.85739,"cost_musd":14.85912,"pass_24":true,"pass_3":true,"pass_budget":true}},{"p":{"P":2,"S":2,"F":1,"alt":700.0,"inc":30.0,"sso":false,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":4,"inc":30.0,"swath_km":1226.0259073080474,"mean_h":34.839296348523426,"median_h":48.0,"worst_h":48.0,"max_gap_h":48.0,"n_uncovered":63,"n_le3":18,"analytic_h":0.6821744643380581,"analytic_cal_h":4.021591810570988,"per_sat_musd":1.85739,"cost_musd":7.42956,"pass_24":false,"pass_3":false,"pass_budget":true}},{"p":{"P":3,"S":3,"F":2,"alt":500.0,"inc":97.0,"sso":false,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":9,"inc":97.0,"swath_km":864.3217303051855,"mean_h":2.7860324384726582,"median_h":2.806617647058823,"worst_h":3.6724358974358973,"max_gap_h":5.366666666666666,"n_uncovered":0,"n_le3":69,"analytic_h":0.3946323909547112,"analytic_cal_h":2.326458222369105,"per_sat_musd":1.85739,"cost_musd":16.71651,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":5,"S":2,"F":2,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":20.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":10,"inc":98.18798186609563,"swath_km":513.4576123224444,"mean_h":4.381073343580289,"median_h":4.356060606060606,"worst_h":5.992708333333334,"max_gap_h":17.5,"n_uncovered":0,"n_le3":0,"analytic_h":0.6515541275545247,"analytic_cal_h":3.841077144480293,"per_sat_musd":1.85739,"cost_musd":18.573900000000002,"pass_24":true,"pass_3":false,"pass_budget":true}},{"p":{"P":2,"S":2,"F":0,"alt":900.0,"inc":98.18798186609563,"sso":true,"cone":55.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":4,"inc":99.03343250587328,"swath_km":3158.40257519649,"mean_h":1.7800269544897656,"median_h":1.8241666666666667,"worst_h":2.4263157894736844,"max_gap_h":10.5,"n_uncovered":0,"n_le3":90,"analytic_h":0.42912007077724457,"analytic_cal_h":2.5297718583822566,"per_sat_musd":1.85739,"cost_musd":7.42956,"pass_24":true,"pass_3":true,"pass_budget":true}},{"p":{"P":1,"S":2,"F":0,"alt":1000.0,"inc":98.18798186609563,"sso":true,"cone":60.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":2,"inc":99.47933439895098,"swath_km":6718.886822530223,"mean_h":1.4678991700176502,"median_h":1.560648148148148,"worst_h":1.8721014492753623,"max_gap_h":9.175,"n_uncovered":0,"n_le3":90,"analytic_h":0.8759888064858954,"analytic_cal_h":5.164176606542896,"per_sat_musd":1.85739,"cost_musd":3.71478,"pass_24":true,"pass_3":true,"pass_budget":true}},{"p":{"P":6,"S":4,"F":1,"alt":400.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":-90.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":24,"inc":97.03003841135778,"swath_km":687.1373204282006,"mean_h":1.3391022508797674,"median_h":1.359047619047619,"worst_h":1.700892857142857,"max_gap_h":3.5083333333333333,"n_uncovered":0,"n_le3":90,"analytic_h":0.17814533465521834,"analytic_cal_h":1.0502120152445658,"per_sat_musd":1.85739,"cost_musd":44.57736,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":3,"S":4,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":45.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":12,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":1.5569725570634978,"median_h":1.5980316091954023,"worst_h":1.8896666666666668,"max_gap_h":4.966666666666667,"n_uncovered":0,"n_le3":90,"analytic_h":0.227391488112686,"analytic_cal_h":1.3405306035236626,"per_sat_musd":1.85739,"cost_musd":22.28868,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":3,"S":4,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":0.8,"mass":12.0,"launch_per_kg":0.02,"ops":0.25,"years":5.0,"plane_cost":2.0,"budget":30.0},"out":{"T":12,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":1.5626583435940202,"median_h":1.5716666666666668,"worst_h":1.8896666666666668,"max_gap_h":4.975,"n_uncovered":0,"n_le3":90,"analytic_h":0.227391488112686,"analytic_cal_h":1.3405306035236626,"per_sat_musd":2.29,"cost_musd":31.48,"pass_24":true,"pass_3":true,"pass_budget":false}},{"p":{"P":6,"S":1,"F":0,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":1.5,"budget":12.0},"out":{"T":6,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":3.0084037978426736,"median_h":2.9713541666666665,"worst_h":3.9680555555555554,"max_gap_h":8.208333333333334,"n_uncovered":0,"n_le3":51,"analytic_h":0.454782976225372,"analytic_cal_h":2.681061207047325,"per_sat_musd":1.85739,"cost_musd":18.64434,"pass_24":true,"pass_3":false,"pass_budget":false}},{"p":{"P":8,"S":1,"F":1,"alt":700.0,"inc":98.18798186609563,"sso":true,"cone":40.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":15.0},"out":{"T":8,"inc":98.18798186609563,"swath_km":1226.0259073080474,"mean_h":2.2901287694257646,"median_h":2.3685416666666668,"worst_h":2.9703125,"max_gap_h":21.2,"n_uncovered":0,"n_le3":90,"analytic_h":0.34108723216902903,"analytic_cal_h":2.010795905285494,"per_sat_musd":1.85739,"cost_musd":14.85912,"pass_24":true,"pass_3":true,"pass_budget":true}},{"p":{"P":3,"S":1,"F":1,"alt":800.0,"inc":110.0,"sso":false,"cone":30.0,"node_lon":0.0,"unit_cost":1.5,"mass":9.565,"launch_per_kg":0.006,"ops":0.1,"years":3.0,"plane_cost":0.0,"budget":20.0},"out":{"T":3,"inc":110.0,"swath_km":944.8161588349393,"mean_h":7.339607681156291,"median_h":6.835714285714285,"worst_h":15.991666666666667,"max_gap_h":42.65833333333333,"n_uncovered":0,"n_le3":0,"analytic_h":1.231019311909552,"analytic_cal_h":7.257171650706705,"per_sat_musd":1.85739,"cost_musd":5.57217,"pass_24":true,"pass_3":false,"pass_budget":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["P", "S", "F", "alt", "inc", "cone", "node_lon", "unit_cost", "mass", "launch_per_kg", "ops", "years",
+             "plane_cost", "budget"];
+  var FMT = {
+    P: function (v) { return v + " 面"; }, S: function (v) { return v + " 顆"; }, F: function (v) { return String(v); },
+    alt: function (v) { return v + " km"; }, inc: function (v) { return (+v).toFixed(2) + "°"; },
+    cone: function (v) { return v + "°"; }, node_lon: function (v) { return v + "°"; },
+    unit_cost: function (v) { return (+v).toFixed(1) + " MUSD"; }, mass: function (v) { return (+v).toFixed(3) + " kg"; },
+    launch_per_kg: function (v) { return ((+v) * 1e6).toFixed(0) + " USD/kg"; },
+    ops: function (v) { return (+v).toFixed(2) + " MUSD"; }, years: function (v) { return (+v).toFixed(1) + " 年"; },
+    plane_cost: function (v) { return (+v).toFixed(1) + " MUSD"; }, budget: function (v) { return v + " MUSD"; }
+  };
+  function el(id) { return document.getElementById(id); }
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = {};
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    p.sso = el("sso").checked;
+    return p;
+  }
+  function setBase() {
+    var b = W16.BASELINE;
+    IDS.forEach(function (k) { el(k).value = b[k]; });
+    el("sso").checked = b.sso;
+  }
+  function fmtH(h) { return h >= 10 ? h.toFixed(1) + " h" : h.toFixed(2) + " h"; }
+  function canvasCtx(c) {
+    var dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function bin(h, dur) {
+    if (h * 3600 >= dur - 1e-6) return "--r4";
+    if (h <= 3) return "--r0"; if (h <= 12) return "--r1"; if (h <= 24) return "--r2"; return "--r3";
+  }
+  function drawMap(s) {
+    var o = canvasCtx(el("c-map")), ctx = o.ctx, L = 46, R = 10, Tp = 8, B = 30;
+    var W = o.w - L - R, H = o.h - Tp - B, dur = W16.C.DAYS * 86400;
+    function X(lon) { return L + (lon + 130) / 20 * W; }
+    function Y(lat) { return Tp + (55 - lat) / 25 * H; }
+    ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var worst = Math.max.apply(null, s.per_point_h);
+    W16.GRID.forEach(function (g, j) {
+      var h = s.per_point_h[j], x0 = X(g[1] - g[2] / 2), x1 = X(g[1] + g[2] / 2), y0 = Y(g[0] + g[3] / 2), y1 = Y(g[0] - g[3] / 2);
+      ctx.fillStyle = css(bin(h, dur));
+      ctx.fillRect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2);
+      if (h === worst) { ctx.strokeStyle = css("--limit"); ctx.lineWidth = 2; ctx.strokeRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4); }
+      if (x1 - x0 > 30 && y1 - y0 > 14) {
+        ctx.fillStyle = (bin(h, dur) === "--r4" || bin(h, dur) === "--r3") ? "#ffffff" : "#191919";
+        ctx.fillText(h >= 10 ? h.toFixed(0) : h.toFixed(1), (x0 + x1) / 2, (y0 + y1) / 2);
+      }
+    });
+    ctx.fillStyle = css("--text-secondary"); ctx.textBaseline = "top";
+    [-130, -125, -120, -115, -110].forEach(function (lon) { ctx.fillText(lon + "°", X(lon), Tp + H + 6); });
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    [30, 35, 40, 45, 50, 55].forEach(function (lat) { ctx.fillText(lat + "°N", L - 6, Y(lat)); });
+  }
+  function drawCurve(s, p) {
+    var o = canvasCtx(el("c-curve")), ctx = o.ctx, L = 44, R = 12, Tp = 10, B = 34;
+    var W = o.w - L - R, H = o.h - Tp - B, NMAX = 64, ymin = 0.1, ymax = 100;
+    function X(n) { return L + n / NMAX * W; }
+    function Y(h) { return Tp + (Math.log10(ymax) - Math.log10(Math.max(ymin, Math.min(ymax, h)))) / 3 * H; }
+    ctx.font = "11px system-ui, sans-serif"; ctx.strokeStyle = css("--grid"); ctx.fillStyle = css("--text-secondary");
+    ctx.lineWidth = 1; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    [0.1, 0.3, 1, 3, 10, 24, 100].forEach(function (h) {
+      ctx.beginPath(); ctx.moveTo(L, Y(h)); ctx.lineTo(L + W, Y(h)); ctx.stroke(); ctx.fillText(h + " h", L - 6, Y(h));
+    });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    [1, 8, 16, 24, 32, 40, 48, 56, 64].forEach(function (n) { ctx.fillText(String(n), X(n), Tp + H + 6); });
+    ctx.fillText("衛星數 T", L + W / 2, Tp + H + 20);
+    [[24, "24 h"], [3, "3 h"]].forEach(function (r) {
+      ctx.strokeStyle = css("--limit"); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(L, Y(r[0])); ctx.lineTo(L + W, Y(r[0])); ctx.stroke();
+    });
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = css("--c-an"); ctx.lineWidth = 2; ctx.beginPath();
+    for (var n = 1; n <= NMAX; n++) {
+      var h = W16.analytic(n, p.alt, p.cone) / 3600 * W16.C.K;
+      if (n === 1) ctx.moveTo(X(n), Y(h)); else ctx.lineTo(X(n), Y(h));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (p.alt === 700 && p.cone === 40) {
+      Object.keys(W16.C.STK).forEach(function (k) {
+        var v = W16.C.STK[k], n = +k;
+        [v.mean, v.worst].forEach(function (h) {
+          ctx.strokeStyle = css("--c-stk"); ctx.lineWidth = 1.5; ctx.beginPath();
+          ctx.moveTo(X(n), Y(h) - 6); ctx.lineTo(X(n) + 6, Y(h)); ctx.lineTo(X(n), Y(h) + 6); ctx.lineTo(X(n) - 6, Y(h)); ctx.closePath(); ctx.stroke();
+        });
+      });
+    }
+    [["--c-worst", s.worst_h], ["--c-mean", s.mean_h]].forEach(function (r) {
+      ctx.fillStyle = css(r[0]); ctx.beginPath(); ctx.arc(X(Math.min(s.T, NMAX)), Y(r[1]), 5, 0, 2 * Math.PI); ctx.fill();
+    });
+  }
+  function update() {
+    var P = parseInt(el("P").value, 10);
+    el("F").max = P - 1; if (parseInt(el("F").value, 10) > P - 1) el("F").value = P - 1;
+    if (el("sso").checked) el("inc").value = W16.ssoInc(parseFloat(el("alt").value)).toFixed(1);
+    el("inc").disabled = el("sso").checked;
+    var p = params();
+    if (p.sso) p.inc = W16.ssoInc(p.alt);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](k === "inc" ? p.inc : el(k).value); });
+    var t0 = performance.now(), s = W16.scenario(p), ms = performance.now() - t0;
+    el("notation").textContent = p.inc.toFixed(1) + "°:" + s.T + "/" + p.P + "/" + p.F;
+    el("k-T").textContent = s.T + " 顆"; el("k-T2").textContent = p.P + " 面 × " + p.S + " 顆";
+    el("k-mean").textContent = fmtH(s.mean_h);
+    el("k-mean2").textContent = "解析 × k:" + fmtH(s.analytic_cal_h) + "(未校準 " + fmtH(s.analytic_h) + ")";
+    el("k-worst").textContent = fmtH(s.worst_h);
+    el("k-worst2").textContent = "最差 / 平均 = " + (s.worst_h / s.mean_h).toFixed(2) + " 倍";
+    el("k-gap").textContent = fmtH(s.max_gap_h);
+    el("k-sw").textContent = s.swath_km.toFixed(0) + " km"; el("k-sw2").textContent = "傾角 " + s.inc.toFixed(2) + "°";
+    el("k-cost").textContent = s.cost_musd.toFixed(1) + " MUSD"; el("k-cost2").textContent = "每顆 " + s.per_sat_musd.toFixed(2) + " MUSD";
+    var b;
+    b = el("b-24"); b.className = "badge " + (s.pass_24 ? "ok" : "no");
+    b.textContent = (s.pass_24 ? "PASS" : "FAIL") + " 每格點重訪 ≤ 24 h(最差 " + fmtH(s.worst_h) + ")";
+    b = el("b-3"); b.className = "badge " + (s.pass_3 ? "ok" : "no");
+    b.textContent = (s.pass_3 ? "PASS" : "FAIL") + " 早期預警 ≤ 3 h:" + s.n_le3 + " / 90 格點";
+    b = el("b-bud"); b.className = "badge " + (s.pass_budget ? "ok" : "no");
+    b.textContent = (s.pass_budget ? "PASS" : "FAIL") + " 成本 " + s.cost_musd.toFixed(1) + " / " + p.budget.toFixed(0) + " MUSD";
+    el("busy").textContent = (s.n_uncovered ? s.n_uncovered + " 個格點 2 天內無 access。" : "") + "模擬 " + ms.toFixed(0) + " ms";
+    drawMap(s); drawCurve(s, p);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 week16_interactive_check.py --write)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = W16.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  var pending = 0;
+  function schedule() { if (pending) return; pending = requestAnimationFrame(function () { pending = 0; update(); }); }
+  IDS.forEach(function (k) { el(k).addEventListener("input", schedule); });
+  el("sso").addEventListener("change", schedule);
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      el("P").value = b.dataset.p; el("S").value = b.dataset.s; el("F").max = b.dataset.p - 1; el("F").value = b.dataset.f; update();
+    });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", schedule);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
+  setBase(); update(); setTimeout(selfTest, 50);
+})();
+</script>
+</body>
+</html>

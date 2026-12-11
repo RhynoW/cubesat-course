@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 13 互動:FIREYE 火山成像 access 的批次分析</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f4f5f7; --border: #d9dce1;
+    --text: #191919; --text-2: #5c5c5c;
+    --model: #257de0; --stk: #f47230; --sweep: #6a4ce2; --off: #b9bec6;
+    --good: #0a7d2c; --bad: #c62828; --warn: #a35f00;
+    --grid: rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --surface-2: #232427; --border: #3a3c40;
+      --text: #efefef; --text-2: #a3a3a3;
+      --model: #338ced; --stk: #e76624; --sweep: #8f78f0; --off: #4a4d52;
+      --good: #3ccf6a; --bad: #ff6b6b; --warn: #f0b23c;
+      --grid: rgba(255,255,255,.09);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         background: var(--surface); color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 0 0 6px; }
+  p.lead { margin: 0 0 14px; color: var(--text-2); }
+  .layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+  .layout > * { min-width: 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 12px; padding: 8px 12px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .ctl { margin: 6px 0; }
+  .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  input[type=range] { width: 100%; accent-color: var(--model); }
+  .hint { font-size: .8rem; color: var(--text-2); margin: 2px 0 0; }
+  .vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; font-size: .84rem; max-height: 260px; overflow: auto; }
+  .vlist label { display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--surface-2); color: var(--text); cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+  select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+  .status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .status { grid-template-columns: 1fr 1fr; } }
+  .badge { border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface-2); }
+  .badge b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .badge small { color: var(--text-2); }
+  .badge.ok b { color: var(--good); } .badge.ng b { color: var(--bad); } .badge.warn b { color: var(--warn); }
+  canvas { width: 100%; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--text-2); margin: 4px 0 0; }
+  .sw { display: inline-block; width: 14px; height: 6px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  td, th { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: left; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tablewrap { max-height: 300px; overflow: auto; }
+  #cmp { font-size: .9rem; }
+  #selftest { font-size: .85rem; color: var(--text-2); }
+  #selftest.ok { color: var(--good); } #selftest.ng { color: var(--bad); }
+  footer { font-size: .8rem; color: var(--text-2); margin-top: 8px; }
+  code { font-size: .88em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 13 互動:FIREYE 火山成像 access 的批次分析</h1>
+<p class="lead">場景參數取自 <code>fireye_volcano_python.py</code>(只解析原始碼,不連 STK)。頁面用與 <code>week13_access_model.py</code> 相同的純函式模型重算 Imager → 20 座火山的 access;基準參數下與 Week 4 FullScenario 的 STK 報表逐段對照。</p>
+
+<div class="layout">
+<form id="controls" aria-label="參數" onsubmit="return false">
+  <fieldset>
+    <legend>軌道(J2 長期項,圓軌道)</legend>
+    <div class="ctl"><label for="alt">高度 <output id="altOut" for="alt"></output></label>
+      <input type="range" id="alt" min="400" max="900" step="5"></div>
+    <div class="ctl"><label for="inc">傾角(True-of-Date) <output id="incOut" for="inc"></output></label>
+      <input type="range" id="inc" min="90" max="100" step="any"></div>
+    <div class="ctl"><label for="raan">升交點赤經 RAAN <output id="raanOut" for="raan"></output></label>
+      <input type="range" id="raan" min="0" max="360" step="any"></div>
+    <p class="hint">改高度時傾角不會自動跟著變,軌道就不再是太陽同步。</p>
+  </fieldset>
+  <fieldset>
+    <legend>感測器與分析期間</legend>
+    <div class="ctl"><label for="cone">Imager 半錐角 <output id="coneOut" for="cone"></output></label>
+      <input type="range" id="cone" min="5" max="60" step="0.5"></div>
+    <div class="ctl"><label for="days">分析天數 <output id="daysOut" for="days"></output></label>
+      <input type="range" id="days" min="1" max="14" step="1"></div>
+  </fieldset>
+  <fieldset>
+    <legend>目標(星群成員)</legend>
+    <div class="vlist" id="vlist"></div>
+    <div class="row"><button type="button" id="allOn">全選</button><button type="button" id="allOff">全不選</button></div>
+  </fieldset>
+  <button type="button" id="reset">回到實驗基準</button>
+</form>
+
+<section aria-label="結果">
+  <div class="status" aria-live="polite">
+    <div class="badge" id="bTot"><small>access 總時長(聯集)</small><b></b></div>
+    <div class="badge" id="bN"><small>access 段數</small><b></b></div>
+    <div class="badge" id="bGap"><small>最長空窗</small><b></b></div>
+    <div class="badge" id="bSeen"><small>看得到的火山</small><b></b></div>
+  </div>
+  <div class="card">
+    <h2>與 STK 報表對照(已知答案)</h2>
+    <p id="cmp"></p>
+  </div>
+  <div class="card">
+    <canvas id="tl" height="420" role="img" aria-label="各火山 access 時間線"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--model)"></span>純函式模型</span>
+      <span><span class="sw" style="background:var(--stk)"></span>STK 報表(基準參數、7 天)</span>
+      <span>窗寬放大到至少 2 像素才看得見(實際每段 1–5 分鐘)</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>批次掃描(自動化的用處:同一個函式跑很多組)</h2>
+    <div class="row">
+      <label for="sweepKey">掃描參數</label>
+      <select id="sweepKey">
+        <option value="cone">半錐角 10–60°(21 次)</option>
+        <option value="alt">高度 400–900 km(21 次)</option>
+      </select>
+      <button type="button" id="runSweep">執行掃描</button>
+    </div>
+    <canvas id="sw" height="240" role="img" aria-label="批次掃描結果"></canvas>
+    <p class="hint" id="swHint">其他參數維持左邊目前的設定。</p>
+  </div>
+  <div class="card">
+    <h2>各火山</h2>
+    <div class="tablewrap"><table aria-label="各火山 access 摘要">
+      <thead><tr><th scope="col">火山</th><th scope="col" class="num">緯度</th><th scope="col" class="num">段數</th><th scope="col" class="num">分鐘</th></tr></thead>
+      <tbody id="ptab"></tbody></table></div>
+  </div>
+  <p id="selftest" role="status">自我檢查中…</p>
+</section>
+</div>
+<footer>模型:圓軌道 J2 長期項(RAAN 與緯度幅角等速)、地球自轉用 GMST(IAU 1982 線性式)、目標用 WGS84 大地座標;Imager 指向地心天底,目標偏離天底角 &lt; 半錐角且仰角 &gt; 0 就算看得到;10 s 取樣、邊界線性內插;Chain(感測器 → 星群)= 各火山 access 的聯集。STK 資料:Week 4 <code>FIREYE_Volcano_FullScenario_Connect.txt</code> 的 "Complete Chain Access" 報表(STK 13.1.0 產生,複本 <code>stk_imaging_access.txt</code>)。</footer>
+</main>
+
+<script id="data" type="application/json">{"volcanoes": [["Mt_St_Helens", 46.2, -122.2, 2.55], ["Shishaldin", 54.76, -163.97, 2.86], ["Mt_Cleveland", 52.82, -169.94, 1.73], ["Fourpeaked", 58.77, -153.67, 2.1], ["Kasatochi", 52.18, -175.5, 0.31], ["South_Sister", 44.1, -121.77, 3.16], ["Lassen", 40.49, -121.51, 3.19], ["Mt_Hood", 45.37, -121.69, 3.43], ["Mt_Baker", 48.78, -121.81, 3.29], ["Mt_Rainier", 46.85, -121.76, 4.39], ["Mt_Adams", 46.21, -121.49, 3.74], ["Glacier_Peak", 48.11, -121.11, 3.21], ["Mt_Shasta", 41.41, -122.19, 4.32], ["Newberry", 43.72, -121.23, 2.43], ["Crater_Lake", 42.93, -122.12, 2.49], ["Redoubt", 60.49, -152.74, 3.11], ["Augustine", 59.36, -153.43, 1.25], ["Katmai", 58.28, -154.96, 2.05], ["Okmok", 53.43, -168.13, 1.07], ["Mauna_Loa", 19.47, -155.6, 4.17]], "start": "1 Jan 2024 00:00:00.000", "stk": [[2001.576, 2177.786], [30660.894, 30762.472], [35856.931, 36011.092], [36423.698, 36606.698], [73300.768, 73589.838], [84929.114, 85241.688], [113328.833, 113638.626], [119565.2, 119773.22], [125390.864, 125569.784], [162271.802, 162474.358], [168035.854, 168214.991], [168713.869, 168821.487], [174059.661, 174263.42], [208510.491, 208696.869], [214426.854, 214491.063], [245418.446, 245648.04], [257000.824, 257294.046], [285431.927, 285717.69], [291655.26, 291852.784], [296933.009, 297038.603], [297465.34, 297649.675], [334339.913, 334617.286], [340140.156, 340261.442], [340766.345, 340937.322], [346111.11, 346338.264], [374416.034, 374621.894], [380607.905, 380806.898], [386464.9, 386610.651], [429078.108, 429351.003], [435165.417, 435282.368], [457582.772, 457785.589], [463753.36, 463927.282], [468982.903, 469153.773], [469549.644, 469735.28], [506419.13, 506724.891], [512847.839, 513022.577], [518107.0, 518400.641], [546468.736, 546757.334], [552700.058, 552903.115], [558529.76, 558705.781], [601160.261, 601379.151]]}</script>
+<script id="baseline" type="application/json">{"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 40.0, "days": 7.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}</script>
+<script id="selftestdata" type="application/json">[{"p": {"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 40.0, "days": 7.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 41, "totalSec": 8285.846492550043, "maxGapHr": 11.796491708763174, "perN": [10, 12, 11, 12, 11, 10, 8, 10, 10, 10, 10, 9, 9, 10, 10, 14, 14, 14, 11, 6], "nSeen": 20}}, {"p": {"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 5.0, "days": 7.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 15, "totalSec": 253.6981435082489, "maxGapHr": 36.55640196245088, "perN": [2, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 1, 0, 1, 0, 2, 2, 1, 2, 0], "nSeen": 15}}, {"p": {"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 60.0, "days": 14.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 151, "totalSec": 72640.19385685482, "maxGapHr": 8.502911618248634, "perN": [49, 60, 56, 69, 57, 48, 44, 48, 50, 49, 48, 49, 44, 46, 46, 72, 70, 68, 57, 34], "nSeen": 20}}, {"p": {"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 40.0, "days": 7.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "ref": {"nUnion": 0, "totalSec": 0, "maxGapHr": null, "perN": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "nSeen": 0}}, {"p": {"alt": 700.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 40.0, "days": 7.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]}, "ref": {"nUnion": 6, "totalSec": 884.5231446255057, "maxGapHr": 36.86190207463046, "perN": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6], "nSeen": 1}}, {"p": {"alt": 400.0, "inc": 98.19278, "raan": 100.1513, "u0": 0.0, "cone": 40.0, "days": 1.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 6, "totalSec": 696.9076157821723, "maxGapHr": 9.578365586673327, "perN": [1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 0], "nSeen": 19}}, {"p": {"alt": 850.0, "inc": 98.65, "raan": 295.11, "u0": 0.0, "cone": 52.0, "days": 1.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0]}, "ref": {"nUnion": 8, "totalSec": 2913.2590952321034, "maxGapHr": 8.79260370039664, "perN": [3, 4, 0, 4, 3, 0, 0, 3, 0, 3, 3, 0, 2, 2, 2, 0, 4, 2, 0, 0], "nSeen": 12}}, {"p": {"alt": 805.0, "inc": 93.8, "raan": 193.8, "u0": 0.0, "cone": 26.5, "days": 11.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1]}, "ref": {"nUnion": 50, "totalSec": 6590.100950147378, "maxGapHr": 12.101215305918675, "perN": [0, 14, 10, 0, 8, 8, 7, 0, 10, 9, 9, 0, 9, 8, 0, 13, 11, 0, 12, 6], "nSeen": 14}}, {"p": {"alt": 870.0, "inc": 96.05, "raan": 246.46, "u0": 0.0, "cone": 46.0, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1]}, "ref": {"nUnion": 29, "totalSec": 8648.434766736245, "maxGapHr": 8.849980852667706, "perN": [8, 0, 0, 0, 11, 8, 8, 8, 9, 8, 8, 8, 8, 8, 0, 8, 0, 0, 8, 4], "nSeen": 14}}, {"p": {"alt": 775.0, "inc": 91.63, "raan": 284.87, "u0": 0.0, "cone": 32.5, "days": 3.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0]}, "ref": {"nUnion": 14, "totalSec": 2211.6307096757914, "maxGapHr": 11.995443308396602, "perN": [3, 4, 4, 4, 4, 2, 2, 0, 0, 2, 2, 3, 2, 0, 0, 5, 5, 0, 4, 0], "nSeen": 14}}, {"p": {"alt": 880.0, "inc": 97.3, "raan": 350.9, "u0": 0.0, "cone": 45.5, "days": 2.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0]}, "ref": {"nUnion": 12, "totalSec": 3910.2885863167503, "maxGapHr": 8.881290562639322, "perN": [4, 0, 6, 0, 4, 4, 4, 4, 0, 4, 4, 0, 4, 4, 0, 4, 4, 4, 0, 0], "nSeen": 13}}, {"p": {"alt": 630.0, "inc": 94.77, "raan": 254.99, "u0": 0.0, "cone": 32.5, "days": 11.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1]}, "ref": {"nUnion": 45, "totalSec": 6554.280209795819, "maxGapHr": 13.2276784753294, "perN": [11, 11, 11, 15, 0, 10, 9, 10, 10, 10, 10, 0, 10, 9, 10, 15, 0, 14, 0, 6], "nSeen": 16}}, {"p": {"alt": 605.0, "inc": 90.6, "raan": 26.66, "u0": 0.0, "cone": 14.5, "days": 3.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1]}, "ref": {"nUnion": 9, "totalSec": 529.6473961750889, "maxGapHr": 24.043677694209702, "perN": [0, 0, 1, 3, 2, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 2, 3, 0, 0, 2], "nSeen": 14}}, {"p": {"alt": 775.0, "inc": 91.32, "raan": 229.62, "u0": 0.0, "cone": 23.5, "days": 10.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 39, "totalSec": 4305.562910428263, "maxGapHr": 12.02415594650266, "perN": [7, 8, 8, 10, 0, 0, 6, 6, 8, 6, 0, 8, 6, 7, 0, 10, 10, 9, 9, 4], "nSeen": 16}}, {"p": {"alt": 720.0, "inc": 99.49, "raan": 286.18, "u0": 0.0, "cone": 50.0, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1]}, "ref": {"nUnion": 31, "totalSec": 8445.075641293257, "maxGapHr": 10.218867325013743, "perN": [8, 12, 8, 12, 11, 8, 0, 0, 0, 8, 8, 0, 8, 8, 0, 0, 0, 12, 10, 6], "nSeen": 13}}, {"p": {"alt": 475.0, "inc": 96.66, "raan": 288.37, "u0": 0.0, "cone": 42.5, "days": 5.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 24, "totalSec": 3147.043384250872, "maxGapHr": 12.799332442019512, "perN": [0, 4, 0, 8, 0, 4, 5, 3, 5, 3, 3, 4, 4, 4, 4, 9, 8, 8, 5, 3], "nSeen": 17}}, {"p": {"alt": 635.0, "inc": 95.21, "raan": 248.96, "u0": 0.0, "cone": 15.0, "days": 5.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1]}, "ref": {"nUnion": 10, "totalSec": 640.8610985947344, "maxGapHr": 45.559269795459834, "perN": [2, 0, 0, 0, 1, 2, 2, 2, 2, 2, 0, 0, 0, 2, 2, 0, 3, 0, 2, 1], "nSeen": 12}}, {"p": {"alt": 510.0, "inc": 91.84, "raan": 47.2, "u0": 0.0, "cone": 33.5, "days": 8.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1]}, "ref": {"nUnion": 39, "totalSec": 3707.829133489595, "maxGapHr": 11.375548369369014, "perN": [7, 8, 0, 8, 7, 0, 6, 7, 7, 7, 6, 0, 7, 5, 0, 8, 0, 0, 0, 5], "nSeen": 13}}, {"p": {"alt": 600.0, "inc": 92.63, "raan": 161.07, "u0": 0.0, "cone": 26.5, "days": 13.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0]}, "ref": {"nUnion": 48, "totalSec": 4700.638226497339, "maxGapHr": 20.97338727153608, "perN": [9, 11, 0, 12, 9, 9, 8, 9, 8, 8, 9, 9, 8, 0, 0, 12, 12, 0, 10, 0], "nSeen": 15}}, {"p": {"alt": 810.0, "inc": 93.6, "raan": 225.84, "u0": 0.0, "cone": 47.0, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1]}, "ref": {"nUnion": 28, "totalSec": 8497.049868077616, "maxGapHr": 10.386866818992882, "perN": [7, 10, 9, 10, 0, 7, 7, 8, 8, 8, 8, 8, 7, 7, 7, 10, 0, 9, 10, 5], "nSeen": 18}}, {"p": {"alt": 400.0, "inc": 98.79, "raan": 154.88, "u0": 0.0, "cone": 43.5, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0]}, "ref": {"nUnion": 15, "totalSec": 1686.2801367927325, "maxGapHr": 12.614473262583406, "perN": [0, 0, 4, 6, 0, 3, 0, 0, 4, 0, 4, 0, 0, 4, 4, 0, 0, 0, 4, 0], "nSeen": 8}}, {"p": {"alt": 525.0, "inc": 92.88, "raan": 14.16, "u0": 0.0, "cone": 31.5, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1]}, "ref": {"nUnion": 18, "totalSec": 1718.5344108244171, "maxGapHr": 10.61862137924918, "perN": [3, 6, 4, 1, 0, 3, 0, 3, 4, 3, 3, 3, 3, 3, 0, 1, 1, 1, 0, 4], "nSeen": 16}}, {"p": {"alt": 615.0, "inc": 91.19, "raan": 29.64, "u0": 0.0, "cone": 20.0, "days": 2.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1]}, "ref": {"nUnion": 8, "totalSec": 746.77167306521, "maxGapHr": 11.646266874990346, "perN": [2, 1, 2, 1, 2, 0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 2, 0], "nSeen": 15}}, {"p": {"alt": 640.0, "inc": 93.37, "raan": 68.78, "u0": 0.0, "cone": 44.0, "days": 4.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0]}, "ref": {"nUnion": 17, "totalSec": 3846.0163612471806, "maxGapHr": 11.64072592249691, "perN": [5, 7, 6, 8, 0, 0, 5, 0, 5, 5, 5, 5, 5, 5, 5, 0, 8, 7, 6, 0], "nSeen": 15}}, {"p": {"alt": 435.0, "inc": 98.56, "raan": 271.53, "u0": 0.0, "cone": 31.5, "days": 5.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1]}, "ref": {"nUnion": 20, "totalSec": 1683.2170074266432, "maxGapHr": 14.29546618411915, "perN": [3, 4, 4, 5, 0, 3, 3, 0, 3, 0, 4, 0, 0, 3, 0, 5, 6, 4, 4, 2], "nSeen": 14}}, {"p": {"alt": 400.0, "inc": 91.28, "raan": 311.5, "u0": 0.0, "cone": 25.0, "days": 6.0, "jd0": 2460310.5, "step": 10.0, "mask": [1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1]}, "ref": {"nUnion": 14, "totalSec": 582.2626634192301, "maxGapHr": 23.170820119484883, "perN": [0, 0, 3, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 4, 3, 0], "nSeen": 6}}]</script>
+
+<script id="model">
+// ---- 純函式模型:week13_access_model.py 的逐行翻譯;week13_interactive_check.py 用 node 比對 ----
+var MU = 398600.4418, RE = 6378.137, J2 = 1.08262668e-3, F_WGS84 = 1 / 298.257223563;
+var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+function siteEcef(lat, lon, alt) {
+  var e2 = F_WGS84 * (2 - F_WGS84), la = lat * D2R, lo = lon * D2R;
+  var N = RE / Math.sqrt(1 - e2 * Math.pow(Math.sin(la), 2));
+  return [(N + alt) * Math.cos(la) * Math.cos(lo), (N + alt) * Math.cos(la) * Math.sin(lo),
+          (N * (1 - e2) + alt) * Math.sin(la)];
+}
+function orbitRates(a, incDeg) {
+  var n = Math.sqrt(MU / (a * a * a)), ci = Math.cos(incDeg * D2R);
+  var k = 1.5 * J2 * Math.pow(RE / a, 2) * n;
+  return [-k * ci, n + 0.5 * k * (5 * ci * ci - 1) + 0.5 * k * (3 * ci * ci - 1)];
+}
+function gmstRad(jd0, t) {
+  var d = jd0 - 2451545.0 + t / 86400.0;
+  var g = (280.46061837 + 360.98564736629 * d) % 360.0;
+  if (g < 0) g += 360.0;
+  return g * D2R;
+}
+function intervalsFrom(t, g) {
+  var out = [], start = g[0] > 0 ? t[0] : null;
+  for (var k = 1; k < t.length; k++) {
+    var on = g[k] > 0, was = g[k - 1] > 0;
+    if (on && !was) start = t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k]);
+    else if (was && !on) {
+      out.push([start, t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k])]);
+      start = null;
+    }
+  }
+  if (start !== null) out.push([start, t[t.length - 1]]);
+  return out;
+}
+function union(lists) {
+  var all = [];
+  lists.forEach(function (l) { l.forEach(function (w) { all.push([w[0], w[1]]); }); });
+  all.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+  var out = [];
+  all.forEach(function (w) {
+    if (out.length && w[0] <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], w[1]);
+    else out.push(w);
+  });
+  return out;
+}
+function simulate(p, volcanoes) {
+  var n = Math.floor(p.days * 86400.0 / p.step + 1e-9) + 1;
+  var a = RE + p.alt, rr = orbitRates(a, p.inc), i = p.inc * D2R, ci = Math.cos(i), si = Math.sin(i);
+  var X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), t = new Float64Array(n);
+  for (var k = 0; k < n; k++) {
+    var tk = k * p.step; t[k] = tk;
+    var W = p.raan * D2R + rr[0] * tk, u = p.u0 * D2R + rr[1] * tk;
+    var x = a * (Math.cos(W) * Math.cos(u) - Math.sin(W) * Math.sin(u) * ci);
+    var y = a * (Math.sin(W) * Math.cos(u) + Math.cos(W) * Math.sin(u) * ci);
+    var th = gmstRad(p.jd0, tk), c = Math.cos(th), s = Math.sin(th);
+    X[k] = c * x + s * y; Y[k] = -s * x + c * y; Z[k] = a * Math.sin(u) * si;
+  }
+  var per = [], g = new Float64Array(n);
+  for (var v = 0; v < volcanoes.length; v++) {
+    if (!p.mask[v]) { per.push([]); continue; }
+    var st = siteEcef(volcanoes[v][1], volcanoes[v][2], volcanoes[v][3]);
+    var sn = Math.sqrt(st[0] * st[0] + st[1] * st[1] + st[2] * st[2]);
+    var ux = st[0] / sn, uy = st[1] / sn, uz = st[2] / sn;
+    for (var k2 = 0; k2 < n; k2++) {
+      var lx = st[0] - X[k2], ly = st[1] - Y[k2], lz = st[2] - Z[k2];
+      var rl = Math.sqrt(lx * lx + ly * ly + lz * lz);
+      var rs = Math.sqrt(X[k2] * X[k2] + Y[k2] * Y[k2] + Z[k2] * Z[k2]);
+      var co = -(lx * X[k2] + ly * Y[k2] + lz * Z[k2]) / (rl * rs);
+      var off = Math.acos(Math.min(1, Math.max(-1, co))) * R2D;
+      var se = -(lx * ux + ly * uy + lz * uz) / rl;
+      var el = Math.asin(Math.min(1, Math.max(-1, se))) * R2D;
+      g[k2] = Math.min(p.cone - off, el);
+    }
+    per.push(intervalsFrom(t, g));
+  }
+  var U = union(per);
+  return { per: per, union: U, summary: summarize(per, U, p) };
+}
+function summarize(per, U, p) {
+  var span = p.days * 86400.0, tot = 0, maxGap = null;
+  for (var k = 0; k < U.length; k++) {
+    tot += U[k][1] - U[k][0];
+    if (k + 1 < U.length) { var gp = U[k + 1][0] - U[k][1]; if (maxGap === null || gp > maxGap) maxGap = gp; }
+  }
+  var perN = per.map(function (w) { return w.length; });
+  var perSec = per.map(function (w) { return w.reduce(function (s, x) { return s + x[1] - x[0]; }, 0); });
+  return { nUnion: U.length, totalSec: tot, maxGapHr: maxGap === null ? null : maxGap / 3600.0,
+           meanPassSec: U.length ? tot / U.length : 0.0, dutyPct: tot / span * 100.0,
+           perN: perN, perSec: perSec, nSeen: perN.filter(function (x) { return x > 0; }).length };
+}
+function matchStk(U, S) {
+  var d0 = [], d1 = [], matched = 0;
+  S.forEach(function (w) {
+    var best = null, bo = -Infinity;
+    U.forEach(function (m) { var o = Math.min(w[1], m[1]) - Math.max(w[0], m[0]); if (o > bo) { bo = o; best = m; } });
+    if (best && bo > 0) { matched++; d0.push(best[0] - w[0]); d1.push(best[1] - w[1]); }
+  });
+  var mx = function (a) { return a.length ? Math.max.apply(null, a.map(Math.abs)) : null; };
+  var sum = function (a) { return a.reduce(function (s, x) { return s + x[1] - x[0]; }, 0); };
+  return { matched: matched, nStk: S.length, nModel: U.length, maxStartErr: mx(d0), maxStopErr: mx(d1),
+           stkSec: sum(S), modelSec: sum(U) };
+}
+if (typeof module !== "undefined") module.exports = { simulate: simulate, matchStk: matchStk };
+</script>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var B = JSON.parse(document.getElementById("baseline").textContent);
+  var T = JSON.parse(document.getElementById("selftestdata").textContent);
+  var V = D.volcanoes;
+  var ids = ["alt", "inc", "raan", "cone", "days"];
+  var el = {}; ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  var fmt = {
+    alt: function (v) { return (+v).toFixed(0) + " km"; },
+    inc: function (v) { return (+v).toFixed(2) + "°"; },
+    raan: function (v) { return (+v).toFixed(2) + "°"; },
+    cone: function (v) { return (+v).toFixed(1) + "°"; },
+    days: function (v) { return v + " 天"; }
+  };
+  var vl = document.getElementById("vlist"), boxes = [];
+  V.forEach(function (v, k) {
+    var lab = document.createElement("label"), cb = document.createElement("input");
+    cb.type = "checkbox"; cb.id = "v" + k; cb.checked = true; lab.htmlFor = cb.id;
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(v[0].replace(/_/g, " ")));
+    vl.appendChild(lab); boxes.push(cb);
+    cb.addEventListener("change", schedule);
+  });
+  function params() {
+    var p = { u0: B.u0, jd0: B.jd0, step: B.step };
+    ids.forEach(function (k) { p[k] = parseFloat(el[k].value); });
+    p.mask = boxes.map(function (b) { return b.checked ? 1 : 0; });
+    return p;
+  }
+  function isBaseline(p) {
+    return ids.every(function (k) { return Math.abs(p[k] - B[k]) < 1e-9; }) && p.mask.every(function (m) { return m === 1; });
+  }
+  function setBaseline() {
+    ids.forEach(function (k) { el[k].value = B[k]; });
+    boxes.forEach(function (b) { b.checked = true; });
+    update();
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function badge(id, state, text) {
+    var b = document.getElementById(id); b.className = "badge " + state; b.querySelector("b").textContent = text;
+  }
+
+  var cv = document.getElementById("tl"), ctx = cv.getContext("2d"), last = null, lastP = null;
+  function drawTimeline(r, p) {
+    var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, narrow = W < 520;
+    var order = V.map(function (v, k) { return k; }).sort(function (a, b) { return V[b][1] - V[a][1]; });
+    var rowH = 16, Tp = 6, L = narrow ? 92 : 140, R = 10, extra = 2, H = Tp + (order.length + extra) * rowH + 18 + 34;
+    cv.style.height = H + "px"; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var pw = W - L - R, span = p.days * 86400;
+    var X = function (s) { return L + s / span * pw; };
+    ctx.font = (narrow ? "10px" : "11px") + " system-ui, sans-serif"; ctx.textBaseline = "middle";
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1; ctx.fillStyle = css("--text-2"); ctx.textAlign = "center";
+    var yAxis = Tp + (order.length + extra) * rowH + 12;
+    for (var d = 0; d <= p.days; d++) {
+      var x = X(d * 86400); ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, yAxis - 6); ctx.stroke();
+      if (!narrow || d % 2 === 0) ctx.fillText(d, x, yAxis + 2);
+    }
+    ctx.fillText("天(自 " + D.start.slice(0, 11) + " UTCG 起)", L + pw / 2, yAxis + 20);
+    function bars(ws, y, color, h) {
+      ctx.fillStyle = color;
+      ws.forEach(function (w) { ctx.fillRect(X(w[0]), y - h / 2, Math.max(2, X(w[1]) - X(w[0])), h); });
+    }
+    order.forEach(function (k, row) {
+      var y = Tp + row * rowH + rowH / 2;
+      ctx.fillStyle = p.mask[k] ? css("--text") : css("--off"); ctx.textAlign = "right";
+      ctx.fillText(V[k][0].replace(/_/g, " ").slice(0, narrow ? 12 : 20), L - 6, y);
+      bars(r.per[k], y, css("--model"), 10);
+    });
+    var yU = Tp + order.length * rowH + rowH / 2 + 4, yS = yU + rowH;
+    ctx.strokeStyle = css("--border"); ctx.beginPath(); ctx.moveTo(L, yU - rowH / 2 - 2); ctx.lineTo(L + pw, yU - rowH / 2 - 2); ctx.stroke();
+    ctx.fillStyle = css("--text"); ctx.textAlign = "right";
+    ctx.fillText("聯集(模型)", L - 6, yU); ctx.fillText("STK 報表", L - 6, yS);
+    bars(r.union, yU, css("--model"), 11);
+    bars(D.stk.filter(function (w) { return w[0] < span; }), yS, css("--stk"), 11);
+    cv.setAttribute("aria-label", "各火山 access 時間線:" + r.summary.nUnion + " 段,共 " + (r.summary.totalSec / 60).toFixed(1) + " 分鐘");
+  }
+
+  var sweepRes = null;
+  var swc = document.getElementById("sw"), sctx = swc.getContext("2d");
+  function drawSweep() {
+    var dpr = window.devicePixelRatio || 1, W = swc.clientWidth, H = 240;
+    swc.width = W * dpr; swc.height = H * dpr; sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, W, H);
+    if (!sweepRes) return;
+    var xs = sweepRes.x, ys = sweepRes.y, L = 52, R = 12, Tp = 10, Bt = 38, pw = W - L - R, ph = H - Tp - Bt;
+    var ymax = Math.max.apply(null, ys) * 1.1 || 1, x0 = xs[0], x1 = xs[xs.length - 1];
+    var X = function (x) { return L + (x - x0) / (x1 - x0) * pw; }, Y = function (y) { return Tp + ph - y / ymax * ph; };
+    sctx.font = "11px system-ui, sans-serif"; sctx.strokeStyle = css("--grid"); sctx.fillStyle = css("--text-2"); sctx.lineWidth = 1;
+    var raw = ymax / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var st = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (v) { return v >= raw; })[0];
+    sctx.textAlign = "right"; sctx.textBaseline = "middle";
+    for (var yv = 0; yv <= ymax; yv += st) { sctx.beginPath(); sctx.moveTo(L, Y(yv)); sctx.lineTo(L + pw, Y(yv)); sctx.stroke(); sctx.fillText(+yv.toFixed(1), L - 6, Y(yv)); }
+    sctx.textAlign = "center"; sctx.textBaseline = "alphabetic";
+    xs.forEach(function (x, k) { if (k % 4 === 0) sctx.fillText(x, X(x), H - 22); });
+    sctx.fillText(sweepRes.label, L + pw / 2, H - 6);
+    sctx.save(); sctx.translate(12, Tp + ph / 2); sctx.rotate(-Math.PI / 2); sctx.fillText("access 總時長(分鐘)", 0, 0); sctx.restore();
+    sctx.strokeStyle = css("--sweep"); sctx.lineWidth = 2; sctx.beginPath();
+    xs.forEach(function (x, k) { if (k) sctx.lineTo(X(x), Y(ys[k])); else sctx.moveTo(X(x), Y(ys[k])); });
+    sctx.stroke(); sctx.fillStyle = css("--sweep");
+    xs.forEach(function (x, k) { sctx.beginPath(); sctx.arc(X(x), Y(ys[k]), 3, 0, 2 * Math.PI); sctx.fill(); });
+    var cur = sweepRes.cur;
+    if (cur >= x0 && cur <= x1) {
+      sctx.strokeStyle = css("--text-2"); sctx.setLineDash([4, 4]); sctx.beginPath(); sctx.moveTo(X(cur), Tp); sctx.lineTo(X(cur), Tp + ph); sctx.stroke(); sctx.setLineDash([]);
+    }
+    swc.setAttribute("aria-label", "批次掃描:" + sweepRes.label + ",access 總時長 " + ys[0].toFixed(1) + " 到 " + ys[ys.length - 1].toFixed(1) + " 分鐘");
+  }
+  function runSweep() {
+    var key = document.getElementById("sweepKey").value, p = params(), xs = [];
+    for (var k = 0; k <= 20; k++) xs.push(key === "cone" ? 10 + 2.5 * k : 400 + 25 * k);
+    var t0 = performance.now();
+    var ys = xs.map(function (x) { var q = Object.assign({}, p); q[key] = x; return simulate(q, V).summary.totalSec / 60; });
+    sweepRes = { x: xs, y: ys, cur: p[key], label: key === "cone" ? "Imager 半錐角 (°)" : "高度 (km)" };
+    drawSweep();
+    document.getElementById("swHint").textContent = "21 次模擬共 " + ((performance.now() - t0) / 1000).toFixed(2) +
+      " s。虛線 = 目前設定。手動在 GUI 點 21 次、每次抄一個數字,就是本週要取代的工作方式。";
+  }
+
+  function update() {
+    var p = params(); lastP = p;
+    ids.forEach(function (k) { document.getElementById(k + "Out").textContent = fmt[k](p[k]); });
+    var r = simulate(p, V); last = r; var s = r.summary;
+    badge("bTot", "", (s.totalSec / 60).toFixed(1) + " 分鐘");
+    badge("bN", "", s.nUnion + " 段(平均 " + (s.meanPassSec / 60).toFixed(1) + " 分)");
+    badge("bGap", s.maxGapHr === null ? "warn" : (s.maxGapHr > 24 ? "ng" : ""), s.maxGapHr === null ? "—" : s.maxGapHr.toFixed(1) + " hr");
+    var nOn = p.mask.reduce(function (a, b) { return a + b; }, 0);
+    badge("bSeen", s.nSeen < nOn ? "ng" : "ok", s.nSeen + " / " + nOn);
+    var cmp = document.getElementById("cmp");
+    if (isBaseline(p)) {
+      var m = matchStk(r.union, D.stk);
+      cmp.innerHTML = "模型 <b>" + m.nModel + "</b> 段、" + (m.modelSec / 60).toFixed(1) + " 分鐘;STK 報表 <b>" + m.nStk +
+        "</b> 段、" + (m.stkSec / 60).toFixed(1) + " 分鐘。逐段配對 " + m.matched + "/" + m.nStk + ",起點最大差 " +
+        m.maxStartErr.toFixed(2) + " s、終點最大差 " + m.maxStopErr.toFixed(2) + " s。<br>這就是「用已知答案驗證」:模型對得上 STK,才能拿它做下面的批次掃描。";
+    } else {
+      cmp.textContent = "參數已離開實驗基準,STK 報表只對應基準情況(" + D.stk.length + " 段、" +
+        (D.stk.reduce(function (a, w) { return a + w[1] - w[0]; }, 0) / 60).toFixed(1) + " 分鐘),這裡只畫出作參考。按「回到實驗基準」再比對。";
+    }
+    var order = V.map(function (v, k) { return k; }).sort(function (a, b) { return V[b][1] - V[a][1]; });
+    document.getElementById("ptab").innerHTML = order.map(function (k) {
+      return "<tr><th scope='row'>" + V[k][0].replace(/_/g, " ") + "</th><td class='num'>" + V[k][1].toFixed(2) +
+        "°</td><td class='num'>" + (p.mask[k] ? s.perN[k] : "—") + "</td><td class='num'>" + (p.mask[k] ? (s.perSec[k] / 60).toFixed(1) : "—") + "</td></tr>";
+    }).join("");
+    drawTimeline(r, p);
+  }
+  var timer = null;
+  function schedule() { if (timer) clearTimeout(timer); timer = setTimeout(update, 60); }
+  ids.forEach(function (k) { el[k].addEventListener("input", function () {
+    document.getElementById(k + "Out").textContent = fmt[k](el[k].value); schedule(); }); });
+  document.getElementById("reset").addEventListener("click", setBaseline);
+  document.getElementById("allOn").addEventListener("click", function () { boxes.forEach(function (b) { b.checked = true; }); update(); });
+  document.getElementById("allOff").addEventListener("click", function () { boxes.forEach(function (b) { b.checked = false; }); update(); });
+  document.getElementById("runSweep").addEventListener("click", runSweep);
+  window.addEventListener("resize", function () { if (last) drawTimeline(last, lastP); drawSweep(); });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+    if (last) drawTimeline(last, lastP); drawSweep(); });
+  setBaseline();
+  runSweep();
+
+  // ---- 載入時自我檢查:與 Python 參考實作(week13_access_model.simulate)逐組比對 ----
+  var ok = 0, worst = 0;
+  T.forEach(function (c) {
+    var s = simulate(c.p, V).summary, f = c.ref, good = s.nUnion === f.nUnion && s.nSeen === f.nSeen &&
+      s.perN.every(function (x, k) { return x === f.perN[k]; });
+    var d = Math.abs(s.totalSec - f.totalSec); worst = Math.max(worst, d); if (d > 1e-3) good = false;
+    if ((s.maxGapHr === null) !== (f.maxGapHr === null) || (s.maxGapHr !== null && Math.abs(s.maxGapHr - f.maxGapHr) > 1e-6)) good = false;
+    if (good) ok++;
+  });
+  var st = document.getElementById("selftest");
+  st.textContent = (ok === T.length && T.length ? "✓ " : "✗ ") + "與 Python 參考實作一致 " + ok + "/" + T.length +
+    "(access 總時長最大差 " + worst.toExponential(1) + " s)";
+  st.className = ok === T.length && T.length ? "ok" : "ng";
+})();
+</script>
+</body>
+</html>
