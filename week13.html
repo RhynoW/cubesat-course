@@ -125,9 +125,9 @@ details.mnav { display:none; }
 # &#23416;&#32722; Python &#25511;&#21046; STK &#8212;&#8212; &#29992;&#20320;&#24050;&#29087;&#30340; FIREYE &#28779;&#23665;&#20219;&#21209;,
 # &#24478; Connect &#25351;&#20196;(&#23383;&#20018;)&#36942;&#28193;&#21040; STK Python &#29289;&#20214;&#27169;&#22411;(agi.stk12 / agi.stk13)&#12290;
 #
-# &#23565;&#29031;&#20320;&#20808;&#21069;&#30340; Connect &#33139;&#26412; FIREYE_Volcano_FullScenario_Connect.txt:
-#   &#21516;&#19968;&#20491;&#22580;&#26223;(FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),
-#   &#36889;&#35041;&#25913;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,&#20006;&#22312;&#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
+# &#33287; Connect &#29256; FIREYE_Volcano_FullScenario_Connect.txt &#26159;&#21516;&#19968;&#20491;&#22580;&#26223;
+# (FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),&#36889;&#35041;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,
+# &#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
 #
 # &#19977;&#31278;&#36899;&#32218;&#26041;&#24335;(&#19977;&#20491;&#19978;&#20659;&#31684;&#20363;&#21508;&#31034;&#31684;&#19968;&#31278;),&#19979;&#38754;&#29992;&#26071;&#27161;&#20999;&#25563;:
 #   1. STKEngine  (&#21271;&#31185;&#22823;/TASA/Aviator &#31684;&#20363;) - &#28961;&#20171;&#38754;&#12289;&#36328;&#24179;&#21488;&#12289;&#25209;&#27425;
@@ -137,14 +137,32 @@ details.mnav { display:none; }
 # &#38656;&#27714;: STK 12.1+ &#25110; STK 13(tools/stk_compat.py &#20381;&#22519;&#34892;&#20013;&#30340; STK &#36984; agi.stk12 / agi.stk13),
 #        wheel &#22312; STK &#23433;&#35037;&#30446;&#37636;&#30340; bin\AgPythonAPI\(agi.stk12-* &#25110; agi.stk13-*.whl)
 # ------------------------------------------------------------
-# &#36889;&#20491;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**&#12290;
-# &#25913;&#19968;&#37002;&#35201;&#35352;&#24471;&#25913;&#21478;&#19968;&#37002; &#8212;&#8212; tools/check_duplicates.py &#26371;&#30447;&#33879;,&#20998;&#23700;&#23601;&#26371;&#21483;&#12290;
+# &#26412;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**
+# (tools/check_duplicates.py &#27298;&#26597;)&#12290;&#19981;&#25910;&#36914; tools/ &#30340;&#21407;&#22240;:&#27794;&#26377; __main__ &#20445;&#35703;,
+# **import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,week13_verify.py &#38752;&#36889;&#40670;
+# (load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;,Week 4 &#23526;&#39511;&#21934;&#20063;&#21015;&#23427;&#12290;
+# ============================================================</code></pre><div class="codenote">&#20840;&#27284; 241 &#34892;;&#20989;&#24335;/&#39006;&#21029;:connect_stk</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(241 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ============================================================
+# fireye_volcano_python.py
+# &#23416;&#32722; Python &#25511;&#21046; STK &#8212;&#8212; &#29992;&#20320;&#24050;&#29087;&#30340; FIREYE &#28779;&#23665;&#20219;&#21209;,
+# &#24478; Connect &#25351;&#20196;(&#23383;&#20018;)&#36942;&#28193;&#21040; STK Python &#29289;&#20214;&#27169;&#22411;(agi.stk12 / agi.stk13)&#12290;
 #
-# &#28858;&#20160;&#40636;&#19981;&#25910;&#36914; tools/(storage_vs_time.py &#23601;&#26159;&#37027;&#27171;&#21512;&#20341;&#30340;)?
-# &#22240;&#28858;&#36889;&#19968;&#25903;&#27794;&#26377; __main__ &#20445;&#35703;,**import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,
-# week13_verify.py &#27491;&#26159;&#38752;&#36889;&#20491;(load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;
-# &#23427;&#26159;&#36913;&#27425;&#30340;&#23526;&#39511;&#33139;&#26412;,&#19981;&#26159; helper&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;;Week 4 &#30340;&#23526;&#39511;&#21934;
-# &#25226;&#23427;&#21015;&#28858;&#35442;&#36913;&#29694;&#25104;&#27284;&#26696;,&#25152;&#20197;&#20841;&#37002;&#37117;&#30041;&#12290;
+# &#33287; Connect &#29256; FIREYE_Volcano_FullScenario_Connect.txt &#26159;&#21516;&#19968;&#20491;&#22580;&#26223;
+# (FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),&#36889;&#35041;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,
+# &#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
+#
+# &#19977;&#31278;&#36899;&#32218;&#26041;&#24335;(&#19977;&#20491;&#19978;&#20659;&#31684;&#20363;&#21508;&#31034;&#31684;&#19968;&#31278;),&#19979;&#38754;&#29992;&#26071;&#27161;&#20999;&#25563;:
+#   1. STKEngine  (&#21271;&#31185;&#22823;/TASA/Aviator &#31684;&#20363;) - &#28961;&#20171;&#38754;&#12289;&#36328;&#24179;&#21488;&#12289;&#25209;&#27425;
+#   2. STKDesktop.StartApplication      - &#38283;&#26032;&#30340; STK &#26700;&#38754; GUI
+#   3. STKDesktop.AttachToApplication   - &#25509;&#24050;&#38283;&#22909;&#30340; STK(&#20013;&#33288;&#39640;&#20013; notebook &#29992;&#36889;&#20491;)
+#
+# &#38656;&#27714;: STK 12.1+ &#25110; STK 13(tools/stk_compat.py &#20381;&#22519;&#34892;&#20013;&#30340; STK &#36984; agi.stk12 / agi.stk13),
+#        wheel &#22312; STK &#23433;&#35037;&#30446;&#37636;&#30340; bin\AgPythonAPI\(agi.stk12-* &#25110; agi.stk13-*.whl)
+# ------------------------------------------------------------
+# &#26412;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**
+# (tools/check_duplicates.py &#27298;&#26597;)&#12290;&#19981;&#25910;&#36914; tools/ &#30340;&#21407;&#22240;:&#27794;&#26377; __main__ &#20445;&#35703;,
+# **import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,week13_verify.py &#38752;&#36889;&#40670;
+# (load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;,Week 4 &#23526;&#39511;&#21934;&#20063;&#21015;&#23427;&#12290;
 # ============================================================
 
 import os
@@ -364,7 +382,742 @@ if MODE == &quot;engine&quot;:
 #  &#20309;&#26178;&#29992;&#21738;&#20491;:&#32080;&#27083;/&#35336;&#31639;/&#21462;&#25976; -&gt; &#29289;&#20214;&#27169;&#22411;;
 #              &#19968;&#27425;&#24615;&#24190;&#20309;&#35373;&#23450;&#25110;&#29289;&#20214;&#27169;&#22411;&#27794;&#23565;&#25033;&#30340; -&gt; root.ExecuteCommand(Connect)
 # ============================================================
-</code></pre><div class="filehead">week13_automation/week13_verify.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week13_automation/stk_imaging_access.txt</div><pre><code>                                                                            19 Nov 2026 18:52:49
+Chain-Imaging:  Complete Chain Access
+
+
+                  Access       Start Time (UTCG)           Stop Time (UTCG)       Duration (sec)
+                  ------    -----------------------    -----------------------    --------------
+                       1    1 Jan 2024 00:33:21.576    1 Jan 2024 00:36:17.786           176.209
+                       2    1 Jan 2024 08:31:00.894    1 Jan 2024 08:32:42.472           101.578
+                       3    1 Jan 2024 09:57:36.931    1 Jan 2024 10:00:11.092           154.162
+                       4    1 Jan 2024 10:07:03.698    1 Jan 2024 10:10:06.698           183.001
+                       5    1 Jan 2024 20:21:40.768    1 Jan 2024 20:26:29.838           289.070
+                       6    1 Jan 2024 23:35:29.114    1 Jan 2024 23:40:41.688           312.575</code></pre><div class="codenote">&#20840;&#27284; 54 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(54 &#34892;)</summary><pre><code>                                                                            19 Nov 2026 18:52:49
+Chain-Imaging:  Complete Chain Access
+
+
+                  Access       Start Time (UTCG)           Stop Time (UTCG)       Duration (sec)
+                  ------    -----------------------    -----------------------    --------------
+                       1    1 Jan 2024 00:33:21.576    1 Jan 2024 00:36:17.786           176.209
+                       2    1 Jan 2024 08:31:00.894    1 Jan 2024 08:32:42.472           101.578
+                       3    1 Jan 2024 09:57:36.931    1 Jan 2024 10:00:11.092           154.162
+                       4    1 Jan 2024 10:07:03.698    1 Jan 2024 10:10:06.698           183.001
+                       5    1 Jan 2024 20:21:40.768    1 Jan 2024 20:26:29.838           289.070
+                       6    1 Jan 2024 23:35:29.114    1 Jan 2024 23:40:41.688           312.575
+                       7    2 Jan 2024 07:28:48.833    2 Jan 2024 07:33:58.626           309.793
+                       8    2 Jan 2024 09:12:45.200    2 Jan 2024 09:16:13.220           208.019
+                       9    2 Jan 2024 10:49:50.864    2 Jan 2024 10:52:49.784           178.920
+                      10    2 Jan 2024 21:04:31.802    2 Jan 2024 21:07:54.358           202.557
+                      11    2 Jan 2024 22:40:35.854    2 Jan 2024 22:43:34.991           179.137
+                      12    2 Jan 2024 22:51:53.869    2 Jan 2024 22:53:41.487           107.618
+                      13    3 Jan 2024 00:20:59.661    3 Jan 2024 00:24:23.420           203.759
+                      14    3 Jan 2024 09:55:10.491    3 Jan 2024 09:58:16.869           186.377
+                      15    3 Jan 2024 11:33:46.854    3 Jan 2024 11:34:51.063            64.209
+                      16    3 Jan 2024 20:10:18.446    3 Jan 2024 20:14:08.040           229.594
+                      17    3 Jan 2024 23:23:20.824    3 Jan 2024 23:28:14.046           293.222
+                      18    4 Jan 2024 07:17:11.927    4 Jan 2024 07:21:57.690           285.763
+                      19    4 Jan 2024 09:00:55.260    4 Jan 2024 09:04:12.784           197.524
+                      20    4 Jan 2024 10:28:53.009    4 Jan 2024 10:30:38.603           105.594
+                      21    4 Jan 2024 10:37:45.340    4 Jan 2024 10:40:49.675           184.335
+                      22    4 Jan 2024 20:52:19.913    4 Jan 2024 20:56:57.286           277.373
+                      23    4 Jan 2024 22:29:00.156    4 Jan 2024 22:31:01.442           121.286
+                      24    4 Jan 2024 22:39:26.345    4 Jan 2024 22:42:17.322           170.976
+                      25    5 Jan 2024 00:08:31.110    5 Jan 2024 00:12:18.264           227.154
+                      26    5 Jan 2024 08:00:16.034    5 Jan 2024 08:03:41.894           205.860
+                      27    5 Jan 2024 09:43:27.905    5 Jan 2024 09:46:46.898           198.993
+                      28    5 Jan 2024 11:21:04.900    5 Jan 2024 11:23:30.651           145.750
+                      29    5 Jan 2024 23:11:18.108    5 Jan 2024 23:15:51.003           272.895
+                      30    6 Jan 2024 00:52:45.417    6 Jan 2024 00:54:42.368           116.952
+                      31    6 Jan 2024 07:06:22.772    6 Jan 2024 07:09:45.589           202.818
+                      32    6 Jan 2024 08:49:13.360    6 Jan 2024 08:52:07.282           173.922
+                      33    6 Jan 2024 10:16:22.903    6 Jan 2024 10:19:13.773           170.870
+                      34    6 Jan 2024 10:25:49.644    6 Jan 2024 10:28:55.280           185.635
+                      35    6 Jan 2024 20:40:19.130    6 Jan 2024 20:45:24.891           305.760
+                      36    6 Jan 2024 22:27:27.839    6 Jan 2024 22:30:22.577           174.738
+                      37    6 Jan 2024 23:55:07.000    7 Jan 2024 00:00:00.641           293.641
+                      38    7 Jan 2024 07:47:48.736    7 Jan 2024 07:52:37.334           288.598
+                      39    7 Jan 2024 09:31:40.058    7 Jan 2024 09:35:03.115           203.057
+                      40    7 Jan 2024 11:08:49.760    7 Jan 2024 11:11:45.781           176.020
+                      41    7 Jan 2024 22:59:20.261    7 Jan 2024 23:02:59.151           218.890
+
+Statistics
+----------
+Min Duration          15    3 Jan 2024 11:33:46.854    3 Jan 2024 11:34:51.063            64.209
+Max Duration           6    1 Jan 2024 23:35:29.114    1 Jan 2024 23:40:41.688           312.575
+Mean Duration                                                                            202.054
+Total Duration                                                                          8284.203
+</code></pre></details><div class="filehead">week13_automation/week13_access_model.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#32020; Python &#21443;&#32771;&#27169;&#22411; &#8212; FIREYE &#25104;&#20687; access &#30340;&#25209;&#27425;&#20998;&#26512;(&#19981;&#38656;&#35201; STK)
+#
+# &#26412;&#36913; lab(fireye_volcano_python.py)&#19968; import &#23601;&#26371;&#25509;&#19978; STK &#24314;&#22580;&#26223;,
+# &#19981;&#33021;&#25343;&#20358;&#30070;&#32020; Python &#27169;&#32068;&#12290;&#36889;&#35041;&#25913;&#29992; ast **&#35712;** lab &#21407;&#22987;&#30908;&#21462;&#20986;&#22580;&#26223;&#21443;&#25976;
+# (&#36556;&#36947;&#12289;Imager &#37648;&#35282;&#12289;20 &#24231;&#28779;&#23665;&#12289;&#20998;&#26512;&#26399;&#38291;),&#19981;&#22519;&#34892;&#23427; &#8212;&#8212; &#25976;&#23383;&#21482;&#26377;&#19968;&#20491;&#20358;&#28304;&#12290;
+#
+# &#27169;&#22411;(&#21644; STK &#30340; J2Perturbation + SimpleCone + Chain &#23565;&#25033;):
+#   - &#22291;&#36556;&#36947; J2 &#38263;&#26399;&#38917;:RAAN &#33287;&#32239;&#24230;&#24133;&#35282;&#31561;&#36895;&#35722;&#21270;(True-of-Date &#26681;&#25976;)
+#   - &#22320;&#29699;&#33258;&#36681;&#29992; GMST(IAU 1982 &#32218;&#24615;&#24335;),&#30446;&#27161;&#40670;&#29992; WGS84 &#22823;&#22320;&#24231;&#27161;
+#   - Imager &#25351;&#21521;&#22825;&#24213;(&#22320;&#24515;&#26041;&#21521;),&#30446;&#27161;&#22312;&#21322;&#37648;&#35282;&#20839;&#23601;&#31639;&#30475;&#24471;&#21040;
+#   - &#22266;&#23450;&#27493;&#38263;&#21462;&#27171;,&#36328;&#36234;&#37648;&#35282;&#37002;&#30028;&#26178;&#32218;&#24615;&#20839;&#25554;&#20986;&#36914;&#20986;&#26178;&#21051;
+#   - Chain&#12300;&#24863;&#28204;&#22120; &#8594; 20 &#24231;&#28779;&#23665;&#26143;&#32676;&#12301;= &#21508;&#28779;&#23665; access &#30340;&#32879;&#38598;
+# &#20114;&#21205;&#38913; week13_access_interactive.html &#30340; JS &#26159;&#36889;&#35041;&#36880;&#34892;&#30340;&#32763;&#35695;;
+# week13_interactive_check.py &#36000;&#36012;&#27604;&#23565;&#20841;&#32773;&#12290;
+#
+# &#20132;&#21449;&#39511;&#35657;&#30340;&#12300;&#24050;&#30693;&#31572;&#26696;&#12301;:Week 4 FullScenario &#29986;&#29983;&#30340; STK &#22577;&#34920;
+# (Complete Chain Access,Imager &#8594; 20 &#28779;&#23665;),&#35079;&#26412; stk_imaging_access.txt;
+# Week 3 &#38928;&#31639;&#27169;&#32068;&#35352;&#28858; 7 &#22825; 41 &#27573;&#12289;138.1 &#20998;&#37912;&#12290;
+#
+#   python week13_access_model.py      &#21360;&#20986;&#22522;&#28310;&#32080;&#26524;&#33287; STK &#22577;&#34920;&#23565;&#29031;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 266 &#34892;;&#20989;&#24335;/&#39006;&#21029;:lab_params&#12289;baseline&#12289;site_ecef&#12289;orbit_rates&#12289;sat_ecef&#12289;gmst_rad&#12289;view_angles&#12289;intervals_from&#12289;union&#12289;simulate&#12289;summarize&#12289;stk_intervals&#12289;_parse_utcg&#12289;match_stk&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(266 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#32020; Python &#21443;&#32771;&#27169;&#22411; &#8212; FIREYE &#25104;&#20687; access &#30340;&#25209;&#27425;&#20998;&#26512;(&#19981;&#38656;&#35201; STK)
+#
+# &#26412;&#36913; lab(fireye_volcano_python.py)&#19968; import &#23601;&#26371;&#25509;&#19978; STK &#24314;&#22580;&#26223;,
+# &#19981;&#33021;&#25343;&#20358;&#30070;&#32020; Python &#27169;&#32068;&#12290;&#36889;&#35041;&#25913;&#29992; ast **&#35712;** lab &#21407;&#22987;&#30908;&#21462;&#20986;&#22580;&#26223;&#21443;&#25976;
+# (&#36556;&#36947;&#12289;Imager &#37648;&#35282;&#12289;20 &#24231;&#28779;&#23665;&#12289;&#20998;&#26512;&#26399;&#38291;),&#19981;&#22519;&#34892;&#23427; &#8212;&#8212; &#25976;&#23383;&#21482;&#26377;&#19968;&#20491;&#20358;&#28304;&#12290;
+#
+# &#27169;&#22411;(&#21644; STK &#30340; J2Perturbation + SimpleCone + Chain &#23565;&#25033;):
+#   - &#22291;&#36556;&#36947; J2 &#38263;&#26399;&#38917;:RAAN &#33287;&#32239;&#24230;&#24133;&#35282;&#31561;&#36895;&#35722;&#21270;(True-of-Date &#26681;&#25976;)
+#   - &#22320;&#29699;&#33258;&#36681;&#29992; GMST(IAU 1982 &#32218;&#24615;&#24335;),&#30446;&#27161;&#40670;&#29992; WGS84 &#22823;&#22320;&#24231;&#27161;
+#   - Imager &#25351;&#21521;&#22825;&#24213;(&#22320;&#24515;&#26041;&#21521;),&#30446;&#27161;&#22312;&#21322;&#37648;&#35282;&#20839;&#23601;&#31639;&#30475;&#24471;&#21040;
+#   - &#22266;&#23450;&#27493;&#38263;&#21462;&#27171;,&#36328;&#36234;&#37648;&#35282;&#37002;&#30028;&#26178;&#32218;&#24615;&#20839;&#25554;&#20986;&#36914;&#20986;&#26178;&#21051;
+#   - Chain&#12300;&#24863;&#28204;&#22120; &#8594; 20 &#24231;&#28779;&#23665;&#26143;&#32676;&#12301;= &#21508;&#28779;&#23665; access &#30340;&#32879;&#38598;
+# &#20114;&#21205;&#38913; week13_access_interactive.html &#30340; JS &#26159;&#36889;&#35041;&#36880;&#34892;&#30340;&#32763;&#35695;;
+# week13_interactive_check.py &#36000;&#36012;&#27604;&#23565;&#20841;&#32773;&#12290;
+#
+# &#20132;&#21449;&#39511;&#35657;&#30340;&#12300;&#24050;&#30693;&#31572;&#26696;&#12301;:Week 4 FullScenario &#29986;&#29983;&#30340; STK &#22577;&#34920;
+# (Complete Chain Access,Imager &#8594; 20 &#28779;&#23665;),&#35079;&#26412; stk_imaging_access.txt;
+# Week 3 &#38928;&#31639;&#27169;&#32068;&#35352;&#28858; 7 &#22825; 41 &#27573;&#12289;138.1 &#20998;&#37912;&#12290;
+#
+#   python week13_access_model.py      &#21360;&#20986;&#22522;&#28310;&#32080;&#26524;&#33287; STK &#22577;&#34920;&#23565;&#29031;
+# ================================================================
+
+import ast
+import math
+import re
+import os
+import sys
+from datetime import datetime, timedelta
+
+import numpy as np
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+LAB = os.path.join(HERE, &quot;fireye_volcano_python.py&quot;)
+# Week 4 FullScenario &#22312; STK 13.1.0 &#29986;&#29983;&#30340; C:\STK_Reports\imaging_access.txt &#30340;&#35079;&#26412;
+# (Complete Chain Access,Imager -&gt; 20 &#28779;&#23665;)&#12290;&#25918;&#22312;&#26412;&#36913;&#36039;&#26009;&#22846;,&#30070;&#22266;&#23450;&#30340;&#12300;&#24050;&#30693;&#31572;&#26696;&#12301;&#12290;
+STK_REPORT = os.path.join(HERE, &quot;stk_imaging_access.txt&quot;)
+
+MU = 398600.4418          # km^3/s^2
+RE = 6378.137             # km(WGS84 &#36196;&#36947;&#21322;&#24465;)
+J2 = 1.08262668e-3
+F_WGS84 = 1 / 298.257223563
+STEP_SEC = 10.0           # &#21462;&#27171;&#27493;&#38263;;&#37002;&#30028;&#20877;&#32218;&#24615;&#20839;&#25554;
+
+
+# ---------------- 1. &#24478; lab &#21407;&#22987;&#30908;&#21462;&#21443;&#25976;(&#21482;&#35299;&#26512;,&#19981;&#22519;&#34892;)----------------
+def lab_params(path=LAB):
+    &quot;&quot;&quot;&#22238;&#20659; lab &#30340;&#22580;&#26223;&#21443;&#25976; dict&#12290;lab &#25913;&#20102;,&#36889;&#35041;&#36319;&#33879;&#35722;;&#25214;&#19981;&#21040;&#23601;&#30452;&#25509;&#22577;&#37679;&#12290;&quot;&quot;&quot;
+    src = open(path, encoding=&quot;utf-8&quot;).read()
+    tree = ast.parse(src)
+    out = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            tgt = ast.unparse(node.targets[0])
+            if tgt == &quot;VOLCANOES&quot;:
+                out[&quot;volcanoes&quot;] = [list(v) for v in ast.literal_eval(node.value)]
+            elif tgt == &quot;kep.SizeShape.SemiMajorAxis&quot;:
+                out[&quot;a_km&quot;] = ast.literal_eval(node.value)
+            elif tgt == &quot;kep.Orientation.Inclination&quot;:
+                out[&quot;inc_deg&quot;] = ast.literal_eval(node.value)
+            elif tgt == &quot;kep.Orientation.AscNode.Value&quot;:
+                out[&quot;raan_deg&quot;] = ast.literal_eval(node.value)
+            elif tgt == &quot;kep.Location.Value&quot;:
+                out[&quot;u0_deg&quot;] = ast.literal_eval(node.value)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            name = node.func.attr
+            args = [a.value for a in node.args if isinstance(a, ast.Constant)]
+            if name == &quot;SetTimePeriod&quot; and len(args) == 2:
+                out[&quot;start&quot;], out[&quot;stop&quot;] = args
+            elif name == &quot;ExecuteCommand&quot; and args and &quot;SimpleCone&quot; in str(args[0]):
+                out[&quot;cone_deg&quot;] = float(str(args[0]).split(&quot;SimpleCone&quot;)[1].split()[0])
+    need = (&quot;volcanoes&quot;, &quot;a_km&quot;, &quot;inc_deg&quot;, &quot;raan_deg&quot;, &quot;u0_deg&quot;, &quot;start&quot;, &quot;stop&quot;, &quot;cone_deg&quot;)
+    miss = [k for k in need if k not in out]
+    if miss:
+        raise RuntimeError(f&quot;lab &#21407;&#22987;&#30908;&#35041;&#25214;&#19981;&#21040; {miss} &#8212;&#8212; &#35299;&#26512;&#35215;&#21063;&#35201;&#36319;&#33879; lab &#25913;&quot;)
+    t0 = _parse_utcg(out[&quot;start&quot;])
+    out[&quot;days&quot;] = (_parse_utcg(out[&quot;stop&quot;]) - t0).total_seconds() / 86400.0
+    out[&quot;jd0&quot;] = 2440587.5 + (t0 - datetime(1970, 1, 1)).total_seconds() / 86400.0
+    out[&quot;alt_km&quot;] = out[&quot;a_km&quot;] - RE
+    return out
+
+
+def baseline(P=None):
+    &quot;&quot;&quot;&#20114;&#21205;&#38913;&#33287;&#27298;&#26597;&#29992;&#30340;&#22522;&#28310;&#21443;&#25976;(&#20840;&#37096;&#21462;&#33258; lab)&#12290;&quot;&quot;&quot;
+    P = P or lab_params()
+    return dict(alt=round(P[&quot;alt_km&quot;], 6), inc=P[&quot;inc_deg&quot;], raan=P[&quot;raan_deg&quot;],
+                u0=P[&quot;u0_deg&quot;], cone=P[&quot;cone_deg&quot;], days=P[&quot;days&quot;], jd0=P[&quot;jd0&quot;],
+                step=STEP_SEC, mask=[1] * len(P[&quot;volcanoes&quot;]))
+
+
+# ---------------- 2. &#24190;&#20309; ----------------
+def site_ecef(lat, lon, alt):
+    &quot;&quot;&quot;WGS84 &#22823;&#22320;&#24231;&#27161; -&gt; ECEF (km)&#12290;&quot;&quot;&quot;
+    e2 = F_WGS84 * (2 - F_WGS84)
+    la, lo = math.radians(lat), math.radians(lon)
+    N = RE / math.sqrt(1 - e2 * math.sin(la) ** 2)
+    return np.array([(N + alt) * math.cos(la) * math.cos(lo),
+                     (N + alt) * math.cos(la) * math.sin(lo),
+                     (N * (1 - e2) + alt) * math.sin(la)])
+
+
+def orbit_rates(a, inc_deg):
+    &quot;&quot;&quot;J2 &#38263;&#26399;&#38917;:RAAN &#35722;&#21270;&#29575;&#33287;&#32239;&#24230;&#24133;&#35282;&#35722;&#21270;&#29575; (rad/s),&#22291;&#36556;&#36947;&#12290;&quot;&quot;&quot;
+    n = math.sqrt(MU / a ** 3)
+    ci = math.cos(math.radians(inc_deg))
+    k = 1.5 * J2 * (RE / a) ** 2 * n
+    raan_dot = -k * ci
+    u_dot = n + 0.5 * k * (5 * ci * ci - 1) + 0.5 * k * (3 * ci * ci - 1)
+    return raan_dot, u_dot
+
+
+def sat_ecef(p, t):
+    &quot;&quot;&quot;t (s, &#38499;&#21015;) -&gt; &#34907;&#26143; ECEF &#20301;&#32622; (N x 3, km)&#12290;&quot;&quot;&quot;
+    a = RE + p[&quot;alt&quot;]
+    rd, ud = orbit_rates(a, p[&quot;inc&quot;])
+    W = math.radians(p[&quot;raan&quot;]) + rd * t
+    u = math.radians(p[&quot;u0&quot;]) + ud * t
+    i = math.radians(p[&quot;inc&quot;])
+    x = a * (np.cos(W) * np.cos(u) - np.sin(W) * np.sin(u) * math.cos(i))
+    y = a * (np.sin(W) * np.cos(u) + np.cos(W) * np.sin(u) * math.cos(i))
+    z = a * np.sin(u) * math.sin(i)
+    th = gmst_rad(p[&quot;jd0&quot;], t)
+    c, s = np.cos(th), np.sin(th)
+    return np.stack([c * x + s * y, -s * x + c * y, z], axis=1)
+
+
+def gmst_rad(jd0, t):
+    &quot;&quot;&quot;GMST (rad);IAU 1982 &#32218;&#24615;&#37096;&#20998;,&#36275;&#22816; 7 &#22825;&#20998;&#26512;&#29992;&#12290;&quot;&quot;&quot;
+    d = jd0 - 2451545.0 + t / 86400.0
+    return np.radians(np.mod(280.46061837 + 360.98564736629 * d, 360.0))
+
+
+# ---------------- 3. access ----------------
+def view_angles(rs, site):
+    &quot;&quot;&quot;&#35222;&#37326;&#39192;&#35029; (deg) = min(&#21322;&#37648;&#35282; - &#20559;&#38626;&#22825;&#24213;&#35282;, &#20208;&#35282;)&#12290;&gt; 0 &#20195;&#34920;&#30475;&#24471;&#21040;&#12290;
+    &#20208;&#35282;&#37027;&#19968;&#38917;&#21482;&#28858;&#20102;&#25490;&#38500;&#22320;&#29699;&#21478;&#19968;&#20596;(&#20559;&#38626;&#35282;&#20063;&#21487;&#33021;&#24456;&#23567;);&#22312;&#37648;&#35282;&#37002;&#30028;&#19978;
+    &#20208;&#35282;&#32004; 45&#176;,&#19981;&#26371;&#26159;&#36215;&#20316;&#29992;&#30340;&#37027;&#19968;&#38917;&#12290;&quot;&quot;&quot;
+    los = site[None, :] - rs
+    rl = np.linalg.norm(los, axis=1)
+    off = np.degrees(np.arccos(np.clip(np.sum(los * -rs, axis=1)
+                                       / (rl * np.linalg.norm(rs, axis=1)), -1.0, 1.0)))
+    up = site / np.linalg.norm(site)
+    el = np.degrees(np.arcsin(np.clip(np.sum(-los * up[None, :], axis=1) / rl, -1.0, 1.0)))
+    return off, el
+
+
+def intervals_from(t, g):
+    &quot;&quot;&quot;g = &#21322;&#37648;&#35282; - &#20559;&#38626;&#35282;;g &gt; 0 &#30340;&#21312;&#27573;,&#37002;&#30028;&#32218;&#24615;&#20839;&#25554;&#12290;&quot;&quot;&quot;
+    on = g &gt; 0
+    out = []
+    start = t[0] if on[0] else None
+    for k in range(1, len(t)):
+        if on[k] and not on[k - 1]:
+            start = t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k])
+        elif on[k - 1] and not on[k]:
+            stop = t[k - 1] + (t[k] - t[k - 1]) * g[k - 1] / (g[k - 1] - g[k])
+            out.append([float(start), float(stop)])
+            start = None
+    if start is not None:
+        out.append([float(start), float(t[-1])])
+    return out
+
+
+def union(lists):
+    allw = sorted(w for lst in lists for w in lst)
+    out = []
+    for a, b in allw:
+        if out and a &lt;= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def simulate(p, volcanoes):
+    &quot;&quot;&quot;&#22238;&#20659;&#21508;&#28779;&#23665; access &#21312;&#38291;&#12289;&#32879;&#38598;&#21312;&#38291;&#33287;&#25688;&#35201;(&#31186;,&#33258;&#22580;&#26223;&#36215;&#40670;&#36215;&#31639;)&#12290;&quot;&quot;&quot;
+    n = int(math.floor(p[&quot;days&quot;] * 86400.0 / p[&quot;step&quot;] + 1e-9)) + 1
+    t = np.arange(n) * p[&quot;step&quot;]
+    rs = sat_ecef(p, t)
+    per = []
+    for (name, lat, lon, alt), m in zip(volcanoes, p[&quot;mask&quot;]):
+        if not m:
+            per.append([])
+            continue
+        off, el = view_angles(rs, site_ecef(lat, lon, alt))
+        g = np.minimum(p[&quot;cone&quot;] - off, el)
+        per.append(intervals_from(t, g))
+    U = union(per)
+    return dict(per=per, union=U, summary=summarize(per, U, p))
+
+
+def summarize(per, U, p):
+    span = p[&quot;days&quot;] * 86400.0
+    tot = sum(b - a for a, b in U)
+    gaps = [U[k + 1][0] - U[k][1] for k in range(len(U) - 1)]
+    per_n = [len(w) for w in per]
+    per_s = [sum(b - a for a, b in w) for w in per]
+    return dict(nUnion=len(U), totalSec=tot, maxGapHr=(max(gaps) / 3600.0 if gaps else None),
+                meanPassSec=(tot / len(U) if U else 0.0), dutyPct=tot / span * 100.0,
+                perN=per_n, perSec=per_s, nSeen=sum(1 for x in per_n if x &gt; 0))
+
+
+# ---------------- 4. &#24050;&#30693;&#31572;&#26696;:STK &#22577;&#34920; ----------------
+def stk_intervals(path=STK_REPORT, t0=None):
+    &quot;&quot;&quot;&#35299;&#26512; STK &#22577;&#34920;&#30340; access &#21312;&#27573;(&#31186;,&#33258;&#22580;&#26223;&#36215;&#40670; t0 &#36215;&#31639;)&#12290;&quot;&quot;&quot;
+    t0 = t0 or _parse_utcg(lab_params()[&quot;start&quot;])
+    pat = re.compile(r&quot;^\s*\d+\s+(\d{1,2} \w{3} \d{4} [\d:.]+)\s+(\d{1,2} \w{3} \d{4} [\d:.]+)\s+[\d.]+\s*$&quot;)
+    out = []
+    for line in open(path, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;):
+        mm = pat.match(line)
+        if mm:
+            a, b = (_parse_utcg(x) for x in mm.groups())
+            out.append([(a - t0).total_seconds(), (b - t0).total_seconds()])
+    if not out:
+        raise RuntimeError(f&quot;{path} &#35041;&#27794;&#26377;&#35712;&#21040;&#20219;&#20309; access &#21312;&#27573;&quot;)
+    return out
+
+
+_MON = {m: i + 1 for i, m in enumerate(&quot;Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec&quot;.split())}
+
+
+def _parse_utcg(s):
+    &quot;&quot;&quot;&#x27;1 Jan 2024 00:33:21.576&#x27; -&gt; datetime;&#19981;&#38752; %b(&#20013;&#25991;&#35486;&#31995;&#19979; strptime &#35469;&#19981;&#24471; Jan)&#12290;&quot;&quot;&quot;
+    d, mon, y, hms = s.split()
+    h, mi, sec = hms.split(&quot;:&quot;)
+    return datetime(int(y), _MON[mon], int(d), int(h), int(mi)) + timedelta(seconds=float(sec))
+
+
+def match_stk(U, S):
+    &quot;&quot;&quot;&#36880;&#27573;&#37197;&#23565;:&#27599;&#20491; STK &#21312;&#27573;&#25214;&#37325;&#30090;&#26368;&#22810;&#30340;&#27169;&#22411;&#21312;&#27573;,&#22238;&#20659;&#36215;&#35350;&#26178;&#21051;&#24046; (s)&#12290;&quot;&quot;&quot;
+    d0, d1, matched = [], [], 0
+    for a, b in S:
+        best = max(U, key=lambda w: min(b, w[1]) - max(a, w[0]), default=None)
+        if best is not None and min(b, best[1]) &gt; max(a, best[0]):
+            matched += 1
+            d0.append(best[0] - a)
+            d1.append(best[1] - b)
+    return dict(matched=matched, nStk=len(S), nModel=len(U),
+                maxStartErr=max(map(abs, d0)) if d0 else None,
+                maxStopErr=max(map(abs, d1)) if d1 else None,
+                stkSec=sum(b - a for a, b in S), modelSec=sum(b - a for a, b in U))
+
+
+def main():
+    P = lab_params()
+    p = baseline(P)
+    r = simulate(p, P[&quot;volcanoes&quot;])
+    s = r[&quot;summary&quot;]
+    print(f&quot;[lab &#21443;&#25976;] a = {P[&#x27;a_km&#x27;]} km(&#39640;&#24230; {P[&#x27;alt_km&#x27;]:.3f} km)&#12289;i = {P[&#x27;inc_deg&#x27;]}&#176;&#12289;&quot;
+          f&quot;RAAN = {P[&#x27;raan_deg&#x27;]}&#176;&#12289;Imager &#21322;&#37648;&#35282; {P[&#x27;cone_deg&#x27;]}&#176;&#12289;{len(P[&#x27;volcanoes&#x27;])} &#24231;&#28779;&#23665;&#12289;&quot;
+          f&quot;{P[&#x27;days&#x27;]:.0f} &#22825;&quot;)
+    print(f&quot;[&#27169;&#22411;] &#32879;&#38598; {s[&#x27;nUnion&#x27;]} &#27573;&#12289;{s[&#x27;totalSec&#x27;]/60:.1f} &#20998;&#37912;&quot;
+          f&quot;({s[&#x27;totalSec&#x27;]/3600:.2f} hr)&#12289;&#26368;&#38263;&#31354;&#31383; {s[&#x27;maxGapHr&#x27;]:.1f} hr&#12289;&quot;
+          f&quot;&#30475;&#24471;&#21040;&#30340;&#28779;&#23665; {s[&#x27;nSeen&#x27;]}/{len(P[&#x27;volcanoes&#x27;])}&quot;)
+    if os.path.exists(STK_REPORT):
+        m = match_stk(r[&quot;union&quot;], stk_intervals())
+        print(f&quot;[STK &#22577;&#34920;] {m[&#x27;nStk&#x27;]} &#27573;&#12289;{m[&#x27;stkSec&#x27;]/60:.1f} &#20998;&#37912;;&#37197;&#23565; {m[&#x27;matched&#x27;]}/{m[&#x27;nStk&#x27;]},&quot;
+              f&quot;&#36215;&#40670;&#26368;&#22823;&#24046; {m[&#x27;maxStartErr&#x27;]:.1f} s&#12289;&#32066;&#40670;&#26368;&#22823;&#24046; {m[&#x27;maxStopErr&#x27;]:.1f} s&quot;)
+    return r
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week13_automation/week13_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#27010;&#24565;&#22294; &#8212; &#33258;&#21205;&#21270; = &#21487;&#37325;&#36305;&#12289;&#21487;&#39511;&#35657;&#12289;&#21487;&#25209;&#27425;
+#
+# &#22580;&#26223;&#21443;&#25976;&#20840;&#37096;&#30001; week13_access_model.lab_params() &#24478; lab &#21407;&#22987;&#30908;
+# (fireye_volcano_python.py)&#35299;&#26512;&#32780;&#20358;;&#19981;&#22519;&#34892; lab,&#25152;&#20197;&#19981;&#38656;&#35201; STK&#12290;
+# &#12300;&#24050;&#30693;&#31572;&#26696;&#12301;&#26159; Week 4 FullScenario &#30340; STK &#22577;&#34920;(&#26412;&#36039;&#26009;&#22846; stk_imaging_access.txt,
+# C:\STK_Reports\imaging_access.txt &#30340;&#35079;&#26412;)&#33287; Week 3 &#38928;&#31639;&#27169;&#32068;&#35352;&#19979;&#30340; 41 &#27573; / 138.1 &#20998;&#37912;&#12290;
+#
+# &#36664;&#20986;:
+#   week13_access_timeline.png  20 &#24231;&#28779;&#23665; x 7 &#22825;&#30340; access &#26178;&#38291;&#32218; + &#33287; STK &#22577;&#34920;&#30340;&#32879;&#38598;&#23565;&#29031;
+#   week13_stk_check.png        &#36880;&#27573;&#36215;&#35350;&#26178;&#21051;&#24046;:&#32020; Python &#27169;&#22411; - STK &#22577;&#34920;
+#   week13_batch_sweep.png      &#25209;&#27425;&#25475;&#25551;:&#21322;&#37648;&#35282;&#33287;&#39640;&#24230; -&gt; &#27599;&#36913; access &#32317;&#26178;&#38263;&#12289;&#27573;&#25976;&#12289;&#26368;&#38263;&#31354;&#31383;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 187 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;setup&#12289;fig_timeline&#12289;fig_check&#12289;sweep&#12289;fig_sweep&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(187 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#27010;&#24565;&#22294; &#8212; &#33258;&#21205;&#21270; = &#21487;&#37325;&#36305;&#12289;&#21487;&#39511;&#35657;&#12289;&#21487;&#25209;&#27425;
+#
+# &#22580;&#26223;&#21443;&#25976;&#20840;&#37096;&#30001; week13_access_model.lab_params() &#24478; lab &#21407;&#22987;&#30908;
+# (fireye_volcano_python.py)&#35299;&#26512;&#32780;&#20358;;&#19981;&#22519;&#34892; lab,&#25152;&#20197;&#19981;&#38656;&#35201; STK&#12290;
+# &#12300;&#24050;&#30693;&#31572;&#26696;&#12301;&#26159; Week 4 FullScenario &#30340; STK &#22577;&#34920;(&#26412;&#36039;&#26009;&#22846; stk_imaging_access.txt,
+# C:\STK_Reports\imaging_access.txt &#30340;&#35079;&#26412;)&#33287; Week 3 &#38928;&#31639;&#27169;&#32068;&#35352;&#19979;&#30340; 41 &#27573; / 138.1 &#20998;&#37912;&#12290;
+#
+# &#36664;&#20986;:
+#   week13_access_timeline.png  20 &#24231;&#28779;&#23665; x 7 &#22825;&#30340; access &#26178;&#38291;&#32218; + &#33287; STK &#22577;&#34920;&#30340;&#32879;&#38598;&#23565;&#29031;
+#   week13_stk_check.png        &#36880;&#27573;&#36215;&#35350;&#26178;&#21051;&#24046;:&#32020; Python &#27169;&#22411; - STK &#22577;&#34920;
+#   week13_batch_sweep.png      &#25209;&#27425;&#25475;&#25551;:&#21322;&#37648;&#35282;&#33287;&#39640;&#24230; -&gt; &#27599;&#36913; access &#32317;&#26178;&#38263;&#12289;&#27573;&#25976;&#12289;&#26368;&#38263;&#31354;&#31383;
+# ================================================================
+
+import importlib.util
+import os
+import sys
+
+import numpy as np
+import matplotlib
+if &quot;ipykernel&quot; not in sys.modules:
+    matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+C_BLUE, C_ORANGE, C_AQUA, C_YELLOW = &quot;#257de0&quot;, &quot;#f47230&quot;, &quot;#00b894&quot;, &quot;#f2a600&quot;
+C_VIOLET, C_RED, C_GRAY = &quot;#6a4ce2&quot;, &quot;#d03b3b&quot;, &quot;#666666&quot;
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+am = _load(&quot;week13_access_model&quot;, os.path.join(HERE, &quot;week13_access_model.py&quot;))
+w3 = _load(&quot;week3_mission_budgets&quot;,
+           os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+
+
+def setup():
+    P = am.lab_params()
+    p = am.baseline(P)
+    r = am.simulate(p, P[&quot;volcanoes&quot;])
+    S = am.stk_intervals()
+    m = am.match_stk(r[&quot;union&quot;], S)
+    # &#36328;&#36913;&#19968;&#33268;&#24615;:Week 3 &#30340;&#20219;&#21209;&#39640;&#24230;&#33287;&#27599;&#26085;&#25104;&#20687;&#26178;&#38291;&#24517;&#38920;&#21644;&#36889;&#35041;&#21516;&#19968;&#32068;
+    assert abs(P[&quot;alt_km&quot;] - w3.ALT_KM) &lt; 1e-6, (P[&quot;alt_km&quot;], w3.ALT_KM)
+    w3_min = w3.IMG_TIME_S_DAY * P[&quot;days&quot;] / 60.0
+    assert abs(m[&quot;stkSec&quot;] / 60.0 - w3_min) &lt; 0.05, (m[&quot;stkSec&quot;] / 60, w3_min)
+    print(f&quot;[&#33258;&#27298;] lab &#39640;&#24230; {P[&#x27;alt_km&#x27;]:.1f} km = Week 3 ALT_KM;STK &#22577;&#34920; {m[&#x27;stkSec&#x27;]/60:.1f} &#20998;&#37912;&quot;
+          f&quot; = Week 3 &#30340; {w3_min:.1f} &#20998;&#37912;&quot;)
+    return P, p, r, S, m
+
+
+# ---------------- &#22294; 1:access &#26178;&#38291;&#32218; ----------------
+def fig_timeline(P, r, S, m):
+    names = [v[0].replace(&quot;_&quot;, &quot; &quot;) for v in P[&quot;volcanoes&quot;]]
+    order = np.argsort([-v[1] for v in P[&quot;volcanoes&quot;]])           # &#21271;&#21040;&#21335;
+    fig, ax = plt.subplots(figsize=(11.5, 6.6))
+    day = 86400.0
+    W = 0.012                                   # &#26368;&#23567;&#30059;&#23532;(&#22825;);3 &#20998;&#37912;&#30340;&#31383;&#22312; 7 &#22825;&#36600;&#19978;&#19981;&#21040; 1 &#20687;&#32032;
+
+    def bars(ws, y, h, c):
+        ax.broken_barh([(a / day, max((b - a) / day, W)) for a, b in ws], (y - h / 2, h),
+                       facecolors=c, lw=0)
+    for row, k in enumerate(order):
+        bars(r[&quot;per&quot;][k], row, 0.6, C_BLUE)
+    yU, yS = len(order) + 0.8, len(order) + 1.8
+    bars(r[&quot;union&quot;], yU, 0.7, C_BLUE)
+    bars(S, yS, 0.7, C_ORANGE)
+    labels = [f&quot;{names[k]} ({P[&#x27;volcanoes&#x27;][k][1]:.1f}N)&quot; for k in order]
+    ax.set_yticks(list(range(len(order))) + [yU, yS])
+    ax.set_yticklabels(labels + [f&quot;union, Python model ({m[&#x27;nModel&#x27;]})&quot;,
+                                 f&quot;STK report ({m[&#x27;nStk&#x27;]})&quot;], fontsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, P[&quot;days&quot;])
+    ax.set_xlabel(&quot;days since scenario start (&quot; + P[&quot;start&quot;][:11] + &quot; UTCG)&quot;)
+    ax.set_title(f&quot;FIREYE imager ({P[&#x27;cone_deg&#x27;]:.0f} deg half-cone, {P[&#x27;alt_km&#x27;]:.0f} km SSO) &quot;
+                 f&quot;-&gt; 20 volcanoes: {m[&#x27;modelSec&#x27;]/60:.1f} min in {m[&#x27;nModel&#x27;]} windows &quot;
+                 f&quot;(STK: {m[&#x27;stkSec&#x27;]/60:.1f} min, {m[&#x27;nStk&#x27;]})&quot;, fontsize=10.5)
+    ax.grid(axis=&quot;x&quot;, alpha=0.3)
+    ax.axhline(len(order) + 0.3, color=C_GRAY, lw=0.8)
+    fig.text(0.01, 0.01, &quot;bar width floored at 17 min for visibility (windows last 1-5 min); &quot;
+             &quot;orange = STK report from Week 4 FullScenario&quot;, fontsize=8, color=C_GRAY)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    return fig
+
+
+# ---------------- &#22294; 2:&#33287; STK &#22577;&#34920;&#36880;&#27573;&#23565;&#29031; ----------------
+def fig_check(r, S, m):
+    U = r[&quot;union&quot;]
+    d0, d1 = [], []
+    for a, b in S:
+        best = max(U, key=lambda w: min(b, w[1]) - max(a, w[0]))
+        d0.append(best[0] - a)
+        d1.append(best[1] - b)
+    k = np.arange(1, len(S) + 1)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.4), gridspec_kw=dict(width_ratios=[2.2, 1]))
+    a1.axhline(0, color=C_GRAY, lw=0.8)
+    a1.plot(k, d0, &quot;o&quot;, color=C_BLUE, ms=5, label=&quot;window start&quot;)
+    a1.plot(k, d1, &quot;s&quot;, color=C_ORANGE, ms=5, mfc=&quot;none&quot;, label=&quot;window stop&quot;)
+    a1.set_xlabel(&quot;STK imaging window #&quot;)
+    a1.set_ylabel(&quot;Python model - STK (s)&quot;)
+    a1.set_ylim(-1.2, 1.2)
+    a1.set_title(f&quot;Per-window timing error: {m[&#x27;matched&#x27;]}/{m[&#x27;nStk&#x27;]} matched, &quot;
+                 f&quot;max |start| {m[&#x27;maxStartErr&#x27;]:.2f} s, max |stop| {m[&#x27;maxStopErr&#x27;]:.2f} s&quot;,
+                 fontsize=10.5)
+    a1.legend(frameon=False, fontsize=9, loc=&quot;upper right&quot;)
+    a1.grid(alpha=0.25)
+    dur_s = np.array([b - a for a, b in S])
+    dur_m = dur_s + np.array(d1) - np.array(d0)
+    a2.plot(dur_s, dur_m, &quot;o&quot;, color=C_AQUA, ms=5)
+    lim = [0, max(dur_s.max(), dur_m.max()) * 1.08]
+    a2.plot(lim, lim, color=C_GRAY, lw=0.8, ls=&quot;--&quot;)
+    a2.set_xlim(lim); a2.set_ylim(lim)
+    a2.set_xlabel(&quot;STK window duration (s)&quot;)
+    a2.set_ylabel(&quot;Python model duration (s)&quot;)
+    a2.set_title(&quot;Durations on the 1:1 line&quot;, fontsize=10.5)
+    a2.grid(alpha=0.25)
+    fig.text(0.01, 0.01, &quot;model: circular J2 secular orbit + GMST + WGS84 sites, 10 s sampling with &quot;
+             &quot;linear edge interpolation; STK: Week 4 FullScenario &#x27;Complete Chain Access&#x27; &quot;
+             &quot;(copy: week13_automation/stk_imaging_access.txt)&quot;, fontsize=7.5, color=C_GRAY)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    return fig
+
+
+# ---------------- &#22294; 3:&#25209;&#27425;&#25475;&#25551; ----------------
+def sweep(P, base, key, values):
+    out = []
+    for v in values:
+        s = am.simulate({**base, key: float(v)}, P[&quot;volcanoes&quot;])[&quot;summary&quot;]
+        out.append((s[&quot;totalSec&quot;] / 60.0, s[&quot;nUnion&quot;], s[&quot;maxGapHr&quot;] or np.nan))
+    return np.array(out)
+
+
+def fig_sweep(P, p, m):
+    cones = np.arange(10, 61, 2.5)
+    alts = np.arange(400, 901, 25)
+    sc = sweep(P, p, &quot;cone&quot;, cones)
+    sa = sweep(P, p, &quot;alt&quot;, alts)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
+    for ax, x, s, xl, x0 in ((axes[0], cones, sc, &quot;imager half-cone angle (deg)&quot;, p[&quot;cone&quot;]),
+                             (axes[1], alts, sa, &quot;altitude (km), inclination/RAAN held at lab values&quot;,
+                              p[&quot;alt&quot;])):
+        ax.plot(x, s[:, 0], &quot;-o&quot;, color=C_BLUE, ms=3.5, label=&quot;total access per 7 days (min)&quot;)
+        ax.set_xlabel(xl); ax.set_ylabel(&quot;total access (min / 7 days)&quot;, color=C_BLUE)
+        ax.axvline(x0, color=C_GRAY, ls=&quot;:&quot;, lw=1.2)
+        ax.plot([x0], [m[&quot;stkSec&quot;] / 60.0], &quot;*&quot;, ms=13, color=C_ORANGE, label=&quot;STK report (baseline)&quot;)
+        ax.grid(alpha=0.25)
+        tw = ax.twinx()
+        tw.plot(x, s[:, 2], &quot;-s&quot;, color=C_VIOLET, ms=3, lw=1.2, label=&quot;longest gap (hr)&quot;)
+        tw.set_ylabel(&quot;longest gap between windows (hr)&quot;, color=C_VIOLET)
+        tw.set_ylim(0, np.nanmax(s[:, 2]) * 1.15)
+        h1, l1 = ax.get_legend_handles_labels(); h2, l2 = tw.get_legend_handles_labels()
+        ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=8.5, loc=&quot;upper left&quot;)
+    axes[0].set_title(f&quot;Sweep 1: {len(cones)} runs over cone angle ({p[&#x27;alt&#x27;]:.0f} km)&quot;, fontsize=10.5)
+    axes[1].set_title(f&quot;Sweep 2: {len(alts)} runs over altitude ({p[&#x27;cone&#x27;]:.0f} deg cone)&quot;, fontsize=10.5)
+    fig.tight_layout()
+    return fig, (cones, sc, alts, sa)
+
+
+def main():
+    P, p, r, S, m = setup()
+    outs = [(&quot;week13_access_timeline.png&quot;, fig_timeline(P, r, S, m)),
+            (&quot;week13_stk_check.png&quot;, fig_check(r, S, m))]
+    fig, (cones, sc, alts, sa) = fig_sweep(P, p, m)
+    outs.append((&quot;week13_batch_sweep.png&quot;, fig))
+    i40 = int(np.argmin(abs(cones - p[&quot;cone&quot;])))
+    print(f&quot;&#22522;&#28310;:&#27169;&#22411; {m[&#x27;nModel&#x27;]} &#27573; {m[&#x27;modelSec&#x27;]/60:.1f} &#20998;&#37912; / STK {m[&#x27;nStk&#x27;]} &#27573; &quot;
+          f&quot;{m[&#x27;stkSec&#x27;]/60:.1f} &#20998;&#37912;;&#25475;&#25551; {len(cones) + len(alts)} &#27425;,&quot;
+          f&quot;&#37648;&#35282; {cones[0]:.0f}&#176;&#8594;{cones[-1]:.0f}&#176;:{sc[0,0]:.1f}&#8594;{sc[-1,0]:.1f} &#20998;&#37912;&quot;
+          f&quot;(40&#176; &#28858; {sc[i40,0]:.1f})&quot;)
+    for name, f in outs:
+        f.savefig(os.path.join(HERE, name), dpi=130)
+        plt.close(f)
+        print(f&quot;Wrote {name}&quot;)
+    return [os.path.join(HERE, n) for n, _ in outs]
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week13_automation/week13_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week13_access_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = week13_access_model.simulate()(&#22580;&#26223;&#21443;&#25976;&#30001; lab &#21407;&#22987;&#30908;&#35299;&#26512;)&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week13_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#36039;&#26009;&#20173;&#33287; lab / STK &#22577;&#34920;&#19968;&#33268;)
+#   python week13_interactive_check.py --write   &#37325;&#26032;&#29986;&#29983;&#38913;&#38754;&#20839;&#23884;&#30340;&#28779;&#23665;&#28165;&#21934;&#12289;STK &#21312;&#27573;&#12289;
+#                                                &#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 159 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;build_data&#12289;vectors&#12289;_block&#12289;node_bin&#12289;run_js&#12289;ref_summary&#12289;same&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(159 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week13_access_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = week13_access_model.simulate()(&#22580;&#26223;&#21443;&#25976;&#30001; lab &#21407;&#22987;&#30908;&#35299;&#26512;)&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week13_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#36039;&#26009;&#20173;&#33287; lab / STK &#22577;&#34920;&#19968;&#33268;)
+#   python week13_interactive_check.py --write   &#37325;&#26032;&#29986;&#29983;&#38913;&#38754;&#20839;&#23884;&#30340;&#28779;&#23665;&#28165;&#21934;&#12289;STK &#21312;&#27573;&#12289;
+#                                                &#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe)&#12290;
+# ================================================================
+
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week13_access_interactive.html&quot;)
+TOL_SEC = 1e-3          # access &#32317;&#26178;&#38263; (s)
+TOL_HR = 1e-6           # &#26368;&#38263;&#31354;&#31383; (hr)
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+am = _load(&quot;week13_access_model&quot;, os.path.join(HERE, &quot;week13_access_model.py&quot;))
+
+
+def build_data():
+    P = am.lab_params()
+    D = dict(volcanoes=P[&quot;volcanoes&quot;], start=P[&quot;start&quot;],
+             stk=[[round(a, 3), round(b, 3)] for a, b in am.stk_intervals()])
+    return P, D, am.baseline(P)
+
+
+def vectors(base, nv):
+    &quot;&quot;&quot;&#22522;&#28310; + &#37002;&#30028; + &#20098;&#25976;(&#23565;&#40778;&#28369;&#26751;&#27493;&#36914;),&#20849; 26 &#32068;&#12290;&quot;&quot;&quot;
+    V = [dict(base)]
+    V.append({**base, &quot;cone&quot;: 5.0})                              # &#24456;&#31364;:&#27573;&#25976;&#39519;&#28187;
+    V.append({**base, &quot;cone&quot;: 60.0, &quot;days&quot;: 14.0})               # &#24456;&#23532;&#12289;&#20841;&#36913;
+    V.append({**base, &quot;mask&quot;: [0] * nv})                         # &#27794;&#26377;&#30446;&#27161;
+    V.append({**base, &quot;mask&quot;: [1 if k == nv - 1 else 0 for k in range(nv)]})   # &#21482;&#30475; Mauna Loa
+    V.append({**base, &quot;alt&quot;: 400.0, &quot;days&quot;: 1.0})
+    rng = np.random.default_rng(13)
+    snap = lambda lo, hi, st: round(float(lo + st * rng.integers(0, round((hi - lo) / st) + 1)), 6)
+    for _ in range(20):
+        V.append({**base, &quot;alt&quot;: snap(400, 900, 5), &quot;inc&quot;: snap(90, 100, 0.01),
+                  &quot;raan&quot;: snap(0, 360, 0.01), &quot;cone&quot;: snap(5, 60, 0.5),
+                  &quot;days&quot;: snap(1, 14, 1),
+                  &quot;mask&quot;: [int(x) for x in (rng.random(nv) &lt; 0.7)]})
+    return V
+
+
+def _block(html, bid):
+    return re.search(r&#x27;(&lt;script id=&quot;%s&quot; type=&quot;application/json&quot;&gt;)(.*?)(&lt;/script&gt;)&#x27; % bid, html, re.S)
+
+
+def node_bin():
+    return shutil.which(&quot;node&quot;) or r&quot;C:\Program Files\nodejs\node.exe&quot;
+
+
+def run_js(html, D, V):
+    model = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    prog = (model + &quot;\nconst D=&quot; + json.dumps(D) + &quot;;\nconst V=&quot; + json.dumps(V) + &quot;;\n&quot;
+            &quot;const out=V.map(p=&gt;{const s=simulate(p,D.volcanoes).summary;&quot;
+            &quot;return {nUnion:s.nUnion,totalSec:s.totalSec,maxGapHr:s.maxGapHr,perN:s.perN,nSeen:s.nSeen};});\n&quot;
+            &quot;const b=simulate(V[0],D.volcanoes);\n&quot;
+            &quot;process.stdout.write(JSON.stringify({out:out,match:matchStk(b.union,D.stk)}));\n&quot;)
+    res = subprocess.run([node_bin(), &quot;-&quot;], input=prog, capture_output=True, text=True,
+                         encoding=&quot;utf-8&quot;, check=True)
+    return json.loads(res.stdout)
+
+
+def ref_summary(p, volcanoes):
+    s = am.simulate(p, volcanoes)[&quot;summary&quot;]
+    return dict(nUnion=s[&quot;nUnion&quot;], totalSec=s[&quot;totalSec&quot;], maxGapHr=s[&quot;maxGapHr&quot;],
+                perN=s[&quot;perN&quot;], nSeen=s[&quot;nSeen&quot;])
+
+
+def same(r, j):
+    if r[&quot;nUnion&quot;] != j[&quot;nUnion&quot;] or r[&quot;nSeen&quot;] != j[&quot;nSeen&quot;] or r[&quot;perN&quot;] != j[&quot;perN&quot;]:
+        return False, float(&quot;inf&quot;)
+    d = abs(r[&quot;totalSec&quot;] - j[&quot;totalSec&quot;])
+    g1, g2 = r[&quot;maxGapHr&quot;], j[&quot;maxGapHr&quot;]
+    g_ok = (g1 is None) == (g2 is None) and (g1 is None or abs(g1 - g2) &lt;= TOL_HR)
+    return d &lt;= TOL_SEC and g_ok, d
+
+
+def main(write=False):
+    P, D, base = build_data()
+    V = vectors(base, len(P[&quot;volcanoes&quot;]))
+    refs = [ref_summary(p, P[&quot;volcanoes&quot;]) for p in V]
+    print(f&quot;[&#20358;&#28304;] lab &#21407;&#22987;&#30908; {os.path.basename(am.LAB)}:{len(P[&#x27;volcanoes&#x27;])} &#24231;&#28779;&#23665;;&quot;
+          f&quot;STK &#22577;&#34920; {len(D[&#x27;stk&#x27;])} &#27573;(stk_imaging_access.txt)&quot;)
+
+    with open(HTML, encoding=&quot;utf-8&quot;) as f:
+        html = f.read()
+    if write:
+        payload = {&quot;data&quot;: D, &quot;baseline&quot;: base,
+                   &quot;selftestdata&quot;: [{&quot;p&quot;: p, &quot;ref&quot;: r} for p, r in zip(V, refs)]}
+        for bid, obj in payload.items():
+            m = _block(html, bid)
+            html = html[:m.start(2)] + json.dumps(obj, ensure_ascii=False) + html[m.end(2):]
+        with open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as f:
+            f.write(html)
+        print(f&quot;[&#23531;&#20837;] {os.path.basename(HTML)}:&#28779;&#23665;&#28165;&#21934;&#12289;STK &#21312;&#27573;&#12289;&#22522;&#28310;&#21443;&#25976;&#12289;{len(V)} &#32068;&#33258;&#25105;&#27298;&#26597;&quot;)
+
+    ok_all = True
+    emb = {k: json.loads(_block(html, k).group(2)) for k in (&quot;data&quot;, &quot;baseline&quot;, &quot;selftestdata&quot;)}
+    fresh = json.loads(json.dumps(D)) == emb[&quot;data&quot;] and json.loads(json.dumps(base)) == emb[&quot;baseline&quot;]
+    print(f&quot;  {&#x27;PASS&#x27; if fresh else &#x27;FAIL&#x27;}  &#38913;&#38754;&#20839;&#23884;&#30340;&#28779;&#23665;&#12289;STK &#21312;&#27573;&#33287;&#22522;&#28310;&#21443;&#25976; = lab / &#22577;&#34920;&#29694;&#20540;&quot;)
+    ok_all &amp;= fresh
+    st_ok = json.loads(json.dumps([{&quot;p&quot;: p, &quot;ref&quot;: r} for p, r in zip(V, refs)])) == emb[&quot;selftestdata&quot;]
+    print(f&quot;  {&#x27;PASS&#x27; if st_ok else &#x27;FAIL&#x27;}  &#38913;&#38754;&#20839;&#23884;&#30340;&#33258;&#25105;&#27298;&#26597;&#34920; = Python &#21443;&#32771;&#29694;&#20540;({len(V)} &#32068;)&quot;)
+    ok_all &amp;= st_ok
+
+    js = run_js(html, emb[&quot;data&quot;], V)
+    n_ok, worst = 0, 0.0
+    for p, r, j in zip(V, refs, js[&quot;out&quot;]):
+        good, d = same(r, j)
+        n_ok += good
+        worst = max(worst, d)
+        if not good:
+            print(f&quot;      &#19981;&#19968;&#33268;:{p} -&gt; py {r} / js {j}&quot;)
+    good = n_ok == len(V)
+    print(f&quot;  {&#x27;PASS&#x27; if good else &#x27;FAIL&#x27;}  JS &#27169;&#22411; vs Python &#21443;&#32771;:{n_ok}/{len(V)} &#32068;&#19968;&#33268;,&quot;
+          f&quot;access &#32317;&#26178;&#38263;&#26368;&#22823;&#24046; {worst:.2e} s(&#23481;&#24046; {TOL_SEC:g})&quot;)
+    ok_all &amp;= good
+
+    m = js[&quot;match&quot;]
+    b_ok = (m[&quot;matched&quot;] == m[&quot;nStk&quot;] == m[&quot;nModel&quot;] and m[&quot;maxStartErr&quot;] &lt; 1.0
+            and m[&quot;maxStopErr&quot;] &lt; 1.0)
+    print(f&quot;  {&#x27;PASS&#x27; if b_ok else &#x27;FAIL&#x27;}  &#22522;&#28310; vs STK &#22577;&#34920;:{m[&#x27;nModel&#x27;]} / {m[&#x27;nStk&#x27;]} &#27573;,&#37197;&#23565; &quot;
+          f&quot;{m[&#x27;matched&#x27;]},&#36215;&#35350;&#26368;&#22823;&#24046; {m[&#x27;maxStartErr&#x27;]:.2f} / {m[&#x27;maxStopErr&#x27;]:.2f} s(&#38272;&#27323; 1 s)&quot;)
+    ok_all &amp;= b_ok
+
+    ext = len(re.findall(r&#x27;&lt;script[^&gt;]+src=|https?://|&lt;link[^&gt;]+href=|@import&#x27;, html))
+    print(f&quot;  {&#x27;PASS&#x27; if ext == 0 else &#x27;FAIL&#x27;}  &#22806;&#37096;&#36039;&#28304; {ext} &#20491;&quot;)
+    ok_all &amp;= ext == 0
+    return 0 if ok_all else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(write=&quot;--write&quot; in sys.argv)
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="filehead">week13_automation/week13_verify.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 13 &#39511;&#35657;&#27573; &#8212; &#29289;&#20214;&#27169;&#22411;&#33258;&#21205;&#21270;&#24314;&#20986;&#20358;&#30340;&#22580;&#26223;&#26159;&#21542;&#23436;&#25972;
+#
+# &#26412;&#36913;&#25945;&#12300;Connect &#23383;&#20018; vs &#29289;&#20214;&#27169;&#22411;&#12301;&#30340;&#20998;&#24037;&#12290;&#29289;&#20214;&#27169;&#22411;&#30340;&#37679;&#35492;&#26371;&#30452;&#25509;&#25291;&#20363;&#22806;,
+# &#27604; Connect &#22909;&#25235;;&#28151;&#29992;&#30340; Connect &#23383;&#20018;&#21063;&#35201;&#21478;&#22806;&#22238;&#35712;&#30906;&#35469; &#8212;&#8212; &#33290;&#35486;&#27861;
+# &quot;SetAttitude ... Basic Nadir ECFVelocity&quot; &#22312; STK 12.10 &#33287; 13.1 &#37117;&#26371;&#34987;&#25298;&#32085;(NACK);
+# &#32780; ACK &#21482;&#20195;&#34920;&#35486;&#27861;&#34987;&#25509;&#21463;,&#23039;&#24907;&#26377;&#27794;&#26377;&#30495;&#30340;&#25913;&#35722;&#35201;&#35712;&#22238; ProfileType&#12290;
+#
+# &#22519;&#34892;:python week13_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 69 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(69 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 13 &#39511;&#35657;&#27573; &#8212; &#29289;&#20214;&#27169;&#22411;&#33258;&#21205;&#21270;&#24314;&#20986;&#20358;&#30340;&#22580;&#26223;&#26159;&#21542;&#23436;&#25972;
 #
@@ -433,4 +1186,4 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="pager"><span><a href="week12.html">&larr; Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;</a></span><span><a href="week14.html">Week 14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="pager"><span><a href="week12.html">&larr; Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;</a></span><span><a href="week14.html">Week 14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

@@ -166,6 +166,15 @@ details.mnav { display:none; }
 #
 # &#22519;&#34892;:python week06_verify.py
 #   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 105 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(105 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 &#39511;&#35657;&#27573; &#8212; &#31680;&#40670;&#29105;&#32178;&#36335;&#30340;&#22522;&#28310;&#28331;&#24230;&#33287;&#38651;&#27744; FAIL
+#
+# &#26412;&#36913;&#21516;&#27171;&#26159;&#12300;&#22522;&#28310; FAIL &#8594; &#29105;&#25511;&#36845;&#20195;&#12301;&#12290;&#38651;&#27744;&#20302;&#26044; 0 degC &#36889;&#20491;&#32080;&#35542;&#26159; Part B &#30340;&#36215;&#40670;,
+# &#32780;&#23427;&#21462;&#27770;&#26044; beta angle&#12289;&#38754;&#31309;&#12289;&#30332;&#23556;&#29575;&#31561;&#19968;&#20018;&#20551;&#35373; &#8212;&#8212; &#20219;&#20309;&#19968;&#20491;&#34987;&#25913;&#21205;&#37117;&#26371;&#35731;&#32080;&#35542;&#32763;&#36681;&#12290;
+#
+# &#22519;&#34892;:python week06_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
 # ================================================================
 
 import os
@@ -206,7 +215,7 @@ def main():
                   f&quot;&#38754;&#26495; {T[:6].min():.1f}..{T[:6].max():.1f} degC&quot;)
 
     # ---- &#20841;&#38917;&#29544;&#31435;&#23565;&#29031; ----
-    # &#19978;&#38754;&#37027;&#24190;&#38917;&#26159;&#25343;&#27169;&#22411;&#30340;&#36664;&#20986;&#37336;&#27169;&#22411;&#33258;&#24049;(-19.0&#12289;20.4 &#37117;&#26159;&#23427;&#31639;&#20986;&#20358;&#30340;;&#26085;&#29031;&#20844;&#24335;&#20462;&#27491;&#21069;&#26159; -24.5&#12289;19.8)&#12290;
+    # &#19978;&#38754;&#37027;&#24190;&#38917;&#26159;&#25343;&#27169;&#22411;&#30340;&#36664;&#20986;&#37336;&#27169;&#22411;&#33258;&#24049;(-19.0&#12289;20.4 &#37117;&#26159;&#23427;&#31639;&#20986;&#20358;&#30340;)&#12290;
     # &#19979;&#38754;&#20841;&#38917;&#19981;&#19968;&#27171;&#12290;
 
     def fluxes(tt, Tcol):
@@ -262,7 +271,454 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="filehead">week06_thermal/week6_thermal_network.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week06_thermal/week6_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 &#23566;&#35542;&#35498;&#26126;&#22294; &#8212; &#19977;&#24373;&#35264;&#24565;&#22294;,&#25976;&#23383;&#20840;&#37096;&#21462;&#33258; week6_thermal_network.py
+#
+#   week6_heat_input.png    &#19968;&#22280;&#30340;&#22806;&#37096;&#29105;&#36664;&#20837;(&#22826;&#38525;/&#21453;&#29031;/&#22320;&#29699;&#32005;&#22806;/&#20839;&#29105;)&#33287;&#20839;&#37096;&#31680;&#40670;&#28331;&#24230;
+#   week6_alpha_eps_map.png &#25972;&#22280;&#24179;&#22343;&#36667;&#23556;&#24179;&#34913;&#28331;&#24230; vs &#22615;&#23652; &#945;&#12289;&#949;(&#27161;&#20986;&#22522;&#28310;&#33287;&#24120;&#35211;&#22615;&#23652;)
+#   week6_node_bands.png    &#21508;&#31680;&#40670;&#28331;&#24230;&#31684;&#22285; vs &#38651;&#27744;&#24037;&#20316; / &#23384;&#27963;&#21312;&#38291;
+#
+# &#22519;&#34892;:python week6_concept_figures.py   (&#29986;&#20986;&#23531;&#22312;&#26412;&#27284;&#25152;&#22312;&#30446;&#37636;)
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 250 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load_lab&#12289;run_lab&#12289;heat_terms&#12289;_style&#12289;_eclipse_spans&#12289;fig_heat_input&#12289;fig_alpha_eps_map&#12289;fig_node_bands&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(250 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 &#23566;&#35542;&#35498;&#26126;&#22294; &#8212; &#19977;&#24373;&#35264;&#24565;&#22294;,&#25976;&#23383;&#20840;&#37096;&#21462;&#33258; week6_thermal_network.py
+#
+#   week6_heat_input.png    &#19968;&#22280;&#30340;&#22806;&#37096;&#29105;&#36664;&#20837;(&#22826;&#38525;/&#21453;&#29031;/&#22320;&#29699;&#32005;&#22806;/&#20839;&#29105;)&#33287;&#20839;&#37096;&#31680;&#40670;&#28331;&#24230;
+#   week6_alpha_eps_map.png &#25972;&#22280;&#24179;&#22343;&#36667;&#23556;&#24179;&#34913;&#28331;&#24230; vs &#22615;&#23652; &#945;&#12289;&#949;(&#27161;&#20986;&#22522;&#28310;&#33287;&#24120;&#35211;&#22615;&#23652;)
+#   week6_node_bands.png    &#21508;&#31680;&#40670;&#28331;&#24230;&#31684;&#22285; vs &#38651;&#27744;&#24037;&#20316; / &#23384;&#27963;&#21312;&#38291;
+#
+# &#22519;&#34892;:python week6_concept_figures.py   (&#29986;&#20986;&#23531;&#22312;&#26412;&#27284;&#25152;&#22312;&#30446;&#37636;)
+# ================================================================
+import importlib.util
+import os
+
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+
+# &#38651;&#27744;&#21312;&#38291;:&#24037;&#20316; 0..40 degC &#33287; lab main() &#30340;&#21028;&#23450;&#30456;&#21516;;&#23384;&#27963; -20..60 degC &#21462;&#33258;&#23566;&#35542; 2.6 &#34920;
+BATT_OP = (0.0, 40.0)
+BATT_SURV = (-20.0, 60.0)
+# &#23566;&#35542; 2.3 &#34920;&#30340;&#22615;&#23652;(&#945;, &#949;)
+COATINGS = {&quot;white paint&quot;: (0.20, 0.90), &quot;black paint&quot;: (0.95, 0.90),
+            &quot;polished Al&quot;: (0.15, 0.05), &quot;OSR&quot;: (0.08, 0.80)}
+# &#27161;&#31844;&#20559;&#31227;(points),&#36991;&#20813;&#36028;&#37002;&#34987;&#35009;&#25481;
+_LABEL_OFF = {&quot;white paint&quot;: (8, 4), &quot;black paint&quot;: (-78, 6),
+              &quot;polished Al&quot;: (8, 4), &quot;OSR&quot;: (8, -26)}
+
+BLUE, ORANGE, AQUA, YELLOW, VIOLET, RED = (&quot;#257de0&quot;, &quot;#f47230&quot;, &quot;#00b894&quot;,
+                                           &quot;#f2a600&quot;, &quot;#6a4ce2&quot;, &quot;#ec4647&quot;)
+INK, INK2, GRID = &quot;#191919&quot;, &quot;#666666&quot;, &quot;#e6e6e6&quot;
+
+
+def load_lab():
+    path = os.path.join(HERE, &quot;week6_thermal_network.py&quot;)
+    spec = importlib.util.spec_from_file_location(&quot;week6_lab&quot;, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def run_lab(m):
+    &quot;&quot;&quot;&#33287; lab main() &#30456;&#21516;&#30340;&#31309;&#20998;&#35373;&#23450;:T0&#12289;&#19977;&#22280;&#12289;1500 &#20491;&#21462;&#27171;&#40670;&#12289;LSODA&#12290;&quot;&quot;&quot;
+    t_end = 3 * m.PERIOD
+    return solve_ivp(m.thermal_rhs, [0, t_end], m.T0,
+                     t_eval=np.linspace(0, t_end, 1500),
+                     method=&quot;LSODA&quot;, rtol=1e-6, atol=1e-6)
+
+
+def heat_terms(m, t):
+    &quot;&quot;&quot;&#29031; thermal_rhs &#30340;&#24335;&#23376;&#25286;&#20986;&#20845;&#38754;&#21512;&#35336;&#30340;&#21560;&#25910;&#21151;&#29575; (W):solar, albedo, earthIR&#12290;&quot;&quot;&quot;
+    sun = m.is_sunlit(t)
+    s = m.sun_dir_body(t)
+    qs = qa = qir = 0.0
+    for n in m.NORMALS:
+        if sun:
+            qs += m.ALPHA * m.SOLAR * m.FACE_A * max(0.0, float(np.dot(n, s)))
+            qa += m.ALPHA * m.ALBEDO * m.SOLAR * m.FACE_A * m.q_earth_view * 0.5
+        qir += m.EPS * m.EARTH_IR * m.FACE_A * m.q_earth_view
+    return qs, qa, qir
+
+
+def _style(ax):
+    for sp in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[sp].set_visible(False)
+    for sp in (&quot;left&quot;, &quot;bottom&quot;):
+        ax.spines[sp].set_color(INK2)
+    ax.tick_params(colors=INK2, labelsize=9)
+    ax.grid(color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+
+
+def _eclipse_spans(ax, m, t_min, t0):
+    sun = np.array([m.is_sunlit(t) for t in t_min * 60 + t0])
+    edges = np.flatnonzero(np.diff(sun.astype(int)))
+    starts = [0] + list(edges + 1)
+    for k, i0 in enumerate(starts):
+        i1 = starts[k + 1] if k + 1 &lt; len(starts) else len(sun) - 1
+        if not sun[i0]:
+            ax.axvspan(t_min[i0], t_min[i1], color=&quot;#9aa3b5&quot;, alpha=0.25, lw=0)
+
+
+def fig_heat_input(m, sol):
+    P = m.PERIOD
+    t = np.linspace(0, P, 1200)
+    terms = np.array([heat_terms(m, tt) for tt in t])
+    tm = t / 60
+    fig, ax = plt.subplots(2, 1, figsize=(9, 6.4), sharex=True,
+                           gridspec_kw={&quot;height_ratios&quot;: [1.15, 1]})
+    a = ax[0]
+    _style(a)
+    _eclipse_spans(a, m, tm, 0.0)
+    layers = [np.full_like(tm, m.Q_INT), terms[:, 2], terms[:, 1], terms[:, 0]]
+    labels = [f&quot;internal {m.Q_INT:.1f} W&quot;, &quot;Earth IR (always on)&quot;,
+              &quot;albedo (sunlit only)&quot;, &quot;direct sun (sunlit only)&quot;]
+    a.stackplot(tm, *layers, colors=[VIOLET, RED, AQUA, YELLOW], labels=labels,
+                edgecolor=&quot;white&quot;, linewidth=0.6)
+    a.set_ylabel(&quot;absorbed power (W)&quot;, color=INK)
+    frac = m.sunlit_fraction_geom()
+    a.set_title(f&quot;One orbit, {P/60:.1f} min, beta = {np.degrees(m.BETA):.0f} deg: &quot;
+                f&quot;sunlit {frac*100:.1f}% / eclipse {(1-frac)*100:.1f}% (grey)&quot;,
+                color=INK, fontsize=11, loc=&quot;left&quot;)
+    a.legend(loc=&quot;upper left&quot;, bbox_to_anchor=(1.01, 1.0), fontsize=9, frameon=False)
+    tot = terms.sum(axis=1) + m.Q_INT
+    a.set_ylim(0, tot.max() * 1.12)
+
+    b = ax[1]
+    _style(b)
+    last = sol.t &gt;= 2 * P
+    tl = (sol.t[last] - 2 * P) / 60
+    _eclipse_spans(b, m, tl, 2 * P)
+    b.axhspan(*BATT_OP, color=AQUA, alpha=0.12, lw=0)
+    b.text(1, BATT_OP[1] - 2, &quot;battery operating range 0..40 degC&quot;, color=INK2,
+           fontsize=9, va=&quot;top&quot;)
+    Tin = sol.y[6, last] - 273.15
+    b.plot(tl, Tin, color=BLUE, lw=2, label=&quot;internal node (battery)&quot;)
+    Tf = sol.y[:6, last] - 273.15
+    b.fill_between(tl, Tf.min(axis=0), Tf.max(axis=0), color=INK2, alpha=0.15,
+                   lw=0, label=&quot;6 faces (min..max)&quot;)
+    i = int(np.argmin(Tin))
+    b.annotate(f&quot;min {Tin[i]:.1f} degC\n(end of eclipse)&quot;, (tl[i], Tin[i]),
+               xytext=(tl[i] + 6, Tin[i] - 1), fontsize=9, color=INK,
+               arrowprops=dict(arrowstyle=&quot;-&quot;, color=INK2))
+    b.set_ylabel(&quot;temperature (degC)&quot;, color=INK)
+    b.set_xlabel(&quot;time in orbit (min) - temperature panel shows the 3rd simulated orbit&quot;,
+                 color=INK)
+    b.legend(loc=&quot;upper left&quot;, bbox_to_anchor=(1.01, 1.0), fontsize=9, frameon=False)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week6_heat_input.png&quot;)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out
+
+
+def fig_alpha_eps_map(m):
+    &quot;&quot;&quot;&#25972;&#22280;&#24179;&#22343;&#21560;&#25910; = &#945;&#183;Sbar + &#949;&#183;IRbar + Q_int;&#20845;&#38754;&#36667;&#23556; = 6 &#949; &#963; A T^4&#12290;&quot;&quot;&quot;
+    t = np.linspace(0, m.PERIOD, 2000, endpoint=False)
+    a0, e0 = m.ALPHA, m.EPS
+    m.ALPHA, m.EPS = 1.0, 1.0           # &#21462;&#21934;&#20301;&#20418;&#25976;,&#20877;&#20056;&#22238; &#945;&#12289;&#949;
+    terms = np.array([heat_terms(m, tt) for tt in t]).mean(axis=0)
+    m.ALPHA, m.EPS = a0, e0
+    s_bar, ir_bar = terms[0] + terms[1], terms[2]
+
+    def t_eq(al, ep):
+        q = al * s_bar + ep * ir_bar + m.Q_INT
+        return (q / (6 * ep * m.SIGMA * m.FACE_A) + m.T_SPACE ** 4) ** 0.25 - 273.15
+
+    al = np.linspace(0.05, 1.0, 200)
+    ep = np.linspace(0.02, 1.0, 200)
+    A, E = np.meshgrid(al, ep)
+    Z = t_eq(A, E)
+    fig, ax = plt.subplots(figsize=(8.6, 6.2))
+    _style(ax)
+    ax.grid(False)
+    lv = np.arange(-60, 141, 20)
+    cf = ax.contourf(A, E, np.clip(Z, -60, 140), levels=lv, cmap=&quot;RdBu_r&quot;)
+    cb = fig.colorbar(cf, ax=ax, pad=0.02)
+    cb.set_label(&quot;orbit-average equilibrium temperature (degC)&quot;, color=INK)
+    cs = ax.contour(A, E, Z, levels=list(BATT_OP), colors=INK, linewidths=1.4,
+                    linestyles=[&quot;--&quot;, &quot;-&quot;])
+    ax.clabel(cs, fmt={BATT_OP[0]: &quot;0 degC&quot;, BATT_OP[1]: &quot;40 degC&quot;}, fontsize=9,
+              manual=[(0.55, 0.8), (0.7, 0.45)])
+    for name, (ca, ce) in COATINGS.items():
+        ax.plot(ca, ce, &quot;o&quot;, ms=8, mfc=&quot;white&quot;, mec=INK, mew=1.2)
+        ax.annotate(f&quot;{name}\n{t_eq(ca, ce):.0f} degC&quot;, (ca, ce), xytext=_LABEL_OFF[name],
+                    textcoords=&quot;offset points&quot;, fontsize=9, color=INK,
+                    bbox=dict(boxstyle=&quot;round,pad=0.2&quot;, fc=&quot;white&quot;, ec=&quot;none&quot;, alpha=0.8))
+    tb = t_eq(m.ALPHA, m.EPS)
+    ax.plot(m.ALPHA, m.EPS, &quot;*&quot;, ms=16, mfc=YELLOW, mec=INK, mew=1.2)
+    ax.annotate(f&quot;lab baseline  a={m.ALPHA}, e={m.EPS}\n{tb:.1f} degC&quot;,
+                (m.ALPHA, m.EPS), xytext=(10, -30), textcoords=&quot;offset points&quot;,
+                fontsize=9, color=INK, fontweight=&quot;bold&quot;,
+                bbox=dict(boxstyle=&quot;round,pad=0.25&quot;, fc=&quot;white&quot;, ec=&quot;none&quot;, alpha=0.85))
+    ax.set_xlabel(&quot;solar absorptance  alpha&quot;, color=INK)
+    ax.set_ylabel(&quot;IR emittance  epsilon&quot;, color=INK)
+    ax.set_title(f&quot;Same orbit, Q_int = {m.Q_INT:.1f} W: coating sets the mean temperature&quot;,
+                 color=INK, fontsize=11, loc=&quot;left&quot;)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week6_alpha_eps_map.png&quot;)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out, tb
+
+
+def fig_node_bands(m, sol):
+    names = [&quot;+X&quot;, &quot;-X&quot;, &quot;+Y&quot;, &quot;-Y&quot;, &quot;+Z&quot;, &quot;-Z&quot;, &quot;Internal\n(battery)&quot;]
+    T = sol.y - 273.15
+    last = sol.t &gt;= 2 * m.PERIOD
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    _style(ax)
+    ax.axvspan(*BATT_OP, color=AQUA, alpha=0.15, lw=0)
+    for x in BATT_SURV:
+        ax.axvline(x, color=RED, ls=&quot;--&quot;, lw=1.2)
+    y = np.arange(len(names))[::-1]
+    for i, yy in enumerate(y):
+        col = BLUE if i == 6 else &quot;#8a8a8a&quot;
+        lo, hi = T[i].min(), T[i].max()
+        ax.plot([lo, hi], [yy, yy], color=col, lw=7 if i == 6 else 5,
+                solid_capstyle=&quot;round&quot;, alpha=0.35)
+        llo, lhi = T[i, last].min(), T[i, last].max()
+        ax.plot([llo, lhi], [yy, yy], color=col, lw=7 if i == 6 else 5,
+                solid_capstyle=&quot;round&quot;)
+        ax.text(hi + 1.5, yy, f&quot;{lo:.1f} .. {hi:.1f}&quot;, va=&quot;center&quot;, fontsize=9,
+                color=INK, fontweight=&quot;bold&quot; if i == 6 else &quot;normal&quot;)
+    ax.set_yticks(y)
+    ax.set_yticklabels(names, color=INK)
+    ax.set_xlim(-30, 72)
+    ax.set_xlabel(&quot;temperature (degC)&quot;, color=INK)
+    ax.text(20, len(names) - 0.35, &quot;battery operating\n0..40 degC&quot;, ha=&quot;center&quot;,
+            fontsize=9, color=INK2, va=&quot;bottom&quot;)
+    for x in BATT_SURV:
+        ax.text(x, len(names) - 0.35, f&quot;survival\n{x:.0f} degC&quot;, ha=&quot;center&quot;,
+                fontsize=9, color=RED, va=&quot;bottom&quot;)
+    ax.set_ylim(-0.7, len(names) + 0.5)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], color=&quot;#8a8a8a&quot;, lw=5, alpha=0.35, label=&quot;all 3 orbits (lab definition)&quot;),
+         Line2D([], [], color=&quot;#8a8a8a&quot;, lw=5, label=&quot;3rd orbit only&quot;)]
+    ax.legend(handles=h, loc=&quot;lower right&quot;, fontsize=9, frameon=False)
+    ok = BATT_OP[0] &lt;= T[6].min() and T[6].max() &lt;= BATT_OP[1]
+    ax.set_title(f&quot;Baseline node temperature ranges - battery {&#x27;PASS&#x27; if ok else &#x27;FAIL&#x27;} &quot;
+                 f&quot;(min {T[6].min():.1f} degC &lt; 0)&quot;, color=INK, fontsize=11, loc=&quot;left&quot;)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week6_node_bands.png&quot;)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out
+
+
+def main():
+    m = load_lab()
+    sol = run_lab(m)
+    outs = [fig_heat_input(m, sol)]
+    o2, tb = fig_alpha_eps_map(m)
+    outs += [o2, fig_node_bands(m, sol)]
+    T = sol.y - 273.15
+    last = sol.t &gt;= 2 * m.PERIOD
+    print(f&quot;battery all-run {T[6].min():.1f}..{T[6].max():.1f} degC, &quot;
+          f&quot;3rd orbit {T[6, last].min():.1f}..{T[6, last].max():.1f} degC; &quot;
+          f&quot;baseline T_eq {tb:.1f} degC&quot;)
+    for o in outs:
+        print(&quot;Wrote&quot;, os.path.basename(o))
+    return outs
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week06_thermal/week6_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 &#20114;&#21205;&#38913;&#39511;&#35657; &#8212; week6_thermal_interactive.html &#30340; JS &#27169;&#22411; vs Python lab
+#
+# 1. &#29992; node &#22519;&#34892; HTML &#35041; &lt;script id=&quot;model&quot;&gt; &#37027;&#19968;&#27573;(&#32020;&#20989;&#24335;),
+#    &#20808;&#27604;&#23565; JS &#30340;&#24120;&#25976;/&#22522;&#28310;&#33287; week6_thermal_network.py &#23436;&#20840;&#30456;&#21516;;
+# 2. &#23565; 24 &#32068;&#21443;&#25976;(&#22522;&#28310;&#12289;&#37002;&#30028;&#12289;&#38568;&#27231;)&#29992; lab &#30340; thermal_rhs + solve_ivp(&#33287; main() &#21516;&#35373;&#23450;)
+#    &#31639;&#21443;&#32771;&#35299;,&#33287; JS &#30340; RK4 &#32080;&#26524;&#36880;&#21462;&#27171;&#40670;&#27604;&#36611;;
+# 3. &#25226;&#21443;&#32771;&#20540;(&#21508;&#31680;&#40670;&#26368;&#20302;/&#26368;&#39640;&#28331;)&#23531;&#22238; HTML &#30340; &lt;script id=&quot;ref&quot;&gt;,&#38913;&#38754;&#36617;&#20837;&#26178;&#33258;&#25105;&#27298;&#26597;&#12290;
+#
+# &#22519;&#34892;:python week6_interactive_check.py     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 160 &#34892;;&#20989;&#24335;/&#39006;&#21029;:find_node&#12289;load_lab&#12289;vectors&#12289;py_reference&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(160 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 &#20114;&#21205;&#38913;&#39511;&#35657; &#8212; week6_thermal_interactive.html &#30340; JS &#27169;&#22411; vs Python lab
+#
+# 1. &#29992; node &#22519;&#34892; HTML &#35041; &lt;script id=&quot;model&quot;&gt; &#37027;&#19968;&#27573;(&#32020;&#20989;&#24335;),
+#    &#20808;&#27604;&#23565; JS &#30340;&#24120;&#25976;/&#22522;&#28310;&#33287; week6_thermal_network.py &#23436;&#20840;&#30456;&#21516;;
+# 2. &#23565; 24 &#32068;&#21443;&#25976;(&#22522;&#28310;&#12289;&#37002;&#30028;&#12289;&#38568;&#27231;)&#29992; lab &#30340; thermal_rhs + solve_ivp(&#33287; main() &#21516;&#35373;&#23450;)
+#    &#31639;&#21443;&#32771;&#35299;,&#33287; JS &#30340; RK4 &#32080;&#26524;&#36880;&#21462;&#27171;&#40670;&#27604;&#36611;;
+# 3. &#25226;&#21443;&#32771;&#20540;(&#21508;&#31680;&#40670;&#26368;&#20302;/&#26368;&#39640;&#28331;)&#23531;&#22238; HTML &#30340; &lt;script id=&quot;ref&quot;&gt;,&#38913;&#38754;&#36617;&#20837;&#26178;&#33258;&#25105;&#27298;&#26597;&#12290;
+#
+# &#22519;&#34892;:python week6_interactive_check.py     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# ================================================================
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week6_thermal_interactive.html&quot;)
+TOL = 0.05   # degC,&#21508;&#31680;&#40670;&#19977;&#22280;&#26368;&#20302;/&#26368;&#39640;&#28331;&#30340;&#23481;&#35377;&#24046;(JS RK4 &#27599;&#21462;&#27171;&#38291;&#38548; 16 &#27493;)
+
+
+def find_node():
+    for c in (shutil.which(&quot;node&quot;), r&quot;C:\Program Files\nodejs\node.exe&quot;):
+        if c and os.path.exists(c):
+            return c
+    raise SystemExit(&quot;&#25214;&#19981;&#21040; node&quot;)
+
+
+def load_lab():
+    spec = importlib.util.spec_from_file_location(
+        &quot;week6_lab&quot;, os.path.join(HERE, &quot;week6_thermal_network.py&quot;))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def vectors(m):
+    base = dict(alpha=m.ALPHA, eps=m.EPS, qint=m.Q_INT, beta=float(np.degrees(m.BETA)),
+                cint=float(m.C_INT), kface=m.K_FACE_INT)
+    vs = [base,
+          {**base, &quot;alpha&quot;: 0.20, &quot;eps&quot;: 0.90}, {**base, &quot;alpha&quot;: 0.95, &quot;eps&quot;: 0.90},
+          {**base, &quot;alpha&quot;: 0.15, &quot;eps&quot;: 0.05}, {**base, &quot;alpha&quot;: 0.08, &quot;eps&quot;: 0.80},
+          {**base, &quot;beta&quot;: 0.0}, {**base, &quot;beta&quot;: 66.0}, {**base, &quot;beta&quot;: 70.0},
+          {**base, &quot;qint&quot;: 0.0}, {**base, &quot;qint&quot;: 6.0},
+          {**base, &quot;cint&quot;: 60.0}, {**base, &quot;cint&quot;: 1200.0},
+          {**base, &quot;kface&quot;: 0.02}, {**base, &quot;kface&quot;: 1.0}]
+    rng = np.random.default_rng(6)
+    while len(vs) &lt; 24:
+        vs.append(dict(alpha=round(float(rng.uniform(0.05, 1)), 2),
+                       eps=round(float(rng.uniform(0.05, 1)), 2),
+                       qint=round(float(rng.uniform(0, 6)), 1),
+                       beta=float(rng.integers(0, 76)),
+                       cint=float(rng.integers(6, 121) * 10),
+                       kface=round(float(rng.uniform(0.02, 1)), 2)))
+    return vs
+
+
+def py_reference(m, p):
+    saved = (m.ALPHA, m.EPS, m.Q_INT, m.BETA, m.C, m.K_FACE_INT)
+    m.ALPHA, m.EPS, m.Q_INT = p[&quot;alpha&quot;], p[&quot;eps&quot;], p[&quot;qint&quot;]
+    m.BETA = np.radians(p[&quot;beta&quot;])
+    m.C = np.array([m.C_FACE] * 6 + [p[&quot;cint&quot;]])
+    m.K_FACE_INT = p[&quot;kface&quot;]
+    try:
+        t_end = 3 * m.PERIOD
+        sol = solve_ivp(m.thermal_rhs, [0, t_end], m.T0,
+                        t_eval=np.linspace(0, t_end, 1500),
+                        method=&quot;LSODA&quot;, rtol=1e-6, atol=1e-6)
+        return sol.y - 273.15
+    finally:
+        m.ALPHA, m.EPS, m.Q_INT, m.BETA, m.C, m.K_FACE_INT = saved
+
+
+NODE_JS = r&quot;&quot;&quot;
+const fs = require(&#x27;fs&#x27;);
+const code = fs.readFileSync(process.argv[2], &#x27;utf8&#x27;);
+const vs = JSON.parse(fs.readFileSync(process.argv[3], &#x27;utf8&#x27;));
+const api = new Function(code + &#x27;; return {LAB, BASELINE, simulate, orbit, equilibriumTemp};&#x27;)();
+const runs = vs.map(p =&gt; api.simulate(p).T);
+const teq = api.equilibriumTemp(api.BASELINE);
+fs.writeFileSync(process.argv[4], JSON.stringify({LAB: api.LAB, BASELINE: api.BASELINE,
+  period: api.orbit().period, teq, runs}));
+&quot;&quot;&quot;
+
+
+def main():
+    m = load_lab()
+    html = open(HTML, encoding=&quot;utf-8&quot;).read()
+    code = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    vs = vectors(m)
+    with tempfile.TemporaryDirectory() as td:
+        paths = [os.path.join(td, n) for n in (&quot;model.js&quot;, &quot;vs.json&quot;, &quot;out.json&quot;, &quot;run.js&quot;)]
+        open(paths[0], &quot;w&quot;, encoding=&quot;utf-8&quot;).write(code)
+        json.dump(vs, open(paths[1], &quot;w&quot;, encoding=&quot;utf-8&quot;))
+        open(paths[3], &quot;w&quot;, encoding=&quot;utf-8&quot;).write(NODE_JS)
+        subprocess.run([find_node(), paths[3], paths[0], paths[1], paths[2]], check=True)
+        js = json.load(open(paths[2], encoding=&quot;utf-8&quot;))
+
+    fails = []
+    # &#24120;&#25976;&#33287;&#22522;&#28310;
+    L = js[&quot;LAB&quot;]
+    for k in (&quot;SIGMA&quot;, &quot;T_SPACE&quot;, &quot;SOLAR&quot;, &quot;ALBEDO&quot;, &quot;EARTH_IR&quot;, &quot;q_earth_view&quot;,
+              &quot;MU&quot;, &quot;RE&quot;, &quot;ALT&quot;, &quot;FACE_A&quot;, &quot;C_FACE&quot;):
+        if not np.isclose(L[k], float(getattr(m, k)), rtol=1e-12, atol=0):
+            fails.append(f&quot;&#24120;&#25976; {k}: JS {L[k]} != Python {getattr(m, k)}&quot;)
+    if not np.allclose(L[&quot;NORMALS&quot;], m.NORMALS) or not np.isclose(L[&quot;T0&quot;], m.T0[0]):
+        fails.append(&quot;NORMALS/T0 &#19981;&#19968;&#33268;&quot;)
+    if not np.isclose(js[&quot;period&quot;], m.PERIOD, rtol=1e-12):
+        fails.append(f&quot;&#36913;&#26399; JS {js[&#x27;period&#x27;]} != Python {m.PERIOD}&quot;)
+    if js[&quot;BASELINE&quot;] != {k: v for k, v in vs[0].items()}:
+        b, r = js[&quot;BASELINE&quot;], vs[0]
+        if any(not np.isclose(b[k], r[k], rtol=1e-12) for k in r):
+            fails.append(f&quot;BASELINE JS {b} != Python {r}&quot;)
+
+    cases, n_ok, worst_rng, worst_sample = [], 0, 0.0, 0.0
+    for p, Tj in zip(vs, js[&quot;runs&quot;]):
+        Tp = py_reference(m, p)
+        Tj = np.array(Tj)
+        d_rng = max(np.abs(Tp.min(axis=1) - Tj.min(axis=1)).max(),
+                    np.abs(Tp.max(axis=1) - Tj.max(axis=1)).max())
+        d_smp = float(np.abs(Tp - Tj).max())
+        worst_rng, worst_sample = max(worst_rng, d_rng), max(worst_sample, d_smp)
+        ok = d_rng &lt;= TOL
+        n_ok += ok
+        print(f&quot;  {&#x27;PASS&#x27; if ok else &#x27;FAIL&#x27;}  a={p[&#x27;alpha&#x27;]:.2f} e={p[&#x27;eps&#x27;]:.2f} &quot;
+              f&quot;Q={p[&#x27;qint&#x27;]:.1f} b={p[&#x27;beta&#x27;]:4.0f} C={p[&#x27;cint&#x27;]:6.0f} K={p[&#x27;kface&#x27;]:.2f}  &quot;
+              f&quot;batt {Tp[6].min():6.1f}..{Tp[6].max():6.1f}  &quot;
+              f&quot;d(min/max) {d_rng:.4f}  d(sample) {d_smp:.4f}&quot;)
+        cases.append({&quot;p&quot;: p, &quot;min&quot;: [round(float(x), 4) for x in Tp.min(axis=1)],
+                      &quot;max&quot;: [round(float(x), 4) for x in Tp.max(axis=1)]})
+        if not ok:
+            fails.append(f&quot;&#21443;&#25976; {p}: &#26368;&#20302;/&#26368;&#39640;&#28331;&#24046; {d_rng:.3f} degC &gt; {TOL}&quot;)
+
+    ref = json.dumps({&quot;tol&quot;: TOL, &quot;cases&quot;: cases}, ensure_ascii=False)
+    new_html = re.sub(r&#x27;(&lt;script id=&quot;ref&quot; type=&quot;application/json&quot;&gt;\n).*?(\n&lt;/script&gt;)&#x27;,
+                      lambda mm: mm.group(1) + ref + mm.group(2), html, flags=re.S)
+    if new_html != html:
+        open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;).write(new_html)
+        print(&quot;&#24050;&#26356;&#26032; HTML &#20839;&#23884;&#30340; Python &#21443;&#32771;&#20540;&quot;)
+
+    print(f&quot;\nJS vs Python: {n_ok}/{len(vs)} &#19968;&#33268;;&#21508;&#31680;&#40670;&#26368;&#20302;/&#26368;&#39640;&#28331;&#26368;&#22823;&#24046; {worst_rng:.4f} degC,&quot;
+          f&quot;&#36880;&#21462;&#27171;&#40670;&#26368;&#22823;&#24046; {worst_sample:.4f} degC;&#22522;&#28310; T_eq(JS) {js[&#x27;teq&#x27;]:.2f} degC&quot;)
+    for f in fails:
+        print(&quot;  FAIL&quot;, f)
+    return 0 if not fails else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main()
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="filehead">week06_thermal/week6_thermal_network.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 6 Lab - CubeSat &#31680;&#40670;&#29105;&#32178;&#36335;(&#21507; STK &#26085;&#29031;/&#22320;&#24433;&#26178;&#38291;&#32218;)
+#
+# &#20998;&#24037;:STK &#32102;&#12300;&#36556;&#36947;&#29105;&#24190;&#20309;&#12301;(&#20309;&#26178;&#26085;&#29031;&#12289;&#20309;&#26178;&#22320;&#24433;),
+#       Python &#35299;&#12300;&#29105;&#38911;&#25033;&#12301;(&#31680;&#40670;&#28331;&#24230;&#38568;&#36556;&#36947;&#30340;&#35722;&#21270;)&#12290;
+#
+# &#27169;&#22411;:6 &#38754; + 1 &#20839;&#37096;&#31680;&#40670;(&#38651;&#27744;/&#38651;&#23376;)&#30340;&#38598;&#32317;&#21443;&#25976;&#29105;&#32178;&#36335;&#12290;
+#   &#27599;&#20491;&#31680;&#40670;&#33021;&#37327;&#24179;&#34913;:
+#     C_i dT_i/dt = Q_solar_i + Q_albedo_i + Q_earthIR_i + Q_internal_i
+#                   - Q_rad_i(&#23565;&#22826;&#31354;)  + sum_j K_ij (T_j - T_i)  (&#31680;&#40670;&#38291;&#20659;&#23566;)
+#   &#26085;&#29031;&#26399; Q_solar &#38283;,&#22320;&#24433;&#26399;&#38364; &#8212;&#8212; &#36889;&#20491;&#38283;&#38364;&#23601;&#20358;&#33258; STK &#30340; Lighting &#26178;&#38291;&#32218;&#12290;
+#
+# &#36664;&#20837;:STK &#21295;&#20986;&#30340; Lighting/Access &#22577;&#21578; CSV(Sunlight &#21312;&#38291;),&#25110;&#28961;&#27284;&#26178;
+#       &#29992;&#20839;&#24314; beta-angle &#24190;&#20309;&#33258;&#21205;&#29986;&#29983;&#26085;&#29031;&#29575;(Lab &#20173;&#21487;&#23436;&#25972;&#22519;&#34892;)&#12290;
+#
+# &#36664;&#20986;:week6_thermal.png + &#20027;&#25511;&#21488;&#25688;&#35201;(&#21508;&#31680;&#40670;&#28331;&#24230;&#31684;&#22285;&#12289;&#26159;&#21542;&#36229;&#24037;&#20316;&#21312;&#38291;)
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 191 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load_stk_lighting&#12289;sunlit_fraction_geom&#12289;is_sunlit&#12289;sun_dir_body&#12289;thermal_rhs&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(191 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 6 Lab - CubeSat &#31680;&#40670;&#29105;&#32178;&#36335;(&#21507; STK &#26085;&#29031;/&#22320;&#24433;&#26178;&#38291;&#32218;)
 #
@@ -289,10 +745,8 @@ import matplotlib
 matplotlib.use(&quot;Agg&quot;)
 import matplotlib.pyplot as plt
 
-# &#29986;&#20986;&#35201;&#33853;&#22312;**&#36913;&#27425;&#30446;&#37636;**,&#19981;&#26159; process &#30340;&#24037;&#20316;&#30446;&#37636;&#12290;&#27599;&#19968;&#25903; weekNN_verify.py
-# &#38283;&#38957;&#37117;&#26377;&#36889;&#20491;&#24931;&#29992;&#27861;&#20006;&#35387;&#26126;&#12300;&#21855;&#21205; STK Engine &#26371;&#25913;&#35722; process &#30340;&#24037;&#20316;&#30446;&#37636;&#12301;,
-# &#20294; lab &#36889;&#19968;&#20596;&#20808;&#21069;&#27794;&#26377;&#22871;&#29992; &#8212;&#8212; &#32080;&#26524;&#24235;&#26681;&#30446;&#37636;&#25955;&#33853;&#33879;&#20061;&#20491;&#29986;&#20986;,
-# &#20854;&#20013;&#19968;&#20221; week15_launch.png &#36996;&#26159;&#36942;&#26399;&#30340;&#12290;notebook &#30340; kernel &#27794;&#26377; __file__,
+# &#29986;&#20986;&#35201;&#33853;&#22312;**&#36913;&#27425;&#30446;&#37636;**,&#19981;&#26159; process &#30340;&#24037;&#20316;&#30446;&#37636;(&#21855;&#21205; STK Engine &#26371;&#25913;&#35722;&#24037;&#20316;&#30446;&#37636;,
+# &#23531;&#35064;&#27284;&#21517;&#26371;&#25955;&#33853;&#21040;&#21029;&#34389;)&#12290;notebook &#30340; kernel &#27794;&#26377; __file__,
 # &#25152;&#20197;&#30041; WEEK_DIR(notebook &#38283;&#38957;&#30340; bootstrap cell &#26371;&#35373;)&#30070;&#24460;&#20633;&#12290;
 HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
         else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
@@ -455,4 +909,4 @@ if __name__==&quot;__main__&quot;:
     # &#35201;&#29992; STK &#26085;&#29031;&#26178;&#38291;&#32218;:&#21462;&#28040;&#19979;&#19968;&#34892;,&#25351;&#21521;&#20320;&#30340; Sunlight &#22577;&#21578; CSV
     # load_stk_lighting(&quot;stk_sunlight.csv&quot;)
     main()
-</code></pre><div class="pager"><span><a href="week05.html">&larr; Week 5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083;</a></span><span><a href="week07.html">Week 7 &#8212; &#21151;&#29575;&#31995;&#32113; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="pager"><span><a href="week05.html">&larr; Week 5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083;</a></span><span><a href="week07.html">Week 7 &#8212; &#21151;&#29575;&#31995;&#32113; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

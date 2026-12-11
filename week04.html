@@ -183,7 +183,7 @@ h = 550 km&#12289;el_min = 5&#176;(&#26412;&#35506;&#36974;&#32617;)&#8594; &#95
 <p>&#37832;&#36335;&#38928;&#31639;&#26159;&#19968;&#20018;&#20056;&#27861;&#12290;&#20219;&#20309;&#19968;&#20491;&#21443;&#25976;&#38748;&#40664;&#27794;&#29983;&#25928;&#8212;&#8212;&#21151;&#29575;&#12289;&#38971;&#29575;&#12289;&#22825;&#32218;&#35373;&#35336;&#38971;&#29575;&#12289;G/T&#8212;&#8212;<br />
 Link Budget &#22577;&#21578;&#29031;&#27171;&#26371;&#21360;&#20986;&#19968;&#20491;&#12300;&#30475;&#36215;&#20358;&#24456;&#21512;&#29702;&#12301;&#30340;&#39192;&#35029;&#20540;,&#32780;&#19988;&#26159;&#37679;&#30340;&#12290;<br />
 Connect &#30340; ACK &#23436;&#20840;&#19981;&#26371;&#21578;&#35380;&#20320;&#36889;&#20214;&#20107;&#12290;</p>
-<p>&#26412;&#36913;&#33139;&#26412;&#34255;&#33879;&#19977;&#20491;&#36889;&#31278;&#21839;&#38988;,&#19977;&#20491;&#37117;&#21482;&#26377;&#22238;&#35712;&#30475;&#24471;&#20986;&#20358;:</p>
+<p>&#26412;&#36913;&#33139;&#26412;&#21487;&#33021;&#20986;&#29694;&#30340;&#19977;&#20491;&#36889;&#39006;&#21839;&#38988;,&#37117;&#21482;&#26377;&#22238;&#35712;&#30475;&#24471;&#20986;&#20358;:</p>
 <table>
 <thead>
 <tr>
@@ -211,7 +211,7 @@ Connect &#30340; ACK &#23436;&#20840;&#19981;&#26371;&#21578;&#35380;&#20320;&#3
 </tbody>
 </table>
 <p>&#31532;&#19977;&#38917;&#26368;&#20540;&#24471;&#27880;&#24847;:&#36196;&#36947; 250 km &#36556;&#36947;&#23565;&#21271;&#32239; 40 &#24230;&#30340;&#28204;&#31449;<strong>&#23436;&#20840;&#27794;&#26377; access</strong>,<br />
-&#25152;&#20197;&#12300;&#39192;&#35029; &#8805; 3 dB&#12301;&#36889;&#20491;&#35201;&#27714;&#22312;&#20462;&#27491;&#21069;&#26681;&#26412;&#28961;&#24478;&#39511;&#35657;,&#32780;&#33139;&#26412;&#24478;&#38957;&#21040;&#23614; 0 &#20491; NACK&#12290;</p>
+&#12300;&#39192;&#35029; &#8805; 3 dB&#12301;&#26681;&#26412;&#28961;&#24478;&#39511;&#35657;,&#32780;&#33139;&#26412;&#24478;&#38957;&#21040;&#23614; 0 &#20491; NACK&#12290;</p>
 <h4>&#22519;&#34892;</h4>
 <pre><code class="language-bash">python week11_comm/week11_verify.py      # &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;
 </code></pre>
@@ -221,13 +221,13 @@ Connect &#30340; ACK &#23436;&#20840;&#19981;&#26371;&#21578;&#35380;&#20320;&#3
    RFEnvironment_RM ... GetValue</code> &#35712;&#22238;&#20358;&#27604;&#23565;(&#23481;&#35377;&#21934;&#20301;&#25563;&#31639;,&#22914; 20.6 degC vs 293.75 K)&#12290;</li>
 <li><strong>&#32080;&#27083;&#27298;&#26597;</strong>:&#28204;&#31449;&#20301;&#32622;&#12289;&#20208;&#35282;&#32004;&#26463;&#12289;&#24863;&#28204;&#22120;&#33287;&#25910;&#30332;&#27231;&#29289;&#20214;&#26159;&#21542;&#23384;&#22312;&#12290;</li>
 <li><strong>&#37832;&#36335;&#21028;&#28310;</strong>:&#29986;&#29983; Link Budget &#22577;&#21578;,&#21462;&#26368;&#24046; Eb/No &#28187;&#21435; BPSK@BER 1e-5 &#30340;<br />
-   &#38272;&#27323; 9.6 dB,&#30906;&#35469;&#39192;&#35029; &#8805; 3 dB&#12290;<strong>&#36889;&#26159;&#26412;&#36913;&#30495;&#27491;&#30340; pass/fail,&#21407;&#26412;&#24478;&#26410;&#34987;&#27298;&#26597;&#12290;</strong></li>
+   &#38272;&#27323; 9.6 dB,&#30906;&#35469;&#39192;&#35029; &#8805; 3 dB&#12290;<strong>&#36889;&#26159;&#26412;&#36913;&#30495;&#27491;&#30340; pass/fail&#12290;</strong></li>
 </ol>
 <p>&#22522;&#28310;&#32080;&#26524;(STK 13.1.0):37 &#38917;&#20840; PASS,&#26368;&#24046; Eb/No 45.34 dB &#8594; &#39192;&#35029; 35.74 dB&#12290;</p>
 <h4>&#20316;&#26989;</h4>
 <ol>
 <li>&#36305;&#19968;&#27425;&#39511;&#35657;&#27573;,&#36028;&#19978; 37 &#38917;&#30340;&#36664;&#20986;&#12290;</li>
-<li><strong>&#25925;&#24847;&#24324;&#22750;&#23427;</strong>:&#25226; <code>Model.Power</code> &#25913;&#25104; 0&#12289;&#25110;&#25226; <code>Model.GOverT</code> &#25913;&#22238; <code>-10</code>&#12289;<br />
+<li><strong>&#25925;&#24847;&#24324;&#22750;&#23427;</strong>:&#25226; <code>Model.Power</code> &#25913;&#25104; 0&#12289;&#25110;&#25226; <code>Model.GOverT</code> &#25913;&#25104; <code>-10</code>&#12289;<br />
    &#25110;&#25226;&#26412;&#36913;&#38283;&#38957;&#30340; <code>SetState</code> &#37027;&#34892;&#35387;&#35299;&#25481;&#12290;&#21508;&#36305;&#19968;&#27425;,&#22238;&#31572;:<br />
    - &#33139;&#26412;&#22238;&#22577;&#24190;&#20491; NACK?&#39511;&#35657;&#27573;&#25235;&#21040;&#24190;&#38917; FAIL?<br />
    - &#21738;&#19968;&#31278;&#37679;&#35492;&#26159;&#12300;ACK &#20294;&#28961;&#25928;&#12301;,&#21738;&#19968;&#31278;&#26371;&#34987; Connect &#30452;&#25509;&#25298;&#32085;?<br />
@@ -235,6 +235,31 @@ Connect &#30340; ACK &#23436;&#20840;&#19981;&#26371;&#21578;&#35380;&#20320;&#3
 <li>&#28858; <code>Model.Modulator</code> &#33287; <code>Model.DataRate</code> &#21508;&#21152;&#19968;&#38917;&#33258;&#35330;&#27298;&#26597;,<br />
    &#35498;&#26126;&#28858;&#20160;&#40636;&#36889;&#20841;&#20491;&#20540;&#37679;&#20102;&#26371;&#35731;&#39192;&#35029;&#31639;&#20986;&#20358;&#20559;&#39640;&#12290;</li>
 </ol><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week04_orbit/FIREYE_Volcano_FullScenario_Connect.txt</div><pre><code># ================================================================
+# FIREYE Volcano-Observation - COMPLETE SCENARIO (STK Connect)
+# One batch build: satellite + 20 volcano points + access +
+# solar-panel power report + storage-fill inputs.  No SOLIS needed.
+#
+# RUN (batch):
+#   Preferably create the report folder first:  C:\STK_Reports\
+#   Then in STK:  # ConFile / &quot;C:\stk\FIREYE_Volcano_FullScenario_Connect.txt&quot;
+#   Or push the file with AgIPCExp -f / -t over the socket.
+#
+# PREREQUISITE for the solar-panel section ONLY:
+#   FIREYE must use a 3D model registered for solar-panel analysis
+#   (model file contains SolarPanelGroup lines, e.g.
+#    &quot;SolarPanelGroup PosX 30.0&quot;). Connect cannot create panel
+#    faces - see FIREYE_SolarPanel_Connect.txt header. The rest of
+#    this scenario runs without any model prep.
+#
+# OUTPUT FILES (written to C:\STK_Reports\):
+#   FIREYE_power.txt      solar power generated vs time (native)
+#   imaging_access.txt    Imager -&gt; Volcanoes access (feeds storage)
+#   downlink_access.txt   SBand  -&gt; GroundStations access (feeds storage)
+#   -&gt; run storage_vs_time.py on the two access files for the
+#      &quot;storage fill vs time&quot; curve (SOLIS recorder replacement).
+# ================================================================
+
+# ---------------- &#22580;&#26223; / Scenario + time + units ----------------</code></pre><div class="codenote">&#20840;&#27284; 202 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(202 &#34892;)</summary><pre><code># ================================================================
 # FIREYE Volcano-Observation - COMPLETE SCENARIO (STK Connect)
 # One batch build: satellite + 20 volcano points + access +
 # solar-panel power report + storage-fill inputs.  No SOLIS needed.
@@ -436,7 +461,19 @@ VO */Satellite/FIREYE SolarPanel Compute &quot;UseAnalysisStartTime&quot; &quot;
 #   -&gt; storage_vs_time.png  (SOLIS data-recorder replacement)
 # Optional battery SOC: feed FIREYE_power.txt into the same script.
 # ================================================================
-</code></pre><div class="filehead">week04_orbit/Lab1OrbitDesign_Connect.m</div><pre><code>%% OrbitDesignLab - STK Connect Command Version
+</code></pre></details><div class="filehead">week04_orbit/Lab1OrbitDesign_Connect.m</div><pre><code>%% OrbitDesignLab - STK Connect Command Version
+% Converted from Lab1OrbitDesign.m: all STK object-model calls replaced
+% with Connect commands sent through root.ExecuteCommand().
+% The same Connect strings work over the raw TCP socket (port 5001),
+% so this logic ports directly to Python/C#/shell clients.
+%
+% NOTES vs. the original COM version:
+%  - &quot;SetUnits / km&quot; sets the Connect session distance unit to km,
+%    so SMA is passed in km exactly as in the original script.
+%  - The satellite state is re-issued each iteration with SetState
+%    (Connect has no persistent &quot;keplerian&quot; handle to mutate).
+%  - Access durations are parsed from the chain &quot;Complete Access&quot; report
+%    returned by Report_RM.</code></pre><div class="codenote">&#20840;&#27284; 179 &#34892;;&#20989;&#24335;/&#39006;&#21029;:setKeplerian&#12289;getTotalAccessHours</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(179 &#34892;)</summary><pre><code>%% OrbitDesignLab - STK Connect Command Version
 % Converted from Lab1OrbitDesign.m: all STK object-model calls replaced
 % with Connect commands sent through root.ExecuteCommand().
 % The same Connect strings work over the raw TCP socket (port 5001),
@@ -615,7 +652,21 @@ function hrs = getTotalAccessHours(root)
         hrs = 0;   % no access found for this element combination
     end
 end
-</code></pre><div class="filehead">week04_orbit/OrbitDesignLab_Connect.txt</div><pre><code># ============================================================
+</code></pre></details><div class="filehead">week04_orbit/OrbitDesignLab_Connect.txt</div><pre><code># ============================================================
+# OrbitDesignLab - STK Connect Command Script (rev.2)
+# Converted from Lab1OrbitDesign.m; style aligned with the
+# provided connect_command_sample.txt conventions:
+#   - &quot;#&quot; comment lines (ConFile-safe)
+#   - SetUnits / km declared up front
+#   - SetEpoch alongside SetAnalysisTimePeriod
+#   - UseAnalysisStartTime / UseAnalysisStopTime keywords in
+#     SetState (no hard-coded epoch strings)
+#   - SetDescription on scenario and key objects
+#
+# To batch-load inside STK, uncomment:
+#Unload / *
+#ConFile / &quot;C:\stk\OrbitDesignLab_Connect.txt&quot;
+# ============================================================</code></pre><div class="codenote">&#20840;&#27284; 103 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(103 &#34892;)</summary><pre><code># ============================================================
 # OrbitDesignLab - STK Connect Command Script (rev.2)
 # Converted from Lab1OrbitDesign.m; style aligned with the
 # provided connect_command_sample.txt conventions:
@@ -718,7 +769,31 @@ Report_RM */Chain/Observe Style &quot;Complete Chain Access&quot;
 # SetState */Satellite/STKSat Classical J2Perturbation &quot;UseAnalysisStartTime&quot; &quot;UseAnalysisStopTime&quot; 60 ICRF &quot;UseAnalysisStartTime&quot; 6728.0 0.0 0.0 0.0 0.0 0.0 TrueAnomaly
 # ChainAccess */Chain/Observe Compute
 # Report_RM */Chain/Observe Style &quot;Complete Access&quot;
-</code></pre><div class="filehead">week04_orbit/STKSat_HPOP_Connect.txt</div><pre><code># ============================================================
+</code></pre></details><div class="filehead">week04_orbit/STKSat_HPOP_Connect.txt</div><pre><code># ============================================================
+# STKSat HPOP High-Fidelity Propagation - Connect Script
+# Applies the HPOP orbit-prediction reference (SetState Cartesian/
+# Classical HPOP, Force / Drag / Integrator, ExportDataFile) to the
+# SmallSat STKSat, using force models appropriate for a 250-550 km
+# CubeSat.
+#
+# WHY HPOP HERE:
+#   Lab1 used J2Perturbation for the design SWEEP (fast, and the
+#   assignment says to ignore drag/SRP/3rd-body). But a CubeSat at
+#   250-550 km is drag-dominated in reality, so the OPERATIONAL
+#   ephemeris (ground-station scheduling, decay, SSA hand-off) should
+#   come from an HPOP run WITH drag. This script is that realistic run.
+#
+# CONNECT CAVEATS (from the reference):
+#   - Connect returns nothing on success/failure; don&#x27;t spam commands.
+#   - Propagator time span MUST match the scenario or the orbit won&#x27;t
+#     display -&gt; we use UseAnalysisStartTime / UseAnalysisStopTime.
+# ============================================================
+
+# ---- STANDALONE (uncomment to run without Lab1 loaded) ----
+#New / Scenario STKSat_HPOP
+#SetAnalysisTimePeriod * &quot;1 Jan 2024 00:00:00.000&quot; &quot;8 Jan 2024 00:00:00.000&quot;
+#SetTimePeriod * &quot;1 Jan 2024 00:00:00.000&quot; &quot;8 Jan 2024 00:00:00.000&quot;
+#Animate * Reset</code></pre><div class="codenote">&#20840;&#27284; 94 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(94 &#34892;)</summary><pre><code># ============================================================
 # STKSat HPOP High-Fidelity Propagation - Connect Script
 # Applies the HPOP orbit-prediction reference (SetState Cartesian/
 # Classical HPOP, Force / Drag / Integrator, ExportDataFile) to the
@@ -812,7 +887,47 @@ ExportDataFile */Satellite/STKSat_HPOP Ephemeris &quot;C:\temp\STKSat_HPOP.e&quo
 # Chains */Chain/Observe_HPOP Add */Constellation/Volcanoes
 # ChainAccess */Chain/Observe_HPOP Compute
 # Report_RM */Chain/Observe_HPOP Style &quot;Complete Access&quot;
-</code></pre><div class="filehead">week04_orbit/VolcanoUAV_Aviator_Connect.txt</div><pre><code># ============================================================
+</code></pre></details><div class="filehead">week04_orbit/VolcanoUAV_Aviator_Connect.txt</div><pre><code># ============================================================
+# VolcanoUAV - STK Aviator (MissionModeler) Connect Script
+# Applies the UAVMission sample conventions to the SmallSat
+# volcano-observation scenario: a UAV patrols the Cascade
+# volcano cluster as an airborne imaging platform that
+# complements STKSat.
+#
+# USAGE:
+#   - Run AFTER OrbitDesignLab_Connect.txt so the volcano
+#     Place objects already exist, OR uncomment the
+#     &quot;STANDALONE&quot; block below to create them here.
+#
+# Reference (Aviator Connect library):
+# https://help.agi.com/stk/12.9.1/index.htm#../Subsystems/connectCmds/Content/amm/
+#
+# UNIT NOTE: Aviator values carry explicit units (deg / ft / km),
+#   so SetUnits is not required here; altitudes follow aviation
+#   convention (ft), turn diameters in km.
+# ALTITUDE FLAG: &quot;Altitude &lt;UseDefault&gt; &lt;AGL&gt; &lt;value&gt;&quot; - the second flag
+#   true = above ground level. 24000 ft AGL over the Cascades asks for
+#   ~35000 ft MSL and STK 13.1.0 flies the Basic UAV at its 25000 ft
+#   ceiling instead (ACK, no error). These legs use false = MSL.
+# ============================================================
+
+# ---- STANDALONE block (uncomment if not chaining after Lab1) ----
+#New / Scenario OrbitDesignLab
+#SetAnalysisTimePeriod * &quot;1 Jan 2024 00:00:00.000&quot; &quot;15 Jan 2024 00:00:00.000&quot;
+#New / */Place Volcano_Mt_St_Helens
+#SetPosition */Place/Volcano_Mt_St_Helens Geodetic 46.20 -122.20 0.0
+#New / */Place Volcano_Mt_Rainer
+#SetPosition */Place/Volcano_Mt_Rainer Geodetic 46.85 -121.76 0.0
+#New / */Place Volcano_Mt_Baker
+#SetPosition */Place/Volcano_Mt_Baker Geodetic 48.78 -121.81 0.0
+#New / */Place Volcano_Mt_Hood
+#SetPosition */Place/Volcano_Mt_Hood Geodetic 45.37 -121.69 0.0
+#New / */Place Volcano_South_Sister
+#SetPosition */Place/Volcano_South_Sister Geodetic 44.10 -121.77 0.0
+
+# ============================================================
+# UAV aircraft + MissionModeler propagator
+# ============================================================</code></pre><div class="codenote">&#20840;&#27284; 146 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(146 &#34892;)</summary><pre><code># ============================================================
 # VolcanoUAV - STK Aviator (MissionModeler) Connect Script
 # Applies the UAVMission sample conventions to the SmallSat
 # volcano-observation scenario: a UAV patrols the Cascade
@@ -958,15 +1073,15 @@ Report_RM */Chain/UAV_Observe Style &quot;Complete Chain Access&quot;
 # Or per-target pairwise access (sample-file style):
 # Access */Aircraft/VolcanoUAV/Sensor/Imager */Place/Volcano_Mt_Rainer TimePeriod UseScenarioInterval
 # Access */Aircraft/VolcanoUAV/Sensor/Imager */Place/Volcano_Mt_St_Helens TimePeriod UseScenarioInterval
-</code></pre><div class="filehead">week04_orbit/fireye_volcano_python.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week04_orbit/fireye_volcano_python.py</div><pre><code># -*- coding: utf-8 -*-
 # ============================================================
 # fireye_volcano_python.py
 # &#23416;&#32722; Python &#25511;&#21046; STK &#8212;&#8212; &#29992;&#20320;&#24050;&#29087;&#30340; FIREYE &#28779;&#23665;&#20219;&#21209;,
 # &#24478; Connect &#25351;&#20196;(&#23383;&#20018;)&#36942;&#28193;&#21040; STK Python &#29289;&#20214;&#27169;&#22411;(agi.stk12 / agi.stk13)&#12290;
 #
-# &#23565;&#29031;&#20320;&#20808;&#21069;&#30340; Connect &#33139;&#26412; FIREYE_Volcano_FullScenario_Connect.txt:
-#   &#21516;&#19968;&#20491;&#22580;&#26223;(FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),
-#   &#36889;&#35041;&#25913;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,&#20006;&#22312;&#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
+# &#33287; Connect &#29256; FIREYE_Volcano_FullScenario_Connect.txt &#26159;&#21516;&#19968;&#20491;&#22580;&#26223;
+# (FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),&#36889;&#35041;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,
+# &#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
 #
 # &#19977;&#31278;&#36899;&#32218;&#26041;&#24335;(&#19977;&#20491;&#19978;&#20659;&#31684;&#20363;&#21508;&#31034;&#31684;&#19968;&#31278;),&#19979;&#38754;&#29992;&#26071;&#27161;&#20999;&#25563;:
 #   1. STKEngine  (&#21271;&#31185;&#22823;/TASA/Aviator &#31684;&#20363;) - &#28961;&#20171;&#38754;&#12289;&#36328;&#24179;&#21488;&#12289;&#25209;&#27425;
@@ -976,14 +1091,32 @@ Report_RM */Chain/UAV_Observe Style &quot;Complete Chain Access&quot;
 # &#38656;&#27714;: STK 12.1+ &#25110; STK 13(tools/stk_compat.py &#20381;&#22519;&#34892;&#20013;&#30340; STK &#36984; agi.stk12 / agi.stk13),
 #        wheel &#22312; STK &#23433;&#35037;&#30446;&#37636;&#30340; bin\AgPythonAPI\(agi.stk12-* &#25110; agi.stk13-*.whl)
 # ------------------------------------------------------------
-# &#36889;&#20491;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**&#12290;
-# &#25913;&#19968;&#37002;&#35201;&#35352;&#24471;&#25913;&#21478;&#19968;&#37002; &#8212;&#8212; tools/check_duplicates.py &#26371;&#30447;&#33879;,&#20998;&#23700;&#23601;&#26371;&#21483;&#12290;
+# &#26412;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**
+# (tools/check_duplicates.py &#27298;&#26597;)&#12290;&#19981;&#25910;&#36914; tools/ &#30340;&#21407;&#22240;:&#27794;&#26377; __main__ &#20445;&#35703;,
+# **import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,week13_verify.py &#38752;&#36889;&#40670;
+# (load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;,Week 4 &#23526;&#39511;&#21934;&#20063;&#21015;&#23427;&#12290;
+# ============================================================</code></pre><div class="codenote">&#20840;&#27284; 241 &#34892;;&#20989;&#24335;/&#39006;&#21029;:connect_stk</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(241 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ============================================================
+# fireye_volcano_python.py
+# &#23416;&#32722; Python &#25511;&#21046; STK &#8212;&#8212; &#29992;&#20320;&#24050;&#29087;&#30340; FIREYE &#28779;&#23665;&#20219;&#21209;,
+# &#24478; Connect &#25351;&#20196;(&#23383;&#20018;)&#36942;&#28193;&#21040; STK Python &#29289;&#20214;&#27169;&#22411;(agi.stk12 / agi.stk13)&#12290;
 #
-# &#28858;&#20160;&#40636;&#19981;&#25910;&#36914; tools/(storage_vs_time.py &#23601;&#26159;&#37027;&#27171;&#21512;&#20341;&#30340;)?
-# &#22240;&#28858;&#36889;&#19968;&#25903;&#27794;&#26377; __main__ &#20445;&#35703;,**import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,
-# week13_verify.py &#27491;&#26159;&#38752;&#36889;&#20491;(load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;
-# &#23427;&#26159;&#36913;&#27425;&#30340;&#23526;&#39511;&#33139;&#26412;,&#19981;&#26159; helper&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;;Week 4 &#30340;&#23526;&#39511;&#21934;
-# &#25226;&#23427;&#21015;&#28858;&#35442;&#36913;&#29694;&#25104;&#27284;&#26696;,&#25152;&#20197;&#20841;&#37002;&#37117;&#30041;&#12290;
+# &#33287; Connect &#29256; FIREYE_Volcano_FullScenario_Connect.txt &#26159;&#21516;&#19968;&#20491;&#22580;&#26223;
+# (FIREYE &#34907;&#26143; + 20 &#28779;&#23665; + access + coverage),&#36889;&#35041;&#29992;&#29289;&#20214;&#27169;&#22411; API &#23531;,
+# &#27599;&#27573;&#27161;&#27880;&#12300;&#23416;&#20102;&#20160;&#40636;&#12301;&#12290;
+#
+# &#19977;&#31278;&#36899;&#32218;&#26041;&#24335;(&#19977;&#20491;&#19978;&#20659;&#31684;&#20363;&#21508;&#31034;&#31684;&#19968;&#31278;),&#19979;&#38754;&#29992;&#26071;&#27161;&#20999;&#25563;:
+#   1. STKEngine  (&#21271;&#31185;&#22823;/TASA/Aviator &#31684;&#20363;) - &#28961;&#20171;&#38754;&#12289;&#36328;&#24179;&#21488;&#12289;&#25209;&#27425;
+#   2. STKDesktop.StartApplication      - &#38283;&#26032;&#30340; STK &#26700;&#38754; GUI
+#   3. STKDesktop.AttachToApplication   - &#25509;&#24050;&#38283;&#22909;&#30340; STK(&#20013;&#33288;&#39640;&#20013; notebook &#29992;&#36889;&#20491;)
+#
+# &#38656;&#27714;: STK 12.1+ &#25110; STK 13(tools/stk_compat.py &#20381;&#22519;&#34892;&#20013;&#30340; STK &#36984; agi.stk12 / agi.stk13),
+#        wheel &#22312; STK &#23433;&#35037;&#30446;&#37636;&#30340; bin\AgPythonAPI\(agi.stk12-* &#25110; agi.stk13-*.whl)
+# ------------------------------------------------------------
+# &#26412;&#27284;&#22312; week04_orbit/ &#33287; week13_automation/ **&#21508;&#26377;&#19968;&#20221;,&#24517;&#38920;&#36880;&#20301;&#20803;&#30456;&#21516;**
+# (tools/check_duplicates.py &#27298;&#26597;)&#12290;&#19981;&#25910;&#36914; tools/ &#30340;&#21407;&#22240;:&#27794;&#26377; __main__ &#20445;&#35703;,
+# **import &#23601;&#26371;&#25509;&#19978; STK &#20006;&#24314;&#20986;&#25972;&#20491;&#22580;&#26223;**,week13_verify.py &#38752;&#36889;&#40670;
+# (load_lab() &#20043;&#24460;&#30452;&#25509;&#29992; m.root)&#12290;Week 13 &#26159;&#25793;&#26377;&#32773;,Week 4 &#23526;&#39511;&#21934;&#20063;&#21015;&#23427;&#12290;
 # ============================================================
 
 import os
@@ -1203,7 +1336,17 @@ if MODE == &quot;engine&quot;:
 #  &#20309;&#26178;&#29992;&#21738;&#20491;:&#32080;&#27083;/&#35336;&#31639;/&#21462;&#25976; -&gt; &#29289;&#20214;&#27169;&#22411;;
 #              &#19968;&#27425;&#24615;&#24190;&#20309;&#35373;&#23450;&#25110;&#29289;&#20214;&#27169;&#22411;&#27794;&#23565;&#25033;&#30340; -&gt; root.ExecuteCommand(Connect)
 # ============================================================
-</code></pre><div class="filehead">week04_orbit/week04_verify.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week04_orbit/week04_verify.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 4 &#39511;&#35657;&#27573; &#8212; &#36556;&#36947;&#35373;&#35336;&#12289;&#23436;&#25972;&#22580;&#26223;&#33287; HPOP &#21463;&#21147;&#27169;&#22411;
+#
+# &#26412;&#36913;&#26368;&#38577;&#34109;&#30340;&#22353;&#26159; HPOP:Force / Drag / Integrator &#30340;&#35373;&#23450;&#26159;**&#24310;&#24460;&#25552;&#20132;**&#30340;,
+# STK 12 &#30340; ExportDataFile &#19981;&#26371;&#35320;&#30332;&#20659;&#25773;,&#23569;&#20102; Propagate &#23601;&#31561;&#26044;&#25972;&#32068;&#35373;&#23450;&#27794;&#29983;&#25928;,
+# &#32780;&#19988; 0 &#20491; NACK&#12290;&#21295;&#20986;&#30340;&#26143;&#26310;&#26371;&#29992; STK &#38928;&#35373;&#27169;&#22411;,7 &#22825;&#24460;&#20301;&#32622;&#24046;&#32004; 107 km&#12290;
+#
+# &#22519;&#34892;:python week04_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 102 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(102 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 4 &#39511;&#35657;&#27573; &#8212; &#36556;&#36947;&#35373;&#35336;&#12289;&#23436;&#25972;&#22580;&#26223;&#33287; HPOP &#21463;&#21147;&#27169;&#22411;
 #
@@ -1274,7 +1417,7 @@ def main():
     sat = root.GetObjectFromPath(&quot;*/Satellite/FIREYE&quot;)
     v.expect_true(&quot;FIREYE &#23039;&#24907;&#28858; NadirECFVel&quot;, int(sat.Attitude.Basic.ProfileType) == 8,
                   f&quot;ProfileType = {int(sat.Attitude.Basic.ProfileType)}&quot;)
-    # &#36335;&#24465;&#30001; tools/stk_paths.py &#32113;&#19968; &#8212;&#8212; &#21407;&#26412;&#19977;&#20491; Python &#27284;&#21508;&#23531;&#27515;&#19968;&#20221;
+    # &#22577;&#21578;&#36335;&#24465;&#30001; tools/stk_paths.py &#32113;&#19968;&#31649;&#29702;
     # 700 km &#22826;&#38525;&#21516;&#27493;:J2 &#20844;&#24335;(True-of-Date)&#26159; 98.19&#176;;&#36889;&#35041;&#20197; J2000 &#35712;&#22238;,&#21516;&#19968;&#36556;&#36947;&#38754;&#25563;&#24231;&#27161;&#31995;
     # &#26159; 98.324&#176;(&#27506;&#24046;&#35731;&#20841;&#20491;&#24231;&#27161;&#31995;&#30340;&#26997;&#36600;&#24046;&#32004; 0.13&#176;)&#12290;&#38928;&#26399;&#20540;&#30001;&#32020; Python &#31639;,&#19981;&#25163;&#25171; &#8212;&#8212;
     # &#35712;&#22238;&#25165;&#30693;&#36947;&#31934;&#38728;&#30495;&#30340;&#29983;&#25928;&#12290;
@@ -1305,4 +1448,690 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="pager"><span><a href="week03.html">&larr; Week 3 &#8212; &#31995;&#32113;&#24037;&#31243;</a></span><span><a href="week05.html">Week 5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="filehead">week04_orbit/week4_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 4 &#23566;&#35542;&#27010;&#24565;&#22294; + &#20114;&#21205;&#38913;&#30340; Python &#21443;&#32771;&#27169;&#22411; &#8212; &#36556;&#36947;&#26681;&#25976;&#12289;SSO&#12289;J2 &#36914;&#21205;&#12289;&#37325;&#35370;
+#
+# &#25976;&#23383;&#20358;&#28304;(&#20840;&#37096; import / &#35299;&#26512;,&#19981;&#25163;&#25171;):
+#   - FIREYE &#20219;&#21209;&#36556;&#36947;&#12289;Imager &#37648;&#35282;&#12289;20 &#24231;&#28779;&#23665;&#12289;&#20998;&#26512;&#26399;&#38291;:
+#       week13_automation/week13_access_model.lab_params()
+#       (&#29992; ast &#35299;&#26512; fireye_volcano_python.py,&#19981;&#22519;&#34892;&#23427;,&#25152;&#20197;&#19981;&#38656;&#35201; STK)
+#   - access &#24190;&#20309;(&#35222;&#35282;&#12289;&#21312;&#38291;&#20839;&#25554;&#12289;&#32879;&#38598;&#12289;&#25688;&#35201;)&#12289;GMST&#12289;WGS84 &#31449;&#22336;:&#21516;&#19968;&#25903; week13_access_model
+#     &#8212;&#8212; &#36889;&#35041;&#21482;&#25226;&#36556;&#36947;&#25563;&#25104;&#12300;&#21487;&#21547;&#20559;&#24515;&#29575;&#12301;&#30340; J2 &#38263;&#26399;&#38917;,e = 0 &#26178;&#33287; Week 13 &#36880;&#40670;&#30456;&#21516;
+#     (week4_interactive_check.py &#27298;&#26597;)
+#   - &#22826;&#38525;&#26041;&#21521;&#33287; SSO &#25152;&#38656;&#30340;&#21319;&#20132;&#40670;&#36895;&#29575;(360/365.2422 &#176;/day):week07_power/week7_power_geometry.py
+#   - FIREYE &#39640;&#24230; 700 km:week03_budgets/week3_mission_budgets.py &#30340; ALT_KM(&#33287; lab &#30340; a &#20114;&#30456;&#26680;&#23565;)
+#   - Lab1 &#25475;&#25551;&#22580;&#26223;(10 &#24231;&#28779;&#23665;&#12289;14 &#22825;&#12289;40&#176; &#37648;&#35282;&#12289;&#36215;&#40670; 1 Jan 2024):&#35299;&#26512; OrbitDesignLab_Connect.txt
+# &#25945;&#23416;&#19978;&#30340;&#19968;&#20491;&#38272;&#27323;(&#19981;&#26159; lab &#30340;&#35373;&#35336;&#20540;):
+#   SUN_MIN_DEG = 10   &#30446;&#27161;&#34389;&#22826;&#38525;&#20208;&#35282; &gt; 10&#176; &#25165;&#31639;&#12300;&#30333;&#22825;&#21487;&#25293;&#12301;(&#23526;&#39511;&#21934; Week 4 &#27493;&#39519; 3 &#30340;&#23450;&#32681;)
+#
+# &#36664;&#20986;:week4_sso_j2.png&#12289;week4_access_sweep.png&#12289;week4_daylight_revisit.png
+# &#20114;&#21205;&#38913; week4_orbit_interactive.html &#30340; &lt;script id=&quot;model&quot;&gt; &#26159; orbit_summary() / analyze()
+# &#30340;&#36880;&#34892;&#32763;&#35695;;week4_interactive_check.py &#29992; node &#27604;&#23565;&#12290;
+#
+#   python week4_concept_figures.py      &#29986;&#29983;&#19977;&#24373;&#22294;&#20006;&#21360;&#20986;&#23566;&#35542;&#24341;&#29992;&#30340;&#25976;&#23383;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 437 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;fireye_alt_km&#12289;j2_rates&#12289;sso_inclination&#12289;sun_ra_deg&#12289;j2000_inclination&#12289;orbit_summary&#12289;kepler_E&#12289;ta_to_mean&#12289;sat_ecef&#12289;ground_track&#12289;sun_elevation&#12289;analyze&#12289;baseline&#12289;lab1_params&#12289;lab1_sweep&#12289;year_passes&#12289;longest_daylight_gap_days&#12289;local_solar_hr&#12289;_style&#12289;fig_sso_j2&#12289;fig_access_sweep&#12289;fig_daylight_revisit&#12289;daylight_year &#31561; 25 &#20491;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(437 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 4 &#23566;&#35542;&#27010;&#24565;&#22294; + &#20114;&#21205;&#38913;&#30340; Python &#21443;&#32771;&#27169;&#22411; &#8212; &#36556;&#36947;&#26681;&#25976;&#12289;SSO&#12289;J2 &#36914;&#21205;&#12289;&#37325;&#35370;
+#
+# &#25976;&#23383;&#20358;&#28304;(&#20840;&#37096; import / &#35299;&#26512;,&#19981;&#25163;&#25171;):
+#   - FIREYE &#20219;&#21209;&#36556;&#36947;&#12289;Imager &#37648;&#35282;&#12289;20 &#24231;&#28779;&#23665;&#12289;&#20998;&#26512;&#26399;&#38291;:
+#       week13_automation/week13_access_model.lab_params()
+#       (&#29992; ast &#35299;&#26512; fireye_volcano_python.py,&#19981;&#22519;&#34892;&#23427;,&#25152;&#20197;&#19981;&#38656;&#35201; STK)
+#   - access &#24190;&#20309;(&#35222;&#35282;&#12289;&#21312;&#38291;&#20839;&#25554;&#12289;&#32879;&#38598;&#12289;&#25688;&#35201;)&#12289;GMST&#12289;WGS84 &#31449;&#22336;:&#21516;&#19968;&#25903; week13_access_model
+#     &#8212;&#8212; &#36889;&#35041;&#21482;&#25226;&#36556;&#36947;&#25563;&#25104;&#12300;&#21487;&#21547;&#20559;&#24515;&#29575;&#12301;&#30340; J2 &#38263;&#26399;&#38917;,e = 0 &#26178;&#33287; Week 13 &#36880;&#40670;&#30456;&#21516;
+#     (week4_interactive_check.py &#27298;&#26597;)
+#   - &#22826;&#38525;&#26041;&#21521;&#33287; SSO &#25152;&#38656;&#30340;&#21319;&#20132;&#40670;&#36895;&#29575;(360/365.2422 &#176;/day):week07_power/week7_power_geometry.py
+#   - FIREYE &#39640;&#24230; 700 km:week03_budgets/week3_mission_budgets.py &#30340; ALT_KM(&#33287; lab &#30340; a &#20114;&#30456;&#26680;&#23565;)
+#   - Lab1 &#25475;&#25551;&#22580;&#26223;(10 &#24231;&#28779;&#23665;&#12289;14 &#22825;&#12289;40&#176; &#37648;&#35282;&#12289;&#36215;&#40670; 1 Jan 2024):&#35299;&#26512; OrbitDesignLab_Connect.txt
+# &#25945;&#23416;&#19978;&#30340;&#19968;&#20491;&#38272;&#27323;(&#19981;&#26159; lab &#30340;&#35373;&#35336;&#20540;):
+#   SUN_MIN_DEG = 10   &#30446;&#27161;&#34389;&#22826;&#38525;&#20208;&#35282; &gt; 10&#176; &#25165;&#31639;&#12300;&#30333;&#22825;&#21487;&#25293;&#12301;(&#23526;&#39511;&#21934; Week 4 &#27493;&#39519; 3 &#30340;&#23450;&#32681;)
+#
+# &#36664;&#20986;:week4_sso_j2.png&#12289;week4_access_sweep.png&#12289;week4_daylight_revisit.png
+# &#20114;&#21205;&#38913; week4_orbit_interactive.html &#30340; &lt;script id=&quot;model&quot;&gt; &#26159; orbit_summary() / analyze()
+# &#30340;&#36880;&#34892;&#32763;&#35695;;week4_interactive_check.py &#29992; node &#27604;&#23565;&#12290;
+#
+#   python week4_concept_figures.py      &#29986;&#29983;&#19977;&#24373;&#22294;&#20006;&#21360;&#20986;&#23566;&#35542;&#24341;&#29992;&#30340;&#25976;&#23383;
+# ================================================================
+
+import importlib.util
+import math
+import os
+import re
+import sys
+
+import numpy as np
+import matplotlib
+if &quot;ipykernel&quot; not in sys.modules:
+    matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+SUN_MIN_DEG = 10.0
+C_BLUE, C_ORANGE, C_AQUA, C_RED, C_VIOLET = &quot;#257de0&quot;, &quot;#f47230&quot;, &quot;#00a888&quot;, &quot;#ec4647&quot;, &quot;#6a4ce2&quot;
+C_TXT, C_MUTED = &quot;#191919&quot;, &quot;#666666&quot;
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)            # &#19977;&#25903;&#37117;&#26377; __main__ &#20445;&#35703;,import &#19981;&#26371;&#36305; main()
+    return mod
+
+
+am = _load(&quot;week13_access_model&quot;, os.path.join(REPO, &quot;week13_automation&quot;, &quot;week13_access_model.py&quot;))
+w7 = _load(&quot;week7_power_geometry&quot;, os.path.join(REPO, &quot;week07_power&quot;, &quot;week7_power_geometry.py&quot;))
+MU, RE, J2 = am.MU, am.RE, am.J2
+D2R = math.pi / 180.0
+SUN_RATE = 360.0 / 365.2422          # &#176;/day,&#33287; week7_power_geometry.sunsync_inclination &#30340; need &#30456;&#21516;
+
+
+def fireye_alt_km():
+    w3 = _load(&quot;week3_mission_budgets&quot;, os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+    return float(w3.ALT_KM)
+
+
+# ---------------- 1. &#35299;&#26512;&#24335;:&#36913;&#26399;&#12289;J2 &#36914;&#21205;&#12289;SSO ----------------
+def j2_rates(a, e, inc_deg):
+    &quot;&quot;&quot;J2 &#19968;&#38542;&#38263;&#26399;&#38917; (rad/s):&#21319;&#20132;&#40670;&#12289;&#36817;&#22320;&#40670;&#24133;&#35282;&#12289;&#24179;&#36817;&#40670;&#35282;&#12290;e = 0 &#26178;&#31561;&#26044; week13 &#30340; orbit_rates&#12290;&quot;&quot;&quot;
+    n = math.sqrt(MU / a ** 3)
+    p = a * (1 - e * e)
+    ci = math.cos(inc_deg * D2R)
+    k = 1.5 * J2 * (RE / p) ** 2 * n
+    raan_dot = -k * ci
+    argp_dot = 0.5 * k * (5 * ci * ci - 1)
+    m_dot = n + 0.5 * k * math.sqrt(1 - e * e) * (3 * ci * ci - 1)
+    return raan_dot, argp_dot, m_dot
+
+
+def sso_inclination(alt_km, e=0.0):
+    &quot;&quot;&quot;&#21319;&#20132;&#40670;&#27599;&#22825;&#26481;&#36914; SUN_RATE &#24230;&#25152;&#38656;&#30340;&#20670;&#35282; (deg);&#39640;&#24230;&#22826;&#39640;&#20570;&#19981;&#21040;&#26178;&#22238; None&#12290;&quot;&quot;&quot;
+    a = RE + alt_km
+    n = math.sqrt(MU / a ** 3)
+    p = a * (1 - e * e)
+    c = -(SUN_RATE * D2R / 86400.0) / (1.5 * J2 * (RE / p) ** 2 * n)
+    return math.degrees(math.acos(c)) if -1.0 &lt;= c &lt;= 1.0 else None
+
+
+def sun_ra_deg(jd):
+    &quot;&quot;&quot;&#22826;&#38525;&#36196;&#32147; (deg, 0&#8211;360),&#29992; Week 7 &#30340;&#20302;&#31934;&#24230;&#24180;&#26310;&#12290;&quot;&quot;&quot;
+    s = w7.sun_eci(np.array([jd]))[0]
+    return math.degrees(math.atan2(s[1], s[0])) % 360.0
+
+
+def j2000_inclination(inc_deg, raan_deg, jd):
+    &quot;&quot;&quot;True-of-Date &#20670;&#35282;&#25563;&#25104; STK &#20197; J2000 &#35712;&#22238;&#30340;&#20670;&#35282;(IAU 1976 &#27506;&#24046;;&#31456;&#21205; &lt; 0.01&#176;,&#30053;)&#12290;
+    700 km SSO:ToD 98.19278&#176; &#8594; J2000 98.324&#176;,&#33287; fireye_volcano_python.py &#35352;&#19979;&#30340;&#35712;&#22238;&#20540;&#30456;&#21516;&#12290;&quot;&quot;&quot;
+    T = (jd - 2451545.0) / 36525.0
+    z = (2306.2181 * T + 1.09468 * T * T) / 3600.0 * D2R
+    th = (2004.3109 * T - 0.42665 * T * T) / 3600.0 * D2R
+    i, O = inc_deg * D2R, raan_deg * D2R
+    h = [math.sin(i) * math.sin(O), -math.sin(i) * math.cos(O), math.cos(i)]
+    # &#27506;&#24046;&#30697;&#38499; P = R3(-z) R2(th) R3(-zeta)(zeta &#19981;&#24433;&#38911; z &#20998;&#37327;)&#25226; J2000 &#36681;&#21040; mean-of-date;
+    # h_J2000 = P^T h,&#20854; z &#20998;&#37327; = P &#30340;&#31532;&#19977;&#27396; &#183; h,&#31532;&#19977;&#27396; = (-cos z sin th, -sin z sin th, cos th)
+    hz = -math.cos(z) * math.sin(th) * h[0] - math.sin(z) * math.sin(th) * h[1] + math.cos(th) * h[2]
+    return math.degrees(math.acos(max(-1.0, min(1.0, hz))))
+
+
+def orbit_summary(p):
+    &quot;&quot;&quot;&#20114;&#21205;&#38913;&#19978;&#26041;&#37027;&#19968;&#25490;&#25976;&#23383;&#12290;p &#30340;&#37749;&#35211; baseline()&#12290;&quot;&quot;&quot;
+    a = RE + p[&quot;alt&quot;]
+    e = p[&quot;ecc&quot;]
+    rd, wd, md = j2_rates(a, e, p[&quot;inc&quot;])
+    per = 2 * math.pi * math.sqrt(a ** 3 / MU)
+    dday = 86400.0 / D2R
+    t_s = p[&quot;start_day&quot;] * 86400.0
+    jd_s = p[&quot;jd0&quot;] + p[&quot;start_day&quot;]
+    raan_s = (p[&quot;raan&quot;] + math.degrees(rd * t_s)) % 360.0
+    ltan = (12.0 + (raan_s - sun_ra_deg(jd_s)) / 15.0) % 24.0
+    sso = sso_inclination(p[&quot;alt&quot;], e)
+    return dict(
+        periodMin=per / 60.0,
+        revsPerDay=86400.0 / per,
+        nodalPeriodMin=2 * math.pi / (wd + md) / 60.0,
+        perigeeKm=a * (1 - e) - RE,
+        apogeeKm=a * (1 + e) - RE,
+        raanDotDeg=rd * dday,
+        argpDotDeg=wd * dday,
+        relSunDeg=rd * dday - SUN_RATE,                 # &#36556;&#36947;&#38754;&#30456;&#23565;&#22826;&#38525;&#30340;&#28418;&#31227; (&#176;/day);0 = SSO
+        ltanDriftMin=(rd * dday - SUN_RATE) * 4.0,      # 1&#176; = 4 &#20998;&#37912;&#22320;&#26041;&#26178;
+        ssoInc=sso,
+        ltanHr=ltan,
+        dnLocalHr=(ltan + 12.0) % 24.0,
+        j2000Inc=j2000_inclination(p[&quot;inc&quot;], p[&quot;raan&quot;], p[&quot;jd0&quot;]),
+        shiftDeg=(360.0 / 86164.0905 - math.degrees(rd)) * 2 * math.pi / (wd + md),   # &#27599;&#22280;&#22320;&#38754;&#36556;&#36321;&#35199;&#31227;
+    )
+
+
+# ---------------- 2. &#20301;&#32622;:J2 &#38263;&#26399;&#38917; + &#20559;&#24515;&#29575; ----------------
+def kepler_E(M, e):
+    &quot;&quot;&quot;&#35299; Kepler &#26041;&#31243;(&#38499;&#21015;),&#22266;&#23450; 8 &#27425; Newton &#8212;&#8212; &#20114;&#21205;&#38913;&#29992;&#21516;&#27171;&#30340;&#36845;&#20195;&#27425;&#25976;&#12290;&quot;&quot;&quot;
+    E = M + e * np.sin(M)
+    for _ in range(8):
+        E = E - (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
+    return E
+
+
+def ta_to_mean(ta_deg, e):
+    nu = ta_deg * D2R
+    E = 2 * math.atan2(math.sqrt(1 - e) * math.sin(nu / 2), math.sqrt(1 + e) * math.cos(nu / 2))
+    return E - e * math.sin(E)
+
+
+def sat_ecef(p, t):
+    &quot;&quot;&quot;t (s, &#33258; lab &#26310;&#20803;&#36215;&#31639;) -&gt; &#34907;&#26143; ECEF (N x 3, km)&#12290;e = 0 &#26178;&#33287; week13 sat_ecef &#30456;&#21516;&#12290;&quot;&quot;&quot;
+    a, e, inc = RE + p[&quot;alt&quot;], p[&quot;ecc&quot;], p[&quot;inc&quot;]
+    rd, wd, md = j2_rates(a, e, inc)
+    W = p[&quot;raan&quot;] * D2R + rd * t
+    w = p[&quot;argp&quot;] * D2R + wd * t
+    M = ta_to_mean(p[&quot;ta0&quot;], e) + md * t
+    E = kepler_E(M, e)
+    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
+    r = a * (1 - e * np.cos(E))
+    u = w + nu
+    ci, si = math.cos(inc * D2R), math.sin(inc * D2R)
+    x = r * (np.cos(W) * np.cos(u) - np.sin(W) * np.sin(u) * ci)
+    y = r * (np.sin(W) * np.cos(u) + np.cos(W) * np.sin(u) * ci)
+    z = r * np.sin(u) * si
+    th = am.gmst_rad(p[&quot;jd0&quot;], t)
+    c, s = np.cos(th), np.sin(th)
+    return np.stack([c * x + s * y, -s * x + c * y, z], axis=1)
+
+
+def ground_track(p, hours=24.0, step=60.0):
+    &quot;&quot;&quot;&#26143;&#19979;&#40670;(&#22320;&#24515;&#32239;&#24230;&#12289;&#32147;&#24230; deg),&#33258;&#20998;&#26512;&#36215;&#40670;&#36215; hours &#23567;&#26178;&#12290;&quot;&quot;&quot;
+    t = p[&quot;start_day&quot;] * 86400.0 + np.arange(0.0, hours * 3600.0 + 1e-9, step)
+    r = sat_ecef(p, t)
+    lat = np.degrees(np.arcsin(r[:, 2] / np.linalg.norm(r, axis=1)))
+    lon = np.degrees(np.arctan2(r[:, 1], r[:, 0]))
+    return lat, lon
+
+
+def sun_elevation(p, lat, lon, t):
+    &quot;&quot;&quot;&#30446;&#27161;&#34389;&#22826;&#38525;&#20208;&#35282; (deg),t &#38499;&#21015;(&#33258; lab &#26310;&#20803;&#36215;&#31639;&#30340;&#31186;)&#12290;&quot;&quot;&quot;
+    t = np.asarray(t, dtype=float)
+    if t.size == 0:
+        return np.zeros(0)
+    s = w7.sun_eci(p[&quot;jd0&quot;] + t / 86400.0)
+    th = am.gmst_rad(p[&quot;jd0&quot;], t)
+    c, sn = np.cos(th), np.sin(th)
+    se = np.stack([c * s[:, 0] + sn * s[:, 1], -sn * s[:, 0] + c * s[:, 1], s[:, 2]], axis=1)
+    se /= np.linalg.norm(se, axis=1)[:, None]
+    la, lo = lat * D2R, lon * D2R
+    up = np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+    return np.degrees(np.arcsin(np.clip(se @ up, -1.0, 1.0)))
+
+
+# ---------------- 3. access &#33287;&#37325;&#35370;(&#24190;&#20309;&#20840;&#37096;&#29992; week13_access_model)----------------
+def analyze(p, volcanoes):
+    &quot;&quot;&quot;Imager &#8594; &#21508;&#28779;&#23665; access&#12289;&#30333;&#22825;&#21487;&#25293;&#30340;&#36942;&#22659;&#12289;&#21508;&#28779;&#23665;&#30333;&#22825;&#37325;&#35370;&#30340;&#26368;&#38263;&#38291;&#38548;&#12290;&quot;&quot;&quot;
+    t0 = p[&quot;start_day&quot;] * 86400.0
+    n = int(math.floor(p[&quot;days&quot;] * 86400.0 / p[&quot;step&quot;] + 1e-9)) + 1
+    t = t0 + np.arange(n) * p[&quot;step&quot;]
+    rs = sat_ecef(p, t)
+    per, nday, gap = [], [], []
+    for name, lat, lon, alt in volcanoes:
+        off, el = am.view_angles(rs, am.site_ecef(lat, lon, alt))
+        w = [[a - t0, b - t0] for a, b in am.intervals_from(t, np.minimum(p[&quot;cone&quot;] - off, el))]
+        mids = np.array([t0 + (a + b) / 2 for a, b in w])
+        day = mids[sun_elevation(p, lat, lon, mids) &gt; p[&quot;sun_min&quot;]] if len(w) else mids
+        per.append(w)
+        nday.append(int(len(day)))
+        gap.append(float(np.max(np.diff(day)) / 3600.0) if len(day) &gt;= 2 else None)
+    U = am.union(per)
+    s = am.summarize(per, U, p)
+    gaps = [g for g in gap if g is not None]
+    return dict(per=per, union=U, summary=dict(
+        nUnion=s[&quot;nUnion&quot;], totalSec=s[&quot;totalSec&quot;], maxGapHr=s[&quot;maxGapHr&quot;], nSeen=s[&quot;nSeen&quot;],
+        perN=s[&quot;perN&quot;], perDay=nday, perDayGapHr=gap,
+        nPass=int(sum(s[&quot;perN&quot;])), nDayPass=int(sum(nday)),
+        nDayVolc=sum(1 for x in nday if x &gt; 0), nNoDay=sum(1 for x in nday if x == 0),
+        worstDayGapHr=max(gaps) if gaps else None))
+
+
+def baseline(P=None):
+    &quot;&quot;&quot;&#20114;&#21205;&#38913;&#38928;&#35373;&#20540; = lab &#22522;&#28310;(FIREYE 700 km SSO,1&#8211;8 Jan 2024)&#12290;&quot;&quot;&quot;
+    P = P or am.lab_params()
+    return dict(alt=round(P[&quot;alt_km&quot;], 6), ecc=0.0, inc=P[&quot;inc_deg&quot;], raan=P[&quot;raan_deg&quot;],
+                argp=0.0, ta0=P[&quot;u0_deg&quot;], cone=P[&quot;cone_deg&quot;], start_day=0.0, days=P[&quot;days&quot;],
+                step=am.STEP_SEC, sun_min=SUN_MIN_DEG, jd0=P[&quot;jd0&quot;])
+
+
+# ---------------- 4. Lab1 &#25475;&#25551;&#22580;&#26223;(OrbitDesignLab_Connect.txt)----------------
+def lab1_params(path=os.path.join(HERE, &quot;OrbitDesignLab_Connect.txt&quot;)):
+    src = open(path, encoding=&quot;utf-8&quot;).read()
+    vol = [[m.group(1).replace(&quot;Volcano_&quot;, &quot;&quot;), float(m.group(2)), float(m.group(3)), float(m.group(4))]
+           for m in re.finditer(r&quot;^SetPosition \*/Place/(\S+) Geodetic (\S+) (\S+) (\S+)&quot;, src, re.M)]
+    start, stop = re.search(r&#x27;^SetAnalysisTimePeriod \* &quot;([^&quot;]+)&quot; &quot;([^&quot;]+)&quot;&#x27;, src, re.M).groups()
+    cone = float(re.search(r&quot;SimpleCone (\S+)&quot;, src).group(1))
+    days = (am._parse_utcg(stop) - am._parse_utcg(start)).total_seconds() / 86400.0
+    jd0 = 2440587.5 + (am._parse_utcg(start) - am.datetime(1970, 1, 1)).total_seconds() / 86400.0
+    return dict(volcanoes=vol, days=days, cone=cone, jd0=jd0)
+
+
+def lab1_sweep(alts=(400.0, 550.0, 700.0, 800.0), incs=np.arange(30.0, 101.0, 2.0)):
+    &quot;&quot;&quot;Lab1 &#24310;&#20280;&#25475;&#25551;:&#32317; access(chain &#32879;&#38598;,hr)vs &#20670;&#35282;,&#27599;&#20491;&#39640;&#24230;&#19968;&#26781;&#12290;&#21021;&#22987; RAAN = TA = 0(&#21516; .m &#22522;&#28310;)&#12290;&quot;&quot;&quot;
+    L1 = lab1_params()
+    base = dict(ecc=0.0, raan=0.0, argp=0.0, ta0=0.0, cone=L1[&quot;cone&quot;], start_day=0.0, days=L1[&quot;days&quot;],
+                step=am.STEP_SEC, sun_min=SUN_MIN_DEG, jd0=L1[&quot;jd0&quot;])
+    out = {}
+    for h in alts:
+        out[h] = np.array([analyze(dict(base, alt=h, inc=float(i)), L1[&quot;volcanoes&quot;])[&quot;summary&quot;][&quot;totalSec&quot;] / 3600.0
+                           for i in incs])
+    return incs, out, L1
+
+
+# ---------------- 5. &#20840;&#24180;&#30333;&#22825;&#37325;&#35370;(&#22294; 3 &#33287;&#23566;&#35542; 2.2 &#30340;&#25976;&#23383;)----------------
+def year_passes(p, volcanoes, days=366.0, chunk=28.0):
+    &quot;&quot;&quot;&#25972;&#24180;&#36880;&#27573;&#31639;(&#30465;&#35352;&#25014;&#39636;),&#22238;&#20659;&#27599;&#24231;&#28779;&#23665;&#30340;&#36942;&#22659;&#20013;&#40670; (s) &#33287;&#35442;&#26178;&#21051;&#22826;&#38525;&#20208;&#35282;&#12290;&quot;&quot;&quot;
+    mids = [[] for _ in volcanoes]
+    d = 0.0
+    while d &lt; days:
+        q = dict(p, start_day=d, days=min(chunk, days - d))
+        r = analyze(q, volcanoes)
+        for k, w in enumerate(r[&quot;per&quot;]):
+            mids[k] += [d * 86400.0 + (a + b) / 2 for a, b in w]
+        d += chunk
+    out = []
+    for k, (name, lat, lon, alt) in enumerate(volcanoes):
+        m = np.array(sorted(set(round(x, 3) for x in mids[k])))
+        out.append((m, sun_elevation(p, lat, lon, m)))
+    return out
+
+
+def longest_daylight_gap_days(m, el, sun_min, days=366.0):
+    &quot;&quot;&quot;&#30333;&#22825;&#36942;&#22659;&#20043;&#38291;&#26368;&#38263;&#30340;&#38291;&#38548;(&#22825;),&#36328;&#24180;&#29872;&#25509;(&#20908;&#33267;&#21069;&#24460;&#30340;&#31354;&#31383;&#26371;&#36328;&#36942; 1 &#26376; 1 &#26085;)&#12290;&quot;&quot;&quot;
+    d = m[el &gt; sun_min]
+    if len(d) &lt; 2:
+        return days
+    return float(max(np.max(np.diff(d)), d[0] + days * 86400.0 - d[-1]) / 86400.0)
+
+
+def local_solar_hr(p, lon, t):
+    jd = p[&quot;jd0&quot;] + np.asarray(t) / 86400.0
+    s = w7.sun_eci(jd)
+    ra = np.degrees(np.arctan2(s[:, 1], s[:, 0]))
+    lst = np.degrees(am.gmst_rad(p[&quot;jd0&quot;], np.asarray(t))) + lon
+    return ((lst - ra) / 15.0 + 12.0) % 24.0
+
+
+# ---------------- 6. &#22294; ----------------
+def _style(ax):
+    ax.grid(alpha=0.25, lw=0.6)
+    for s in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[s].set_visible(False)
+
+
+def fig_sso_j2(base, out=None):
+    out = out or os.path.join(HERE, &quot;week4_sso_j2.png&quot;)
+    fig, ax = plt.subplots(1, 2, figsize=(11.5, 4.3))
+    h = np.arange(300.0, 1201.0, 10.0)
+    ax[0].plot(h, [sso_inclination(x) for x in h], color=C_BLUE, lw=2)
+    i0 = sso_inclination(base[&quot;alt&quot;])
+    ij = j2000_inclination(base[&quot;inc&quot;], base[&quot;raan&quot;], base[&quot;jd0&quot;])
+    ax[0].plot([base[&quot;alt&quot;]], [i0], &quot;o&quot;, color=C_ORANGE, zorder=3)
+    ax[0].annotate(f&quot;FIREYE {base[&#x27;alt&#x27;]:.0f} km: i = {i0:.2f} deg\n(J2 formula = lab True-of-Date {base[&#x27;inc&#x27;]:.2f})\n&quot;
+                   f&quot;STK J2000 readback {ij:.2f} deg\n= same plane, other frame&quot;,
+                   (base[&quot;alt&quot;], i0), xytext=(760, 96.75), fontsize=8.5, color=C_TXT,
+                   arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=C_MUTED))
+    ax[0].set_xlabel(&quot;altitude (km)&quot;); ax[0].set_ylabel(&quot;sun-synchronous inclination (deg)&quot;)
+    ax[0].set_title(&quot;SSO needs dRAAN/dt = +0.9856 deg/day&quot;, fontsize=10.5)
+    _style(ax[0])
+
+    inc = np.arange(0.0, 180.1, 0.5)
+    for alt, col in ((base[&quot;alt&quot;], C_BLUE), (550.0, C_AQUA)):
+        rel = [j2_rates(RE + alt, 0.0, i)[0] * 86400 / D2R - SUN_RATE for i in inc]
+        ax[1].plot(inc, rel, color=col, lw=2, label=f&quot;{alt:.0f} km&quot;)
+    ax[1].axhline(0, color=C_MUTED, lw=0.8)
+    r56 = j2_rates(RE + 550.0, 0.0, 56.0)[0] * 86400 / D2R - SUN_RATE
+    ax[1].plot([56.0], [r56], &quot;s&quot;, color=C_RED, zorder=3)
+    ax[1].annotate(f&quot;Lab1 optimum 550 km / 56 deg:\n{r56:+.2f} deg/day vs Sun\n(pass local time drifts {abs(r56)*4:.0f} min/day)&quot;,
+                   (56, r56), xytext=(8, -3.2), fontsize=8.5, arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=C_MUTED))
+    ax[1].plot([i0], [0], &quot;o&quot;, color=C_ORANGE, zorder=3)
+    ax[1].annotate(f&quot;SSO {i0:.2f} deg: 0 deg/day&quot;, (i0, 0), xytext=(112, 1.6), fontsize=8.5,
+                   arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=C_MUTED))
+    ax[1].set_xlabel(&quot;inclination (deg)&quot;); ax[1].set_ylabel(&quot;orbit plane drift relative to Sun (deg/day)&quot;)
+    ax[1].set_title(&quot;J2 node drift minus the Sun&#x27;s 0.9856 deg/day&quot;, fontsize=10.5)
+    ax[1].set_xlim(0, 180); ax[1].legend(fontsize=8.5, frameon=False, loc=&quot;upper left&quot;)
+    _style(ax[1])
+    fig.tight_layout()
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def fig_access_sweep(sweep=None, out=None):
+    out = out or os.path.join(HERE, &quot;week4_access_sweep.png&quot;)
+    incs, res, L1 = sweep or lab1_sweep()
+    fig, ax = plt.subplots(figsize=(8.6, 4.4))
+    cols = [C_AQUA, C_BLUE, C_VIOLET, C_ORANGE]
+    for (h, y), c in zip(res.items(), cols):
+        k = int(np.argmax(y))
+        ax.plot(incs, y, color=c, lw=2, label=f&quot;{h:.0f} km (peak {y[k]:.1f} h at {incs[k]:.0f} deg)&quot;)
+        ax.plot([incs[k]], [y[k]], &quot;o&quot;, color=c)
+    ax.axvspan(54, 60, color=C_MUTED, alpha=0.12, lw=0)
+    ax.text(57, ax.get_ylim()[1] * 0.04, &quot;54-60 deg\nplateau&quot;, ha=&quot;center&quot;, fontsize=8.5, color=C_MUTED)
+    lats = sorted(v[1] for v in L1[&quot;volcanoes&quot;])
+    ax.set_xlabel(&quot;inclination (deg)&quot;); ax.set_ylabel(f&quot;total chain access in {L1[&#x27;days&#x27;]:.0f} days (h)&quot;)
+    ax.set_title(f&quot;Lab1 sweep, extended to 800 km: {len(L1[&#x27;volcanoes&#x27;])} volcanoes at {lats[0]:.0f}-{lats[-1]:.0f} N, &quot;
+                 f&quot;{L1[&#x27;cone&#x27;]:.0f} deg cone\nhigher always wins (no interior optimum in altitude); &quot;
+                 f&quot;inclination has one&quot;, fontsize=10)
+    ax.legend(fontsize=8.5, frameon=False, loc=&quot;upper right&quot;)
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def fig_daylight_revisit(base, volcanoes, out=None, year=None):
+    out = out or os.path.join(HERE, &quot;week4_daylight_revisit.png&quot;)
+    sso_year, alt56, gaps = year or daylight_year(base, volcanoes)
+    fig, ax = plt.subplots(1, 2, figsize=(12, 4.4), gridspec_kw=dict(width_ratios=[1.35, 1]))
+    k = 0                                   # Mt St Helens
+    lon = volcanoes[k][2]
+    for (m, el), lab, mk in ((alt56, &quot;550 km / 56 deg (Lab1 max access)&quot;, &quot;x&quot;),
+                             (sso_year[k], f&quot;{base[&#x27;alt&#x27;]:.0f} km SSO (FIREYE)&quot;, &quot;o&quot;)):
+        lt = local_solar_hr(base, lon, m)
+        day = el &gt; base[&quot;sun_min&quot;]
+        ax[0].scatter(m[~day] / 86400, lt[~day], s=6, marker=mk, color=C_MUTED, alpha=0.5, lw=0.8)
+        ax[0].scatter(m[day] / 86400, lt[day], s=6, marker=mk, color=C_ORANGE if mk == &quot;x&quot; else C_BLUE,
+                      lw=0.8, label=lab)
+    ax[0].set_ylim(0, 24); ax[0].set_yticks(range(0, 25, 3)); ax[0].set_xlim(0, 366)
+    ax[0].set_xlabel(&quot;day of 2024&quot;); ax[0].set_ylabel(&quot;local solar time of pass (h)&quot;)
+    ax[0].set_title(f&quot;{volcanoes[k][0].replace(&#x27;_&#x27;, &#x27; &#x27;)}: every imager pass &quot;
+                    f&quot;(colour = Sun &gt; {base[&#x27;sun_min&#x27;]:.0f} deg, grey = too dark)&quot;, fontsize=10)
+    ax[0].legend(fontsize=8.5, frameon=False, loc=&quot;lower right&quot;, markerscale=2.5)
+    _style(ax[0])
+
+    order = np.argsort([v[1] for v in volcanoes])
+    y = np.arange(len(volcanoes))
+    g = np.array([gaps[i] for i in order])
+    ax[1].barh(y, g, color=[C_RED if x &gt; 7 else C_BLUE for x in g], height=0.7)
+    ax[1].set_yticks(y)
+    ax[1].set_yticklabels([f&quot;{volcanoes[i][0].replace(&#x27;_&#x27;, &#x27; &#x27;)} {volcanoes[i][1]:.1f}N&quot; for i in order], fontsize=7.5)
+    ax[1].set_xscale(&quot;log&quot;); ax[1].set_xlim(1, 100)
+    ax[1].set_xticks([1, 2, 3, 7, 14, 30, 60]); ax[1].set_xticklabels([&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;7&quot;, &quot;14&quot;, &quot;30&quot;, &quot;60&quot;])
+    for yy, x in zip(y, g):
+        ax[1].text(x * 1.05, yy, f&quot;{x:.0f} d&quot; if x &gt; 7 else f&quot;{x*24:.0f} h&quot;, va=&quot;center&quot;, fontsize=7)
+    ax[1].set_xlabel(&quot;longest gap between daylight passes in 2024 (days, log)&quot;)
+    ax[1].set_title(&quot;FIREYE SSO: longest daylight revisit gap&quot;, fontsize=10)
+    _style(ax[1])
+    fig.tight_layout()
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def daylight_year(base, volcanoes):
+    sso_year = year_passes(base, volcanoes)
+    gaps = [longest_daylight_gap_days(m, el, base[&quot;sun_min&quot;]) for m, el in sso_year]
+    alt56 = year_passes(dict(base, alt=550.0, inc=56.0, raan=0.0, ta0=0.0), volcanoes[:1])[0]
+    return sso_year, alt56, gaps
+
+
+def main():
+    P = am.lab_params()
+    base = baseline(P)
+    alt3 = fireye_alt_km()
+    if abs(alt3 - base[&quot;alt&quot;]) &gt; 1e-6:
+        raise RuntimeError(f&quot;Week 3 ALT_KM {alt3} &#33287; lab &#30340;&#39640;&#24230; {base[&#x27;alt&#x27;]} &#19981;&#21516;&quot;)
+    s = orbit_summary(base)
+    print(f&quot;[&#22522;&#28310;] {base[&#x27;alt&#x27;]:.0f} km:&#36913;&#26399; {s[&#x27;periodMin&#x27;]:.2f} &#20998;&#12289;{s[&#x27;revsPerDay&#x27;]:.2f} &#22280;/&#22825;;&quot;
+          f&quot;SSO &#20670;&#35282;(J2 &#20844;&#24335;){s[&#x27;ssoInc&#x27;]:.3f}&#176; = lab ToD {base[&#x27;inc&#x27;]}&#176;;J2000 &#35712;&#22238; {s[&#x27;j2000Inc&#x27;]:.3f}&#176;;&quot;
+          f&quot;&#38477;&#20132;&#40670;&#22320;&#26041;&#26178; {s[&#x27;dnLocalHr&#x27;]:.2f} h&quot;)
+    r56 = j2_rates(RE + 550.0, 0.0, 56.0)[0] * 86400 / D2R - SUN_RATE
+    print(f&quot;[56&#176;/550 km] &#36556;&#36947;&#38754;&#30456;&#23565;&#22826;&#38525; {r56:+.2f}&#176;/day;730 km &#26178; SSO &#20670;&#35282;&#25165;&#26159; {sso_inclination(730.0):.2f}&#176;&quot;)
+    outs = [fig_sso_j2(base)]
+    sweep = lab1_sweep()
+    for h, y in sweep[1].items():
+        k = int(np.argmax(y))
+        print(f&quot;[Lab1 &#24310;&#20280;&#25475;&#25551;] {h:.0f} km:i = 56&#176; &#26178; {y[list(sweep[0]).index(56.0)]:.2f} h,&quot;
+              f&quot;&#23792;&#20540; {y[k]:.2f} h @ {sweep[0][k]:.0f}&#176;&quot;)
+    outs.append(fig_access_sweep(sweep))
+    yr = daylight_year(base, P[&quot;volcanoes&quot;])
+    for (name, lat, lon, alt), g in zip(P[&quot;volcanoes&quot;], yr[2]):
+        if g &gt; 7:
+            print(f&quot;[&#20840;&#24180;&#30333;&#22825;&#37325;&#35370;] {name} {lat:.2f}N &#26368;&#38263;&#31354;&#31383; {g:.0f} &#22825;(&#22826;&#38525;&#20208;&#35282; &gt; {base[&#x27;sun_min&#x27;]:.0f}&#176;)&quot;)
+    norm = [g * 24 for (n_, lat, lon, alt), g in zip(P[&quot;volcanoes&quot;], yr[2]) if 40 &lt;= lat &lt;= 55]
+    ml = [g * 24 for (n_, lat, lon, alt), g in zip(P[&quot;volcanoes&quot;], yr[2]) if lat &lt; 30]
+    print(f&quot;[&#20840;&#24180;&#30333;&#22825;&#37325;&#35370;] &#21271;&#32239; 40&#8211;55&#176; &#26368;&#38263; {max(norm):.1f} h;Mauna Loa {ml[0]:.1f} h&quot;)
+    m, el = yr[1]
+    print(f&quot;[56&#176; &#20840;&#24180;] Mt St Helens &#30333;&#22825;&#36942;&#22659;&#27604;&#20363; {np.mean(el &gt; base[&#x27;sun_min&#x27;])*100:.0f}%&#12289;&quot;
+          f&quot;&#30333;&#22825;&#26368;&#38263;&#31354;&#31383; {longest_daylight_gap_days(m, el, base[&#x27;sun_min&#x27;]):.0f} &#22825;&quot;)
+    outs.append(fig_daylight_revisit(base, P[&quot;volcanoes&quot;], year=yr))
+    for o in outs:
+        print(&quot;Wrote&quot;, os.path.basename(o))
+    return outs
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week04_orbit/week4_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 4 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week4_orbit_interactive.html &#30340; JS &#27169;&#22411; = Python &#21443;&#32771;?
+#
+# Python &#21443;&#32771; = week4_concept_figures.orbit_summary() / analyze()
+#   (access &#24190;&#20309; import &#33258; week13_access_model,&#22826;&#38525; / SSO &#36895;&#29575; import &#33258; week7_power_geometry)
+# &#27298;&#26597;:
+#   1. &#24120;&#25976;:JS &#30340; MU&#12289;RE&#12289;J2&#12289;F_WGS84&#12289;SUN_RATE&#12289;AU_KM = Python
+#   2. &#22522;&#28310;:e = 0 &#26178;&#26412;&#36913;&#30340;&#36556;&#36947;&#20301;&#32622;&#33287; week13 sat_ecef &#36880;&#40670;&#30456;&#21516;;&#22522;&#28310;&#37325;&#29694; STK &#22577;&#34920;
+#      41/41 &#27573;;SSO &#20670;&#35282; = week7 sunsync_inclination;J2000 &#35712;&#22238; = 98.324&#176;(lab &#35387;&#35299;&#35352;&#37636;&#30340;&#23526;&#28204;&#20540;)
+#   3. 24 &#32068;&#21443;&#25976;(&#39640;&#24230; / &#20559;&#24515;&#29575; / &#20670;&#35282; / RAAN / &#36215;&#22987;&#26085; / &#37648;&#35282; / &#30333;&#22825;&#38272;&#27323;)node vs Python &#36880;&#38917;&#27604;&#23565;
+#   4. &#38913;&#38754;&#20839;&#23884;&#30340; data / reference &#24517;&#38920;&#31561;&#26044;&#37325;&#31639;&#32080;&#26524;;--write &#37325;&#23531;&#23427;&#20497;
+#
+#   python week4_interactive_check.py           &#27604;&#23565;;&#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+#   python week4_interactive_check.py --write   &#37325;&#23531;&#38913;&#38754;&#20839;&#23884;&#30340;&#28779;&#23665;&#12289;&#22522;&#28310;&#12289;&#38928;&#35373;&#33287;&#21443;&#32771;&#20540;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 211 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;presets&#12289;vectors&#12289;py_ref&#12289;run_node&#12289;close&#12289;_block&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(211 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 4 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week4_orbit_interactive.html &#30340; JS &#27169;&#22411; = Python &#21443;&#32771;?
+#
+# Python &#21443;&#32771; = week4_concept_figures.orbit_summary() / analyze()
+#   (access &#24190;&#20309; import &#33258; week13_access_model,&#22826;&#38525; / SSO &#36895;&#29575; import &#33258; week7_power_geometry)
+# &#27298;&#26597;:
+#   1. &#24120;&#25976;:JS &#30340; MU&#12289;RE&#12289;J2&#12289;F_WGS84&#12289;SUN_RATE&#12289;AU_KM = Python
+#   2. &#22522;&#28310;:e = 0 &#26178;&#26412;&#36913;&#30340;&#36556;&#36947;&#20301;&#32622;&#33287; week13 sat_ecef &#36880;&#40670;&#30456;&#21516;;&#22522;&#28310;&#37325;&#29694; STK &#22577;&#34920;
+#      41/41 &#27573;;SSO &#20670;&#35282; = week7 sunsync_inclination;J2000 &#35712;&#22238; = 98.324&#176;(lab &#35387;&#35299;&#35352;&#37636;&#30340;&#23526;&#28204;&#20540;)
+#   3. 24 &#32068;&#21443;&#25976;(&#39640;&#24230; / &#20559;&#24515;&#29575; / &#20670;&#35282; / RAAN / &#36215;&#22987;&#26085; / &#37648;&#35282; / &#30333;&#22825;&#38272;&#27323;)node vs Python &#36880;&#38917;&#27604;&#23565;
+#   4. &#38913;&#38754;&#20839;&#23884;&#30340; data / reference &#24517;&#38920;&#31561;&#26044;&#37325;&#31639;&#32080;&#26524;;--write &#37325;&#23531;&#23427;&#20497;
+#
+#   python week4_interactive_check.py           &#27604;&#23565;;&#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+#   python week4_interactive_check.py --write   &#37325;&#23531;&#38913;&#38754;&#20839;&#23884;&#30340;&#28779;&#23665;&#12289;&#22522;&#28310;&#12289;&#38928;&#35373;&#33287;&#21443;&#32771;&#20540;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;
+# ================================================================
+
+import importlib.util
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week4_orbit_interactive.html&quot;)
+NODE = os.environ.get(&quot;NODE&quot;) or shutil.which(&quot;node&quot;) or r&quot;C:\Program Files\nodejs\node.exe&quot;
+TOL_REL = 1e-6        # &#35299;&#26512;&#37327;(&#30456;&#23565;)
+TOL_SEC = 1e-3        # access &#32317;&#26178;&#38263; (s)
+TOL_HR = 1e-6         # &#31354;&#31383; (hr)
+ORBIT_KEYS = [&quot;periodMin&quot;, &quot;revsPerDay&quot;, &quot;nodalPeriodMin&quot;, &quot;perigeeKm&quot;, &quot;apogeeKm&quot;, &quot;raanDotDeg&quot;,
+              &quot;argpDotDeg&quot;, &quot;relSunDeg&quot;, &quot;ltanDriftMin&quot;, &quot;ssoInc&quot;, &quot;ltanHr&quot;, &quot;dnLocalHr&quot;, &quot;j2000Inc&quot;, &quot;shiftDeg&quot;]
+INT_KEYS = [&quot;nUnion&quot;, &quot;nSeen&quot;, &quot;nPass&quot;, &quot;nDayPass&quot;, &quot;nDayVolc&quot;, &quot;nNoDay&quot;]
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+cf = _load(&quot;week4_concept_figures&quot;, os.path.join(HERE, &quot;week4_concept_figures.py&quot;))
+am = cf.am
+
+
+def presets(base):
+    &quot;&quot;&quot;&#38913;&#38754;&#19978;&#30340;&#38928;&#35373;&#36556;&#36947;(&#22522;&#28310; + &#23565;&#29031;&#32068;;&#25976;&#23383;&#20358;&#33258; lab &#33139;&#26412;&#33287; Connect &#35387;&#35299;)&#12290;&quot;&quot;&quot;
+    return [
+        dict(label=&quot;FIREYE &#22522;&#28310;:700 km SSO(fireye_volcano_python.py)&quot;, p={}),
+        dict(label=&quot;Lab1 &#26368;&#22823; access:550 km / 56&#176;(Connect &#35387;&#35299;&#30340;&#23565;&#29031;&#32068;)&quot;,
+             p=dict(alt=550.0, inc=56.0, raan=0.0)),
+        dict(label=&quot;Lab1 &#27234;&#22291;&#35299;:a = 6778 km&#12289;e = 0.0221&#12289;i = 56&#176;&#12289;&#969; = 249&#176;&quot;,
+             p=dict(alt=round(6778.0 - cf.RE, 3), ecc=0.0221, inc=56.0, raan=0.0, argp=249.0)),
+        dict(label=&quot;Lab1 &#25475;&#25551;&#36215;&#40670;:250 km / 0&#176;(&#19981;&#26159;&#20219;&#21209;&#36556;&#36947;)&quot;, p=dict(alt=250.0, inc=0.0, raan=0.0)),
+        dict(label=&quot;FIREYE &#22522;&#28310;&#12289;&#20908;&#33267;&#21069;&#24460;(&#31532; 340 &#22825;&#36215;)&quot;, p=dict(start_day=340.0)),
+    ]
+
+
+def vectors(base):
+    &quot;&quot;&quot;&#22522;&#28310; + &#38928;&#35373; + &#20098;&#25976;(&#23565;&#40778;&#28369;&#26751;&#27493;&#36914;),&#20849; 24 &#32068;&#12290;&#22825;&#25976;&#22739;&#22312; &#8804; 7,&#38913;&#38754;&#36617;&#20837;&#33258;&#25105;&#27298;&#26597;&#25165;&#24555;&#12290;&quot;&quot;&quot;
+    V = [dict(base)]
+    for ps in presets(base)[1:]:
+        V.append({**base, **ps[&quot;p&quot;]})
+    V.append({**base, &quot;sun_min&quot;: 0.0, &quot;cone&quot;: 20.0})
+    V.append({**base, &quot;inc&quot;: 180.0, &quot;alt&quot;: 1200.0, &quot;days&quot;: 2.0})           # &#36870;&#34892;&#36196;&#36947;:&#30475;&#19981;&#21040;&#28779;&#23665;
+    rng = np.random.default_rng(4)
+    snap = lambda lo, hi, st: round(float(lo + st * rng.integers(0, round((hi - lo) / st) + 1)), 6)
+    while len(V) &lt; 24:
+        V.append({**base, &quot;alt&quot;: snap(300, 1200, 5), &quot;ecc&quot;: snap(0, 0.03, 0.001),
+                  &quot;inc&quot;: snap(30, 110, 0.01), &quot;raan&quot;: snap(0, 360, 0.01), &quot;argp&quot;: snap(0, 360, 1),
+                  &quot;cone&quot;: snap(5, 60, 0.5), &quot;start_day&quot;: snap(0, 358, 1), &quot;days&quot;: snap(1, 5, 1),
+                  &quot;sun_min&quot;: snap(0, 30, 1)})
+    return V
+
+
+def py_ref(p, volc):
+    s = cf.orbit_summary(p)
+    m = cf.analyze(p, volc)[&quot;summary&quot;]
+    return dict(orbit={k: s[k] for k in ORBIT_KEYS},
+                access=dict({k: m[k] for k in INT_KEYS}, totalSec=m[&quot;totalSec&quot;], maxGapHr=m[&quot;maxGapHr&quot;],
+                            worstDayGapHr=m[&quot;worstDayGapHr&quot;], perDay=m[&quot;perDay&quot;], perN=m[&quot;perN&quot;]))
+
+
+def run_node(model_js, volc, vecs):
+    runner = model_js + r&quot;&quot;&quot;
+var a = JSON.parse(require(&quot;fs&quot;).readFileSync(process.argv[2], &quot;utf8&quot;));
+var res = a.vecs.map(function (p) {
+  var g = W4.groundTrack(p, 24, 60), la = [], lo = [];
+  for (var k = 0; k &lt; g.lat.length; k += 120) { la.push(g.lat[k]); lo.push(g.lon[k]); }
+  return { orbit: W4.orbitSummary(p), access: W4.analyze(p, a.volc).summary, gt: [la, lo] };
+});
+process.stdout.write(JSON.stringify({ C: W4.C, res: res }));
+&quot;&quot;&quot;
+    with tempfile.TemporaryDirectory() as td:
+        js, vj = os.path.join(td, &quot;run.js&quot;), os.path.join(td, &quot;in.json&quot;)
+        open(js, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(runner)
+        json.dump(dict(volc=volc, vecs=vecs), open(vj, &quot;w&quot;, encoding=&quot;utf-8&quot;))
+        r = subprocess.run([NODE, js, vj], capture_output=True, text=True, encoding=&quot;utf-8&quot;)
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout)
+
+
+def close(a, b, tol, rel=False):
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(a - b) &lt;= tol * (max(1.0, abs(a)) if rel else 1.0)
+
+
+def _block(html, bid):
+    return re.search(r&#x27;(&lt;script id=&quot;%s&quot; type=&quot;application/json&quot;&gt;)(.*?)(&lt;/script&gt;)&#x27; % bid, html, re.S)
+
+
+def main(write=False):
+    P = am.lab_params()
+    base = cf.baseline(P)
+    volc = P[&quot;volcanoes&quot;]
+    html = open(HTML, encoding=&quot;utf-8&quot;).read()
+    model_js = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    fails = []
+
+    # ---- 1. &#24120;&#25976; ----
+    C = run_node(model_js, volc, [])[&quot;C&quot;]
+    for k, v in dict(MU=cf.MU, RE=cf.RE, J2=cf.J2, F_WGS84=am.F_WGS84, SUN_RATE=cf.SUN_RATE, AU_KM=cf.w7.AU_KM).items():
+        if C[k] != v:
+            fails.append(f&quot;&#24120;&#25976; {k}: JS {C[k]} vs Python {v}&quot;)
+
+    # ---- 2. &#22522;&#28310;&#33287;&#19978;&#28216;&#27169;&#32068; ----
+    t = np.arange(0, 7 * 86400 + 1, 10.0)
+    d = float(np.max(np.abs(cf.sat_ecef(base, t) - am.sat_ecef(am.baseline(P), t))))
+    if d &gt; 1e-6:
+        fails.append(f&quot;e = 0 &#26178;&#36556;&#36947;&#20301;&#32622;&#33287; week13 sat_ecef &#24046; {d:.2e} km&quot;)
+    rd13, ud13 = am.orbit_rates(cf.RE + 700.0, 98.19278)
+    rd, wd, md = cf.j2_rates(cf.RE + 700.0, 0.0, 98.19278)
+    if abs(rd - rd13) &gt; 1e-18 or abs(wd + md - ud13) &gt; 1e-15:
+        fails.append(&quot;j2_rates(e = 0) &#33287; week13 orbit_rates &#19981;&#21516;&quot;)
+    i7 = math.degrees(cf.w7.sunsync_inclination(base[&quot;alt&quot;]))
+    if abs(cf.sso_inclination(base[&quot;alt&quot;]) - i7) &gt; 1e-9:
+        fails.append(f&quot;SSO &#20670;&#35282;&#33287; week7 sunsync_inclination &#19981;&#21516;:{cf.sso_inclination(base[&#x27;alt&#x27;])} vs {i7}&quot;)
+    r0 = cf.analyze(base, volc)
+    m = am.match_stk(r0[&quot;union&quot;], am.stk_intervals())
+    if not (m[&quot;matched&quot;] == m[&quot;nStk&quot;] == m[&quot;nModel&quot;] == 41):
+        fails.append(f&quot;&#22522;&#28310;&#27794;&#26377;&#37325;&#29694; STK &#22577;&#34920; 41 &#27573;:{m}&quot;)
+    s0 = cf.orbit_summary(base)
+    if round(s0[&quot;j2000Inc&quot;], 3) != 98.324:
+        fails.append(f&quot;J2000 &#20670;&#35282; {s0[&#x27;j2000Inc&#x27;]:.4f},lab &#35352;&#37636;&#30340;&#35712;&#22238;&#20540;&#26159; 98.324&quot;)
+
+    # ---- 3. &#21443;&#25976;&#32068; ----
+    vecs = vectors(base)
+    ref = [py_ref(p, volc) for p in vecs]
+    node = run_node(model_js, volc, vecs)[&quot;res&quot;]
+    ok, maxd = 0, 0.0
+    for i, (p, r, j) in enumerate(zip(vecs, ref, node)):
+        good = True
+        for k in ORBIT_KEYS:
+            good &amp;= close(r[&quot;orbit&quot;][k], j[&quot;orbit&quot;][k], TOL_REL, rel=True)
+            if r[&quot;orbit&quot;][k] is not None and j[&quot;orbit&quot;][k] is not None:
+                maxd = max(maxd, abs(r[&quot;orbit&quot;][k] - j[&quot;orbit&quot;][k]))
+        for k in INT_KEYS:
+            good &amp;= r[&quot;access&quot;][k] == j[&quot;access&quot;][k]
+        good &amp;= list(r[&quot;access&quot;][&quot;perN&quot;]) == j[&quot;access&quot;][&quot;perN&quot;] and list(r[&quot;access&quot;][&quot;perDay&quot;]) == j[&quot;access&quot;][&quot;perDay&quot;]
+        good &amp;= close(r[&quot;access&quot;][&quot;totalSec&quot;], j[&quot;access&quot;][&quot;totalSec&quot;], TOL_SEC)
+        good &amp;= close(r[&quot;access&quot;][&quot;maxGapHr&quot;], j[&quot;access&quot;][&quot;maxGapHr&quot;], TOL_HR)
+        good &amp;= close(r[&quot;access&quot;][&quot;worstDayGapHr&quot;], j[&quot;access&quot;][&quot;worstDayGapHr&quot;], TOL_HR)
+        la, lo = cf.ground_track(p, 24.0, 60.0)
+        dl = max(np.max(np.abs(la[::120] - np.array(j[&quot;gt&quot;][0]))),
+                 np.max(np.abs((lo[::120] - np.array(j[&quot;gt&quot;][1]) + 180) % 360 - 180)))
+        good &amp;= dl &lt; 1e-6
+        ok += bool(good)
+        if not good:
+            fails.append(f&quot;&#21443;&#25976;&#32068; {i} &#19981;&#19968;&#33268;: {p}&quot;)
+    print(f&quot;JS vs Python: {ok}/{len(vecs)} &#32068;&#19968;&#33268;(&#35299;&#26512;&#37327;&#26368;&#22823;&#32085;&#23565;&#24046; {maxd:.2e})&quot;)
+    nd = [r[&quot;access&quot;][&quot;nDayVolc&quot;] for r in ref]
+    print(f&quot;  &#21443;&#25976;&#32068;&#30333;&#22825;&#21487;&#25293;&#28779;&#23665;&#25976; {min(nd)}&#8211;{max(nd)} &#24231;(0 &#33287; 20 &#20841;&#31471;&#37117;&#26377;&#28204;&#21040;:{0 in nd and 20 in nd})&quot;)
+
+    # ---- 4. &#38913;&#38754;&#20839;&#23884;&#36039;&#26009; ----
+    D = dict(volcanoes=volc, baseline=base, presets=presets(base))
+    REF = [dict(p=p, orbit=r[&quot;orbit&quot;], access={k: v for k, v in r[&quot;access&quot;].items() if k not in (&quot;perDay&quot;, &quot;perN&quot;)})
+           for p, r in zip(vecs, ref)]
+    blobs = dict(data=json.dumps(D, ensure_ascii=False), reference=json.dumps(REF, ensure_ascii=False))
+    new = html
+    for bid, blob in blobs.items():
+        mm = _block(new, bid)
+        new = new[:mm.start(2)] + blob + new[mm.end(2):]
+    if new != html:
+        if write:
+            open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;).write(new)
+            print(&quot;&#24050;&#37325;&#23531;&#38913;&#38754;&#20839;&#23884;&#30340; data / reference&quot;)
+        else:
+            fails.append(&quot;&#38913;&#38754;&#20839;&#23884;&#30340; data / reference &#36942;&#26178; &#8212;&#8212; &#22519;&#34892; python week4_interactive_check.py --write&quot;)
+
+    print(f&quot;&#22522;&#28310;:&#36913;&#26399; {s0[&#x27;periodMin&#x27;]:.2f} &#20998;&#12289;SSO &#20670;&#35282; {s0[&#x27;ssoInc&#x27;]:.3f}&#176;&#12289;J2000 &#35712;&#22238; {s0[&#x27;j2000Inc&#x27;]:.3f}&#176;&#12289;&quot;
+          f&quot;&#38477;&#20132;&#40670;&#22320;&#26041;&#26178; {s0[&#x27;dnLocalHr&#x27;]:.2f} h;STK &#22577;&#34920; {m[&#x27;matched&#x27;]}/{m[&#x27;nStk&#x27;]} &#27573;&quot;)
+    for f in fails:
+        print(&quot;FAIL:&quot;, f)
+    print(&quot;PASS&quot; if not fails else f&quot;{len(fails)} &#38917; FAIL&quot;)
+    return 0 if not fails else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(write=&quot;--write&quot; in sys.argv)
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="pager"><span><a href="week03.html">&larr; Week 3 &#8212; &#31995;&#32113;&#24037;&#31243;</a></span><span><a href="week05.html">Week 5 &#8212; &#32080;&#27083;&#33287;&#27231;&#27083; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

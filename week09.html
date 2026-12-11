@@ -263,4 +263,503 @@ python week06_thermal/week06_verify.py
 python week07_power/week07_verify.py
 python week08_adcs/week08_verify.py
 </code></pre>
-<p>Week 1&#12289;2&#12289;4&#12289;7 &#38656;&#35201; STK 13 &#26700;&#38754;&#29256;(&#19981;&#33021;&#29992;&#28961;&#20171;&#38754;&#30340; Engine);Week 3&#12289;5&#12289;6&#12289;8 &#26159;&#32020; Python&#12290;&#20840;&#37096;&#36890;&#36942;,FIREYE &#22580;&#26223;&#33287;&#21508;&#36913;&#32080;&#35542;&#25165;&#33021;&#30070;&#26399;&#26411;&#22577;&#21578;&#32032;&#26448;&#12290;</p><div class="pager"><span><a href="week08.html">&larr; Week 8 &#8212; &#23039;&#24907;&#30906;&#23450;&#33287;&#25511;&#21046;</a></span><span><a href="week10.html">Week 10 &#8212; &#25512;&#36914;&#31995;&#32113; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+<p>Week 1&#12289;2&#12289;4&#12289;7 &#38656;&#35201; STK 13 &#26700;&#38754;&#29256;(&#19981;&#33021;&#29992;&#28961;&#20171;&#38754;&#30340; Engine);Week 3&#12289;5&#12289;6&#12289;8 &#26159;&#32020; Python&#12290;&#20840;&#37096;&#36890;&#36942;,FIREYE &#22580;&#26223;&#33287;&#21508;&#36913;&#32080;&#35542;&#25165;&#33021;&#30070;&#26399;&#26411;&#22577;&#21578;&#32032;&#26448;&#12290;</p><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week09_midterm/week9_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 9 &#26399;&#20013;&#35079;&#32722; &#8212; &#20841;&#24373;&#27010;&#24565;&#22294;
+#
+#   week9_mission_thread.png   Week 1&#8211;8 &#19968;&#26781;&#20219;&#21209;&#20027;&#32218;:&#27599;&#36913;&#30340; FIREYE &#22522;&#28310;&#25976;&#23383;&#33287; PASS/FAIL
+#   week9_margin_check.png     &#22522;&#28310;&#35373;&#35336;&#30340;&#38656;&#27714;&#27298;&#26680;:&#33021;&#21147; / &#38656;&#27714;,&#21738;&#35041;&#21083;&#22909;&#12289;&#21738;&#35041;&#25925;&#24847; FAIL
+#
+# &#25976;&#23383;&#20840;&#37096;&#30001;&#21508;&#36913;&#23526;&#39511;&#33139;&#26412;&#29694;&#31639;(importlib &#21807;&#35712;&#36617;&#20837;,&#19981;&#25913;&#21407;&#27284;):
+#   week03_budgets/week3_mission_budgets.py   &#22235;&#24373;&#38928;&#31639;
+#   week05_fea/week5_fea_launch_vibe.py       &#31532;&#19968;&#27169;&#24907;&#12289;GEVS&#12289;Miles
+#   week06_thermal/week6_thermal_network.py   7 &#31680;&#40670;&#29105;&#32178;&#36335;(&#38651;&#27744;&#28331;&#24230;)
+#   week07_power/week7_power_geometry.py      &#20840;&#24180;&#30332;&#38651;(+ week7_concept_figures &#30340;&#38651;&#27744;&#23481;&#37327;)
+#   week08_adcs/week8_bdot_detumbling.py      B-dot &#28040;&#26059;(IGRF &#33287;&#23565;&#40778;&#20598;&#26997;&#21508;&#36305;&#19968;&#27425;,&#32004; 40 s)
+#
+# &#22519;&#34892;:python week9_concept_figures.py      &#32020; Python,&#19981;&#38656;&#35201; STK
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 271 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load&#12289;week3&#12289;week5&#12289;week6&#12289;week7&#12289;week8&#12289;baseline&#12289;_box&#12289;_arrow&#12289;fig_thread&#12289;margin_rows&#12289;fig_margins&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(271 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 9 &#26399;&#20013;&#35079;&#32722; &#8212; &#20841;&#24373;&#27010;&#24565;&#22294;
+#
+#   week9_mission_thread.png   Week 1&#8211;8 &#19968;&#26781;&#20219;&#21209;&#20027;&#32218;:&#27599;&#36913;&#30340; FIREYE &#22522;&#28310;&#25976;&#23383;&#33287; PASS/FAIL
+#   week9_margin_check.png     &#22522;&#28310;&#35373;&#35336;&#30340;&#38656;&#27714;&#27298;&#26680;:&#33021;&#21147; / &#38656;&#27714;,&#21738;&#35041;&#21083;&#22909;&#12289;&#21738;&#35041;&#25925;&#24847; FAIL
+#
+# &#25976;&#23383;&#20840;&#37096;&#30001;&#21508;&#36913;&#23526;&#39511;&#33139;&#26412;&#29694;&#31639;(importlib &#21807;&#35712;&#36617;&#20837;,&#19981;&#25913;&#21407;&#27284;):
+#   week03_budgets/week3_mission_budgets.py   &#22235;&#24373;&#38928;&#31639;
+#   week05_fea/week5_fea_launch_vibe.py       &#31532;&#19968;&#27169;&#24907;&#12289;GEVS&#12289;Miles
+#   week06_thermal/week6_thermal_network.py   7 &#31680;&#40670;&#29105;&#32178;&#36335;(&#38651;&#27744;&#28331;&#24230;)
+#   week07_power/week7_power_geometry.py      &#20840;&#24180;&#30332;&#38651;(+ week7_concept_figures &#30340;&#38651;&#27744;&#23481;&#37327;)
+#   week08_adcs/week8_bdot_detumbling.py      B-dot &#28040;&#26059;(IGRF &#33287;&#23565;&#40778;&#20598;&#26997;&#21508;&#36305;&#19968;&#27425;,&#32004; 40 s)
+#
+# &#22519;&#34892;:python week9_concept_figures.py      &#32020; Python,&#19981;&#38656;&#35201; STK
+# ================================================================
+import importlib.util
+import io
+import os
+import sys
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+INK, INK2, GRID = &quot;#191919&quot;, &quot;#666666&quot;, &quot;#e6e6e6&quot;
+OK, BAD, EDGE, BLUE = &quot;#008a17&quot;, &quot;#ec4647&quot;, &quot;#f2a600&quot;, &quot;#257de0&quot;
+
+
+def load(rel, name):
+    &quot;&quot;&quot;&#21807;&#35712;&#36617;&#20837;&#26576;&#36913;&#30340;&#23526;&#39511;&#33139;&#26412;(main() &#26377; __main__ &#20445;&#35703;,&#19981;&#26371;&#20986;&#22294;)&#12290;&quot;&quot;&quot;
+    path = os.path.join(REPO, rel)
+    d = os.path.dirname(path)
+    if d not in sys.path:
+        sys.path.insert(0, d)                       # week 8 &#38656;&#35201; geomag
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    exec(compile(io.open(path, encoding=&quot;utf-8&quot;).read(), path, &quot;exec&quot;), m.__dict__)
+    return m
+
+
+def week3():
+    m = load(&quot;week03_budgets/week3_mission_budgets.py&quot;, &quot;w9_w3&quot;)
+    mass = float(m.mass[&quot;Mass_with_margin&quot;].sum())
+    ebno = float(m.link[&quot;dB&quot;].sum())
+    gen = m.IMG_RATE_MBIT_S*m.IMG_TIME_S_DAY/8/1000
+    dl = m.DL_RATE_MBIT_S*m.DL_TIME_S_DAY/8/1000
+    return dict(alt_km=m.ALT_KM, mass=mass, mass_limit=m.MASS_LIMIT,
+                mass_margin=(m.MASS_LIMIT - mass)/mass,
+                load=float(m.AVG_LOAD), gen=m.GEN_ORBIT_AVG,
+                link_margin=ebno - m.REQ_EBNO, link_req=m.REQ_MARGIN, slant_km=m.SLANT_KM,
+                data_gen=gen, data_dl=dl, img_min=m.IMG_TIME_S_DAY/60, dl_min=m.DL_TIME_S_DAY/60)
+
+
+def week5(m=None, t=None):
+    m = m or load(&quot;week05_fea/week5_fea_launch_vibe.py&quot;, &quot;w9_w5&quot;)
+    if t is not None:                                # &#25913;&#26495;&#21402;:&#27169;&#32068;&#23652; A_SEC/I_SEC/RHO_A &#19968;&#20341;&#26356;&#26032;
+        m.T = t; m.A_SEC = m.B*t; m.I_SEC = m.B*t**3/12.0; m.RHO_A = m.RHO*m.A_SEC
+    freqs, phi, free, Mff, _ = m.solve_modal()
+    f1 = float(freqs[freqs &gt; 1.0][0])
+    _, _, _, _, g_in, g_out, g_miles = m.random_response(freqs, phi, free, Mff)
+    return dict(f1=f1, f_req=m.F_REQ, grms_in=float(g_in), grms_tip=float(g_out),
+                grms_miles=float(g_miles), zeta=m.ZETA, t_mm=m.T*1e3, m=m)
+
+
+def week6():
+    from scipy.integrate import solve_ivp
+    m = load(&quot;week06_thermal/week6_thermal_network.py&quot;, &quot;w9_w6&quot;)
+    t_end = 3*m.PERIOD                               # &#33287; lab main() &#21516;&#35373;&#23450;
+    sol = solve_ivp(m.thermal_rhs, [0, t_end], m.T0, t_eval=np.linspace(0, t_end, 1500),
+                    method=&quot;LSODA&quot;, rtol=1e-6, atol=1e-6)
+    bat = sol.y[6] - 273.15
+    return dict(bat_min=float(bat.min()), bat_max=float(bat.max()), period_min=m.PERIOD/60,
+                sunlit=float(m.sunlit_fraction_geom()), alt_km=m.ALT/1e3, beta=float(np.degrees(m.BETA)),
+                alpha=m.ALPHA, eps=m.EPS)
+
+
+def week7():
+    lab = load(&quot;week07_power/week7_power_geometry.py&quot;, &quot;w9_w7&quot;)
+    cf = load(&quot;week07_power/week7_concept_figures.py&quot;, &quot;w9_w7cf&quot;)
+    w3m = cf.load_week3()
+    res = lab.compute()
+    year = cf.geometry(cf.load_lab())
+    s = cf.scenario(cf.load_lab(), lab.AREA_M2, lab.EFF, w3m.AVG_LOAD, 1.0, year=year)
+    a = lab.RE + lab.ALT_KM
+    return dict(worst=res[&quot;worst&quot;], mean=res[&quot;mean&quot;], inc=res[&quot;inc&quot;], beta_max=res[&quot;beta_max&quot;],
+                period_min=2*np.pi*np.sqrt(a**3/lab.MU)/60, E_def=s[&quot;E_def&quot;],
+                cap_req=float(cf.required_capacity_wh(s[&quot;E_def&quot;])), dod=cf.DOD_LIMIT,
+                area=lab.AREA_M2, eff=lab.EFF, mu=lab.MU, re=lab.RE, j2=lab.J2, lab=lab)
+
+
+def week8():
+    out = {}
+    for igrf in (True, False):
+        m = load(&quot;week08_adcs/week8_bdot_detumbling.py&quot;, &quot;w9_w8&quot;)
+        if not igrf:
+            from geomag import GeoField
+            m._FIELD = GeoField(m.r_eci, m.T_END, grid_dt=5.0, prefer_igrf=False)
+        t, W, M, BB = m.simulate()
+        Wd = np.degrees(W)
+        key = &quot;igrf&quot; if igrf else &quot;dipole&quot;
+        out[key] = dict(red=float(100*(1 - Wd[-1]/Wd[0])), w_end=float(Wd[-1]), label=m._FIELD.label())
+        out[&quot;w0&quot;] = float(Wd[0]); out[&quot;orbits&quot;] = m.T_END/m.PERIOD; out[&quot;alt_km&quot;] = m.ALT/1e3
+        out[&quot;sat_frac&quot;] = float(np.mean(M &gt;= m.M_MAX*0.999)) if igrf else out.get(&quot;sat_frac&quot;)
+    return out
+
+
+def baseline():
+    &quot;&quot;&quot;&#21508;&#36913;&#22522;&#28310;&#25976;&#23383;(&#20840;&#37096;&#29694;&#31639;)&#12290;&quot;&quot;&quot;
+    return dict(w3=week3(), w5=week5(), w6=week6(), w7=week7(), w8=week8())
+
+
+# ---------------------------------------------------------------- &#22294; 1:&#20219;&#21209;&#20027;&#32218;
+def _box(ax, x, y, w, h, title, lines, status=None):
+    col = {None: INK2, &quot;PASS&quot;: OK, &quot;FAIL&quot;: BAD, &quot;EDGE&quot;: EDGE}[status]
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=&quot;round,pad=0.02,rounding_size=0.06&quot;,
+                                fc=&quot;white&quot;, ec=col, lw=2.2 if status else 1.2))
+    ax.text(x + 0.12, y + h - 0.16, title, ha=&quot;left&quot;, va=&quot;top&quot;, fontsize=10.5, weight=&quot;bold&quot;, color=INK)
+    if status:
+        ax.text(x + w - 0.12, y + h - 0.16, status, ha=&quot;right&quot;, va=&quot;top&quot;, fontsize=9,
+                weight=&quot;bold&quot;, color=col)
+    ax.text(x + 0.12, y + h - 0.52, &quot;\n&quot;.join(lines), ha=&quot;left&quot;, va=&quot;top&quot;, fontsize=8.6,
+            color=INK, linespacing=1.45)
+
+
+def _arrow(ax, p, q, text=None, rad=0.0):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=&quot;-|&gt;&quot;, mutation_scale=13, lw=1.3, color=INK2,
+                                 connectionstyle=f&quot;arc3,rad={rad}&quot;))
+    if text:
+        ax.text((p[0] + q[0])/2, (p[1] + q[1])/2 + 0.1, text, ha=&quot;center&quot;, va=&quot;bottom&quot;,
+                fontsize=7.8, color=INK2, style=&quot;italic&quot;)
+
+
+def fig_thread(b):
+    w3, w5, w6, w7, w8 = b[&quot;w3&quot;], b[&quot;w5&quot;], b[&quot;w6&quot;], b[&quot;w7&quot;], b[&quot;w8&quot;]
+    fig, ax = plt.subplots(figsize=(13.5, 6.6))
+    ax.set_xlim(0, 13.5); ax.set_ylim(0, 6.6); ax.axis(&quot;off&quot;)
+    W, H = 3.0, 1.45
+    top = 4.85
+    xs = [0.25, 3.6, 6.95, 10.3]
+    _box(ax, xs[0], top, W, H, &quot;W1  Objects &amp; access&quot;,
+         [&quot;STK = calculation engine&quot;, &quot;Access = geometry + constraints&quot;,
+          &quot;6U CubeSat, FIREYE baseline&quot;])
+    _box(ax, xs[1], top, W, H, &quot;W2  Requirements &amp; CONOPS&quot;,
+         [&quot;&#x27;Monitor volcanoes&#x27; -&gt; numbers&quot;, f&quot;imaging access {w3[&#x27;img_min&#x27;]:.1f} min/day&quot;,
+          f&quot;downlink access {w3[&#x27;dl_min&#x27;]:.1f} min/day&quot;])
+    _box(ax, xs[2], top, W, H, &quot;W3  Four budgets&quot;,
+         [f&quot;mass {w3[&#x27;mass&#x27;]:.3f} / {w3[&#x27;mass_limit&#x27;]:.0f} kg (+{w3[&#x27;mass_margin&#x27;]*100:.1f}%)&quot;,
+          f&quot;power {w3[&#x27;gen&#x27;]:.1f} W gen vs {w3[&#x27;load&#x27;]:.2f} W load&quot;,
+          f&quot;link margin {w3[&#x27;link_margin&#x27;]:.1f} dB (req {w3[&#x27;link_req&#x27;]:.0f})&quot;,
+          f&quot;data {w3[&#x27;data_gen&#x27;]:.2f} -&gt; {w3[&#x27;data_dl&#x27;]:.2f} GB/day&quot;], &quot;EDGE&quot;)
+    _box(ax, xs[3], top, W, H, &quot;W4  Orbit (frozen first)&quot;,
+         [f&quot;{w3[&#x27;alt_km&#x27;]:.0f} km sun-synchronous&quot;, f&quot;i = {w7[&#x27;inc&#x27;]:.2f} deg (J2 condition)&quot;,
+          f&quot;T = {w7[&#x27;period_min&#x27;]:.1f} min, |beta| &lt;= {w7[&#x27;beta_max&#x27;]:.1f} deg&quot;,
+          &quot;daylight revisit, not max access&quot;])
+    for i in range(3):
+        _arrow(ax, (xs[i] + W, top + H/2), (xs[i + 1], top + H/2))
+
+    bot = 1.25
+    _box(ax, xs[0], bot, W, H + 0.25, &quot;W5  Structure &lt;- launch&quot;,
+         [f&quot;f1 = {w5[&#x27;f1&#x27;]:.1f} Hz  (req &gt;= {w5[&#x27;f_req&#x27;]:.0f})&quot;,
+          f&quot;GEVS input {w5[&#x27;grms_in&#x27;]:.1f} GRMS&quot;,
+          f&quot;tip response {w5[&#x27;grms_tip&#x27;]:.1f} GRMS&quot;,
+          &quot;raise f1 -&gt; Miles response rises&quot;], &quot;FAIL&quot;)
+    _box(ax, xs[1], bot, W, H + 0.25, &quot;W6  Thermal &lt;- eclipse&quot;,
+         [f&quot;1U test case {w6[&#x27;alt_km&#x27;]:.0f} km, beta {w6[&#x27;beta&#x27;]:.0f} deg&quot;,
+          f&quot;battery {w6[&#x27;bat_min&#x27;]:.1f} .. {w6[&#x27;bat_max&#x27;]:.1f} C&quot;,
+          &quot;operating window 0 .. 40 C&quot;,
+          f&quot;coating a/e = {w6[&#x27;alpha&#x27;]}/{w6[&#x27;eps&#x27;]}&quot;], &quot;FAIL&quot;)
+    _box(ax, xs[2], bot, W, H + 0.25, &quot;W7  Power &lt;- sun&quot;,
+         [f&quot;worst day {w7[&#x27;worst&#x27;]:.2f} W, mean {w7[&#x27;mean&#x27;]:.2f} W&quot;,
+          f&quot;{w7[&#x27;area&#x27;]} m2 zenith wing, eff {w7[&#x27;eff&#x27;]}&quot;,
+          f&quot;battery demand {w7[&#x27;E_def&#x27;]:.2f} Wh/orbit&quot;,
+          f&quot;DOD {w7[&#x27;dod&#x27;]:.0%} -&gt; {w7[&#x27;cap_req&#x27;]:.1f} Wh battery&quot;], &quot;PASS&quot;)
+    _box(ax, xs[3], bot, W, H + 0.25, &quot;W8  Attitude (B-dot)&quot;,
+         [f&quot;|w0| = {w8[&#x27;w0&#x27;]:.2f} deg/s, {w8[&#x27;orbits&#x27;]:.0f} orbits&quot;,
+          f&quot;IGRF: -{w8[&#x27;igrf&#x27;][&#x27;red&#x27;]:.1f}%  ({w8[&#x27;igrf&#x27;][&#x27;w_end&#x27;]:.2f} deg/s)&quot;,
+          f&quot;dipole: -{w8[&#x27;dipole&#x27;][&#x27;red&#x27;]:.1f}%  ({w8[&#x27;dipole&#x27;][&#x27;w_end&#x27;]:.2f} deg/s)&quot;,
+          &quot;simple model = optimistic&quot;])
+    # &#36556;&#36947; -&gt; &#19979;&#25490;&#22235;&#20491;&#23376;&#31995;&#32113;
+    src = (xs[3] + W/2, top)
+    for i, lbl in enumerate([&quot;launch vehicle&quot;, &quot;eclipse timeline&quot;, &quot;cos(theta), sunlit %&quot;, &quot;B(t) along orbit&quot;]):
+        dst = (xs[i] + W/2, bot + H + 0.25)
+        _arrow(ax, src, dst, rad=0.0)
+        f = 0.62
+        ax.text(src[0] + f*(dst[0] - src[0]), src[1] + f*(dst[1] - src[1]), lbl, ha=&quot;center&quot;,
+                va=&quot;center&quot;, fontsize=7.8, color=INK2, style=&quot;italic&quot;,
+                bbox=dict(fc=&quot;white&quot;, ec=&quot;none&quot;, pad=1.5))
+    for i, lbl in ((3, &quot;attitude sets cos(theta)&quot;), (2, &quot;power duty cycle = heat&quot;)):
+        yy = bot + 0.55
+        _arrow(ax, (xs[i], yy), (xs[i - 1] + W, yy))
+        ax.text(xs[i] - 0.175, bot - 0.08, lbl, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=7.8, color=INK2,
+                style=&quot;italic&quot;)
+    ax.text(0.25, 0.62, &quot;Box border: green PASS, red FAIL (baseline fails on purpose), amber = margin exactly &quot;
+            &quot;at the requirement.  W5/W6 numbers are the lab test articles (1U panel, 1U thermal cube), &quot;
+            &quot;not FIREYE itself.&quot;, fontsize=8.3, color=INK2)
+    ax.text(0.25, 0.3, &quot;Every number is recomputed by importing the week&#x27;s lab script &quot;
+            &quot;(week9_concept_figures.py).&quot;, fontsize=8.3, color=INK2)
+    ax.set_title(&quot;Weeks 1-8 as one mission thread: each week&#x27;s output is a later week&#x27;s input&quot;,
+                 fontsize=13, loc=&quot;left&quot;, color=INK, pad=4)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week9_mission_thread.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+# ---------------------------------------------------------------- &#22294; 2:&#38656;&#27714;&#27298;&#26680;
+def margin_rows(b):
+    w3, w5, w6 = b[&quot;w3&quot;], b[&quot;w5&quot;], b[&quot;w6&quot;]
+    return [
+        (&quot;W3 mass&quot;, w3[&quot;mass_limit&quot;]/w3[&quot;mass&quot;], f&quot;{w3[&#x27;mass&#x27;]:.3f} kg vs &lt;= {w3[&#x27;mass_limit&#x27;]:.0f} kg&quot;),
+        (&quot;W3 power (orbit avg)&quot;, w3[&quot;gen&quot;]/w3[&quot;load&quot;], f&quot;{w3[&#x27;gen&#x27;]:.1f} W gen vs {w3[&#x27;load&#x27;]:.2f} W load&quot;),
+        (&quot;W3 link margin&quot;, 10**((w3[&quot;link_margin&quot;] - w3[&quot;link_req&quot;])/10),
+         f&quot;{w3[&#x27;link_margin&#x27;]:.2f} dB vs &gt;= {w3[&#x27;link_req&#x27;]:.0f} dB&quot;),
+        (&quot;W3 data per day&quot;, w3[&quot;data_dl&quot;]/w3[&quot;data_gen&quot;], f&quot;{w3[&#x27;data_dl&#x27;]:.2f} vs {w3[&#x27;data_gen&#x27;]:.2f} GB/day&quot;),
+        (&quot;W5 first mode&quot;, w5[&quot;f1&quot;]/w5[&quot;f_req&quot;], f&quot;{w5[&#x27;f1&#x27;]:.1f} Hz vs &gt;= {w5[&#x27;f_req&#x27;]:.0f} Hz&quot;),
+        (&quot;W6 battery min temp&quot;, (w6[&quot;bat_min&quot;] + 273.15)/273.15,
+         f&quot;{w6[&#x27;bat_min&#x27;]:.1f} C vs &gt;= 0 C (ratio in K)&quot;),
+    ]
+
+
+def fig_margins(b):
+    rows = margin_rows(b)
+    fig, ax = plt.subplots(figsize=(10.5, 4.6))
+    y = np.arange(len(rows))[::-1]
+    for yi, (name, r, txt) in zip(y, rows):
+        col = BAD if r &lt; 0.999 else (EDGE if r &lt; 1.02 else OK)
+        ax.plot([1, r], [yi, yi], color=col, lw=3, solid_capstyle=&quot;round&quot;)
+        ax.plot(r, yi, &quot;o&quot;, ms=9, color=col)
+        ax.text(max(r, 1.0)*1.05, yi + 0.12, txt, fontsize=8.6, color=INK, ha=&quot;left&quot;, va=&quot;bottom&quot;)
+    ax.axvline(1, color=INK, lw=1.2, ls=&quot;--&quot;)
+    ax.set_xscale(&quot;log&quot;); ax.set_xlim(0.5, 9)
+    ax.set_xticks([0.5, 0.7, 1, 1.5, 2, 3, 5, 8]); ax.set_xticklabels([&quot;0.5&quot;, &quot;0.7&quot;, &quot;1&quot;, &quot;1.5&quot;, &quot;2&quot;, &quot;3&quot;, &quot;5&quot;, &quot;8&quot;])
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=9.5)
+    ax.set_ylim(-0.6, len(rows) - 0.2)
+    ax.set_xlabel(&quot;capability / requirement (log scale; 1 = exactly meets)&quot;)
+    ax.set_title(&quot;Baseline check: data has 5x room, link sits on the line, two labs fail by design&quot;,
+                 fontsize=11.5, loc=&quot;left&quot;, color=INK)
+    for s in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[s].set_visible(False)
+    ax.grid(axis=&quot;x&quot;, color=GRID, which=&quot;both&quot;)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week9_margin_check.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def main(b=None):
+    b = b or baseline()
+    p1, p2 = fig_thread(b), fig_margins(b)
+    w3, w5, w6, w7, w8 = b[&quot;w3&quot;], b[&quot;w5&quot;], b[&quot;w6&quot;], b[&quot;w7&quot;], b[&quot;w8&quot;]
+    print(f&quot;W3 mass {w3[&#x27;mass&#x27;]:.3f} kg (+{w3[&#x27;mass_margin&#x27;]*100:.1f}%), load {w3[&#x27;load&#x27;]:.2f} W, &quot;
+          f&quot;link {w3[&#x27;link_margin&#x27;]:.2f} dB, data {w3[&#x27;data_gen&#x27;]:.2f}/{w3[&#x27;data_dl&#x27;]:.2f} GB/day&quot;)
+    print(f&quot;W4/W7 i {w7[&#x27;inc&#x27;]:.2f} deg, T {w7[&#x27;period_min&#x27;]:.1f} min, worst {w7[&#x27;worst&#x27;]:.2f} W, &quot;
+          f&quot;mean {w7[&#x27;mean&#x27;]:.2f} W, E_def {w7[&#x27;E_def&#x27;]:.2f} Wh, cap {w7[&#x27;cap_req&#x27;]:.1f} Wh&quot;)
+    print(f&quot;W5 f1 {w5[&#x27;f1&#x27;]:.1f} Hz, GRMS in {w5[&#x27;grms_in&#x27;]:.1f}, tip {w5[&#x27;grms_tip&#x27;]:.1f}, Miles {w5[&#x27;grms_miles&#x27;]:.1f}&quot;)
+    print(f&quot;W6 battery {w6[&#x27;bat_min&#x27;]:.1f}..{w6[&#x27;bat_max&#x27;]:.1f} C, T {w6[&#x27;period_min&#x27;]:.1f} min&quot;)
+    print(f&quot;W8 w0 {w8[&#x27;w0&#x27;]:.2f} deg/s; IGRF -{w8[&#x27;igrf&#x27;][&#x27;red&#x27;]:.1f}% ({w8[&#x27;igrf&#x27;][&#x27;w_end&#x27;]:.2f}); &quot;
+          f&quot;dipole -{w8[&#x27;dipole&#x27;][&#x27;red&#x27;]:.1f}% ({w8[&#x27;dipole&#x27;][&#x27;w_end&#x27;]:.2f})  [{w8[&#x27;igrf&#x27;][&#x27;label&#x27;]}]&quot;)
+    print(&quot;Wrote&quot;, os.path.basename(p1), os.path.basename(p2))
+    return b
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week09_midterm/week9_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 9 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week9_review_interactive.html &#30340;&#31572;&#26696; = &#21508;&#36913;&#23526;&#39511;&#33139;&#26412;&#31639;&#20986;&#30340;&#20540;?
+#
+# 1. &#30001; week9_concept_figures.baseline()(&#24213;&#23652;&#26159; Week 3/5/6/7/8 &#30340;&#23526;&#39511;&#33139;&#26412;)
+#    &#33287;&#24190;&#20491;&#24310;&#20280;&#35336;&#31639;(&#25913;&#26495;&#21402;&#37325;&#35299;&#27169;&#24907;&#12289;Miles &#27604;&#20540;&#12289;SSO &#20670;&#35282;&#8230;&#8230;)&#29986;&#29983;&#25976;&#20540;&#31572;&#26696;
+# 2. --write:&#25226;&#31572;&#26696;&#23531;&#36914;&#20114;&#21205;&#38913;&#30340; &lt;script id=&quot;key&quot;&gt;
+# 3. &#27298;&#26597;:&#38913;&#38754;&#20839;&#23884;&#30340;&#27599;&#19968;&#20491;&#31572;&#26696;&#24517;&#38920;&#31561;&#26044;&#23526;&#39511;&#20540;(&#30456;&#23565;&#24046; &lt; 1e-9),&#21542;&#21063; FAIL
+# 4. &#29992; node &#22519;&#34892;&#38913;&#38754;&#30340; &lt;script id=&quot;model&quot;&gt;:&#27491;&#35299;&#21028;&#23565;&#12289;&#36229;&#20986;&#23481;&#35377;&#35492;&#24046;&#21028;&#37679;&#12289;
+#    &#36984;&#25799;&#38988;&#21482;&#26377;&#27491;&#35299;&#21028;&#23565;&#12289;&#27169;&#26495;&#27794;&#26377;&#26410;&#22635;&#30340;&#35722;&#25976;
+#
+# &#22519;&#34892;:python week9_interactive_check.py [--write]     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# &#38656;&#35201; node(&#38928;&#35373; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;&#32004; 40 s(B-dot &#36305;&#20841;&#27425;)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 200 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_cf&#12289;answers&#12289;write_key&#12289;blocks&#12289;run_node&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(200 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 9 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week9_review_interactive.html &#30340;&#31572;&#26696; = &#21508;&#36913;&#23526;&#39511;&#33139;&#26412;&#31639;&#20986;&#30340;&#20540;?
+#
+# 1. &#30001; week9_concept_figures.baseline()(&#24213;&#23652;&#26159; Week 3/5/6/7/8 &#30340;&#23526;&#39511;&#33139;&#26412;)
+#    &#33287;&#24190;&#20491;&#24310;&#20280;&#35336;&#31639;(&#25913;&#26495;&#21402;&#37325;&#35299;&#27169;&#24907;&#12289;Miles &#27604;&#20540;&#12289;SSO &#20670;&#35282;&#8230;&#8230;)&#29986;&#29983;&#25976;&#20540;&#31572;&#26696;
+# 2. --write:&#25226;&#31572;&#26696;&#23531;&#36914;&#20114;&#21205;&#38913;&#30340; &lt;script id=&quot;key&quot;&gt;
+# 3. &#27298;&#26597;:&#38913;&#38754;&#20839;&#23884;&#30340;&#27599;&#19968;&#20491;&#31572;&#26696;&#24517;&#38920;&#31561;&#26044;&#23526;&#39511;&#20540;(&#30456;&#23565;&#24046; &lt; 1e-9),&#21542;&#21063; FAIL
+# 4. &#29992; node &#22519;&#34892;&#38913;&#38754;&#30340; &lt;script id=&quot;model&quot;&gt;:&#27491;&#35299;&#21028;&#23565;&#12289;&#36229;&#20986;&#23481;&#35377;&#35492;&#24046;&#21028;&#37679;&#12289;
+#    &#36984;&#25799;&#38988;&#21482;&#26377;&#27491;&#35299;&#21028;&#23565;&#12289;&#27169;&#26495;&#27794;&#26377;&#26410;&#22635;&#30340;&#35722;&#25976;
+#
+# &#22519;&#34892;:python week9_interactive_check.py [--write]     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# &#38656;&#35201; node(&#38928;&#35373; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;&#32004; 40 s(B-dot &#36305;&#20841;&#27425;)&#12290;
+# ================================================================
+import importlib.util
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week9_review_interactive.html&quot;)
+NODE = os.environ.get(&quot;NODE&quot;, r&quot;C:\Program Files\nodejs\node.exe&quot;)
+REL = 1e-9
+
+
+def _cf():
+    spec = importlib.util.spec_from_file_location(&quot;week9_concept_figures&quot;,
+                                                  os.path.join(HERE, &quot;week9_concept_figures.py&quot;))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def answers(cf, b=None):
+    &quot;&quot;&quot;id -&gt; dict(value, tol, unit, digits, src)&#12290;tol &#28858;&#32085;&#23565;&#23481;&#35377;&#35492;&#24046;&#12290;&quot;&quot;&quot;
+    b = b or cf.baseline()
+    w3, w5, w6, w7, w8 = b[&quot;w3&quot;], b[&quot;w5&quot;], b[&quot;w6&quot;], b[&quot;w7&quot;], b[&quot;w8&quot;]
+    lab7 = w7[&quot;lab&quot;]
+    mu, re_ = lab7.MU, lab7.RE
+    a95 = (mu*(95*60/(2*math.pi))**2)**(1/3)
+    w3m = cf.load(&quot;week03_budgets/week3_mission_budgets.py&quot;, &quot;w9_w3_el&quot;)
+    f3 = cf.week5(t=0.003)[&quot;f1&quot;]
+    m5 = w5[&quot;m&quot;]
+    f_new = 120.0
+    miles = math.sqrt(f_new*float(m5.gevs_psd(f_new))/(w5[&quot;f1&quot;]*float(m5.gevs_psd(w5[&quot;f1&quot;]))))
+    w6cf = cf.load(&quot;week06_thermal/week6_concept_figures.py&quot;, &quot;w9_w6cf&quot;)
+    al, wp = w6cf.COATINGS[&quot;polished Al&quot;], w6cf.COATINGS[&quot;white paint&quot;]
+    ae_ratio = ((al[0]/al[1])/(wp[0]/wp[1]))**0.25
+    img_w = float(w3m.power_loads.set_index(&quot;Mode&quot;).loc[&quot;Imaging&quot;, &quot;Load_W&quot;])
+    brk = w3[&quot;img_min&quot;]*w3[&quot;data_dl&quot;]/w3[&quot;data_gen&quot;]
+    load_brk = w3[&quot;load&quot;] + img_w*(brk - w3[&quot;img_min&quot;])*60/86400
+    cap_small = w7[&quot;E_def&quot;]/math.sqrt(0.90)       # &#21482;&#25353;&#32791;&#38651;&#35373;&#35336;(week7_concept_figures &#30340; ROUND_TRIP)
+    K = {
+        # ---- &#38988;&#30446;&#31572;&#26696; ----
+        &quot;alt95&quot;:    dict(value=a95 - re_, tol=10, unit=&quot;km&quot;, digits=0, src=&quot;week7_power_geometry MU, RE&quot;),
+        &quot;t700&quot;:     dict(value=w7[&quot;period_min&quot;], tol=0.3, unit=&quot;min&quot;, digits=1, src=&quot;week7_power_geometry&quot;),
+        &quot;sso&quot;:      dict(value=w7[&quot;inc&quot;], tol=0.3, unit=&quot;&#176;&quot;, digits=2, src=&quot;week7_power_geometry.sunsync_inclination&quot;),
+        &quot;el60&quot;:     dict(value=float(w3m._el), tol=1.0, unit=&quot;&#176;&quot;, digits=1, src=&quot;week3_mission_budgets&quot;),
+        &quot;mass&quot;:     dict(value=100*w3[&quot;mass_margin&quot;], tol=1.0, unit=&quot;%&quot;, digits=1, src=&quot;week3_mission_budgets&quot;),
+        &quot;imgbreak&quot;: dict(value=brk, tol=3, unit=&quot;min/day&quot;, digits=1,
+                         src=&quot;week3_mission_budgets&quot;),
+        &quot;f3mm&quot;:     dict(value=f3, tol=3, unit=&quot;Hz&quot;, digits=1, src=&quot;week5_fea_launch_vibe (T = 3 mm)&quot;),
+        &quot;miles&quot;:    dict(value=miles, tol=0.05, unit=&quot;&#215;&quot;, digits=2, src=&quot;week5_fea_launch_vibe.gevs_psd&quot;),
+        &quot;ae&quot;:       dict(value=ae_ratio, tol=0.05, unit=&quot;&#215;&quot;, digits=2, src=&quot;week6_concept_figures.COATINGS&quot;),
+        &quot;batmin&quot;:   dict(value=w6[&quot;bat_min&quot;], tol=1.0, unit=&quot;&#176;C&quot;, digits=1, src=&quot;week6_thermal_network&quot;),
+        &quot;cap&quot;:      dict(value=w7[&quot;cap_req&quot;], tol=1.0, unit=&quot;Wh&quot;, digits=1, src=&quot;week7_concept_figures&quot;),
+        # ---- &#21482;&#29992;&#22312;&#38988;&#24185;/&#35299;&#35498;&#30340;&#25976;&#23383; ----
+        &quot;f1&quot;:       dict(value=w5[&quot;f1&quot;], digits=1, unit=&quot;Hz&quot;, src=&quot;week5_fea_launch_vibe&quot;),
+        &quot;img_min&quot;:  dict(value=w3[&quot;img_min&quot;], digits=1, unit=&quot;min/day&quot;, src=&quot;week3_mission_budgets&quot;),
+        &quot;data_x&quot;:   dict(value=w3[&quot;data_dl&quot;]/w3[&quot;data_gen&quot;], digits=1, unit=&quot;&#215;&quot;, src=&quot;week3_mission_budgets&quot;),
+        &quot;pwr_brk&quot;:  dict(value=100*(w3[&quot;gen&quot;] - load_brk)/load_brk, digits=0, unit=&quot;%&quot;, src=&quot;week3_mission_budgets&quot;),
+        &quot;link&quot;:     dict(value=w3[&quot;link_margin&quot;], digits=1, unit=&quot;dB&quot;, src=&quot;week3_mission_budgets&quot;),
+        &quot;load&quot;:     dict(value=w3[&quot;load&quot;], digits=2, unit=&quot;W&quot;, src=&quot;week3_mission_budgets&quot;),
+        &quot;worst&quot;:    dict(value=w7[&quot;worst&quot;], digits=2, unit=&quot;W&quot;, src=&quot;week7_power_geometry&quot;),
+        &quot;e_def&quot;:    dict(value=w7[&quot;E_def&quot;], digits=2, unit=&quot;Wh&quot;, src=&quot;week7_concept_figures&quot;),
+        &quot;cap_small&quot;: dict(value=cap_small, digits=1, unit=&quot;Wh&quot;, src=&quot;week7_concept_figures&quot;),
+        &quot;batmax&quot;:   dict(value=w6[&quot;bat_max&quot;], digits=1, unit=&quot;&#176;C&quot;, src=&quot;week6_thermal_network&quot;),
+        &quot;igrf&quot;:     dict(value=w8[&quot;igrf&quot;][&quot;red&quot;], digits=1, unit=&quot;%&quot;, src=&quot;week8_bdot_detumbling (IGRF)&quot;),
+        &quot;dipole&quot;:   dict(value=w8[&quot;dipole&quot;][&quot;red&quot;], digits=1, unit=&quot;%&quot;, src=&quot;week8_bdot_detumbling (dipole)&quot;),
+        &quot;w0&quot;:       dict(value=w8[&quot;w0&quot;], digits=2, unit=&quot;&#176;/s&quot;, src=&quot;week8_bdot_detumbling&quot;),
+    }
+    for v in K.values():
+        v[&quot;value&quot;] = float(v[&quot;value&quot;])
+    return K
+
+
+def write_key(html, K):
+    blob = json.dumps(K, ensure_ascii=False, indent=1)
+    new, n = re.subn(r&#x27;(&lt;script id=&quot;key&quot; type=&quot;application/json&quot;&gt;).*?(&lt;/script&gt;)&#x27;,
+                     lambda m: m.group(1) + &quot;\n&quot; + blob + &quot;\n&quot; + m.group(2), html, flags=re.S)
+    if n != 1:
+        raise SystemExit(&quot;&#25214;&#19981;&#21040; &lt;script id=\&quot;key\&quot;&gt;&quot;)
+    return new
+
+
+def blocks(html):
+    g = lambda i: re.search(rf&#x27;&lt;script id=&quot;{i}&quot;[^&gt;]*&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    return g(&quot;model&quot;), json.loads(g(&quot;questions&quot;)), json.loads(g(&quot;key&quot;))
+
+
+def run_node(model_js, Q, K):
+    runner = model_js + r&quot;&quot;&quot;
+var d = JSON.parse(require(&quot;fs&quot;).readFileSync(process.argv[2], &quot;utf8&quot;)), Q = d.Q, K = d.K, out = [];
+Q.forEach(function (q) {
+  var r = {id: q.id, type: q.type, text: W9.fill(q.text, K) + &quot; &quot; + W9.fill(q.explain, K)};
+  if (q.type === &quot;num&quot;) {
+    var k = K[q.key];
+    r.exact = W9.check(q, String(k.value), K).ok;
+    r.shown = W9.check(q, k.value.toFixed(k.digits), K).ok;
+    r.edgeIn = W9.check(q, String(k.value + 0.99 * k.tol), K).ok;
+    r.outHi = W9.check(q, String(k.value + 1.01 * k.tol), K).ok;
+    r.outLo = W9.check(q, String(k.value - 1.01 * k.tol), K).ok;
+    r.comma = W9.check(q, k.value.toFixed(k.digits).replace(&quot;.&quot;, &quot;,&quot;), K).ok;
+    r.minus = W9.check(q, k.value.toFixed(k.digits).replace(&quot;-&quot;, &quot;\u2212&quot;), K).ok;
+    r.junk = W9.check(q, &quot;abc&quot;, K).ok;
+  } else {
+    r.right = W9.check(q, q.answer, K).ok;
+    r.wrong = q.choices.map(function (c, i) { return i === q.answer ? false : W9.check(q, i, K).ok; });
+  }
+  out.push(r);
+});
+var s = W9.score([{ok: true}, {ok: false}, null, {ok: true}]);
+process.stdout.write(JSON.stringify({res: out, score: s}));
+&quot;&quot;&quot;
+    with tempfile.TemporaryDirectory() as td:
+        js, dj = os.path.join(td, &quot;run.js&quot;), os.path.join(td, &quot;d.json&quot;)
+        open(js, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(runner)
+        json.dump({&quot;Q&quot;: Q, &quot;K&quot;: K}, open(dj, &quot;w&quot;, encoding=&quot;utf-8&quot;), ensure_ascii=False)
+        r = subprocess.run([NODE, js, dj], capture_output=True, text=True, encoding=&quot;utf-8&quot;)
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout)
+
+
+def main(argv=()):
+    cf = _cf()
+    K = answers(cf)
+    html = open(HTML, encoding=&quot;utf-8&quot;).read()
+    if &quot;--write&quot; in argv:
+        html = write_key(html, K)
+        open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;).write(html)
+        print(&quot;&#24050;&#23531;&#20837;&#20114;&#21205;&#38913;&#30340;&#31572;&#26696;&#34920;&quot;)
+    model_js, Q, Kh = blocks(html)
+    fails = []
+
+    # (1) &#20839;&#23884;&#31572;&#26696; = &#23526;&#39511;&#20540;
+    for k, v in K.items():
+        e = Kh.get(k)
+        if e is None:
+            fails.append(f&quot;key &#32570; {k}&quot;)
+        elif abs(e[&quot;value&quot;] - v[&quot;value&quot;]) &gt; REL*max(1.0, abs(v[&quot;value&quot;])):
+            fails.append(f&quot;{k}: &#38913;&#38754; {e[&#x27;value&#x27;]!r} &#8800; &#23526;&#39511; {v[&#x27;value&#x27;]!r}&quot;)
+    for k in Kh:
+        if k not in K:
+            fails.append(f&quot;&#38913;&#38754;&#22810;&#20986;&#26410;&#30001;&#23526;&#39511;&#29986;&#29983;&#30340;&#31572;&#26696; {k}&quot;)
+    used = {q[&quot;key&quot;] for q in Q if q[&quot;type&quot;] == &quot;num&quot;}
+    for k in used - set(Kh):
+        fails.append(f&quot;&#38988;&#30446;&#24341;&#29992;&#19981;&#23384;&#22312;&#30340;&#31572;&#26696; {k}&quot;)
+
+    # (2) node &#22519;&#34892;&#21028;&#20998;&#20989;&#24335;
+    res = run_node(model_js, Q, Kh)
+    for r in res[&quot;res&quot;]:
+        if &quot;{{&quot; in r[&quot;text&quot;] or &quot;}}&quot; in r[&quot;text&quot;]:
+            fails.append(f&quot;{r[&#x27;id&#x27;]}: &#27169;&#26495;&#26377;&#26410;&#22635;&#35722;&#25976;&quot;)
+        if r[&quot;type&quot;] == &quot;num&quot;:
+            bad = [n for n, want in ((&quot;exact&quot;, True), (&quot;shown&quot;, True), (&quot;edgeIn&quot;, True), (&quot;outHi&quot;, False),
+                                     (&quot;outLo&quot;, False), (&quot;comma&quot;, True), (&quot;minus&quot;, True), (&quot;junk&quot;, False))
+                   if r[n] != want]
+            if bad:
+                fails.append(f&quot;{r[&#x27;id&#x27;]}: &#21028;&#20998;&#37679;&#35492; {bad}&quot;)
+        else:
+            if not r[&quot;right&quot;] or any(r[&quot;wrong&quot;]):
+                fails.append(f&quot;{r[&#x27;id&#x27;]}: &#36984;&#25799;&#38988;&#21028;&#20998;&#37679;&#35492;&quot;)
+    if res[&quot;score&quot;] != {&quot;answered&quot;: 3, &quot;correct&quot;: 2, &quot;total&quot;: 4}:
+        fails.append(f&quot;score() &#22238;&#20659; {res[&#x27;score&#x27;]}&quot;)
+
+    nn = sum(q[&quot;type&quot;] == &quot;num&quot; for q in Q)
+    print(f&quot;&#38988;&#30446; {len(Q)} &#38988;(&#25976;&#20540; {nn}&#12289;&#36984;&#25799; {len(Q) - nn});&#31572;&#26696;&#34920; {len(K)} &#38917;&quot;)
+    for q in Q:
+        if q[&quot;type&quot;] == &quot;num&quot;:
+            k = K[q[&quot;key&quot;]]
+            print(f&quot;  {q[&#x27;id&#x27;]:&lt;10} {k[&#x27;value&#x27;]:.{k[&#x27;digits&#x27;]}f} {k[&#x27;unit&#x27;]:&lt;8} &#177;{k[&#x27;tol&#x27;]}  &lt;- {k[&#x27;src&#x27;]}&quot;)
+    if fails:
+        print(&quot;FAIL:&quot;)
+        for f in fails:
+            print(&quot;  -&quot;, f)
+        return 1
+    print(&quot;PASS:&#20839;&#23884;&#31572;&#26696;&#33287;&#23526;&#39511;&#20540;&#19968;&#33268;,node &#21028;&#20998;&#27298;&#26597;&#20840;&#37096;&#36890;&#36942;&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(sys.argv[1:])
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="pager"><span><a href="week08.html">&larr; Week 8 &#8212; &#23039;&#24907;&#30906;&#23450;&#33287;&#25511;&#21046;</a></span><span><a href="week10.html">Week 10 &#8212; &#25512;&#36914;&#31995;&#32113; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

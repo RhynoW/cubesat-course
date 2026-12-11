@@ -93,7 +93,7 @@ details.mnav { display:none; }
 <li>&#23792;&#20540; 1.249 GB(25%,&#21363;&#36215;&#22987;&#23384;&#37327;;&#20841;&#31449;&#27599;&#22825;&#32004; 10 &#27425;&#19979;&#20659;)</li>
 <li>7 &#22825;&#19981;&#28322;&#20986;&#19978;&#38480;&#32004; 29 Mbit/s</li>
 </ul>
-<p>&#33290;&#29256; 58 / 42 &#20491;&#31383;&#22810;&#31639;&#20841;&#20491;(Statistics &#27573;&#30340; Min / Max Duration &#21015;);<code>tools/storage_vs_time.py</code> &#24050;&#20462;&#12290;</p>
+<p>&#38519;&#38449;:&#22577;&#21578; Statistics &#27573;&#30340; Min / Max Duration &#21015;&#26371;&#34987;&#35492;&#30070;&#25104;&#31383;&#32780;&#22810;&#31639;;<code>tools/storage_vs_time.py</code> &#24050;&#25490;&#38500;&#12290;</p>
 <p><img width="1430" height="676" alt="&#22235;&#31278;&#25104;&#20687;&#36895;&#29575;&#30340; 7 &#22825;&#23384;&#37327;&#26354;&#32218;" src="assets/week12_payload_data/week12_fill_vs_rate.png" loading="lazy" /></p>
 <p>5 Mbit/s &#27599;&#27425;&#19979;&#20659;&#37117;&#28165;&#31354;;&#36229;&#36942; 26.8 Mbit/s(&#25910;&#25903;&#25171;&#24179;),&#37624;&#40786;&#24213;&#37096;&#36880;&#26085;&#22666;&#39640;;32 Mbit/s &#31532; 4.5 &#22825;&#28322;&#20986;&#12290;</p>
 <h4>2.5 &#36895;&#29575;&#25475;&#25551;</h4>
@@ -103,7 +103,7 @@ details.mnav { display:none; }
 <p><img width="1625" height="637" alt="&#23792;&#20540;&#23384;&#37327;&#23565;&#19979;&#20659;&#36895;&#29575;&#33287;&#35352;&#37636;&#22120;&#23481;&#37327;" src="assets/week12_payload_data/week12_lever_map.png" loading="lazy" /></p>
 <p>&#28322;&#20986;&#37002;&#30028;&#36028;&#33879;&#25171;&#24179;&#32218;:&#25552;&#39640;&#19979;&#20659;&#29575;&#25110;&#36890;&#32879;&#26178;&#38291;&#25165;&#31227;&#24471;&#21205;;&#21152;&#22823;&#35352;&#37636;&#22120;&#21482;&#24310;&#24460;&#28322;&#20986;&#12290;</p>
 <h4>2.6 &#26178;&#38291;&#31383;&#26371;&#25913;&#35722;&#32080;&#26524;</h4>
-<p>7 &#22825;&#31383; 41 / 69;&#27839;&#29992; Lab1 &#30340; 14 &#22825;&#31383;&#35722;&#25104; 85 / 138&#12290;&#24046;&#30064;&#26131;&#34987;&#27512;&#22240;&#21040; <code>SetAttitude</code> &#20462;&#27491;,&#23526;&#38555;&#26159;<strong>&#31383;&#38263;</strong>,&#25152;&#20197;&#21152;&#20102;<strong>&#35222;&#31383;&#38263;&#24230;&#26039;&#35328;</strong>&#12290;&#21934;&#29544;&#30340;&#12300;41 &#20491;&#31383;&#12301;&#27794;&#26377;&#24847;&#32681;&#12290;</p>
+<p>7 &#22825;&#31383; 41 / 69;&#27839;&#29992; Lab1 &#30340; 14 &#22825;&#31383;&#35722;&#25104; 85 / 138&#12290;&#24046;&#30064;&#26131;&#34987;&#27512;&#22240;&#21040; <code>SetAttitude</code>,&#23526;&#38555;&#26159;<strong>&#31383;&#38263;</strong>,&#25152;&#20197;&#39511;&#35657;&#27573;&#26039;&#35328;<strong>&#35222;&#31383;&#38263;&#24230;</strong>&#12290;&#21934;&#29544;&#30340;&#12300;41 &#20491;&#31383;&#12301;&#27794;&#26377;&#24847;&#32681;&#12290;</p>
 <h4>2.7 &#22825;&#19978;&#36996;&#26159;&#22320;&#19978;&#34389;&#29702;</h4>
 <ul>
 <li>&#20840;&#19979;&#20659;&#21407;&#22987;:&#21487;&#37325;&#34389;&#29702;,&#37327;&#26368;&#22823;</li>
@@ -124,7 +124,7 @@ details.mnav { display:none; }
 <li>&#27010;&#24565;&#22294;&#30001; <code>week12_concept_figures.py</code> &#29986;&#29983;&#12290;</li>
 </ul>
 <blockquote>
-<p><strong>&#25928;&#33021;</strong>:<code>active_mask()</code> &#25913;&#29992; <code>np.searchsorted</code>,2 &#20998; 45 &#31186; &#8594; 13.4 &#31186;&#12290;</p>
+<p><strong>&#25928;&#33021;</strong>:<code>active_mask()</code> &#29992; <code>np.searchsorted</code>,13.4 &#31186;(&#36880;&#40670;&#27604;&#23565;&#35201; 2 &#20998; 45 &#31186;)&#12290;</p>
 </blockquote>
 <h3>5. &#24120;&#35211;&#35492;&#35299;</h3>
 <ol>
@@ -149,9 +149,288 @@ details.mnav { display:none; }
 <li>&#27599;&#26085;&#29986;&#29983; &lt; &#27599;&#26085;&#21487;&#19979;&#20659;,&#23601;&#19968;&#23450;&#21487;&#34892;&#21966;?&#33289;&#21453;&#20363;&#12290;</li>
 <li>&#23384;&#37327;&#23792;&#20540;&#20986;&#29694;&#22312;&#20309;&#26178;?&#29289;&#29702;&#24847;&#32681;&#26159;&#20160;&#40636;?</li>
 <li>&#25104;&#20687;&#19978;&#38480;&#21482;&#26377;&#26085;&#24179;&#22343;&#20801;&#35377;&#20540;&#30340;&#19968;&#21322;,&#29942;&#38968;&#22312;&#21738;?&#24590;&#40636;&#25913;&#21892;?</li>
-<li>&#28858;&#20160;&#40636;&#12300;58 &#20491;&#25104;&#20687;&#31383;&#12301;&#21934;&#29544;&#25343;&#20986;&#20358;&#27794;&#26377;&#24847;&#32681;?</li>
+<li>&#28858;&#20160;&#40636;&#12300;41 &#20491;&#25104;&#20687;&#31383;&#12301;&#21934;&#29544;&#25343;&#20986;&#20358;&#27794;&#26377;&#24847;&#32681;?</li>
 <li>&#28415;&#20102;&#19999;&#26368;&#33290;&#36996;&#26159;&#26368;&#26032;?&#24433;&#38911;&#21738;&#19968;&#20221;&#38656;&#27714;?</li>
-</ol><h2>&#22294;</h2><p><img alt="Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;:storage vs time" width="1430" height="650" src="assets/week12_payload_data/storage_vs_time.png" loading="lazy"><br><code>week12_payload_data/storage_vs_time.png</code></p><p><img alt="Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;:week12 data budget" width="1430" height="1300" src="assets/week12_payload_data/week12_data_budget.png" loading="lazy"><br><code>week12_payload_data/week12_data_budget.png</code></p><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week12_payload_data/week12_data_budget.py</div><pre><code># -*- coding: utf-8 -*-
+</ol><h2>&#22294;</h2><p><img alt="Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;:storage vs time" width="1430" height="650" src="assets/week12_payload_data/storage_vs_time.png" loading="lazy"><br><code>week12_payload_data/storage_vs_time.png</code></p><p><img alt="Week 12 &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;:week12 data budget" width="1430" height="1300" src="assets/week12_payload_data/week12_data_budget.png" loading="lazy"><br><code>week12_payload_data/week12_data_budget.png</code></p><h2>&#31243;&#24335;&#30908;</h2><div class="filehead">week12_payload_data/week12_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 &#27010;&#24565;&#22294; &#8212; &#35352;&#37636;&#22120;&#23384;&#37327;&#12289;&#26085;&#24179;&#22343;&#19978;&#38480;&#33287;&#12300;&#21738;&#19968;&#20491;&#26059;&#37397;&#26377;&#29992;&#12301;
+#
+# &#25152;&#26377;&#25976;&#23383;&#37117;&#24478; week12_data_budget.py(lab &#26412;&#39636;)&#33287; Week 3 &#38928;&#31639;&#27169;&#32068; import,
+# access &#21312;&#38291;&#29992; lab &#30340; load_intervals()(STK &#22577;&#21578;,&#25214;&#19981;&#21040;&#23601;&#29992; sample_access.csv)&#12290;
+#
+# &#36664;&#20986;:
+#   week12_fill_vs_rate.png     7 &#22825;&#23384;&#37327;&#26354;&#32218;:&#22235;&#31278;&#25104;&#20687;&#36895;&#29575;
+#   week12_budget_limits.png    &#27599;&#26085;&#25910;&#25903; vs 7 &#22825;&#23792;&#20540;:&#20841;&#20491;&#19978;&#38480;&#19981;&#19968;&#27171;
+#   week12_lever_map.png        &#23792;&#20540;&#23384;&#37327;&#22320;&#22294;:&#19979;&#20659;&#36895;&#29575; / &#35352;&#37636;&#22120;&#23481;&#37327; x &#25104;&#20687;&#36895;&#29575;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 245 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;batch_peak&#12289;setup&#12289;self_check&#12289;_strip&#12289;fig_fill&#12289;fig_limits&#12289;fig_levers&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(245 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 &#27010;&#24565;&#22294; &#8212; &#35352;&#37636;&#22120;&#23384;&#37327;&#12289;&#26085;&#24179;&#22343;&#19978;&#38480;&#33287;&#12300;&#21738;&#19968;&#20491;&#26059;&#37397;&#26377;&#29992;&#12301;
+#
+# &#25152;&#26377;&#25976;&#23383;&#37117;&#24478; week12_data_budget.py(lab &#26412;&#39636;)&#33287; Week 3 &#38928;&#31639;&#27169;&#32068; import,
+# access &#21312;&#38291;&#29992; lab &#30340; load_intervals()(STK &#22577;&#21578;,&#25214;&#19981;&#21040;&#23601;&#29992; sample_access.csv)&#12290;
+#
+# &#36664;&#20986;:
+#   week12_fill_vs_rate.png     7 &#22825;&#23384;&#37327;&#26354;&#32218;:&#22235;&#31278;&#25104;&#20687;&#36895;&#29575;
+#   week12_budget_limits.png    &#27599;&#26085;&#25910;&#25903; vs 7 &#22825;&#23792;&#20540;:&#20841;&#20491;&#19978;&#38480;&#19981;&#19968;&#27171;
+#   week12_lever_map.png        &#23792;&#20540;&#23384;&#37327;&#22320;&#22294;:&#19979;&#20659;&#36895;&#29575; / &#35352;&#37636;&#22120;&#23481;&#37327; x &#25104;&#20687;&#36895;&#29575;
+# ================================================================
+
+import importlib.util
+import os
+import sys
+
+import numpy as np
+import matplotlib
+if &quot;ipykernel&quot; not in sys.modules:
+    matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+# &#21443;&#32771;&#35519;&#33394;&#30436;(dataviz &#38928;&#35373;&#30340;&#39006;&#21029;&#33394;,&#20381;&#22266;&#23450;&#38918;&#24207;&#21462;&#29992;)
+C_BLUE, C_ORANGE, C_AQUA, C_YELLOW = &quot;#257de0&quot;, &quot;#f47230&quot;, &quot;#00b894&quot;, &quot;#f2a600&quot;
+C_VIOLET, C_RED, C_GRAY = &quot;#6a4ce2&quot;, &quot;#d03b3b&quot;, &quot;#666666&quot;
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)          # &#20841;&#25903;&#37117;&#26377; __main__ &#23432;&#34907;,import &#19981;&#26371;&#36305; main()
+    return mod
+
+
+lab = _load(&quot;week12_data_budget&quot;, os.path.join(HERE, &quot;week12_data_budget.py&quot;))
+w3 = _load(&quot;week3_mission_budgets&quot;,
+           os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+
+GB = 8 * 1000.0                            # Mbit -&gt; GB(&#33287; lab &#30456;&#21516;&#30340;&#25563;&#31639;)
+
+
+# ---------------- &#25209;&#27425;&#31309;&#20998;:&#21516;&#19968;&#26781;&#36958;&#36852;,&#19968;&#27425;&#31639;&#24456;&#22810;&#32068;&#21443;&#25976; ----------------
+def batch_peak(masks, n, img_rate, dl_rate, capacity, initial):
+    &quot;&quot;&quot;&#33287; lab.integrate() &#30456;&#21516;&#30340; 1 s &#22846;&#38480;&#36958;&#36852;,&#20294;&#21521;&#37327;&#21270;&#22312;&#21443;&#25976;&#36600;&#19978;&#12290;
+    &#27794;&#26377;&#25104;&#20687;&#20063;&#27794;&#26377;&#19979;&#20659;&#30340;&#26178;&#38291;&#27493;,&#23384;&#37327;&#19981;&#35722;,&#25152;&#20197;&#21482;&#36208;&#12300;&#26377;&#20107;&#30332;&#29983;&#12301;&#30340;&#27493;&#12290;
+    &#22238;&#20659; (peak, end),&#21934;&#20301; Mbit&#12290;&quot;&quot;&quot;
+    m_img, m_dwn = masks
+    img_rate, dl_rate, capacity, initial = np.broadcast_arrays(
+        *(np.asarray(x, dtype=float) for x in (img_rate, dl_rate, capacity, initial)))
+    fill = initial.copy()
+    idx = np.flatnonzero(m_img | m_dwn)
+    peak = initial.copy() if (len(idx) == 0 or idx[0] &gt; 0) else np.full_like(fill, -np.inf)
+    for k in idx:
+        fill = np.minimum(np.maximum(fill + m_img[k] * img_rate * lab.STEP_SEC
+                                     - m_dwn[k] * dl_rate * lab.STEP_SEC, 0.0), capacity)
+        peak = np.maximum(peak, fill)
+    return peak, fill
+
+
+def setup():
+    imaging, downlink, source = lab.load_intervals()
+    t0, t1 = lab.window(imaging, downlink)
+    n = int((t1 - t0).total_seconds() / lab.STEP_SEC) + 1
+    masks = (lab.active_mask(imaging, t0, n, lab.STEP_SEC),
+             lab.active_mask(downlink, t0, n, lab.STEP_SEC))
+    span_hr = (t1 - t0).total_seconds() / 3600.0
+    t_img = sum((b - a).total_seconds() for a, b in imaging)
+    t_dwn = sum((b - a).total_seconds() for a, b in downlink)
+    return dict(imaging=imaging, downlink=downlink, source=source, t0=t0, t1=t1,
+                n=n, masks=masks, span_hr=span_hr, t_img=t_img, t_dwn=t_dwn,
+                breakeven=lab.DOWNLINK_RATE_MBPS * t_dwn / t_img)
+
+
+def self_check(S):
+    &quot;&quot;&quot;&#25209;&#27425;&#31309;&#20998;&#24517;&#38920;&#33287; lab.integrate() &#36880;&#40670;&#19968;&#33268;,&#21542;&#21063;&#22294;&#23601;&#19981;&#33021;&#29992;&#12290;&quot;&quot;&quot;
+    rates = np.array([5.0, 26.0, 29.0, 31.0])
+    peak, end = batch_peak(S[&quot;masks&quot;], S[&quot;n&quot;], rates, lab.DOWNLINK_RATE_MBPS,
+                           lab.CAPACITY_MBIT, lab.CAPACITY_MBIT * lab.INITIAL_FILL_FRAC)
+    for r, p, e in zip(rates, peak, end):
+        _, f, _ = lab.integrate(S[&quot;imaging&quot;], S[&quot;downlink&quot;], S[&quot;t0&quot;], S[&quot;t1&quot;],
+                                r, lab.DOWNLINK_RATE_MBPS, masks=S[&quot;masks&quot;])
+        assert abs(f.max() - p) &lt; 1e-6 and abs(f[-1] - e) &lt; 1e-6, (r, f.max(), p)
+    print(f&quot;[&#33258;&#27298;] &#25209;&#27425;&#31309;&#20998; = lab.integrate()  ({len(rates)} &#32068;&#25104;&#20687;&#36895;&#29575;)&quot;)
+
+
+def _strip(ax, S, y0, y1):
+    &quot;&quot;&quot;&#22312;&#23384;&#37327;&#22294;&#24213;&#37096;&#30059; access &#31383;(&#25104;&#20687; / &#19979;&#20659;)&#12290;&quot;&quot;&quot;
+    day = lambda t: (t - S[&quot;t0&quot;]).total_seconds() / 86400.0
+    for a, b in S[&quot;imaging&quot;]:
+        ax.axvspan(day(a), day(b), ymin=y0 + (y1 - y0) / 2, ymax=y1, color=C_ORANGE, lw=0)
+    for a, b in S[&quot;downlink&quot;]:
+        ax.axvspan(day(a), day(b), ymin=y0, ymax=y0 + (y1 - y0) / 2 * 0.9, color=C_BLUE, lw=0)
+
+
+# ---------------- &#22294; 1:7 &#22825;&#23384;&#37327; ----------------
+def fig_fill(S):
+    be = S[&quot;breakeven&quot;]
+    cases = [(lab.IMAGING_RATE_MBPS, f&quot;{lab.IMAGING_RATE_MBPS:.0f} Mbit/s (lab baseline)&quot;, C_AQUA),
+             (be, f&quot;{be:.1f} Mbit/s (daily break-even)&quot;, C_VIOLET),
+             (29.0, &quot;29 Mbit/s (7-day sweep limit)&quot;, C_ORANGE),
+             (32.0, &quot;32 Mbit/s&quot;, C_RED)]
+    fig, ax = plt.subplots(figsize=(11, 5.2))
+    cap_gb = lab.CAPACITY_MBIT / GB
+    for r, lbl, c in cases:
+        tm, f, ovf = lab.integrate(S[&quot;imaging&quot;], S[&quot;downlink&quot;], S[&quot;t0&quot;], S[&quot;t1&quot;],
+                                   r, lab.DOWNLINK_RATE_MBPS, masks=S[&quot;masks&quot;])
+        lbl += f&quot;: peak {f.max()/GB:.2f} GB, end {f[-1]/GB:.2f} GB&quot;
+        if ovf is not None:
+            lbl += f&quot;, overflow day {ovf/1440:.1f}&quot;
+        ax.plot(tm / 1440.0, f / GB, color=c, lw=1.6, label=lbl)
+    ax.axhline(cap_gb, color=C_GRAY, ls=&quot;--&quot;, lw=1.2)
+    ax.text(S[&quot;span_hr&quot;] / 24 - 0.02, cap_gb + 0.08, f&quot;recorder capacity {cap_gb:.0f} GB&quot;,
+            color=C_GRAY, fontsize=9, ha=&quot;right&quot;)
+    ax.set_ylim(-0.9, cap_gb + 2.3)
+    _strip(ax, S, 0.0, 0.12)
+    ax.set_xlim(0, S[&quot;span_hr&quot;] / 24)
+    ax.set_xlabel(&quot;time since first access (day)&quot;)
+    ax.set_ylabel(&quot;recorder fill (GB)&quot;)
+    ax.set_title(f&quot;Recorder fill over the {S[&#x27;span_hr&#x27;]/24:.1f}-day window  |  downlink &quot;
+                 f&quot;{lab.DOWNLINK_RATE_MBPS:.1f} Mbit/s, start {lab.INITIAL_FILL_FRAC:.0%} full  &quot;
+                 f&quot;|  source: {S[&#x27;source&#x27;]}&quot;, fontsize=10.5)
+    ax.legend(loc=&quot;upper left&quot;, fontsize=8.5, frameon=False, ncol=2)
+    ax.grid(alpha=0.25)
+    ax.text(1.0, -0.13, &quot;strip: orange = imaging windows, blue = downlink windows&quot;,
+            transform=ax.transAxes, ha=&quot;right&quot;, fontsize=8, color=C_GRAY)
+    fig.tight_layout()
+    return fig
+
+
+# ---------------- &#22294; 2:&#26085;&#24179;&#22343;&#19978;&#38480; vs 7 &#22825;&#23792;&#20540;&#19978;&#38480; ----------------
+def fig_limits(S):
+    be = S[&quot;breakeven&quot;]
+    rates = np.arange(1.0, 40.01, 0.25)
+    days = S[&quot;span_hr&quot;] / 24.0
+    gen = rates * S[&quot;t_img&quot;] / days / GB
+    cap = lab.DOWNLINK_RATE_MBPS * S[&quot;t_dwn&quot;] / days / GB
+    peak, end = batch_peak(S[&quot;masks&quot;], S[&quot;n&quot;], rates, lab.DOWNLINK_RATE_MBPS,
+                           lab.CAPACITY_MBIT, lab.CAPACITY_MBIT * lab.INITIAL_FILL_FRAC)
+    ok = rates[peak &lt; lab.CAPACITY_MBIT - 1e-6]
+    rmax = ok.max()
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.8))
+    a1.plot(rates, gen, color=C_ORANGE, lw=2, label=&quot;generated per day&quot;)
+    a1.axhline(cap, color=C_BLUE, lw=2, label=f&quot;downlinkable per day = {cap:.3f} GB&quot;)
+    a1.axvline(be, color=C_VIOLET, ls=&quot;:&quot;, lw=1.4)
+    a1.text(be - 0.5, cap * 0.35, f&quot;break-even\n{be:.1f} Mbit/s&quot;, color=C_VIOLET,
+            ha=&quot;right&quot;, fontsize=9)
+    g0 = lab.IMAGING_RATE_MBPS * S[&quot;t_img&quot;] / days / GB
+    a1.plot([lab.IMAGING_RATE_MBPS], [g0], &quot;o&quot;, ms=8, color=C_AQUA,
+            label=f&quot;lab baseline {lab.IMAGING_RATE_MBPS:.0f} Mbit/s: {g0:.3f} GB/day&quot;)
+    g3 = w3.IMG_RATE_MBIT_S * w3.IMG_TIME_S_DAY / GB
+    a1.plot([w3.IMG_RATE_MBIT_S], [g3], &quot;x&quot;, ms=9, mew=2, color=C_GRAY,
+            label=f&quot;Week 3 budget (&#247;7 days): {g3:.3f} GB/day&quot;)
+    a1.set_xlabel(&quot;imaging data rate (Mbit/s)&quot;); a1.set_ylabel(&quot;GB per day&quot;)
+    a1.set_title(&quot;Necessary condition: daily generated &lt;= daily downlinked&quot;, fontsize=10.5)
+    a1.legend(fontsize=8.5, frameon=False, loc=&quot;upper left&quot;); a1.grid(alpha=0.25)
+
+    a2.plot(rates, peak / GB, color=C_ORANGE, lw=2, label=&quot;peak fill in window&quot;)
+    a2.plot(rates, end / GB, color=C_BLUE, lw=2, label=&quot;fill at end of window&quot;)
+    a2.axhline(lab.CAPACITY_MBIT / GB, color=C_GRAY, ls=&quot;--&quot;, lw=1.2, label=&quot;capacity&quot;)
+    a2.axvspan(be, rmax, color=C_VIOLET, alpha=0.12, lw=0)
+    a2.text(be - 0.4, 4.4, &quot;violet band: backlog\ngrows every day&quot;, ha=&quot;right&quot;,
+            fontsize=8.5, color=C_VIOLET)
+    a2.axvline(be, color=C_VIOLET, ls=&quot;:&quot;, lw=1.4)
+    a2.axvline(rmax, color=&quot;k&quot;, ls=&quot;:&quot;, lw=1.2)
+    a2.text(rmax + 0.5, 2.6, f&quot;7-day limit\n{rmax:.2f} Mbit/s&quot;, fontsize=9)
+    a2.set_xlabel(&quot;imaging data rate (Mbit/s)&quot;); a2.set_ylabel(&quot;recorder fill (GB)&quot;)
+    a2.set_title(&quot;Sufficient condition: peak fill &lt;= capacity (7-day window)&quot;, fontsize=10.5)
+    a2.legend(fontsize=8.5, frameon=False, loc=&quot;upper left&quot;); a2.grid(alpha=0.25)
+    fig.tight_layout()
+    return fig, rmax
+
+
+# ---------------- &#22294; 3:&#21738;&#19968;&#20491;&#26059;&#37397;&#26377;&#29992; ----------------
+def fig_levers(S):
+    rates = np.arange(1.0, 60.01, 0.5)
+    dls = np.arange(2.0, 20.01, 0.25)
+    caps_gb = np.arange(1.0, 20.01, 0.25)
+    R, D = np.meshgrid(rates, dls)
+    pk1, _ = batch_peak(S[&quot;masks&quot;], S[&quot;n&quot;], R.ravel(), D.ravel(), lab.CAPACITY_MBIT,
+                        lab.CAPACITY_MBIT * lab.INITIAL_FILL_FRAC)
+    R2, C2 = np.meshgrid(rates, caps_gb * GB)
+    pk2, _ = batch_peak(S[&quot;masks&quot;], S[&quot;n&quot;], R2.ravel(), lab.DOWNLINK_RATE_MBPS, C2.ravel(),
+                        C2.ravel() * lab.INITIAL_FILL_FRAC)
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 4.9), layout=&quot;constrained&quot;)
+    levels = np.linspace(0, 100, 11)
+    f1 = a1.contourf(R, D, pk1.reshape(R.shape) / lab.CAPACITY_MBIT * 100, levels=levels,
+                     cmap=&quot;Blues&quot;)
+    a1.contour(R, D, pk1.reshape(R.shape) / lab.CAPACITY_MBIT * 100, levels=[99.999],
+               colors=C_RED, linewidths=2)
+    a1.plot(dls * S[&quot;t_dwn&quot;] / S[&quot;t_img&quot;], dls, color=C_VIOLET, ls=&quot;:&quot;, lw=2)
+    a1.plot([lab.IMAGING_RATE_MBPS], [lab.DOWNLINK_RATE_MBPS], &quot;o&quot;, ms=9, color=C_AQUA,
+            mec=&quot;white&quot;, mew=1.5)
+    a1.text(lab.IMAGING_RATE_MBPS + 1, lab.DOWNLINK_RATE_MBPS - 1.1, &quot;lab baseline&quot;, fontsize=9)
+    a1.text(42, 3.0, &quot;overflow (red line =\n7-day limit)&quot;, color=&quot;white&quot;, fontsize=9)
+    a1.text(13, 17.5, &quot;violet: daily break-even&quot;, color=C_VIOLET, fontsize=9)
+    a1.set_xlabel(&quot;imaging data rate (Mbit/s)&quot;)
+    a1.set_ylabel(&quot;effective downlink rate (Mbit/s)&quot;)
+    a1.set_title(f&quot;Peak fill (% of {lab.CAPACITY_MBIT/GB:.0f} GB) vs downlink rate&quot;, fontsize=10.5)
+    a1.set_xlim(rates[0], rates[-1])
+
+    f2 = a2.contourf(R2, C2 / GB, pk2.reshape(R2.shape) / C2 * 100, levels=levels, cmap=&quot;Blues&quot;)
+    a2.contour(R2, C2 / GB, pk2.reshape(R2.shape) / C2 * 100, levels=[99.999],
+               colors=C_RED, linewidths=2)
+    a2.axvline(S[&quot;breakeven&quot;], color=C_VIOLET, ls=&quot;:&quot;, lw=2)
+    a2.plot([lab.IMAGING_RATE_MBPS], [lab.CAPACITY_MBIT / GB], &quot;o&quot;, ms=9, color=C_AQUA,
+            mec=&quot;white&quot;, mew=1.5)
+    a2.text(S[&quot;breakeven&quot;] - 0.8, 17.5, f&quot;break-even {S[&#x27;breakeven&#x27;]:.1f}&quot;, color=C_VIOLET,
+            fontsize=9, ha=&quot;right&quot;)
+    a2.text(42.5, 9.0, &quot;a bigger recorder only\nmoves the 7-day line;\nlong-term limit stays\nat break-even&quot;,
+            color=&quot;white&quot;, fontsize=9)
+    a2.set_xlabel(&quot;imaging data rate (Mbit/s)&quot;)
+    a2.set_ylabel(&quot;recorder capacity (GB)&quot;)
+    a2.set_title(f&quot;Peak fill (% of capacity) vs capacity  |  downlink &quot;
+                 f&quot;{lab.DOWNLINK_RATE_MBPS:.1f} Mbit/s&quot;, fontsize=10.5)
+    cb = fig.colorbar(f2, ax=[a1, a2], shrink=0.95, pad=0.01)
+    cb.set_label(&quot;peak fill (% of capacity)&quot;)
+    return fig
+
+
+def main():
+    S = setup()
+    self_check(S)
+    print(f&quot;&#27599;&#26085;&#25910;&#25903;&#25171;&#24179;&#30340;&#25104;&#20687;&#36895;&#29575; = {S[&#x27;breakeven&#x27;]:.2f} Mbit/s &quot;
+          f&quot;(= {lab.DOWNLINK_RATE_MBPS:.1f} &#215; {S[&#x27;t_dwn&#x27;]/60:.1f} / {S[&#x27;t_img&#x27;]/60:.1f} min)&quot;)
+    outs = []
+    fig = fig_fill(S); outs.append((&quot;week12_fill_vs_rate.png&quot;, fig))
+    fig, rmax = fig_limits(S); outs.append((&quot;week12_budget_limits.png&quot;, fig))
+    print(f&quot;7 &#22825;&#31383;&#19981;&#28322;&#20986;&#30340;&#26368;&#22823;&#25104;&#20687;&#36895;&#29575;(0.25 &#27493;&#36914;)= {rmax:.2f} Mbit/s&quot;)
+    fig = fig_levers(S); outs.append((&quot;week12_lever_map.png&quot;, fig))
+    for name, f in outs:
+        f.savefig(os.path.join(HERE, name), dpi=130)
+        plt.close(f)
+        print(f&quot;Wrote {name}&quot;)
+    return [os.path.join(HERE, n) for n, _ in outs]
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week12_payload_data/week12_data_budget.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 Lab &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;&#34389;&#29702;:&#24478; STK access &#21040;&#36039;&#26009;&#38928;&#31639;&#33287;&#36895;&#29575;&#19978;&#38480;
+#
+# &#20998;&#24037;:STK &#32102;&#12300;&#20160;&#40636;&#26178;&#20505;&#30475;&#24471;&#21040;&#28779;&#23665;&#12289;&#20160;&#40636;&#26178;&#20505;&#36890;&#24471;&#21040;&#22320;&#38754;&#31449;&#12301;(access &#24190;&#20309;),
+#       Python &#35299;&#12300;&#36039;&#26009;&#24590;&#40636;&#27969;&#12301;(&#35352;&#37636;&#22120;&#22635;&#20805;&#12289;&#27599;&#26085;&#25910;&#25903;&#12289;&#25104;&#20687;&#36895;&#29575;&#19978;&#38480;)&#12290;
+#
+# &#36039;&#26009;&#20358;&#28304;(&#20381;&#24207;&#22039;&#35430;,&#20006;&#22312;&#20027;&#25511;&#21488;&#26126;&#35611;&#29992;&#20102;&#21738;&#19968;&#20491; &#8212;&#8212; &#19981;&#20570;&#38748;&#40664;&#36864;&#22238;):
+#   1. C:\STK_Reports\imaging_access.txt / downlink_access.txt
+#      &#36889;&#20841;&#20221;&#30001; Week 4 &#30340; FIREYE_Volcano_FullScenario_Connect.txt &#29986;&#29983;:
+#          Chains */Chain/Imaging  Compute
+#          ReportCreate */Chain/Imaging Type Save Style &quot;Complete Chain Access&quot; File ...
+#      (&#27880;&#24847;&#27171;&#24335;&#21517;&#26159; &quot;Complete Chain Access&quot;,&#19981;&#26159; &quot;Complete Access&quot;)
+#   2. &#26412;&#36039;&#26009;&#22846;&#30340; sample_access.csv &#8212;&#8212; &#24478;&#19978;&#36848;&#22577;&#21578;&#21295;&#20986;&#30340;&#38626;&#32218;&#27171;&#26412;,
+#      &#27794;&#26377; STK &#30340;&#27231;&#22120;&#20063;&#33021;&#23436;&#25972;&#36305;&#23436;&#36889;&#20491; Lab&#12290;
+#
+# &#22235;&#20491;&#36664;&#20986;&#23565;&#25033;&#23526;&#39511;&#21934;&#30340;&#22235;&#38917;&#35413;&#20998;:
+#   (1) access &#32113;&#35336;        &#8212;&#8212; &#36890;&#32879;&#27425;&#25976;&#12289;&#32317;&#26178;&#38263;&#12289;duty cycle
+#   (2) &#27599;&#26085;&#36039;&#26009;&#38928;&#31639;       &#8212;&#8212; &#29986;&#29983;&#37327; vs &#21487;&#19979;&#20659;&#37327;,&#26159;&#21542;&#25910;&#25903;&#24179;&#34913;
+#   (3) &#35352;&#37636;&#22120;&#22635;&#20805;&#26354;&#32218;     &#8212;&#8212; &#23792;&#20540;&#12289;&#26159;&#21542;&#28322;&#20986;&#12289;&#20309;&#26178;&#28322;&#20986;
+#   (4) &#25104;&#20687;&#36895;&#29575;&#25475;&#25551;       &#8212;&#8212; &#25214;&#20986;&#12300;&#19981;&#28322;&#20986;&#12301;&#30340;&#26368;&#22823;&#25104;&#20687;&#36895;&#29575;
+#
+# &#36664;&#20986;:week12_data_budget.png + &#20027;&#25511;&#21488;&#25688;&#35201;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 240 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load_intervals&#12289;window&#12289;access_stats&#12289;active_mask&#12289;integrate&#12289;sweep_rate&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(240 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 12 Lab &#8212; &#37228;&#36617;&#33287;&#36039;&#26009;&#34389;&#29702;:&#24478; STK access &#21040;&#36039;&#26009;&#38928;&#31639;&#33287;&#36895;&#29575;&#19978;&#38480;
 #
@@ -391,7 +670,206 @@ def main():
 
 if __name__ == &quot;__main__&quot;:
     main()
-</code></pre><div class="filehead">week12_payload_data/week12_verify.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week12_payload_data/week12_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week12_data_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = lab &#26412;&#39636;&#30340; active_mask() + integrate()(week12_data_budget.py)&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week12_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#36039;&#26009;&#20173;&#33287; lab &#19968;&#33268;)
+#   python week12_interactive_check.py --write   &#30001; lab &#37325;&#26032;&#29986;&#29983;&#38913;&#38754;&#20839;&#23884;&#30340;
+#                                                access &#31383;&#12289;&#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 179 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;build_data&#12289;select_passes&#12289;reference&#12289;vectors&#12289;_block&#12289;node_bin&#12289;run_js&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(179 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week12_data_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = lab &#26412;&#39636;&#30340; active_mask() + integrate()(week12_data_budget.py)&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week12_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#36039;&#26009;&#20173;&#33287; lab &#19968;&#33268;)
+#   python week12_interactive_check.py --write   &#30001; lab &#37325;&#26032;&#29986;&#29983;&#38913;&#38754;&#20839;&#23884;&#30340;
+#                                                access &#31383;&#12289;&#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# ================================================================
+
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from datetime import timedelta
+
+import numpy as np
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+HTML = os.path.join(HERE, &quot;week12_data_interactive.html&quot;)
+TOL = 1e-6          # GB;&#27599;&#26085;&#25910;&#25903;&#12289;&#23792;&#20540;&#12289;&#31383;&#26411;&#23384;&#37327;
+KEYS = (&quot;genDayGB&quot;, &quot;capDayGB&quot;, &quot;peakGB&quot;, &quot;endGB&quot;)
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+lab = _load(&quot;week12_data_budget&quot;, os.path.join(HERE, &quot;week12_data_budget.py&quot;))
+w3 = _load(&quot;week3_mission_budgets&quot;, os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+
+# &#23566;&#35542; 2.1 &#30340;&#24433;&#20687;&#20363;&#23376;(&#31243;&#24335;&#35041;&#27794;&#26377;&#23565;&#25033;&#24120;&#25976;):2048 x 2048&#12289;12 bit&#12289;3 &#27874;&#27573;&#12289;&#22739;&#32302; 2:1
+PRIMER_IMAGE = dict(npix=2048, bits=12, bands=3, cr=2.0)
+
+
+def build_data():
+    imaging, downlink, source = lab.load_intervals()
+    t0, t1 = lab.window(imaging, downlink)
+    sec = lambda t: (t - t0).total_seconds()
+    downlink = sorted(downlink)
+    D = dict(step=lab.STEP_SEC, span=(t1 - t0).total_seconds(),
+             img=[[sec(a), sec(b)] for a, b in imaging],
+             dl=[[sec(a), sec(b)] for a, b in downlink])
+    rb = w3.RATE_BPS / 1e6                              # Week 3:S &#38971;&#27573; 10 Mbit/s
+    bits_img = (PRIMER_IMAGE[&quot;npix&quot;] ** 2 * PRIMER_IMAGE[&quot;bits&quot;] * PRIMER_IMAGE[&quot;bands&quot;]
+                / PRIMER_IMAGE[&quot;cr&quot;])
+    base = dict(imgFrac=1.0, **PRIMER_IMAGE,
+                cad=bits_img / (lab.IMAGING_RATE_MBPS * 1e6),   # &#20351;&#29986;&#29983;&#29575; = lab &#30340; 5 Mbit/s
+                rb=rb, eta=lab.DOWNLINK_RATE_MBPS / rb,
+                passes=len(downlink), capGB=lab.CAPACITY_MBIT / 8000.0,
+                init=lab.INITIAL_FILL_FRAC)
+    return D, base, (imaging, downlink, t0, t1, source)
+
+
+def select_passes(dl, m):
+    N = len(dl)
+    return [w for i, w in enumerate(dl) if ((i + 1) * m) // N &gt; (i * m) // N]
+
+
+def reference(p, ctx):
+    &quot;&quot;&quot;Python &#21443;&#32771;:&#25226;&#21443;&#25976;&#25563;&#31639;&#25104; lab &#30340;&#36664;&#20837;,&#20877;&#21628;&#21483; lab.integrate()&#12290;&quot;&quot;&quot;
+    imaging, downlink, t0, t1, _ = ctx
+    g = p[&quot;npix&quot;] ** 2 * p[&quot;bits&quot;] * p[&quot;bands&quot;] / p[&quot;cr&quot;] / p[&quot;cad&quot;] / 1e6
+    d = p[&quot;rb&quot;] * p[&quot;eta&quot;]
+    cap = p[&quot;capGB&quot;] * 8000.0
+    img = [(a, a + timedelta(seconds=p[&quot;imgFrac&quot;] * (b - a).total_seconds())) for a, b in imaging]
+    dl = select_passes(downlink, int(p[&quot;passes&quot;]))
+    _, fill, ovf = lab.integrate(img, dl, t0, t1, g, d, capacity=cap, initial=cap * p[&quot;init&quot;])
+    span_hr = (t1 - t0).total_seconds() / 3600.0
+    t_img = sum((b - a).total_seconds() for a, b in img)
+    t_dl = sum((b - a).total_seconds() for a, b in dl)
+    return dict(genDayGB=g * t_img / span_hr * 24 / 8000, capDayGB=d * t_dl / span_hr * 24 / 8000,
+                peakGB=float(fill.max()) / 8000, endGB=float(fill[-1]) / 8000,
+                overflowMin=ovf)
+
+
+def vectors(base, n_dl):
+    &quot;&quot;&quot;&#22522;&#28310; + &#37002;&#30028;&#24773;&#27841; + &#20098;&#25976;&#21521;&#37327;(&#33853;&#22312;&#28369;&#26751;&#31684;&#22285;&#12289;&#23565;&#40778;&#28369;&#26751;&#27493;&#36914;)&#12290;&quot;&quot;&quot;
+    V = [dict(base)]
+    V.append({**base, &quot;passes&quot;: 0})                       # &#27794;&#26377;&#19979;&#20659;
+    V.append({**base, &quot;imgFrac&quot;: 0.0})                    # &#19981;&#25104;&#20687;
+    V.append({**base, &quot;cad&quot;: base[&quot;cad&quot;] * 5 / 29})       # 29 Mbit/s:7 &#22825;&#21083;&#22909;&#19981;&#28415;
+    V.append({**base, &quot;cad&quot;: base[&quot;cad&quot;] * 5 / 32})       # 32 Mbit/s:&#28322;&#20986;
+    V.append({**base, &quot;capGB&quot;: 0.5, &quot;init&quot;: 1.0})         # &#19968;&#38283;&#22987;&#23601;&#28415;
+    V.append({**base, &quot;passes&quot;: n_dl // 3, &quot;rb&quot;: 4.0})
+    rng = np.random.default_rng(12)
+    snap = lambda lo, hi, st: float(lo + st * rng.integers(0, round((hi - lo) / st) + 1))
+    for _ in range(25):
+        V.append(dict(imgFrac=snap(0, 1, 0.01), npix=int(snap(512, 4096, 128)),
+                      bits=int(snap(8, 16, 1)), bands=int(snap(1, 8, 1)), cr=snap(1, 10, 0.5),
+                      cad=float(rng.uniform(2, 60)), rb=snap(1, 50, 0.5), eta=snap(0.5, 1, 0.01),
+                      passes=int(rng.integers(0, n_dl + 1)), capGB=snap(0.5, 32, 0.5),
+                      init=snap(0, 1, 0.01)))
+    return V
+
+
+def _block(html, bid):
+    m = re.search(r&#x27;(&lt;script id=&quot;%s&quot; type=&quot;application/json&quot;&gt;)(.*?)(&lt;/script&gt;)&#x27; % bid, html, re.S)
+    return m
+
+
+def node_bin():
+    return shutil.which(&quot;node&quot;) or r&quot;C:\Program Files\nodejs\node.exe&quot;
+
+
+def run_js(html, D, V):
+    model = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    prog = (model + &quot;\nconst D=&quot; + json.dumps(D) + &quot;;\nconst V=&quot; + json.dumps(V) + &quot;;\n&quot;
+            &quot;const out=V.map(p=&gt;{const r=simulate(p,D,false);&quot;
+            &quot;return {genDayGB:r.genDayGB,capDayGB:r.capDayGB,peakGB:r.peakGB,&quot;
+            &quot;endGB:r.endGB,overflowMin:r.overflowMin};});\n&quot;
+            &quot;process.stdout.write(JSON.stringify(out));\n&quot;)
+    res = subprocess.run([node_bin(), &quot;-&quot;], input=prog, capture_output=True, text=True,
+                         encoding=&quot;utf-8&quot;, check=True)
+    return json.loads(res.stdout)
+
+
+def main(write=False):
+    D, base, ctx = build_data()
+    print(f&quot;[&#20358;&#28304;] {ctx[4]}  |  &#25104;&#20687;&#31383; {len(D[&#x27;img&#x27;])}&#12289;&#19979;&#20659;&#31383; {len(D[&#x27;dl&#x27;])}&#12289;&quot;
+          f&quot;&#20998;&#26512;&#31383; {D[&#x27;span&#x27;]/3600:.2f} hr&quot;)
+    V = vectors(base, len(D[&quot;dl&quot;]))
+    refs = [reference(p, ctx) for p in V]
+
+    with open(HTML, encoding=&quot;utf-8&quot;) as f:
+        html = f.read()
+    if write:
+        payload = {&quot;data&quot;: D, &quot;baseline&quot;: base,
+                   &quot;selftestdata&quot;: [{&quot;p&quot;: p, &quot;ref&quot;: r} for p, r in zip(V, refs)]}
+        for bid, obj in payload.items():
+            m = _block(html, bid)
+            html = html[:m.start(2)] + json.dumps(obj, ensure_ascii=False) + html[m.end(2):]
+        with open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as f:
+            f.write(html)
+        print(f&quot;[&#23531;&#20837;] {os.path.basename(HTML)}:access &#31383;&#12289;&#22522;&#28310;&#21443;&#25976;&#12289;{len(V)} &#32068;&#33258;&#25105;&#27298;&#26597;&quot;)
+
+    ok_all = True
+    emb_D = json.loads(_block(html, &quot;data&quot;).group(2))
+    emb_B = json.loads(_block(html, &quot;baseline&quot;).group(2))
+    same = emb_D == json.loads(json.dumps(D)) and emb_B == json.loads(json.dumps(base))
+    print(f&quot;  {&#x27;PASS&#x27; if same else &#x27;FAIL&#x27;}  &#38913;&#38754;&#20839;&#23884;&#30340; access &#31383;&#33287;&#22522;&#28310;&#21443;&#25976; = lab &#29694;&#20540;&quot;)
+    ok_all &amp;= same
+
+    js = run_js(html, emb_D, V)
+    worst, n_ok = 0.0, 0
+    for p, r, j in zip(V, refs, js):
+        d = max(abs(r[k] - j[k]) for k in KEYS)
+        o1, o2 = r[&quot;overflowMin&quot;], j[&quot;overflowMin&quot;]
+        o_ok = (o1 is None) == (o2 is None) and (o1 is None or abs(o1 - o2) &lt; 1e-9)
+        worst = max(worst, d)
+        n_ok += (d &lt;= TOL and o_ok)
+    good = n_ok == len(V)
+    print(f&quot;  {&#x27;PASS&#x27; if good else &#x27;FAIL&#x27;}  JS &#27169;&#22411; vs Python &#21443;&#32771;:{n_ok}/{len(V)} &#32068;&#19968;&#33268;,&quot;
+          f&quot;&#26368;&#22823;&#24046; {worst:.2e} GB(&#23481;&#24046; {TOL:g})&quot;)
+    ok_all &amp;= good
+
+    b = refs[0]
+    base_ok = (abs(b[&quot;peakGB&quot;] - 1.249) &lt; 0.05 and b[&quot;overflowMin&quot;] is None)
+    print(f&quot;  {&#x27;PASS&#x27; if base_ok else &#x27;FAIL&#x27;}  &#22522;&#28310;:&#29986;&#29983; {b[&#x27;genDayGB&#x27;]:.3f} / &#21487;&#19979;&#20659; &quot;
+          f&quot;{b[&#x27;capDayGB&#x27;]:.3f} GB/day,&#23792;&#20540; {b[&#x27;peakGB&#x27;]:.3f} GB,&#26410;&#28322;&#20986;&quot;)
+    ok_all &amp;= base_ok
+    return 0 if ok_all else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(write=&quot;--write&quot; in sys.argv)
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="filehead">week12_payload_data/week12_verify.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 12 &#39511;&#35657;&#27573; &#8212; &#36039;&#26009;&#38928;&#31639;&#33287;&#36895;&#29575;&#19978;&#38480;&#30340;&#22522;&#28310;&#32080;&#26524;
+#
+# &#26412;&#36913;&#30340;&#36039;&#26009;&#20358;&#28304;&#26159; Week 4 &#29986;&#29983;&#30340;&#30495;&#23526; STK &#22577;&#21578;,&#25110;&#36864;&#22238;&#38626;&#32218;&#27171;&#26412;&#12290;
+# &#20841;&#31278;&#20358;&#28304;&#24517;&#38920;&#31639;&#20986;&#21516;&#19968;&#32068;&#25976;&#23383; &#8212;&#8212; &#21542;&#21063;&#27171;&#26412;&#27284;&#23601;&#24050;&#32147;&#21644; STK &#22577;&#21578;&#33067;&#31680;&#20102;&#12290;
+#
+# &#22519;&#34892;:python week12_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 62 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(62 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 12 &#39511;&#35657;&#27573; &#8212; &#36039;&#26009;&#38928;&#31639;&#33287;&#36895;&#29575;&#19978;&#38480;&#30340;&#22522;&#28310;&#32080;&#26524;
 #
@@ -426,9 +904,9 @@ def main():
     v.expect(&quot;&#19979;&#20659;&#31383;&#25976;&quot;, len(downlink), 69, tol=0, unit=&quot; &#27425;&quot;)
     v.expect_true(&quot;&#36039;&#26009;&#20358;&#28304;&#24050;&#26126;&#30906;&#27161;&#31034;&quot;, source in (&quot;STK reports&quot;, &quot;sample CSV&quot;), source)
 
-    # &#20998;&#26512;&#31383;&#38263;&#24230;&#24517;&#38920;&#26159; FullScenario &#33258;&#24049;&#30340; 7 &#22825;&#12290;14 &#22825;&#31383;&#26371;&#37327;&#21040; 85/138 &#27425;,
-    # &#23601;&#26159;&#22240;&#28858;&#30070;&#26178;&#22580;&#26223;&#27839;&#29992;&#20102; OrbitDesignLab &#30340; 14 &#22825;&#31383; &#8212;&#8212; &#22577;&#21578;&#20839;&#23481;
-    # &#21462;&#27770;&#26044;&#12300;&#35504;&#20808;&#35373;&#20102;&#22580;&#26223;&#26178;&#38291;&#12301;,&#36889;&#20491;&#26039;&#35328;&#23601;&#26159;&#35201;&#25226;&#37027;&#31278;&#24773;&#27841;&#25803;&#19979;&#20358;&#12290;
+    # &#20998;&#26512;&#31383;&#38263;&#24230;&#24517;&#38920;&#26159; FullScenario &#33258;&#24049;&#30340; 7 &#22825;&#12290;&#22580;&#26223;&#33509;&#27839;&#29992; OrbitDesignLab &#30340;
+    # 14 &#22825;&#31383;,&#26371;&#37327;&#21040; 85/138 &#27425; &#8212;&#8212; &#22577;&#21578;&#20839;&#23481;&#21462;&#27770;&#26044;&#12300;&#35504;&#20808;&#35373;&#20102;&#22580;&#26223;&#26178;&#38291;&#12301;,
+    # &#36889;&#20491;&#26039;&#35328;&#25226;&#37027;&#31278;&#24773;&#27841;&#25803;&#19979;&#20358;&#12290;
     span_hr = (t1 - t0).total_seconds() / 3600.0
     v.expect(&quot;&#20998;&#26512;&#31383;&#38263;&#24230;&quot;, span_hr, 167.5, tol=2.0, unit=&quot; hr&quot;)
 
@@ -453,4 +931,4 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="pager"><span><a href="week11.html">&larr; Week 11 &#8212; &#36890;&#35338;&#31995;&#32113;</a></span><span><a href="week13.html">Week 13 &#8212; &#36575;&#39636;&#33287;&#33258;&#21205;&#21270; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="pager"><span><a href="week11.html">&larr; Week 11 &#8212; &#36890;&#35338;&#31995;&#32113;</a></span><span><a href="week13.html">Week 13 &#8212; &#36575;&#39636;&#33287;&#33258;&#21205;&#21270; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

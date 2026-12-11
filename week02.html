@@ -98,7 +98,7 @@ details.mnav { display:none; }
 <li>&#29289;&#20214;&#21363;&#20171;&#38754;:<code>week02_architecture.txt</code> &#30340; SBandFOV &#8594; Transmitter(&#22320;&#38754;&#25509;&#25910;&#27231;&#26410;&#24314;)&#12290;</li>
 <li>&#20208;&#35282;&#36974;&#32617;:<code>SetConstraint ... ElevationAngle Min 5</code>,&#20294;&#19979;&#20659;&#34987; 60&#176; &#21322;&#37648;&#35282;&#21345;&#20303;(700 km &#22320;&#38754;&#20208;&#35282;&#32004; 16&#176;),&#35211;&#35492;&#35299; 5&#12290;</li>
 <li>Access &#30070;&#28310;&#21063;:&#25104;&#20687;&#30446;&#27161;&#26159; 4 &#20491;&#28779;&#40670;(Wildfire0&#8211;3);20 &#24231;&#28779;&#23665;&#22312;&#31532; 4 &#36913;&#12290;</li>
-<li>&#20998;&#26512;&#31383;&#35201;&#22816;&#38263;:&#31532; 1 &#36913;&#22580;&#26223;&#21407;&#26412; 2.5 hr &#31383;&#20351;&#25104;&#20687; access &#28858; 0,&#24050;&#25913; 24 hr&#12290;</li>
+<li>&#20998;&#26512;&#31383;&#35201;&#22816;&#38263;:2.5 hr &#31383;&#20351;&#25104;&#20687; access &#28858; 0;&#31532; 1 &#36913;&#22580;&#26223;&#29992; 24 hr &#31383;&#12290;</li>
 <li>ACK &#8800; &#29983;&#25928;:<code>week02_verify.py</code> &#25235;&#20986;&#12300;&#35373;&#22825;&#32218;&#22411;&#21029;&#26371;&#27798;&#25481;&#20808;&#21069;&#23531;&#30340;&#35373;&#35336;&#38971;&#29575;&#12301;&#12290;</li>
 </ul>
 <h3>5. &#24120;&#35211;&#35492;&#35299;</h3>
@@ -131,8 +131,21 @@ details.mnav { display:none; }
 #
 # &#21069;&#32622;:&#24517;&#38920;&#20808;&#22519;&#34892; Week 1 &#30340; week01_eSatellite_scenario.txt,
 #       &#26412;&#27284;&#27794;&#26377;&#33258;&#24049;&#30340; New / Scenario,&#21934;&#29544;&#22519;&#34892;&#26371;&#25972;&#25903;&#22833;&#25943;&#12290;
+# &#39511;&#35657;&#27573;:week02_verify.py
+# ============================================================
+# ============================================================
+# SBand communications: FOV sensor + transmitter
+# Tutorial: antenna boresight [0 0 1], FOV 120 deg, DataRate 10 Mbit/s
+# (120 deg full cone -&gt; 60 deg SimpleCone half-angle)
+# ============================================================</code></pre><div class="codenote">&#20840;&#27284; 118 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(118 &#34892;)</summary><pre><code># ============================================================
+# Week 2 &#31995;&#32113;&#26550;&#27083; &#8212; &#36890;&#35338;&#12289;&#22320;&#38754;&#31449;&#12289;&#28779;&#40670;&#33287; access
 #
-# &#30001;&#21407;&#26412;&#30340; eSatellite_STK_Connect.txt &#25286;&#20998;&#32780;&#20358;(&#24460;&#21322;)&#12290;
+# &#26412;&#36913;&#30446;&#27161;:&#25226; Week 1 &#30340; FIREYE &#25844;&#25104;&#19968;&#20491;&#12300;&#31995;&#32113;&#12301;&#8212;&#8212;&#21152;&#19978;&#19979;&#34892;&#36890;&#35338;&#12289;
+# &#22320;&#38754;&#31449;&#32178;&#36335;&#33287;&#35264;&#28204;&#30446;&#27161;,&#20877;&#29992; chain access &#25226;&#12300;&#30475;&#24471;&#21040;&#12301;&#37327;&#21270;&#25104;
+# &#12300;&#33021;&#19979;&#20659;&#22810;&#23569;&#36039;&#26009;&#12301;(coverage &#25563; volume)&#12290;
+#
+# &#21069;&#32622;:&#24517;&#38920;&#20808;&#22519;&#34892; Week 1 &#30340; week01_eSatellite_scenario.txt,
+#       &#26412;&#27284;&#27794;&#26377;&#33258;&#24049;&#30340; New / Scenario,&#21934;&#29544;&#22519;&#34892;&#26371;&#25972;&#25903;&#22833;&#25943;&#12290;
 # &#39511;&#35657;&#27573;:week02_verify.py
 # ============================================================
 # ============================================================
@@ -153,7 +166,7 @@ Transmitter */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand SetValue Model.
 # W [ASSUME]
 Transmitter */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand SetValue Model.Power 4.0
 Transmitter */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand SetValue Model.AntennaControl.Antenna Isotropic
-# &#22825;&#32218;&#22411;&#21029;&#35201;&#20808;&#35373;:&#25913; Antenna &#26371;&#25563;&#25481;&#22825;&#32218;&#29289;&#20214;,&#20808;&#21069;&#23531;&#30340; DesignFrequency
+# &#22825;&#32218;&#22411;&#21029;&#35201;&#20808;&#35373;:&#25913; Antenna &#26371;&#25563;&#25481;&#22825;&#32218;&#29289;&#20214;,&#24050;&#35373;&#30340; DesignFrequency
 # &#26371;&#34987;&#27798;&#22238; STK &#38928;&#35373;&#30340; 14.5 GHz(ACK &#29031;&#32102;,&#20540;&#21371;&#27794;&#20102;)
 Transmitter */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand SetValue Model.AntennaControl.Antenna.DesignFrequency 2250000000.0
 Transmitter */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand SetValue Model.Modulator BPSK
@@ -242,7 +255,16 @@ Report_RM */Chain/Downlink Style &quot;Complete Chain Access&quot;
 
 # Link budget (needs a ground receiver; add one per station to use):
 # ReportCreate &lt;GndRx&gt; Type Display Style &quot;Link Budget - Detailed&quot; AccessObject */Satellite/FIREYE/Sensor/SBandFOV/Transmitter/SBand
-</code></pre><div class="filehead">week02_architecture/week02_verify.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week02_architecture/week02_verify.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 2 &#39511;&#35657;&#27573; &#8212; &#31995;&#32113;&#26550;&#27083;&#30340;&#29289;&#20214;&#12289;&#37832;&#36335;&#33287; access
+#
+# &#26412;&#36913;&#25226;&#21934;&#19968;&#34907;&#26143;&#25844;&#25104;&#19968;&#20491;&#31995;&#32113;&#12290;&#35201;&#39511;&#30340;&#19981;&#21482;&#26159;&#12300;&#29289;&#20214;&#24314;&#20986;&#20358;&#20102;&#12301;,
+# &#26356;&#37325;&#35201;&#30340;&#26159; chain access &#30495;&#30340;&#31639;&#24471;&#20986;&#36890;&#32879; &#8212;&#8212; &#27794;&#26377; access,coverage &#25563; volume &#23601;&#26159;&#31354;&#35527;&#12290;
+#
+# &#22519;&#34892;:python week02_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 75 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(75 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 2 &#39511;&#35657;&#27573; &#8212; &#31995;&#32113;&#26550;&#27083;&#30340;&#29289;&#20214;&#12289;&#37832;&#36335;&#33287; access
 #
@@ -317,4 +339,490 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="pager"><span><a href="week01.html">&larr; Week 1 &#8212; &#23566;&#35542;</a></span><span><a href="week03.html">Week 3 &#8212; &#31995;&#32113;&#24037;&#31243; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="filehead">week02_architecture/week2_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 2 &#23566;&#35542;&#27010;&#24565;&#22294; &#8212; &#38656;&#27714;&#36861;&#28335;&#27193;&#12289;CONOPS &#21344;&#31354;&#27604;&#12289;&#38656;&#27714;&#35722;&#26356;&#24433;&#38911;&#30697;&#38499;
+#
+# &#26412;&#36913;&#30340; lab &#26159; STK Connect &#33139;&#26412;(week02_architecture.txt),&#27794;&#26377; Python &#35336;&#31639;&#12290;
+# &#25152;&#20197;&#20219;&#21209;&#25976;&#23383;&#19968;&#24459;&#24478; Week 3 &#38928;&#31639;&#27169;&#32068;&#21295;&#20837;(week03_budgets/week3_mission_budgets.py,&#21807;&#35712;):
+#   ALT_KM&#12289;IMG_TIME_S_DAY&#12289;DL_TIME_S_DAY&#12289;RATE_BPS&#12289;CONE_DEG&#12289;FREQ_HZ&#12289;link &#34920;&#12289;
+#   power_loads &#34920;&#12289;GEN_ORBIT_AVG&#12289;IMG_RATE_MBIT_S&#12289;DL_RATE_MBIT_S&#12289;mass &#34920;&#12289;MASS_LIMIT&#12289;REQ_*&#12290;
+# impact() &#22312; Week 3 &#30340;&#21516;&#19968;&#20018;&#20844;&#24335;&#19978;&#25226;&#12300;&#20219;&#21209;&#38656;&#27714;&#12301;&#35722;&#25104;&#21487;&#35519;&#21443;&#25976;;&#22522;&#28310;&#32068;&#36880;&#38917;&#37325;&#29694; Week 3 &#20027;&#25511;&#21488;
+# (Eb/N0 12.6 dB&#12289;&#39192;&#35029; 3.04 dB&#12289;&#29986;&#29983; 0.74 / &#19979;&#20659; 3.96 GB/day&#12289;&#24179;&#22343;&#36000;&#36617; 7.21 W)&#12290;
+#
+# &#26412;&#27284;&#21478;&#21152;&#12289;Week 3 &#27169;&#32068;&#27794;&#26377;&#30340;(&#37117;&#26159;&#31532; 2 &#36913;&#23566;&#35542;&#23450;&#32681;&#30340;&#38656;&#27714;&#25110;&#25945;&#23416;&#20551;&#35373;):
+#   GSD_REQ_M       = 30     &#20219;&#21209;&#38656;&#27714;:&#22320;&#38754;&#35299;&#26512;&#24230;&#20778;&#26044; 30 m(&#23566;&#35542;&#31532; 1 &#31680;)
+#   REVISIT_REQ_H   = 72     &#20219;&#21209;&#38656;&#27714;:&#21934;&#19968;&#30446;&#27161;&#30333;&#22825;&#37325;&#35370; &#8804; 72 hr(&#23566;&#35542;&#31532; 1 &#31680;)
+#   ALT_RANGE_KM    = 500&#8211;700&#12289;DL_REQ_GB = 1.0&#12289;PWR_REQ_W = 12  &#31995;&#32113;&#38656;&#27714;(&#23566;&#35542; 2.1;week03_verify &#20063;&#27298;&#26597;)
+#   SINGLE_SAT_WORST_H = 72 / 48   700 km SSO &#21934;&#38982;&#20840;&#24180;&#30333;&#22825;&#37325;&#35370;&#26368;&#24046;&#20540;:&#22799;&#23041;&#22839; / &#21271;&#32239; 40&#8211;55&#176;(STKER,&#31532; 4 &#36913;&#23566;&#35542;)
+#   [&#20551;&#35373;] &#22266;&#23450;&#20809;&#23416;&#19979; GSD &#8733; &#39640;&#24230;,&#19988;&#22522;&#28310;&#30456;&#27231;&#22312; 700 km &#24688;&#22909; 30 m;
+#   [&#20551;&#35373;] &#21516;&#27171;&#21000;&#24133;&#12289;&#21516;&#27171;&#20301;&#20803;&#28145;&#24230;,&#25104;&#20687;&#36039;&#26009;&#29575; &#8733; (30 m / GSD)&#178;&#12290;
+#   &#25913;&#39640;&#24230;&#24460;,&#27599;&#26085; access &#26178;&#38291;&#33287;&#37325;&#35370;&#37117;&#35201;&#29992; STK &#37325;&#31639;(&#31532; 4 &#36913;);&#36889;&#35041;&#19981;&#22806;&#25512;,&#21482;&#27161;&#12300;&#38656;&#37325;&#31639;&#12301;&#12290;
+#
+# &#36664;&#20986;:week2_req_tree.png&#12289;week2_conops_duty.png&#12289;week2_impact_matrix.png
+# &#20114;&#21205;&#38913; week2_trace_interactive.html &#30340; JS &#27169;&#22411;&#33287; impact() &#36880;&#40670;&#23565;&#29031;(week2_interactive_check.py)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 289 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load_w3&#12289;constants&#12289;baseline&#12289;impact&#12289;_box&#12289;_arrow&#12289;fig_req_tree&#12289;fig_conops_duty&#12289;impact_rows&#12289;fig_impact_matrix&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(289 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 2 &#23566;&#35542;&#27010;&#24565;&#22294; &#8212; &#38656;&#27714;&#36861;&#28335;&#27193;&#12289;CONOPS &#21344;&#31354;&#27604;&#12289;&#38656;&#27714;&#35722;&#26356;&#24433;&#38911;&#30697;&#38499;
+#
+# &#26412;&#36913;&#30340; lab &#26159; STK Connect &#33139;&#26412;(week02_architecture.txt),&#27794;&#26377; Python &#35336;&#31639;&#12290;
+# &#25152;&#20197;&#20219;&#21209;&#25976;&#23383;&#19968;&#24459;&#24478; Week 3 &#38928;&#31639;&#27169;&#32068;&#21295;&#20837;(week03_budgets/week3_mission_budgets.py,&#21807;&#35712;):
+#   ALT_KM&#12289;IMG_TIME_S_DAY&#12289;DL_TIME_S_DAY&#12289;RATE_BPS&#12289;CONE_DEG&#12289;FREQ_HZ&#12289;link &#34920;&#12289;
+#   power_loads &#34920;&#12289;GEN_ORBIT_AVG&#12289;IMG_RATE_MBIT_S&#12289;DL_RATE_MBIT_S&#12289;mass &#34920;&#12289;MASS_LIMIT&#12289;REQ_*&#12290;
+# impact() &#22312; Week 3 &#30340;&#21516;&#19968;&#20018;&#20844;&#24335;&#19978;&#25226;&#12300;&#20219;&#21209;&#38656;&#27714;&#12301;&#35722;&#25104;&#21487;&#35519;&#21443;&#25976;;&#22522;&#28310;&#32068;&#36880;&#38917;&#37325;&#29694; Week 3 &#20027;&#25511;&#21488;
+# (Eb/N0 12.6 dB&#12289;&#39192;&#35029; 3.04 dB&#12289;&#29986;&#29983; 0.74 / &#19979;&#20659; 3.96 GB/day&#12289;&#24179;&#22343;&#36000;&#36617; 7.21 W)&#12290;
+#
+# &#26412;&#27284;&#21478;&#21152;&#12289;Week 3 &#27169;&#32068;&#27794;&#26377;&#30340;(&#37117;&#26159;&#31532; 2 &#36913;&#23566;&#35542;&#23450;&#32681;&#30340;&#38656;&#27714;&#25110;&#25945;&#23416;&#20551;&#35373;):
+#   GSD_REQ_M       = 30     &#20219;&#21209;&#38656;&#27714;:&#22320;&#38754;&#35299;&#26512;&#24230;&#20778;&#26044; 30 m(&#23566;&#35542;&#31532; 1 &#31680;)
+#   REVISIT_REQ_H   = 72     &#20219;&#21209;&#38656;&#27714;:&#21934;&#19968;&#30446;&#27161;&#30333;&#22825;&#37325;&#35370; &#8804; 72 hr(&#23566;&#35542;&#31532; 1 &#31680;)
+#   ALT_RANGE_KM    = 500&#8211;700&#12289;DL_REQ_GB = 1.0&#12289;PWR_REQ_W = 12  &#31995;&#32113;&#38656;&#27714;(&#23566;&#35542; 2.1;week03_verify &#20063;&#27298;&#26597;)
+#   SINGLE_SAT_WORST_H = 72 / 48   700 km SSO &#21934;&#38982;&#20840;&#24180;&#30333;&#22825;&#37325;&#35370;&#26368;&#24046;&#20540;:&#22799;&#23041;&#22839; / &#21271;&#32239; 40&#8211;55&#176;(STKER,&#31532; 4 &#36913;&#23566;&#35542;)
+#   [&#20551;&#35373;] &#22266;&#23450;&#20809;&#23416;&#19979; GSD &#8733; &#39640;&#24230;,&#19988;&#22522;&#28310;&#30456;&#27231;&#22312; 700 km &#24688;&#22909; 30 m;
+#   [&#20551;&#35373;] &#21516;&#27171;&#21000;&#24133;&#12289;&#21516;&#27171;&#20301;&#20803;&#28145;&#24230;,&#25104;&#20687;&#36039;&#26009;&#29575; &#8733; (30 m / GSD)&#178;&#12290;
+#   &#25913;&#39640;&#24230;&#24460;,&#27599;&#26085; access &#26178;&#38291;&#33287;&#37325;&#35370;&#37117;&#35201;&#29992; STK &#37325;&#31639;(&#31532; 4 &#36913;);&#36889;&#35041;&#19981;&#22806;&#25512;,&#21482;&#27161;&#12300;&#38656;&#37325;&#31639;&#12301;&#12290;
+#
+# &#36664;&#20986;:week2_req_tree.png&#12289;week2_conops_duty.png&#12289;week2_impact_matrix.png
+# &#20114;&#21205;&#38913; week2_trace_interactive.html &#30340; JS &#27169;&#22411;&#33287; impact() &#36880;&#40670;&#23565;&#29031;(week2_interactive_check.py)&#12290;
+# ================================================================
+
+import importlib.util
+import os
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+RE_KM, C_LIGHT = 6378.137, 299792458.0          # &#33287; Week 3 &#27169;&#32068;&#31532; 3 &#31680;&#30456;&#21516;&#30340;&#23383;&#38754;&#20540;(check &#26371;&#23565;&#29031; SLANT_KM / FSL_DB)
+GSD_REQ_M, REVISIT_REQ_H, LATENCY_REQ_H, LIFE_YR = 30.0, 72.0, 12.0, 2.0
+ALT_RANGE_KM, DL_REQ_GB, PWR_REQ_W = (500.0, 700.0), 1.0, 12.0
+SINGLE_SAT_WORST_H, MIDLAT_WORST_H = 72.0, 48.0
+
+C1, C2, C3, C4, C5 = &quot;#257de0&quot;, &quot;#00a888&quot;, &quot;#f47230&quot;, &quot;#ec4647&quot;, &quot;#9b6bd6&quot;
+C_OK, C_BAD, C_TXT, C_MUTED = &quot;#008a17&quot;, &quot;#d03b3c&quot;, &quot;#191919&quot;, &quot;#666666&quot;
+
+
+def load_w3():
+    p = os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;)
+    spec = importlib.util.spec_from_file_location(&quot;week3_mission_budgets&quot;, p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)            # main() &#26377; __main__ &#20445;&#35703;,&#19981;&#26371;&#37325;&#23531; Week 3 &#30340;&#29986;&#20986;
+    return mod
+
+
+def constants(w3):
+    &quot;&quot;&quot;&#20114;&#21205;&#38913; JS &#29992;&#30340;&#24120;&#25976;,&#20840;&#37096;&#30001; Week 3 &#27169;&#32068;&#23566;&#20986;&#12290;&quot;&quot;&quot;
+    loads = [float(x) for x in w3.power_loads[&quot;Load_W&quot;]]
+    ebno0 = float(w3.link[&quot;dB&quot;].sum())
+    return dict(
+        RE_KM=RE_KM, C_LIGHT=C_LIGHT, ALT0=float(w3.ALT_KM), FREQ_HZ=float(w3.FREQ_HZ),
+        CONE_DEG=float(w3.CONE_DEG), RATE0_BPS=float(w3.RATE_BPS),
+        # &#37832;&#36335;&#34920;&#20013;&#33287;&#39640;&#24230;&#12289;&#36895;&#29575;&#28961;&#38364;&#30340;&#38917;&#30446;&#21512;&#35336;(= Eb/N0 + FSL + 10log10(Rb))
+        LINK_FIXED_DB=ebno0 + float(w3.FSL_DB) + 10*np.log10(float(w3.RATE_BPS)),
+        REQ_EBNO=float(w3.REQ_EBNO), REQ_MARGIN=float(w3.REQ_MARGIN),
+        DL_EFF=float(w3.DL_RATE_MBIT_S)/(float(w3.RATE_BPS)/1e6),
+        IMG_RATE0=float(w3.IMG_RATE_MBIT_S),
+        LOAD_BUS=loads[0], LOAD_ADCS=loads[1], LOAD_IMG=loads[2], LOAD_DL=loads[3],
+        GEN_W=float(w3.GEN_ORBIT_AVG), MASS_KG=float(w3.mass[&quot;Mass_with_margin&quot;].sum()),
+        MASS_LIMIT=float(w3.MASS_LIMIT),
+        GSD0=GSD_REQ_M, ALT_MIN=ALT_RANGE_KM[0], ALT_MAX=ALT_RANGE_KM[1], DL_REQ_GB=DL_REQ_GB,
+        PWR_REQ_W=PWR_REQ_W, SINGLE_SAT_WORST_H=SINGLE_SAT_WORST_H, MIDLAT_WORST_H=MIDLAT_WORST_H)
+
+
+def baseline(w3):
+    return dict(alt_km=float(w3.ALT_KM), gsd_req_m=GSD_REQ_M, img_min=float(w3.IMG_TIME_S_DAY)/60,
+                dl_min=float(w3.DL_TIME_S_DAY)/60, rate_mbps=float(w3.RATE_BPS)/1e6,
+                revisit_req_h=REVISIT_REQ_H)
+
+
+def impact(C, alt_km, gsd_req_m, img_min, dl_min, rate_mbps, revisit_req_h):
+    &quot;&quot;&quot;&#19968;&#32068;&#20219;&#21209;&#38656;&#27714; -&gt; &#31995;&#32113;&#38656;&#27714; / &#23376;&#31995;&#32113;&#37197;&#32622;&#12290;&#20844;&#24335;&#33287; Week 3 &#27169;&#32068;&#30456;&#21516;(&#37832;&#36335;&#31532; 3 &#31680;&#12289;&#21151;&#29575;&#31532; 2 &#31680;&#12289;&#36039;&#26009;&#31532; 4 &#31680;)&#12290;&quot;&quot;&quot;
+    r = C[&quot;RE_KM&quot;] + alt_km
+    el = np.degrees(np.arccos(r/C[&quot;RE_KM&quot;]*np.sin(np.radians(C[&quot;CONE_DEG&quot;]))))
+    slant = float(np.sqrt(C[&quot;RE_KM&quot;]**2 + r**2 - 2*C[&quot;RE_KM&quot;]*r*np.cos(np.radians(90 - C[&quot;CONE_DEG&quot;] - el))))
+    fsl = float(20*np.log10(4*np.pi*slant*1e3*C[&quot;FREQ_HZ&quot;]/C[&quot;C_LIGHT&quot;]))
+    ebno = C[&quot;LINK_FIXED_DB&quot;] - fsl - 10*np.log10(rate_mbps*1e6)
+    link_margin = ebno - C[&quot;REQ_EBNO&quot;]
+    img_rate = C[&quot;IMG_RATE0&quot;]*(C[&quot;GSD0&quot;]/gsd_req_m)**2
+    gsd_fixed = C[&quot;GSD0&quot;]*alt_km/C[&quot;ALT0&quot;]
+    optics_scale = gsd_fixed/gsd_req_m
+    gen_gb = img_rate*img_min*60/8/1000
+    dl_gb = rate_mbps*C[&quot;DL_EFF&quot;]*dl_min*60/8/1000
+    avg_load = (C[&quot;LOAD_BUS&quot;] + C[&quot;LOAD_ADCS&quot;] + C[&quot;LOAD_IMG&quot;]*img_min*60/86400
+                + C[&quot;LOAD_DL&quot;]*dl_min*60/86400)
+    if revisit_req_h &gt;= C[&quot;SINGLE_SAT_WORST_H&quot;]:
+        revisit_code = 0                    # &#21934;&#38982;&#21487;(&#26368;&#24046;&#22799;&#23041;&#22839; 72 hr)
+    elif revisit_req_h &gt;= C[&quot;MIDLAT_WORST_H&quot;]:
+        revisit_code = 1                    # &#21271;&#32239; 40&#8211;55&#176; &#21487;,&#22799;&#23041;&#22839;&#19981;&#34892; -&gt; &#21934;&#38982;&#19981;&#22816;
+    else:
+        revisit_code = 2                    # &#38656;&#26143;&#24231;(&#31532; 16 &#36913;)
+    stale = abs(alt_km - C[&quot;ALT0&quot;]) &gt; 1e-9
+    return dict(
+        el_deg=float(el), slant_km=slant, fsl_db=fsl, ebno=float(ebno), link_margin=float(link_margin),
+        img_rate=float(img_rate), gsd_fixed=float(gsd_fixed), optics_scale=float(optics_scale),
+        gen_gb=float(gen_gb), dl_gb=float(dl_gb), data_balance=float(dl_gb - gen_gb),
+        avg_load=float(avg_load), power_margin=float(C[&quot;GEN_W&quot;] - avg_load),
+        img_duty=img_min*60/86400, dl_duty=dl_min*60/86400, revisit_code=revisit_code,
+        pass_link=bool(link_margin &gt;= C[&quot;REQ_MARGIN&quot;]), pass_optics=bool(optics_scale &lt;= 1 + 1e-9),
+        pass_data=bool(dl_gb &gt;= gen_gb), pass_dl_req=bool(dl_gb &gt;= C[&quot;DL_REQ_GB&quot;]),
+        pass_power=bool(avg_load &lt; C[&quot;GEN_W&quot;]), pass_gen_req=bool(C[&quot;GEN_W&quot;] &gt;= C[&quot;PWR_REQ_W&quot;]),
+        pass_alt=bool(C[&quot;ALT_MIN&quot;] &lt;= alt_km &lt;= C[&quot;ALT_MAX&quot;]), pass_mass=bool(C[&quot;MASS_KG&quot;] &lt;= C[&quot;MASS_LIMIT&quot;]),
+        pass_revisit=bool(revisit_code == 0), stale_access=bool(stale))
+
+
+def _box(ax, x, y, w, h, text, fc, ec, fs=8.5, bold=False):
+    ax.add_patch(FancyBboxPatch((x - w/2, y - h/2), w, h, boxstyle=&quot;round,pad=0.008,rounding_size=0.012&quot;,
+                                fc=fc, ec=ec, lw=1.3))
+    ax.text(x, y, text, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=fs, color=C_TXT,
+            fontweight=&quot;bold&quot; if bold else &quot;normal&quot;, linespacing=1.25)
+
+
+def _arrow(ax, x0, y0, x1, y1, c=&quot;#9a9a96&quot;):
+    ax.annotate(&quot;&quot;, xy=(x1, y1), xytext=(x0, y0),
+                arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=c, lw=0.9, shrinkA=0, shrinkB=0))
+
+
+def fig_req_tree(C, s, out):
+    &quot;&quot;&quot;&#38656;&#27714;&#19977;&#23652; + &#23376;&#31995;&#32113;&#37197;&#32622;,&#27599;&#19968;&#26684;&#30340;&#25976;&#23383;&#37117;&#20358;&#33258; impact(&#22522;&#28310;)&#12290;&quot;&quot;&quot;
+    fig, ax = plt.subplots(figsize=(13.5, 7.4))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis(&quot;off&quot;)
+    ok = lambda b: &quot;#e6f4ea&quot; if b else &quot;#fbe9e9&quot;
+    ek = lambda b: C_OK if b else C_BAD
+    _box(ax, 0.5, 0.93, 0.30, 0.07, &quot;Mission objective: monitor volcanic activity&quot;, &quot;#eef3fb&quot;, C1, 10, True)
+    mis = [(0.12, f&quot;GSD better than\n{GSD_REQ_M:.0f} m&quot;),
+           (0.37, f&quot;Daylight revisit\n&lt;= {REVISIT_REQ_H:.0f} hr per target&quot;),
+           (0.63, f&quot;Latency &lt;= {LATENCY_REQ_H:.0f} hr\n(image -&gt; ground)&quot;),
+           (0.88, f&quot;20 volcanoes, life {LIFE_YR:.0f} yr\n(imaging {s[&#x27;img_duty&#x27;]*1440:.1f} min/day)&quot;)]
+    for x, t in mis:
+        _box(ax, x, 0.74, 0.20, 0.085, t, &quot;#f4f4f2&quot;, &quot;#8a8a86&quot;, 8.5)
+        _arrow(ax, 0.5, 0.895, x, 0.785)
+    sysr = [(0.10, f&quot;Altitude {C[&#x27;ALT_MIN&#x27;]:.0f}-{C[&#x27;ALT_MAX&#x27;]:.0f} km\nselected {C[&#x27;ALT0&#x27;]:.0f} km SSO&quot;, s[&quot;pass_alt&quot;], [0, 1]),
+            (0.30, f&quot;Link margin &gt;= {C[&#x27;REQ_MARGIN&#x27;]:.0f} dB\nhave {s[&#x27;link_margin&#x27;]:.2f} dB&quot;, s[&quot;pass_link&quot;], [2]),
+            (0.50, f&quot;Downlink &gt;= {C[&#x27;DL_REQ_GB&#x27;]:.1f} GB/day\nhave {s[&#x27;dl_gb&#x27;]:.2f} GB/day&quot;, s[&quot;pass_dl_req&quot;], [2, 3]),
+            (0.70, f&quot;Power gen &gt;= {C[&#x27;PWR_REQ_W&#x27;]:.0f} W\nhave {C[&#x27;GEN_W&#x27;]:.1f} W&quot;, s[&quot;pass_gen_req&quot;], [3]),
+            (0.90, f&quot;Mass &lt;= {C[&#x27;MASS_LIMIT&#x27;]:.0f} kg (6U)\nhave {C[&#x27;MASS_KG&#x27;]:.3f} kg&quot;, s[&quot;pass_mass&quot;], [0, 3])]
+    for x, t, p, src in sysr:
+        _box(ax, x, 0.47, 0.17, 0.095, t, ok(p), ek(p), 8.5)
+        for k in src:
+            _arrow(ax, mis[k][0], 0.6975, x, 0.5175)
+    sub = [(0.10, f&quot;P/L imager\n{C[&#x27;IMG_RATE0&#x27;]:.0f} Mbit/s, {GSD_REQ_M:.0f} m @ {C[&#x27;ALT0&#x27;]:.0f} km&quot;, [0]),
+           (0.30, f&quot;COMM S-band {C[&#x27;FREQ_HZ&#x27;]/1e9:.2f} GHz\n{C[&#x27;RATE0_BPS&#x27;]/1e6:.0f} Mbit/s, slant {s[&#x27;slant_km&#x27;]:.0f} km\n&quot;
+                  f&quot;(cone edge, el {s[&#x27;el_deg&#x27;]:.1f} deg)&quot;, [1]),
+           (0.50, f&quot;C&amp;DH / GS\ngenerated {s[&#x27;gen_gb&#x27;]:.2f} GB/day\naccess {s[&#x27;dl_duty&#x27;]*1440:.1f} min/day&quot;, [2]),
+           (0.70, f&quot;EPS\navg load {s[&#x27;avg_load&#x27;]:.2f} W\nmargin {s[&#x27;power_margin&#x27;]:+.2f} W&quot;, [3]),
+           (0.90, f&quot;STR / all\n{C[&#x27;MASS_KG&#x27;]:.3f} kg with margin&quot;, [4])]
+    for x, t, src in sub:
+        _box(ax, x, 0.17, 0.17, 0.13, t, &quot;#ffffff&quot;, &quot;#8a8a86&quot;, 8.2)
+        for k in src:
+            _arrow(ax, sysr[k][0], 0.4225, x, 0.235)
+    for y, t in [(0.74, &quot;Mission\nrequirements&quot;), (0.47, &quot;System\nrequirements&quot;), (0.17, &quot;Subsystem\nallocation&quot;)]:
+        ax.text(-0.005, y, t, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9, color=C_MUTED, fontweight=&quot;bold&quot;)
+    ax.text(0.5, 0.025, &quot;flow-down: top to bottom  |  traceability: every box answers &#x27;which requirement above am I from?&#x27;&quot;
+            &quot;  |  green = meets requirement (Week 3 budget module)&quot;, ha=&quot;center&quot;, fontsize=8.5, color=C_MUTED)
+    ax.set_title(&quot;FIREYE requirement flow-down (numbers from week3_mission_budgets.py)&quot;, fontsize=11.5)
+    fig.subplots_adjust(left=0.09, right=0.99, top=0.94, bottom=0.02)
+    fig.savefig(out, dpi=130); plt.close(fig)
+
+
+def fig_conops_duty(C, s, out):
+    &quot;&quot;&quot;CONOPS -&gt; &#21344;&#31354;&#27604; -&gt; &#24179;&#22343;&#21151;&#29575;:&#19968;&#22825; 1440 &#20998;&#37912;&#35041;&#21508;&#27169;&#24335;&#20308;&#22810;&#23569;,&#20197;&#21450;&#23427;&#20497;&#24590;&#40636;&#30090;&#25104;&#24179;&#22343;&#36000;&#36617;&#12290;&quot;&quot;&quot;
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.4), gridspec_kw={&quot;width_ratios&quot;: [1.35, 1]})
+    img, dl = s[&quot;img_duty&quot;]*1440, s[&quot;dl_duty&quot;]*1440
+    rest = 1440 - img - dl
+    segs = [(&quot;Imaging&quot;, img, C3), (&quot;Downlink&quot;, dl, C1), (&quot;Bus + ADCS only\n(charging / standby)&quot;, rest, &quot;#c9c9c4&quot;)]
+    left = 0
+    for name, v, c in segs:
+        a1.barh(0, v, left=left, color=c, height=0.5)
+        left += v
+    a1.text(img/2, 0.42, f&quot;imaging\n{img:.1f} min&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=C3)
+    a1.text(img + dl/2, -0.42, f&quot;downlink {dl:.1f} min\n(~10 passes x ~6 min)&quot;, ha=&quot;center&quot;, va=&quot;top&quot;,
+            fontsize=8.5, color=C1)
+    a1.text(img + dl + rest/2, 0, f&quot;bus + ADCS only  {rest:.0f} min&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9)
+    a1.set_xlim(0, 1440); a1.set_ylim(-1, 1); a1.set_yticks([])
+    a1.set_xticks(range(0, 1441, 240)); a1.set_xlabel(&quot;minutes per day (modes summed, not clock time)&quot;)
+    a1.set_title(f&quot;CONOPS duty cycle: imaging {s[&#x27;img_duty&#x27;]*100:.2f}%, downlink {s[&#x27;dl_duty&#x27;]*100:.2f}% of the day&quot;,
+                 fontsize=10.5)
+    for sp in (&quot;top&quot;, &quot;right&quot;, &quot;left&quot;):
+        a1.spines[sp].set_visible(False)
+
+    parts = [(&quot;Bus&quot;, C[&quot;LOAD_BUS&quot;], C[&quot;LOAD_BUS&quot;], &quot;#8a8a86&quot;), (&quot;ADCS&quot;, C[&quot;LOAD_ADCS&quot;], C[&quot;LOAD_ADCS&quot;], C5),
+             (&quot;Imaging&quot;, C[&quot;LOAD_IMG&quot;], C[&quot;LOAD_IMG&quot;]*s[&quot;img_duty&quot;], C3),
+             (&quot;Downlink&quot;, C[&quot;LOAD_DL&quot;], C[&quot;LOAD_DL&quot;]*s[&quot;dl_duty&quot;], C1)]
+    x = np.arange(len(parts))
+    a2.bar(x - 0.2, [p[1] for p in parts], width=0.38, color=[p[3] for p in parts], alpha=0.35, label=&quot;load when on&quot;)
+    a2.bar(x + 0.2, [p[2] for p in parts], width=0.38, color=[p[3] for p in parts], label=&quot;orbit average (x duty)&quot;)
+    for i, p in enumerate(parts):
+        a2.text(i - 0.2, p[1] + 0.2, f&quot;{p[1]:.1f}&quot;, ha=&quot;center&quot;, fontsize=8)
+        a2.text(i + 0.2, p[2] + 0.2, f&quot;{p[2]:.2f}&quot;, ha=&quot;center&quot;, fontsize=8)
+    a2.axhline(C[&quot;GEN_W&quot;], color=C_OK, ls=&quot;--&quot;, lw=1.2)
+    a2.text(1.5, C[&quot;GEN_W&quot;] + 0.3, f&quot;generation {C[&#x27;GEN_W&#x27;]:.1f} W (worst day)&quot;, ha=&quot;center&quot;, fontsize=8.5, color=C_OK)
+    a2.set_xticks(x); a2.set_xticklabels([p[0] for p in parts]); a2.set_ylabel(&quot;W&quot;); a2.set_ylim(0, 16.5)
+    a2.set_title(f&quot;Average load {s[&#x27;avg_load&#x27;]:.2f} W: imaging/downlink peaks barely count&quot;, fontsize=10.5)
+    a2.legend(fontsize=8, loc=&quot;center left&quot;, frameon=False)
+    fig.tight_layout()
+    fig.savefig(out, dpi=130); plt.close(fig)
+
+
+def impact_rows(C, base):
+    &quot;&quot;&quot;&#24433;&#38911;&#30697;&#38499;&#30340;&#21015;:&#27599;&#19968;&#21015;&#21482;&#25913;&#19968;&#20491;&#20219;&#21209;&#38656;&#27714;&#12290;&quot;&quot;&quot;
+    return [(&quot;Baseline (Week 3)&quot;, {}),
+            (&quot;Altitude 600 km&quot;, dict(alt_km=600.0)),
+            (&quot;Altitude 800 km&quot;, dict(alt_km=800.0)),
+            (&quot;GSD 20 m&quot;, dict(gsd_req_m=20.0)),
+            (&quot;GSD 10 m&quot;, dict(gsd_req_m=10.0)),
+            (&quot;Imaging x3 (more targets)&quot;, dict(img_min=base[&quot;img_min&quot;]*3)),
+            (&quot;Downlink 20 Mbit/s&quot;, dict(rate_mbps=20.0)),
+            (&quot;Downlink 5 Mbit/s&quot;, dict(rate_mbps=5.0)),
+            (&quot;Revisit &lt;= 24 hr&quot;, dict(revisit_req_h=24.0))]
+
+
+def fig_impact_matrix(C, base, out):
+    rows = impact_rows(C, base)
+    cols = [(&quot;Link margin\n(&gt;= 3 dB)&quot;, lambda s: f&quot;{s[&#x27;link_margin&#x27;]:.2f} dB&quot;, &quot;pass_link&quot;),
+            (&quot;Data balance\n(downlink - generated)&quot;, lambda s: f&quot;{s[&#x27;data_balance&#x27;]:+.2f} GB&quot;, &quot;pass_data&quot;),
+            (&quot;Power margin\n(gen - avg load)&quot;, lambda s: f&quot;{s[&#x27;power_margin&#x27;]:+.2f} W&quot;, &quot;pass_power&quot;),
+            (&quot;Optics needed\n(x baseline)&quot;, lambda s: f&quot;x{s[&#x27;optics_scale&#x27;]:.2f}&quot;, &quot;pass_optics&quot;),
+            (&quot;Altitude\n500-700 km&quot;, lambda s: &quot;in range&quot; if s[&quot;pass_alt&quot;] else &quot;out&quot;, &quot;pass_alt&quot;),
+            (&quot;Revisit\n(single sat)&quot;, lambda s: (&quot;re-run STK&quot; if s[&quot;stale_access&quot;] else
+                                                  [&quot;1 sat OK&quot;, &quot;1 sat fails&quot;, &quot;constellation&quot;][s[&quot;revisit_code&quot;]]),
+             &quot;pass_revisit&quot;)]
+    star = {&quot;pass_data&quot;, &quot;pass_power&quot;}          # &#36889;&#20841;&#27396;&#29992;&#30340;&#26159; 700 km &#30340; access &#20998;&#37912;&#25976;
+    S = [impact(C, **dict(base, **chg)) for _, chg in rows]
+    fig, ax = plt.subplots(figsize=(13, 5.6))
+    ax.set_xlim(0, len(cols)); ax.set_ylim(len(rows), -0.9); ax.axis(&quot;off&quot;)
+    for j, (h, _, _) in enumerate(cols):
+        ax.text(j + 0.5, -0.45, h, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9, fontweight=&quot;bold&quot;)
+    b0 = S[0]
+    for i, ((name, chg), s) in enumerate(zip(rows, S)):
+        ax.text(-0.04, i + 0.5, name, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9.5)
+        for j, (_, fmt, key) in enumerate(cols):
+            txt = fmt(s) + (&quot; *&quot; if s[&quot;stale_access&quot;] and key in star else &quot;&quot;)
+            changed = fmt(s) != fmt(b0)
+            grey = s[&quot;stale_access&quot;] and key == &quot;pass_revisit&quot;
+            fc = &quot;#efefec&quot; if grey else (&quot;#e6f4ea&quot; if s[key] else &quot;#fbe9e9&quot;)
+            ax.add_patch(plt.Rectangle((j + 0.03, i + 0.06), 0.94, 0.88, fc=fc,
+                                       ec=(C_TXT if changed else &quot;#d8d8d4&quot;), lw=(1.6 if changed else 0.8)))
+            ax.text(j + 0.5, i + 0.5, txt, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9,
+                    color=(C_MUTED if grey else C_OK if s[key] else C_BAD), fontweight=&quot;bold&quot; if changed else &quot;normal&quot;)
+    ax.set_title(&quot;Change one mission requirement: which system requirements move?  &quot;
+                 &quot;(dark outline = changed from baseline; red = fails)&quot;, fontsize=11)
+    fig.text(0.5, 0.015, &quot;* Altitude changes also change access time and revisit: re-run STK (Week 4); &quot;
+             &quot;data and power here keep the 700 km access minutes.  GSD: fixed optics scale with altitude [assumed]; &quot;
+             &quot;data rate ~ 1/GSD^2 [assumed].&quot;, ha=&quot;center&quot;, fontsize=8, color=C_MUTED)
+    fig.subplots_adjust(left=0.17, right=0.995, top=0.9, bottom=0.06)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return rows, S
+
+
+def main():
+    w3 = load_w3()
+    C = constants(w3)
+    base = baseline(w3)
+    s = impact(C, **base)
+    print(f&quot;&#22522;&#28310;:&#39640;&#24230; {base[&#x27;alt_km&#x27;]:.0f} km&#12289;GSD {base[&#x27;gsd_req_m&#x27;]:.0f} m&#12289;&#25104;&#20687; {base[&#x27;img_min&#x27;]:.2f} min/day&#12289;&quot;
+          f&quot;&#19979;&#20659; {base[&#x27;dl_min&#x27;]:.2f} min/day&#12289;{base[&#x27;rate_mbps&#x27;]:.0f} Mbit/s&quot;)
+    print(f&quot;  &#37832;&#36335;:&#20208;&#35282; {s[&#x27;el_deg&#x27;]:.2f} deg&#12289;&#26012;&#36317; {s[&#x27;slant_km&#x27;]:.1f} km&#12289;Eb/N0 {s[&#x27;ebno&#x27;]:.2f} dB&#12289;&quot;
+          f&quot;&#39192;&#35029; {s[&#x27;link_margin&#x27;]:.2f} dB&quot;)
+    print(f&quot;  &#36039;&#26009;:&#29986;&#29983; {s[&#x27;gen_gb&#x27;]:.2f} / &#19979;&#20659; {s[&#x27;dl_gb&#x27;]:.2f} GB/day;&#21151;&#29575;:&#24179;&#22343; {s[&#x27;avg_load&#x27;]:.2f} W / &quot;
+          f&quot;&#30332;&#38651; {C[&#x27;GEN_W&#x27;]:.1f} W;&#36074;&#37327; {C[&#x27;MASS_KG&#x27;]:.3f} kg&quot;)
+    outs = []
+    for p, n in ((os.path.join(HERE, &quot;week2_req_tree.png&quot;), &quot;req_tree&quot;),
+                 (os.path.join(HERE, &quot;week2_conops_duty.png&quot;), &quot;conops&quot;),
+                 (os.path.join(HERE, &quot;week2_impact_matrix.png&quot;), &quot;matrix&quot;)):
+        if n == &quot;req_tree&quot;:
+            fig_req_tree(C, s, p)
+        elif n == &quot;conops&quot;:
+            fig_conops_duty(C, s, p)
+        else:
+            rows, S = fig_impact_matrix(C, base, p)
+            for (name, _), r in zip(rows, S):
+                print(f&quot;  {name:28s} &#37832;&#36335; {r[&#x27;link_margin&#x27;]:5.2f} dB  &#36039;&#26009; {r[&#x27;data_balance&#x27;]:+6.2f} GB  &quot;
+                      f&quot;&#21151;&#29575; {r[&#x27;power_margin&#x27;]:+5.2f} W  &#20809;&#23416; x{r[&#x27;optics_scale&#x27;]:.2f}&quot;)
+        print(&quot;Wrote&quot;, os.path.basename(p))
+        outs.append(p)
+    return outs
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week02_architecture/week2_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 2 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week2_trace_interactive.html &#30340; JS &#27169;&#22411; = Python(Week 3 &#38928;&#31639;&#27169;&#32068;)?
+#
+# 1. &#20114;&#21205;&#38913;&#30340;&#24120;&#25976;&#24517;&#38920;&#31561;&#26044; week2_concept_figures.constants()(&#20840;&#37096;&#30001; week3_mission_budgets.py &#23566;&#20986;)
+# 2. &#20114;&#21205;&#38913;&#30340;&#22522;&#28310;&#24517;&#38920;&#31561;&#26044; week2_concept_figures.baseline(),&#19988;&#22522;&#28310;&#32068;&#37325;&#29694; Week 3 &#30340;
+#    &#26012;&#36317; SLANT_KM&#12289;&#33258;&#30001;&#31354;&#38291;&#25613;&#32791; FSL_DB&#12289;Eb/N0(&#37832;&#36335;&#34920;&#21512;&#35336;)&#12289;&#24179;&#22343;&#36000;&#36617; AVG_LOAD&#12289;&#27599;&#26085;&#29986;&#29983; / &#19979;&#20659;
+# 3. Python &#21443;&#32771;(week2_concept_figures.impact)&#31639; 29 &#32068;&#21443;&#25976;,&#25277;&#20986; &lt;script id=&quot;model&quot;&gt;
+#    &#29992; node &#36305;&#21516;&#19968;&#25209;,&#36880;&#38917;&#27604;&#23565;(&#23481;&#24046; 1e-9;PASS/FAIL &#33287; revisit_code &#35201;&#23436;&#20840;&#30456;&#21516;)
+# 4. &#21152; --write &#25165;&#25226;&#21443;&#32771;&#20540;&#23531;&#22238;&#20114;&#21205;&#38913;&#30340; &lt;script id=&quot;reference&quot;&gt;(&#38913;&#38754;&#36617;&#20837;&#26178;&#33258;&#25105;&#27298;&#26597;)
+#
+# &#22519;&#34892;:python week2_interactive_check.py [--write]     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# &#38656;&#35201; node(&#38928;&#35373; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 162 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;vectors&#12289;run_node&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(162 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 2 &#20114;&#21205;&#38913;&#23565;&#29031; &#8212; week2_trace_interactive.html &#30340; JS &#27169;&#22411; = Python(Week 3 &#38928;&#31639;&#27169;&#32068;)?
+#
+# 1. &#20114;&#21205;&#38913;&#30340;&#24120;&#25976;&#24517;&#38920;&#31561;&#26044; week2_concept_figures.constants()(&#20840;&#37096;&#30001; week3_mission_budgets.py &#23566;&#20986;)
+# 2. &#20114;&#21205;&#38913;&#30340;&#22522;&#28310;&#24517;&#38920;&#31561;&#26044; week2_concept_figures.baseline(),&#19988;&#22522;&#28310;&#32068;&#37325;&#29694; Week 3 &#30340;
+#    &#26012;&#36317; SLANT_KM&#12289;&#33258;&#30001;&#31354;&#38291;&#25613;&#32791; FSL_DB&#12289;Eb/N0(&#37832;&#36335;&#34920;&#21512;&#35336;)&#12289;&#24179;&#22343;&#36000;&#36617; AVG_LOAD&#12289;&#27599;&#26085;&#29986;&#29983; / &#19979;&#20659;
+# 3. Python &#21443;&#32771;(week2_concept_figures.impact)&#31639; 29 &#32068;&#21443;&#25976;,&#25277;&#20986; &lt;script id=&quot;model&quot;&gt;
+#    &#29992; node &#36305;&#21516;&#19968;&#25209;,&#36880;&#38917;&#27604;&#23565;(&#23481;&#24046; 1e-9;PASS/FAIL &#33287; revisit_code &#35201;&#23436;&#20840;&#30456;&#21516;)
+# 4. &#21152; --write &#25165;&#25226;&#21443;&#32771;&#20540;&#23531;&#22238;&#20114;&#21205;&#38913;&#30340; &lt;script id=&quot;reference&quot;&gt;(&#38913;&#38754;&#36617;&#20837;&#26178;&#33258;&#25105;&#27298;&#26597;)
+#
+# &#22519;&#34892;:python week2_interactive_check.py [--write]     &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;
+# &#38656;&#35201; node(&#38928;&#35373; C:\Program Files\nodejs\node.exe,&#25110;&#29872;&#22659;&#35722;&#25976; NODE)&#12290;
+# ================================================================
+
+import importlib.util
+import itertools
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week2_trace_interactive.html&quot;)
+NODE = os.environ.get(&quot;NODE&quot;, r&quot;C:\Program Files\nodejs\node.exe&quot;)
+TOL = 1e-9
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def vectors(base):
+    &quot;&quot;&quot;29 &#32068;:&#22522;&#28310; + &#39640;&#24230; x GSD x &#36895;&#29575;&#30340;&#32068;&#21512;(&#25645;&#37197;&#19981;&#21516;&#25104;&#20687; / &#36890;&#32879;&#26178;&#38291;&#33287;&#37325;&#35370;&#38656;&#27714;)+ &#37002;&#30028;&#12290;&quot;&quot;&quot;
+    out = [dict(base)]
+    alts, gsds, rates = [500.0, 650.0, 700.0, 800.0], [10.0, 30.0, 45.0], [5.0, 10.0]
+    i = 0
+    for a, g, r in itertools.product(alts, gsds, rates):
+        i += 1
+        out.append(dict(base, alt_km=a, gsd_req_m=g, rate_mbps=r,
+                        img_min=[base[&quot;img_min&quot;], 60.0, 5.0][i % 3],
+                        dl_min=[base[&quot;dl_min&quot;], 30.0, 120.0, 12.0][i % 4],
+                        revisit_req_h=[72.0, 48.0, 24.0, 3.0][(i // 2) % 4]))
+    out.append(dict(base, rate_mbps=19.5))                       # &#37832;&#36335;&#39192;&#35029;&#21083;&#36300;&#30772; 3 dB &#38468;&#36817;
+    out.append(dict(base, img_min=140.0, gsd_req_m=12.0))        # &#36039;&#26009;&#31309;&#22739;
+    out.append(dict(base, alt_km=400.0, gsd_req_m=60.0))         # &#20302;&#26044;&#39640;&#24230;&#19979;&#38480;
+    out.append(dict(base, img_min=0.0, dl_min=150.0, rate_mbps=25.0, revisit_req_h=50.0))
+    return out
+
+
+def run_node(model_js, vecs):
+    runner = model_js + r&quot;&quot;&quot;
+var vecs = JSON.parse(require(&quot;fs&quot;).readFileSync(process.argv[2], &quot;utf8&quot;));
+var res = vecs.map(function (p) { return W2.impact(p); });
+process.stdout.write(JSON.stringify({ C: W2.C, BASELINE: W2.BASELINE, res: res }));
+&quot;&quot;&quot;
+    with tempfile.TemporaryDirectory() as td:
+        js, vj = os.path.join(td, &quot;run.js&quot;), os.path.join(td, &quot;vecs.json&quot;)
+        with open(js, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+            f.write(runner)
+        with open(vj, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+            json.dump(vecs, f)
+        r = subprocess.run([NODE, js, vj], capture_output=True, text=True, encoding=&quot;utf-8&quot;)
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout)
+
+
+def main(write=False):
+    cf = _load(&quot;week2_concept_figures&quot;, os.path.join(HERE, &quot;week2_concept_figures.py&quot;))
+    w3 = cf.load_w3()
+    C, base = cf.constants(w3), cf.baseline(w3)
+    html = open(HTML, encoding=&quot;utf-8&quot;).read()
+    model_js = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    fails = []
+
+    # ---- 1. &#24120;&#25976; ----
+    node0 = run_node(model_js, [])
+    for k, v in C.items():
+        if k not in node0[&quot;C&quot;] or abs(node0[&quot;C&quot;][k] - v) &gt; 1e-12*max(1.0, abs(v)):
+            fails.append(f&quot;&#24120;&#25976; {k}: JS {node0[&#x27;C&#x27;].get(k)} vs Python {v}&quot;)
+    extra = set(node0[&quot;C&quot;]) - set(C)
+    if extra:
+        fails.append(f&quot;JS &#22810;&#20986;&#26410;&#23565;&#29031;&#30340;&#24120;&#25976; {sorted(extra)}&quot;)
+
+    # ---- 2. &#22522;&#28310; ----
+    B = node0[&quot;BASELINE&quot;]
+    for k, v in base.items():
+        if abs(B[k] - v) &gt; 1e-12:
+            fails.append(f&quot;&#22522;&#28310; {k}: JS {B[k]} vs Python {v}&quot;)
+    b = cf.impact(C, **base)
+    w3_ebno = float(w3.link[&quot;dB&quot;].sum())
+    w3_gen = w3.IMG_RATE_MBIT_S*w3.IMG_TIME_S_DAY/8/1000
+    w3_dl = w3.DL_RATE_MBIT_S*w3.DL_TIME_S_DAY/8/1000
+    for name, got, want in ((&quot;&#26012;&#36317;&quot;, b[&quot;slant_km&quot;], w3.SLANT_KM), (&quot;FSL&quot;, b[&quot;fsl_db&quot;], w3.FSL_DB),
+                            (&quot;Eb/N0&quot;, b[&quot;ebno&quot;], w3_ebno), (&quot;&#24179;&#22343;&#36000;&#36617;&quot;, b[&quot;avg_load&quot;], w3.AVG_LOAD),
+                            (&quot;&#27599;&#26085;&#29986;&#29983;&quot;, b[&quot;gen_gb&quot;], w3_gen), (&quot;&#27599;&#26085;&#19979;&#20659;&quot;, b[&quot;dl_gb&quot;], w3_dl)):
+        if abs(got - want) &gt; 1e-9:
+            fails.append(f&quot;&#22522;&#28310; {name} &#27794;&#26377;&#37325;&#29694; Week 3:{got} vs {want}&quot;)
+    if round(b[&quot;link_margin&quot;], 2) != 3.04:
+        fails.append(f&quot;&#22522;&#28310;&#37832;&#36335;&#39192;&#35029; {b[&#x27;link_margin&#x27;]:.3f} dB,&#19981;&#26159; 3.04 dB&quot;)
+    if not all(b[k] for k in b if k.startswith(&quot;pass_&quot;)):
+        fails.append(&quot;&#22522;&#28310;&#32068;&#26377;&#31995;&#32113;&#38656;&#27714;&#19981;&#31526;&#21512;&quot;)
+
+    # ---- 3. &#21443;&#25976;&#32068; ----
+    vecs = vectors(B)
+    ref = []
+    for p in vecs:
+        s = cf.impact(C, **p)
+        ref.append(dict(p=p, out={k: (v if isinstance(v, bool) else (int(v) if k == &quot;revisit_code&quot; else float(v)))
+                                  for k, v in s.items()}))
+    node = run_node(model_js, vecs)[&quot;res&quot;]
+    ok, maxd = 0, 0.0
+    for i, (r, j) in enumerate(zip(ref, node)):
+        good = True
+        for k, a in r[&quot;out&quot;].items():
+            c = j.get(k)
+            if isinstance(a, bool) or k == &quot;revisit_code&quot;:
+                good &amp;= (a == c)
+            else:
+                d = abs(a - c); maxd = max(maxd, d); good &amp;= d &lt;= TOL
+        ok += good
+        if not good:
+            fails.append(f&quot;&#21443;&#25976;&#32068; {i} &#19981;&#19968;&#33268;: {r[&#x27;p&#x27;]}&quot;)
+    count = {k: sum(not r[&quot;out&quot;][k] for r in ref) for k in (&quot;pass_link&quot;, &quot;pass_data&quot;, &quot;pass_optics&quot;, &quot;pass_alt&quot;,
+                                                             &quot;pass_revisit&quot;, &quot;pass_power&quot;)}
+
+    # ---- 4. &#23531;&#22238;&#20114;&#21205;&#38913; ----
+    blob = json.dumps(ref, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;))
+    new = re.sub(r&quot;/\*REFERENCE_START\*/.*?/\*REFERENCE_END\*/&quot;,
+                 lambda m: &quot;/*REFERENCE_START*/&quot; + blob + &quot;/*REFERENCE_END*/&quot;, html, count=1, flags=re.S)
+    if write and new != html:
+        with open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as f:
+            f.write(new)
+        print(&quot;&#24050;&#23531;&#22238;&#20114;&#21205;&#38913;&#21443;&#32771;&#20540;&quot;)
+    elif new != html:
+        fails.append(&quot;&#20114;&#21205;&#38913;&#20839;&#23884;&#21443;&#32771;&#20540;&#36942;&#26399;(&#21152; --write &#37325;&#23531;)&quot;)
+
+    print(f&quot;JS vs Python: {ok}/{len(ref)} &#32068;&#19968;&#33268;,&#26368;&#22823;&#32085;&#23565;&#24046; {maxd:.2e}(&#23481;&#24046; {TOL:g})&quot;)
+    print(f&quot;&#22522;&#28310;:&#26012;&#36317; {b[&#x27;slant_km&#x27;]:.1f} km&#12289;Eb/N0 {b[&#x27;ebno&#x27;]:.2f} dB&#12289;&#37832;&#36335;&#39192;&#35029; {b[&#x27;link_margin&#x27;]:.2f} dB&#12289;&quot;
+          f&quot;&#29986;&#29983; {b[&#x27;gen_gb&#x27;]:.2f} / &#19979;&#20659; {b[&#x27;dl_gb&#x27;]:.2f} GB/day&#12289;&#24179;&#22343;&#36000;&#36617; {b[&#x27;avg_load&#x27;]:.2f} W(= Week 3)&quot;)
+    print(&quot;&#21443;&#25976;&#32068;&#20013; FAIL &#27425;&#25976;(&#21151;&#29575;&#20197;&#22806;&#20841;&#20596;&#37117;&#35201;&#28204;&#21040;):&quot; + &quot;&#12289;&quot;.join(f&quot;{k} {v}&quot; for k, v in count.items()))
+    # &#21151;&#29575;&#22312;&#20114;&#21205;&#38913;&#31684;&#22285;&#20839;&#19981;&#26371; FAIL:&#26368;&#22750;(&#25104;&#20687; 140 + &#36890;&#32879; 150 min/day)&#24179;&#22343;&#36000;&#36617;&#20063;&#21482;&#26377;&#32004; 8.9 W &lt; 13.5 W&#12290;
+    # &#36889;&#27491;&#26159;&#23566;&#35542;&#35201;&#35611;&#30340;:CONOPS &#30340;&#21344;&#31354;&#27604;&#24456;&#23567;,&#21151;&#29575;&#38928;&#31639;&#30001;&#24120;&#38283;&#36000;&#36617;&#27770;&#23450;&#12290;&#20854;&#20182;&#21508;&#38917;&#37117;&#35201;&#28204;&#21040; FAIL &#20596;&#12290;
+    if any(v == 0 for k, v in count.items() if k != &quot;pass_power&quot;):
+        fails.append(&quot;&#26377;&#26576;&#38917;&#38656;&#27714;&#22312;&#25152;&#26377;&#21443;&#25976;&#32068;&#37117; PASS,&#27794;&#28204;&#21040; FAIL &#20596;&quot;)
+    for f in fails:
+        print(&quot;FAIL:&quot;, f)
+    print(&quot;PASS&quot; if not fails else f&quot;{len(fails)} &#38917; FAIL&quot;)
+    return 0 if not fails else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(write=&quot;--write&quot; in sys.argv[1:])
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="pager"><span><a href="week01.html">&larr; Week 1 &#8212; &#23566;&#35542;</a></span><span><a href="week03.html">Week 3 &#8212; &#31995;&#32113;&#24037;&#31243; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>

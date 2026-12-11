@@ -5,7 +5,7 @@ STK 負責星曆與座標框架(MEME 外部星曆 + 兩種 TLE 的 SGP4),Python 
 
 **招牌發現:評估基準本身不夠準。** SpaceX 自己的 MEME 星曆在發布後第 7 小時,自報 1σ 已達 174 m ——
 與要被評分的 TLE 同一個量級。整套評分照跑、沒有任何步驟報錯,結論卻沒有意義。
-本章因此加了「真值星齡 ≤ 2 h、自報 σ ≤ 20 m」與「TLE epoch ≤ 視窗起點」三道門檻,並寫進驗證段。
+因此選星設三道門檻:真值星齡 ≤ 2 h、自報 σ ≤ 20 m、TLE epoch ≤ 視窗起點,並寫進驗證段。
 
 | 文件 | 內容 |
 |---|---|
@@ -61,7 +61,7 @@ python mbse.py verify --results results_mbse_stker --strict
 - `--eop <EOP 檔>`:改用 EOP(STK / CelesTrak `EOP-v1.1` 格式)。要和某一台 STK 逐公分一致,給那台 STK 的 EOP 檔;
   CelesTrak 的實際值和 `stk_export` 差 23 m,表示產生 `stk_export` 的 STK 用的不是實際值(推測是較舊的預報檔)。
 - 只有遇到 STKER 不支援的指令或物件才需要回到 `pnt_build.py`;`pnt_stker.py` 遇到 Connect ERROR 會直接停止。
-- 本次順帶修正 STKER `physics/ephemfile.py`:原本忽略 `DistanceUnit`、一律當公尺,`DistanceUnit Kilometers` 的 `.e`(MEME 轉出的就是)會小 1000 倍。
+- 陷阱:讀 `.e` 檔必須處理 `DistanceUnit`。若一律當公尺,`DistanceUnit Kilometers` 的 `.e`(MEME 轉出的就是)會小 1000 倍;STKER `physics/ephemfile.py` 已依 `DistanceUnit` 換算。
 
 ## 模型驅動：參數單一來源與需求追溯（SysML v2）
 
@@ -116,12 +116,10 @@ python mbse.py verify --results results_mbse_stk --strict      :: CI：FAIL / �
 | `mbse.py` | `config` / `verify` / `report`：產生 config、自動檢查需求、比對 Connect 腳本、產生儀表板 | 否 |
 | `dashboard_template.html` | 儀表板樣板 | 否 |
 
-## 修正紀錄
+## 三個不會報錯的陷阱
 
-本章由一份既有的合成星座研究(`results_synthetic/` 的前身)改寫而來,過程中改了三件事:
-
-1. **真值與預測對調。** 原設計拿 TLE 當真值、MITC(MEME)當預測;MEME 是公尺級、TLE 是公里級,應該反過來。
-2. **合成誤差的沿軌漂移從情境 epoch 起算(bug)。** 起點在 6 小時內隨機抽時,P1 標稱沿軌 10 m、實際注入約 118 m,
-   把合成星座的定位誤差灌大約 5–10 倍(P1 10 倍、P2 與 P3 約 5 倍)。原結論「單站誤差約為沿軌星曆誤差的 4–8 倍」因此不成立;
-   修正後單站(B)約為 0.8–0.9 倍,差分(C)約為 4–5%。漂移改從觀測視窗起點算。
-3. **視窗從下載後約 7 小時挪到 MEME 剛發布後**(真值門檻,見 Primer 第 4 節)。
+1. **真值與預測不可對調。** MEME(Modified ITC 格式)是公尺級、TLE 是公里級;拿 TLE 當真值、MEME 當預測,量到的是評分者自己的誤差。
+2. **合成誤差的沿軌漂移要從觀測視窗起點算,不能從情境 epoch 起算。** 起點在 6 小時內隨機抽時,從 epoch 起算會讓 P1 標稱沿軌 10 m、實際注入約 118 m,
+   合成星座的定位誤差被灌大約 5–10 倍(P1 10 倍、P2 與 P3 約 5 倍),並得出「單站誤差約為沿軌星曆誤差的 4–8 倍」的錯誤結論。
+   正確起算時,合成星座(`results_synthetic/`)的單站(B)約為沿軌誤差的 0.8–0.9 倍,差分(C)約為 4–5%(Primer 6.6 節)。
+3. **視窗要放在 MEME 剛發布後。** 放在下載後約 7 小時,真值 σ 已與受評的 TLE 同量級(真值門檻,見 Primer 第 4 節)。

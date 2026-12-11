@@ -160,6 +160,43 @@ details.mnav { display:none; }
 # STK Version used: STK 12.10
 
 # Import main library
+# from agi.stk12.stkdesktop import STKDesktop</code></pre><div class="codenote">&#20840;&#27284; 440 &#34892;</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(440 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# &#35506;&#31243;&#20633;&#35387;(&#38750;&#21407;&#22987;&#30908;&#30340;&#19968;&#37096;&#20998;)
+#
+# &#36889;&#26159; AGI &#23448;&#26041;&#30340; Aviator &#30332;&#23556;&#36617;&#20855; trade study &#21443;&#32771;&#31684;&#20363;,&#25163;&#20874;&#12300;&#27284;&#26696;&#28165;&#21934; /
+# &#29694;&#25104;&#21443;&#32771;&#31684;&#20363;&#12301;&#21015;&#20986;&#30340;&#23601;&#26159;&#26412;&#27284;&#12290;&#33287; week15_launch_aviator.py &#30340;&#20998;&#24037;:
+#   &#26412;&#27284;                        = AGI &#21407;&#29256;,agi.stk12 &#33290;&#29256; API,&#23436;&#25972;&#21487;&#36305;&#30340;&#20841;&#31680;&#30332;&#23556;
+#   week15_launch_aviator.py    = &#35506;&#31243;&#29256;,&#25913;&#29992; ansys.stk.core &#26032;&#29256; API,&#32080;&#27083;&#31934;&#31777;
+#   week15_launch_deploy.py     = Python &#28779;&#31661;&#26041;&#31243;,&#37327;&#32026;&#39511;&#35657;&#29992;
+#
+# &#22519;&#34892;&#21069;&#27880;&#24847;:
+#   1. &#38656;&#35201; STK Enterprise(Aviator + Integration)&#12290;&#20197; STKEngine &#21855;&#21205;,
+#      &#38928;&#35373; noGraphics=False(&#35201;&#39023;&#31034;);&#35201;&#32020;&#25209;&#27425;&#25913;&#25104; True&#12290;
+#   2. pathToGlb &#23531;&#27515; STK 12 &#23433;&#35037;&#36335;&#24465;,&#25563;&#27231;&#22120;&#35201;&#25913;&#12290;
+#   3. &#38656;&#35201; pandas &#33287; openpyxl(&#36664;&#20986; xlsx)&#12290;
+#   4. trade study &#26159; 3&#215;3&#215;3 = 27 &#27425;&#20659;&#25773;,&#27599;&#27425;&#37117;&#26371;&#21295;&#20986;&#26143;&#26310;&#20006;&#23384;&#27284;,
+#      &#23526;&#38555;&#36305;&#36215;&#20358;&#35201;&#25976;&#21313;&#20998;&#37912;;&#35506;&#22530;&#31034;&#31684;&#24314;&#35696;&#20808;&#25226; fuelRuns/azRuns/fpaRuns &#35519;&#23567;&#12290;
+#   5. &#26371;&#22312;&#24037;&#20316;&#30446;&#37636;&#24314;&#31435; Ephemeris/ &#33287; LaunchVehicleAnalysis/ &#20841;&#20491;&#36039;&#26009;&#22846;&#12290;
+#
+# &#20197;&#19979;&#28858;&#21407;&#22987;&#27284;&#20839;&#23481;(&#20677;&#20462;&#27491;&#21407;&#27284;&#30340;&#32232;&#30908;&#30772;&#25613;&#23383;&#20803;,&#20854;&#39192;&#26410;&#26356;&#21205;)&#12290;
+# ================================================================
+
+# This script will build out a baseline Aviator Two Stage Launch. Once the baseline
+# trajectory is built, it will run a trade study varying inputs like True Course Hint,
+# control FPA dot, and weight to determine which configuration/trajectory inputs bring
+# a given amount of payload to orbit. This serves as an example of how you can script a
+# launch vehicle trajectory generation and run trade studies. To take this script further,
+# you could refine inputs to match your needs and optimize set inputs to attempt and find
+# right configuration for your mission.
+#
+# As used throughout this tutorial, the term &quot;missile&quot; refers to a generic high-speed
+# ballistic object and does not refer to a weapon or defense article
+#
+# Date Created: 5/6/2025
+# STK Version used: STK 12.10
+
+# Import main library
 # from agi.stk12.stkdesktop import STKDesktop
 from agi.stk12.stkengine import STKEngine
 from agi.stk12.stkobjects import *
@@ -563,7 +600,435 @@ print(&quot;Excel file created successfully.&quot;)
 saveCmd = r&#x27;SaveAs / * &quot;&#x27; + scenario_folder + r&#x27;\LaunchVehicleAnalysis&quot;&#x27;
 root.ExecuteCommand(saveCmd)
 print(&#x27;Scenario saved\nEnd of Script&#x27;)
-</code></pre><div class="filehead">week15_launch/week15_launch_aviator.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week15_launch/week15_concept_figures.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 &#23566;&#35542;&#27010;&#24565;&#22294; &#8212; &#20837;&#36556; delta-V &#38928;&#31639;&#12289;&#25913;&#20670;&#35282;&#30340;&#20195;&#20729;&#12289;&#37096;&#32626;&#24460;&#30340;&#20841;&#20491;&#26178;&#37912;
+#
+# &#25976;&#23383;&#20840;&#37096;&#24478;&#23526;&#39511;&#33139;&#26412;&#21295;&#20837;(week15_launch_deploy.py):
+#   dv_to_orbit / rotation_credit / hohmann_dv / payload_capacity / staging_trade /
+#   sunsync_inclination / azimuth_for_inclination / inclination_from_azimuth /
+#   leop_inhibit / LOSS_* / LAUNCH_LAT_DEG / REF_ALT_KM / FIREYE_ALT_KM / CDS_*
+#   &#22522;&#28310;&#20841;&#31680;&#28779;&#31661;&#26159; lab main() &#30340;&#21312;&#22495;&#35722;&#25976;,&#36889;&#35041;&#22312; BASELINE &#20197;&#12300;&#32317;&#25512;&#36914;&#21137; + &#20108;&#31680;&#20308;&#27604; + &#32080;&#27083;&#27604;&#12301;
+#   &#37325;&#21015;&#19968;&#27425;;week15_interactive_check.py &#30906;&#35469;&#23427;&#37325;&#29694; lab &#20027;&#25511;&#21488;&#30340; 9,466 m/s&#12289;3,354 kg&#12290;
+#   FIREYE &#39640;&#24230;&#33287; week03_budgets/week3_mission_budgets.py &#30340; ALT_KM &#20132;&#21449;&#26680;&#23565;(&#21807;&#35712;)&#12290;
+#   Week 10 &#30340; PropSat delta-V &#38928;&#31639;&#30001; week10_propulsion_deltav.py &#30340;&#20989;&#24335;&#31639;(&#21807;&#35712;)&#12290;
+#
+# &#36664;&#20986;:week15_dv_budget.png&#12289;week15_plane_change.png&#12289;week15_leop_clocks.png
+# &#20114;&#21205;&#38913; week15_launch_interactive.html &#30340; JS &#27169;&#22411;&#33287; scenario() &#36880;&#40670;&#23565;&#29031;
+# (week15_interactive_check.py)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 245 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;load_lab&#12289;fireye_alt_km&#12289;propsat_dv_ms&#12289;baseline&#12289;stages_from&#12289;scenario&#12289;_style&#12289;fig_dv_budget&#12289;fig_plane_change&#12289;fig_leop_clocks&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(245 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 &#23566;&#35542;&#27010;&#24565;&#22294; &#8212; &#20837;&#36556; delta-V &#38928;&#31639;&#12289;&#25913;&#20670;&#35282;&#30340;&#20195;&#20729;&#12289;&#37096;&#32626;&#24460;&#30340;&#20841;&#20491;&#26178;&#37912;
+#
+# &#25976;&#23383;&#20840;&#37096;&#24478;&#23526;&#39511;&#33139;&#26412;&#21295;&#20837;(week15_launch_deploy.py):
+#   dv_to_orbit / rotation_credit / hohmann_dv / payload_capacity / staging_trade /
+#   sunsync_inclination / azimuth_for_inclination / inclination_from_azimuth /
+#   leop_inhibit / LOSS_* / LAUNCH_LAT_DEG / REF_ALT_KM / FIREYE_ALT_KM / CDS_*
+#   &#22522;&#28310;&#20841;&#31680;&#28779;&#31661;&#26159; lab main() &#30340;&#21312;&#22495;&#35722;&#25976;,&#36889;&#35041;&#22312; BASELINE &#20197;&#12300;&#32317;&#25512;&#36914;&#21137; + &#20108;&#31680;&#20308;&#27604; + &#32080;&#27083;&#27604;&#12301;
+#   &#37325;&#21015;&#19968;&#27425;;week15_interactive_check.py &#30906;&#35469;&#23427;&#37325;&#29694; lab &#20027;&#25511;&#21488;&#30340; 9,466 m/s&#12289;3,354 kg&#12290;
+#   FIREYE &#39640;&#24230;&#33287; week03_budgets/week3_mission_budgets.py &#30340; ALT_KM &#20132;&#21449;&#26680;&#23565;(&#21807;&#35712;)&#12290;
+#   Week 10 &#30340; PropSat delta-V &#38928;&#31639;&#30001; week10_propulsion_deltav.py &#30340;&#20989;&#24335;&#31639;(&#21807;&#35712;)&#12290;
+#
+# &#36664;&#20986;:week15_dv_budget.png&#12289;week15_plane_change.png&#12289;week15_leop_clocks.png
+# &#20114;&#21205;&#38913; week15_launch_interactive.html &#30340; JS &#27169;&#22411;&#33287; scenario() &#36880;&#40670;&#23565;&#29031;
+# (week15_interactive_check.py)&#12290;
+# ================================================================
+
+import importlib.util
+import os
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+REPO = os.path.abspath(os.path.join(HERE, os.pardir))
+
+C1, C2, C3, C4 = &quot;#257de0&quot;, &quot;#00a888&quot;, &quot;#f47230&quot;, &quot;#ec4647&quot;
+C_TXT, C_MUTED = &quot;#191919&quot;, &quot;#666666&quot;
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)            # main() &#37117;&#26377; __main__ &#20445;&#35703;
+    return mod
+
+
+def load_lab():
+    return _load(&quot;week15_launch_deploy&quot;, os.path.join(HERE, &quot;week15_launch_deploy.py&quot;))
+
+
+def fireye_alt_km():
+    w3 = _load(&quot;week3_mission_budgets&quot;, os.path.join(REPO, &quot;week03_budgets&quot;, &quot;week3_mission_budgets.py&quot;))
+    return float(w3.ALT_KM)
+
+
+def propsat_dv_ms():
+    &quot;&quot;&quot;Week 10 PropSat &#30340; Python &#32317; delta-V(m/s):400 -&gt; 550 km&#12289;&#38459;&#21147;&#35036;&#20767; 1 &#24180;&#12289;&#21435;&#36556;&#21040;&#36817;&#22320;&#40670; RE + 50 km&#12290;
+    &#24773;&#22659;&#25976;&#23383;&#26159; week10_propulsion_deltav.py main() &#30340;&#21312;&#22495;&#35722;&#25976;(alt_deploy / alt_mission / mission_years),
+    &#20844;&#24335;&#20840;&#37096;&#21628;&#21483;&#35442; lab &#30340;&#20989;&#24335;(&#21807;&#35712;)&#12290;&quot;&quot;&quot;
+    w10 = _load(&quot;week10_propulsion_deltav&quot;,
+                os.path.join(REPO, &quot;week10_propulsion&quot;, &quot;week10_propulsion_deltav.py&quot;))
+    alt_deploy, alt_mission, years = 400.0, 550.0, 1.0
+    r1, r2 = w10.RE + alt_deploy, w10.RE + alt_mission
+    dv1, dv2, _, _ = w10.hohmann(r1, r2)
+    dv_sk = w10.drag_makeup_dv_per_year(alt_mission)*years
+    dv_de = w10.deorbit_dv(r2)
+    return float(dv1 + dv2 + dv_sk + dv_de)*1000
+
+
+def baseline(lab):
+    &quot;&quot;&quot;lab main() &#30340;&#22522;&#28310;:&#23631;&#26481;&#21521;&#26481;&#12289;550 km&#12289;base &#20841;&#31680;&#28779;&#31661;(ms 3000/500&#12289;mp 90/15 t)&#12290;&quot;&quot;&quot;
+    return dict(lat=float(lab.LAUNCH_LAT_DEG), az=90.0, alt=550.0,
+                isp1=280.0, isp2=320.0, eps1=3000.0/93000.0, eps2=500.0/15500.0,
+                mp_total=105000.0, share=15000.0/105000.0,
+                loss_g=float(lab.LOSS_GRAVITY_MS), loss_d=float(lab.LOSS_DRAG_MS),
+                loss_s=float(lab.LOSS_STEERING_MS))
+
+
+def stages_from(p):
+    &quot;&quot;&quot;&#32317;&#25512;&#36914;&#21137; + &#20108;&#31680;&#20308;&#27604; + &#32080;&#27083;&#27604; -&gt; lab &#30340; stages(ms &#35352;&#27861;)&#12290;&quot;&quot;&quot;
+    mp1, mp2 = p[&quot;mp_total&quot;]*(1.0 - p[&quot;share&quot;]), p[&quot;mp_total&quot;]*p[&quot;share&quot;]
+    return [{&quot;isp&quot;: p[&quot;isp1&quot;], &quot;ms&quot;: p[&quot;eps1&quot;]/(1.0 - p[&quot;eps1&quot;])*mp1, &quot;mp&quot;: mp1},
+            {&quot;isp&quot;: p[&quot;isp2&quot;], &quot;ms&quot;: p[&quot;eps2&quot;]/(1.0 - p[&quot;eps2&quot;])*mp2, &quot;mp&quot;: mp2}]
+
+
+def scenario(lab, lat, az, alt, isp1, isp2, eps1, eps2, mp_total, share, loss_g, loss_d, loss_s):
+    &quot;&quot;&quot;&#33287; lab main() &#21516;&#19968;&#20018;&#36939;&#31639;,&#21443;&#25976;&#21487;&#35519;&#12290;delta-V m/s&#12289;&#36074;&#37327; kg&#12289;&#35282;&#24230; deg&#12290;&quot;&quot;&quot;
+    p = dict(lat=lat, az=az, alt=alt, isp1=isp1, isp2=isp2, eps1=eps1, eps2=eps2,
+             mp_total=mp_total, share=share)
+    st = stages_from(p)
+    gross = loss_g + loss_d + loss_s
+    credit = float(lab.rotation_credit(lat, az))
+    dv = float(lab.dv_to_orbit(alt, lat, az, losses_ms=gross - credit))
+    pl = float(lab.payload_capacity(dv, st))
+    dv_e = float(lab.dv_to_orbit(alt, lat, 90.0, losses_ms=gross - float(lab.rotation_credit(lat, 90.0))))
+    pl_e = float(lab.payload_capacity(dv_e, st))
+    tr = lab.staging_trade(dv, st)
+    r = lab.RE + alt
+    period = 2*np.pi*np.sqrt(r**3/lab.MU)/60
+    inh = lab.leop_inhibit(period)
+    sso = float(lab.sunsync_inclination(alt))
+    return dict(inc=float(lab.inclination_from_azimuth(lat, az)), credit=credit, dv=dv, payload=pl,
+                payloadEast=pl_e, vcirc=float(np.sqrt(lab.MU/r))*1000,
+                hohmann=float(lab.hohmann_dv(lab.REF_ALT_KM, alt)),
+                periodMin=float(period), depRev=float(inh[&quot;deployables_rev&quot;]),
+                rfRev=float(inh[&quot;rf_silence_rev&quot;]),
+                bestShare=tr[&quot;best_share&quot;], bestPayload=tr[&quot;best_payload&quot;],
+                bandLo=tr[&quot;band&quot;][0], bandHi=tr[&quot;band&quot;][1], atEdge=bool(tr[&quot;at_edge&quot;]),
+                ssoInc=sso, ssoAz=float(lab.azimuth_for_inclination(sso, lat)))
+
+
+def _style(ax):
+    ax.grid(alpha=0.25, lw=0.6)
+    for s in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[s].set_visible(False)
+
+
+def fig_dv_budget(lab, base, alt_f):
+    &quot;&quot;&quot;&#20837;&#36556; delta-V &#28689;&#24067;:&#21443;&#32771;&#24773;&#22659;(550 km &#21521;&#26481;)vs FIREYE(700 km &#22826;&#38525;&#21516;&#27493;)&#12290;&quot;&quot;&quot;
+    sso = lab.sunsync_inclination(alt_f)
+    az_f = float(lab.azimuth_for_inclination(sso))
+    cases = [(&quot;reference: 550 km, az 90&quot;, 550.0, 90.0, C1),
+             (f&quot;FIREYE: {alt_f:.0f} km SSO, az {az_f:.1f}&quot;, alt_f, az_f, C3)]
+    v_ref = np.sqrt(lab.MU/(lab.RE + lab.REF_ALT_KM))*1000
+    names = [f&quot;v_circ\n{lab.REF_ALT_KM:.0f} km&quot;, &quot;gravity\nloss&quot;, &quot;drag\nloss&quot;, &quot;steering\nloss&quot;,
+             &quot;Earth\nrotation&quot;, f&quot;transfer\n{lab.REF_ALT_KM:.0f} km -&gt; h&quot;, &quot;total&quot;]
+    fig, ax = plt.subplots(figsize=(8.4, 4.8))
+    w = 0.38
+    for k, (lbl, alt, az, c) in enumerate(cases):
+        steps = [v_ref, lab.LOSS_GRAVITY_MS, lab.LOSS_DRAG_MS, lab.LOSS_STEERING_MS,
+                 -float(lab.rotation_credit(lab.LAUNCH_LAT_DEG, az)), float(lab.hohmann_dv(lab.REF_ALT_KM, alt))]
+        total = float(lab.dv_to_orbit(alt, lab.LAUNCH_LAT_DEG, az))
+        x0 = -w/2 + k*w
+        bottom = 0.0
+        for i, s in enumerate(steps):
+            lo, hi = (bottom, bottom + s) if s &gt;= 0 else (bottom + s, bottom)
+            ax.bar(i + x0, hi - lo, bottom=lo, width=w*0.92, color=c,
+                   alpha=1.0 if i == 0 else 0.75, hatch=&quot;//&quot; if s &lt; 0 else None,
+                   edgecolor=&quot;white&quot; if s &lt; 0 else c, lw=0.5, label=lbl if i == 0 else None)
+            if i &gt; 0:
+                ax.text(i + x0, hi + 25, f&quot;{s:+.0f}&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=7.5, color=c)
+            bottom += s
+        ax.bar(6 + x0, total, width=w*0.92, color=c)
+        ax.text(6 + x0, total + 25, f&quot;{total:,.0f}&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5,
+                fontweight=&quot;bold&quot;, color=c)
+        if k == 0:
+            ax.text(0 + x0, v_ref + 25, f&quot;{v_ref:,.0f}&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=7.5, color=C_TXT)
+    ax.set_xticks(range(7)); ax.set_xticklabels(names, fontsize=8.5)
+    ax.set_ylim(7000, 10400); ax.set_ylabel(&quot;delta-V (m/s)&quot;)
+    ax.set_title(f&quot;Launch delta-V from {lab.LAUNCH_LAT_DEG:.1f} N: losses add ~2 km/s, &quot;
+                 &quot;Earth rotation pays back (or charges)&quot;, fontsize=10.5)
+    ax.legend(loc=&quot;upper left&quot;, fontsize=8.5, frameon=False)
+    ax.text(4, 7080, &quot;hatched = Earth-rotation credit\n(SSO launch toward 189 deg pays it back)&quot;,
+            ha=&quot;center&quot;, fontsize=7.5, color=C_MUTED)
+    _style(ax); ax.grid(axis=&quot;x&quot;, visible=False)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week15_dv_budget.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out
+
+
+def fig_plane_change(lab, alt_f, dv_w10):
+    &quot;&quot;&quot;&#25913;&#20670;&#35282; delta-V = 2 v sin(di/2),&#23565;&#29031; Week 10 PropSat &#30340;&#25972;&#20491;&#20219;&#21209;&#38928;&#31639;&#12290;&quot;&quot;&quot;
+    di = np.linspace(0, 3, 301)
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    for alt, c in ((550.0, C1), (alt_f, C3)):
+        v = np.sqrt(lab.MU/(lab.RE + alt))*1000
+        ax.plot(di, 2*v*np.sin(np.radians(di)/2), color=c, lw=2, label=f&quot;{alt:.0f} km (v = {v:,.0f} m/s)&quot;)
+    v550 = np.sqrt(lab.MU/(lab.RE + 550.0))*1000
+    d1 = 2*v550*np.sin(np.radians(1.0)/2)
+    ax.plot(1.0, d1, &quot;o&quot;, color=C1, ms=6, zorder=5)
+    ax.annotate(f&quot;1 deg = {d1:.0f} m/s&quot;, (1.0, d1), xytext=(10, -16), textcoords=&quot;offset points&quot;,
+                fontsize=9, color=C1)
+    ax.axhline(dv_w10, color=C_MUTED, ls=&quot;--&quot;, lw=1)
+    ax.text(0.04, dv_w10 + 10, f&quot;Week 10 PropSat whole-mission budget {dv_w10:.1f} m/s &quot;
+            &quot;(raise + 1 yr drag + deorbit)&quot;, fontsize=8, color=C_MUTED)
+    i_cross = 2*np.degrees(np.arcsin(dv_w10/(2*v550)))
+    ax.axvline(i_cross, color=C_MUTED, ls=&quot;:&quot;, lw=1)
+    ax.text(i_cross + 0.04, 30, f&quot;budget gone at {i_cross:.2f} deg&quot;, fontsize=8, color=C_MUTED)
+    ax.set_xlim(0, 3); ax.set_ylim(0, 420)
+    ax.set_xlabel(&quot;inclination change (deg)&quot;); ax.set_ylabel(&quot;delta-V (m/s)&quot;)
+    ax.set_title(&quot;Inclination must come from the launch: 1 deg costs ~60% of a CubeSat budget&quot;,
+                 fontsize=10.5)
+    ax.legend(loc=&quot;upper left&quot;, bbox_to_anchor=(0.0, 0.93), fontsize=8.5, frameon=False)
+    _style(ax)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week15_plane_change.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out, d1, i_cross
+
+
+def fig_leop_clocks(lab, alt_f):
+    &quot;&quot;&quot;CDS &#30340;&#20841;&#20491;&#26178;&#37912;&#25918;&#22312;&#19968;&#22280;&#36556;&#36947;&#30340;&#26178;&#38291;&#23610;&#24230;&#19978;&#12290;&quot;&quot;&quot;
+    fig, ax = plt.subplots(figsize=(8.0, 3.4))
+    rows = []
+    for j, alt in enumerate((550.0, alt_f)):
+        T = 2*np.pi*np.sqrt((lab.RE + alt)**3/lab.MU)/60
+        inh = lab.leop_inhibit(T)
+        rows.append((alt, T, inh))
+        y = 1 - j
+        ax.barh(y, T, left=0, height=0.5, color=&quot;#dddddd&quot;, edgecolor=&quot;none&quot;)
+        ax.barh(y, lab.CDS_DEPLOYABLES_MIN, left=0, height=0.5, color=C2, alpha=0.85)
+        ax.barh(y, lab.CDS_RF_SILENCE_MIN - lab.CDS_DEPLOYABLES_MIN, left=lab.CDS_DEPLOYABLES_MIN,
+                height=0.5, color=C3, alpha=0.85)
+        ax.text(T + 1.5, y, f&quot;1 rev = {T:.1f} min\nRF gate = {inh[&#x27;rf_silence_rev&#x27;]:.2f} rev&quot;,
+                va=&quot;center&quot;, fontsize=8.5)
+        ax.text(lab.CDS_DEPLOYABLES_MIN/2, y, f&quot;deploy wait\n{lab.CDS_DEPLOYABLES_MIN:.0f} min &quot;
+                f&quot;({inh[&#x27;deployables_rev&#x27;]:.2f} rev)&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=7.5, color=&quot;white&quot;)
+        ax.text((lab.CDS_DEPLOYABLES_MIN + lab.CDS_RF_SILENCE_MIN)/2, y, &quot;RF still\nsilent&quot;,
+                ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=7.5, color=&quot;white&quot;)
+    ax.axvline(lab.CDS_RF_SILENCE_MIN, color=C4, lw=1.2)
+    ax.text(lab.CDS_RF_SILENCE_MIN + 0.8, 1.42, f&quot;first contact allowed: &gt;= {lab.CDS_RF_SILENCE_MIN:.0f} min &quot;
+            &quot;after deploy (next pass after this)&quot;, fontsize=8, color=C4)
+    ax.set_yticks([1, 0]); ax.set_yticklabels([f&quot;{a:.0f} km&quot; for a, _, _ in rows])
+    ax.set_xlim(0, 125); ax.set_ylim(-0.5, 1.65)
+    ax.set_xlabel(&quot;minutes after deployment switch&quot;)
+    ax.set_title(&quot;CDS has two clocks: deployables 30 min, RF transmission 45 min&quot;, fontsize=10.5)
+    _style(ax); ax.grid(axis=&quot;y&quot;, visible=False)
+    fig.tight_layout()
+    out = os.path.join(HERE, &quot;week15_leop_clocks.png&quot;)
+    fig.savefig(out, dpi=130); plt.close(fig)
+    return out, rows
+
+
+def main():
+    lab = load_lab()
+    alt_f = fireye_alt_km()
+    if abs(alt_f - lab.FIREYE_ALT_KM) &gt; 1e-9:
+        raise SystemExit(f&quot;FIREYE &#39640;&#24230;&#19981;&#19968;&#33268;:Week 3 {alt_f} vs Week 15 {lab.FIREYE_ALT_KM}&quot;)
+    base = baseline(lab)
+    s = scenario(lab, **base)
+    dv_w10 = propsat_dv_ms()
+    outs = [fig_dv_budget(lab, base, alt_f)]
+    out2, d1, i_cross = fig_plane_change(lab, alt_f, dv_w10)
+    out3, rows = fig_leop_clocks(lab, alt_f)
+    outs += [out2, out3]
+    print(f&quot;&#22522;&#28310; 550 km &#21521;&#26481;:&#25152;&#38656; {s[&#x27;dv&#x27;]:.0f} m/s(&#22291;&#36556;&#36947;&#36895;&#24230; {s[&#x27;vcirc&#x27;]:.0f}),&quot;
+          f&quot;&#37228;&#36617; {s[&#x27;payload&#x27;]:.0f} kg;&#26368;&#20339;&#20108;&#31680;&#20308;&#27604; {s[&#x27;bestShare&#x27;]*100:.1f}% -&gt; {s[&#x27;bestPayload&#x27;]:.0f} kg&quot;)
+    print(f&quot;&#25913; 1&#176; &#20670;&#35282; @550 km:{d1:.0f} m/s = Week 10 PropSat &#38928;&#31639; {dv_w10:.1f} m/s &#30340; &quot;
+          f&quot;{d1/dv_w10:.0%};&#25972;&#20221;&#38928;&#31639;&#21482;&#22816;&#25913; {i_cross:.2f}&#176;&quot;)
+    for alt, T, inh in rows:
+        print(f&quot;{alt:.0f} km:&#36913;&#26399; {T:.1f} min,&#23637;&#38283; {inh[&#x27;deployables_rev&#x27;]:.2f} &#22280;&#12289;&quot;
+              f&quot;&#35338;&#34399;&#38748;&#40664; {inh[&#x27;rf_silence_rev&#x27;]:.2f} &#22280;&quot;)
+    for o in outs:
+        print(&quot;Wrote&quot;, os.path.basename(o))
+    return outs
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details><div class="filehead">week15_launch/week15_interactive_check.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week15_launch_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = week15_concept_figures.scenario(),&#24213;&#23652;&#26159; lab &#26412;&#39636;
+#   (week15_launch_deploy.py)&#30340; dv_to_orbit / payload_capacity / staging_trade /
+#   sunsync_inclination / azimuth_for_inclination / leop_inhibit&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week15_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#30340;&#22522;&#28310;&#33287;&#21443;&#32771;&#20540;&#20173;&#26159;&#29694;&#20540;)
+#   python week15_interactive_check.py --write   &#37325;&#23531;&#38913;&#38754;&#20839;&#23884;&#30340;&#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe)&#12290;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 154 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_load&#12289;vectors&#12289;node_bin&#12289;run_js&#12289;_block&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(154 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 &#20114;&#21205;&#38913;&#27298;&#26597; &#8212; week15_launch_interactive.html &#30340; JS &#27169;&#22411; vs Python &#21443;&#32771;
+#
+# Python &#21443;&#32771; = week15_concept_figures.scenario(),&#24213;&#23652;&#26159; lab &#26412;&#39636;
+#   (week15_launch_deploy.py)&#30340; dv_to_orbit / payload_capacity / staging_trade /
+#   sunsync_inclination / azimuth_for_inclination / leop_inhibit&#12290;
+# JS &#27169;&#22411;   = &#38913;&#38754;&#35041; &lt;script id=&quot;model&quot;&gt; &#30340;&#32020;&#20989;&#24335;,&#29992; node &#22519;&#34892;&#12290;
+#
+#   python week15_interactive_check.py           &#27604;&#23565;(&#20006;&#30906;&#35469;&#38913;&#38754;&#20839;&#23884;&#30340;&#22522;&#28310;&#33287;&#21443;&#32771;&#20540;&#20173;&#26159;&#29694;&#20540;)
+#   python week15_interactive_check.py --write   &#37325;&#23531;&#38913;&#38754;&#20839;&#23884;&#30340;&#22522;&#28310;&#21443;&#25976;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920;
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#19968;&#33268;,1 = &#26377;&#24046;&#30064;
+# &#38656;&#35201; node(PATH &#19978;&#30340; node,&#25110; C:\Program Files\nodejs\node.exe)&#12290;
+# ================================================================
+
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = (os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals()
+        else globals().get(&quot;WEEK_DIR&quot;) or os.path.abspath(os.getcwd()))
+HTML = os.path.join(HERE, &quot;week15_launch_interactive.html&quot;)
+TOL = 1e-6
+KEYS = (&quot;inc&quot;, &quot;credit&quot;, &quot;dv&quot;, &quot;payload&quot;, &quot;payloadEast&quot;, &quot;vcirc&quot;, &quot;hohmann&quot;, &quot;periodMin&quot;, &quot;depRev&quot;,
+        &quot;rfRev&quot;, &quot;bestShare&quot;, &quot;bestPayload&quot;, &quot;bandLo&quot;, &quot;bandHi&quot;, &quot;ssoInc&quot;, &quot;ssoAz&quot;)
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def vectors(lab, cf, base):
+    &quot;&quot;&quot;&#22522;&#28310; + lab &#20027;&#25511;&#21488;&#30340;&#21508;&#24773;&#22659; + &#37002;&#30028; + &#20098;&#25976;(&#33853;&#22312;&#28369;&#26751;&#31684;&#22285;)&#12290;&quot;&quot;&quot;
+    sso700 = float(lab.azimuth_for_inclination(lab.sunsync_inclination(700.0), base[&quot;lat&quot;]))
+    V = [dict(base),
+         dict(base, alt=700.0, az=sso700),                 # FIREYE &#22826;&#38525;&#21516;&#27493;
+         dict(base, az=45.0), dict(base, az=0.0), dict(base, az=270.0),
+         dict(base, lat=0.0),                              # &#36196;&#36947;&#21521;&#26481;
+         dict(base, lat=28.5, az=90.0),                    # &#21345;&#32013;&#32173;&#29246;&#35282;
+         dict(base, alt=400.0, az=float(lab.azimuth_for_inclination(51.6, base[&quot;lat&quot;]))),  # ISS &#20670;&#35282;
+         dict(base, alt=1500.0, az=180.0),
+         dict(base, share=0.05), dict(base, share=0.45),   # &#20308;&#27604;&#31471;&#40670;
+         dict(base, isp1=200.0, isp2=250.0, eps1=0.15, eps2=0.15),   # &#28961;&#27861;&#20837;&#36556;
+         dict(base, isp2=460.0, eps2=0.02, mp_total=200000.0),
+         dict(base, loss_g=1000.0, loss_d=100.0, loss_s=100.0),
+         dict(base, loss_g=1500.0, loss_d=300.0, loss_s=300.0, az=0.0)]
+    rng = np.random.default_rng(15)
+    for _ in range(15):
+        V.append(dict(lat=float(rng.uniform(0, 60)), az=float(rng.integers(0, 721))*0.5,
+                      alt=float(rng.integers(30, 151))*10, mp_total=float(rng.integers(50, 201))*1000,
+                      share=float(rng.uniform(0.05, 0.45)), isp1=float(rng.integers(200, 351)),
+                      isp2=float(rng.integers(250, 461)), eps1=float(rng.uniform(0.02, 0.15)),
+                      eps2=float(rng.uniform(0.02, 0.15)), loss_g=float(rng.integers(100, 151))*10,
+                      loss_d=float(rng.integers(10, 31))*10, loss_s=float(rng.integers(10, 31))*10))
+    return V
+
+
+def node_bin():
+    return os.environ.get(&quot;NODE&quot;) or shutil.which(&quot;node&quot;) or r&quot;C:\Program Files\nodejs\node.exe&quot;
+
+
+def run_js(html, V):
+    model = re.search(r&#x27;&lt;script id=&quot;model&quot;&gt;(.*?)&lt;/script&gt;&#x27;, html, re.S).group(1)
+    prog = (model + &quot;\nconst V=&quot; + json.dumps(V) + &quot;;\n&quot;
+            &quot;const out=V.map(p=&gt;{const r=W15.scenario(p);delete r._trade;return r;});\n&quot;
+            &quot;process.stdout.write(JSON.stringify({C:W15.C,res:out}));\n&quot;)
+    res = subprocess.run([node_bin(), &quot;-&quot;], input=prog, capture_output=True, text=True,
+                         encoding=&quot;utf-8&quot;, check=True)
+    return json.loads(res.stdout)
+
+
+def _block(html, bid):
+    return re.search(r&#x27;(&lt;script id=&quot;%s&quot; type=&quot;application/json&quot;&gt;)(.*?)(&lt;/script&gt;)&#x27; % bid, html, re.S)
+
+
+def main(write=False):
+    cf = _load(&quot;week15_concept_figures&quot;, os.path.join(HERE, &quot;week15_concept_figures.py&quot;))
+    lab = cf.load_lab()
+    base = cf.baseline(lab)
+    V = vectors(lab, cf, base)
+    refs = [cf.scenario(lab, **p) for p in V]
+
+    with open(HTML, encoding=&quot;utf-8&quot;) as f:
+        html = f.read()
+    if write:
+        payload = {&quot;baseline&quot;: base, &quot;reference&quot;: [{&quot;p&quot;: p, &quot;ref&quot;: r} for p, r in zip(V, refs)]}
+        for bid, obj in payload.items():
+            m = _block(html, bid)
+            html = html[:m.start(2)] + json.dumps(obj, ensure_ascii=False) + html[m.end(2):]
+        with open(HTML, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as f:
+            f.write(html)
+        print(f&quot;[&#23531;&#20837;] {os.path.basename(HTML)}:&#22522;&#28310;&#21443;&#25976;&#12289;{len(V)} &#32068;&#33258;&#25105;&#27298;&#26597;&quot;)
+
+    fails = []
+    js = run_js(html, V)
+    C = js[&quot;C&quot;]
+    for k, want in ((&quot;MU&quot;, lab.MU), (&quot;RE&quot;, lab.RE), (&quot;G0&quot;, lab.G0), (&quot;REF_ALT_KM&quot;, lab.REF_ALT_KM),
+                    (&quot;V_EQUATOR_MS&quot;, lab.V_EQUATOR_MS), (&quot;CDS_DEPLOYABLES_MIN&quot;, lab.CDS_DEPLOYABLES_MIN),
+                    (&quot;CDS_RF_SILENCE_MIN&quot;, lab.CDS_RF_SILENCE_MIN)):
+        if abs(C[k] - float(want)) &gt; 1e-12*max(1.0, abs(float(want))):
+            fails.append(f&quot;&#24120;&#25976; {k}: JS {C[k]} vs Python {want}&quot;)
+    print(f&quot;  {&#x27;PASS&#x27; if not fails else &#x27;FAIL&#x27;}  &#24120;&#25976;(MU&#12289;RE&#12289;G0&#12289;&#21443;&#32771;&#39640;&#24230;&#12289;&#36196;&#36947;&#33258;&#36681;&#36895;&#24230;&#12289;CDS &#20841;&#20491;&#26178;&#37912;)= lab&quot;)
+
+    emb_B = json.loads(_block(html, &quot;baseline&quot;).group(2) or &quot;{}&quot;)
+    emb_T = json.loads(_block(html, &quot;reference&quot;).group(2) or &quot;[]&quot;)
+    same = (emb_B == json.loads(json.dumps(base))
+            and emb_T == json.loads(json.dumps([{&quot;p&quot;: p, &quot;ref&quot;: r} for p, r in zip(V, refs)])))
+    print(f&quot;  {&#x27;PASS&#x27; if same else &#x27;FAIL&#x27;}  &#38913;&#38754;&#20839;&#23884;&#30340;&#22522;&#28310;&#33287;&#33258;&#25105;&#27298;&#26597;&#34920; = Python &#29694;&#20540;&quot;
+          + (&quot;&quot; if same else &quot;(&#29992; --write &#37325;&#23531;)&quot;))
+    if not same:
+        fails.append(&quot;&#20839;&#23884;&#36039;&#26009;&#36942;&#26178;&quot;)
+
+    worst, n_ok = 0.0, 0
+    for i, (p, r, j) in enumerate(zip(V, refs, js[&quot;res&quot;])):
+        d = max(abs(r[k] - j[k]) for k in KEYS)
+        worst = max(worst, d)
+        good = d &lt;= TOL and r[&quot;atEdge&quot;] == j[&quot;atEdge&quot;]
+        n_ok += good
+        if not good:
+            fails.append(f&quot;&#21443;&#25976;&#32068; {i} &#19981;&#19968;&#33268;(&#26368;&#22823;&#24046; {d:.2e}):{p}&quot;)
+    good = n_ok == len(V)
+    print(f&quot;  {&#x27;PASS&#x27; if good else &#x27;FAIL&#x27;}  JS &#27169;&#22411; vs Python &#21443;&#32771;:{n_ok}/{len(V)} &#32068;&#19968;&#33268;,&quot;
+          f&quot;&#26368;&#22823;&#24046; {worst:.2e}(&#23481;&#24046; {TOL:g})&quot;)
+
+    b, f = refs[0], refs[1]
+    base_ok = (round(b[&quot;dv&quot;]) == 9466 and round(b[&quot;payload&quot;]) == 3354 and round(b[&quot;bestPayload&quot;]) == 3464
+               and abs(b[&quot;bestShare&quot;] - 0.24) &lt; 1e-9 and round(b[&quot;payload&quot;] - refs[3][&quot;payload&quot;]) == 532
+               and round(f[&quot;dv&quot;]) == 10043 and round(f[&quot;payload&quot;]) == 2659 and abs(f[&quot;ssoAz&quot;] - 188.84) &lt; 0.01)
+    print(f&quot;  {&#x27;PASS&#x27; if base_ok else &#x27;FAIL&#x27;}  &#22522;&#28310;&#37325;&#29694; lab &#20027;&#25511;&#21488;:550 km &#21521;&#26481; {b[&#x27;dv&#x27;]:.0f} m/s&#12289;{b[&#x27;payload&#x27;]:.0f} kg,&quot;
+          f&quot;&#26368;&#20339;&#20308;&#27604; {b[&#x27;bestShare&#x27;]*100:.1f}% -&gt; {b[&#x27;bestPayload&#x27;]:.0f} kg,&#26997;&#36556; -{b[&#x27;payload&#x27;]-refs[3][&#x27;payload&#x27;]:.0f} kg;&quot;
+          f&quot;FIREYE SSO {f[&#x27;dv&#x27;]:.0f} m/s&#12289;{f[&#x27;payload&#x27;]:.0f} kg&#12289;&#26041;&#20301; {f[&#x27;ssoAz&#x27;]:.1f}&#176;&quot;)
+    if not base_ok:
+        fails.append(&quot;&#22522;&#28310;&#27794;&#26377;&#37325;&#29694; lab &#20027;&#25511;&#21488;&quot;)
+    n_zero = sum(r[&quot;payload&quot;] == 0 for r in refs)
+    print(f&quot;  &#36039;&#35338;:&#28961;&#27861;&#20837;&#36556;&#30340;&#21443;&#25976;&#32068; {n_zero} &#32068;&#12289;&#20998;&#31680;&#26368;&#20339;&#40670;&#33853;&#22312;&#31471;&#40670; {sum(r[&#x27;atEdge&#x27;] for r in refs)} &#32068;&quot;)
+    for x in fails:
+        print(&quot;FAIL:&quot;, x)
+    print(&quot;PASS&quot; if not fails else f&quot;{len(fails)} &#38917; FAIL&quot;)
+    return 0 if not fails else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    _rc = main(write=&quot;--write&quot; in sys.argv)
+    if &quot;ipykernel&quot; not in sys.modules:
+        raise SystemExit(_rc)
+</code></pre></details><div class="filehead">week15_launch/week15_launch_aviator.py</div><pre><code># -*- coding: utf-8 -*-
 r&quot;&quot;&quot;Week 15 &#20027;&#36556; &#8212; STK/Aviator &#20841;&#31680;&#30332;&#23556;&#36617;&#20855; trade study(&#21487;&#22519;&#34892;)&#12290;
 
 &#23565;&#29031; AGI &#23448;&#26041;&#31684;&#20363; `LaunchVehicleTradeStudiesAviator.py`(&#26412;&#36039;&#26009;&#22846;&#20839;),
@@ -573,18 +1038,59 @@ r&quot;&quot;&quot;Week 15 &#20027;&#36556; &#8212; STK/Aviator &#20841;&#31680;
     python week15_launch_aviator.py            # 1x1x1,&#32004;&#19968;&#20998;&#21322;
     python week15_launch_aviator.py --full     # 3x3x3 = 27 &#27425;,&#25976;&#21313;&#20998;&#37912;
 
-## &#20808;&#21069;&#36889;&#25903;&#36305;&#19981;&#36215;&#20358;&#30340;&#20841;&#20491;&#21407;&#22240;(&#37117;&#24050;&#20462;&#27491;)
+## &#20841;&#20491;&#26371;&#35731;&#33139;&#26412;&#36305;&#19981;&#36215;&#20358;&#30340;&#38519;&#38449;
 
 1. **`VehiclePropagatorType` &#36889;&#20491;&#21517;&#23383;&#19981;&#23384;&#22312;**&#12290;&#26032;&#29256;&#26159; `PropagatorType`,
    &#25104;&#21729; `AVIATOR` / `BALLISTIC` / `SIMPLE_ASCENT` / `STK_EXTERNAL` /
-   `ASTROGATOR`&#12290;&#33290;&#23531;&#27861;&#36899; import &#37117;&#36942;&#19981;&#20102;,&#25803;&#22312;&#36617;&#20837;&#26399; &#8212;&#8212;
-   &#27604;&#19979;&#38754;&#37027;&#20214;&#20107;&#26356;&#26089;,&#25152;&#20197;&#19979;&#38754;&#37027;&#20214;&#20107;&#19968;&#30452;&#27794;&#27231;&#26371;&#34987;&#30332;&#29694;&#12290;
-2. &#19977;&#34892; `execute_command(f&quot;MissionModeler ... {fuel}&quot;)` **&#23383;&#38754;&#19978;&#23601;&#26377; `...`**&#12290;
-   &#37027;&#19981;&#26159;&#31034;&#24847;&#30340;&#30465;&#30053;&#34399;,Connect &#25910;&#21040;&#26371;&#30452;&#25509;&#22833;&#25943;&#12290;&#24050;&#25563;&#25104;&#23448;&#26041;&#31684;&#20363;&#29992;&#30340;
+   `ASTROGATOR`&#12290;&#23531;&#37679;&#36899; import &#37117;&#36942;&#19981;&#20102;,&#25803;&#22312;&#36617;&#20837;&#26399;,&#26371;&#36974;&#20303;&#31532; 2 &#20491;&#21839;&#38988;&#12290;
+2. `execute_command(f&quot;MissionModeler ... {fuel}&quot;)` &#36889;&#39006;&#23383;&#20018;&#33509;**&#23383;&#38754;&#19978;&#24118;&#33879; `...`**,
+   Connect &#25910;&#21040;&#26371;&#30452;&#25509;&#22833;&#25943;(&#37027;&#19981;&#26159;&#31034;&#24847;&#30340;&#30465;&#30053;&#34399;)&#12290;&#26412;&#27284;&#25913;&#29992;&#23448;&#26041;&#31684;&#20363;&#30340;
    **object model** &#23531;&#27861;(&#23565;&#29031; `Aviator_ObjectModel_FuelConsumptionStudy.py`,
    &#38568; STK &#23433;&#35037;&#22312; `CodeSamples/Automation/Python/`)&#12290;
 
-## &#26032;&#33290; API &#21517;&#31281;&#23565;&#29031;(&#36393;&#36942;&#25165;&#30693;&#36947;&#30340;&#37027;&#24190;&#20491;)
+## &#26032;&#33290; API &#21517;&#31281;&#23565;&#29031;(&#23481;&#26131;&#23531;&#37679;&#30340;&#24190;&#20491;)
+
+| &#33290; `agi.stk12` | &#26032; `ansys.stk.core` |
+|---|---|
+| `AgEVePropagatorType.ePropagatorAviator` | `PropagatorType.AVIATOR` |
+| `stage.Route.AvtrPropagator` | `stage.route.aviator_propagator` |
+| `.AvtrMission` / `.AvtrCatalog` | `.aviator_mission` / `.aviator_catalog` |
+| `.Aerodynamics.ModeAsSimple.SRef` | `.aerodynamics.mode_as_simple.s_reference` |
+| `.Propulsion.ModeAsSimple.MaxThrust` | `.propulsion.mode_as_simple.max_thrust` |
+| `Pitch3D.CommandFPA` | `.command_flight_path_angle` |
+| `Pitch3D.ControlFPADot` | `.control_flight_path_angle_dot` |
+| **`stage.Vgt.Events`** | **`.analysis_workbench_components.time_instants`** |
+| `DataProvider....Exec(...)` | `....execute(...)` |
+
+&#26368;&#24460;&#20841;&#21015;&#19981;&#26159;&#21934;&#32020;&#30340;&#22823;&#23567;&#23531;&#36681;&#25563;,&#29992;&#29468;&#30340;&#29468;&#19981;&#21040;&#12290;
+
+## &#21934;&#20301;
+
+Aviator &#30340;&#25928;&#33021;&#27169;&#22411;&#29992;**&#30917;**&#33287;**&#28012;**,&#33287;&#22580;&#26223;&#30340;&#21934;&#20301;&#20559;&#22909;&#28961;&#38364; &#8212;&#8212;
+&#19979;&#38754;&#37027;&#20123; 905900&#12289;237000 &#26159; lb,`max_downrange` &#30340; 5.39957 &#26159; nm(= 10 km)&#12290;
+&#25928;&#33021;&#25976;&#20540;&#27839;&#29992;&#23448;&#26041;&#31684;&#20363;,&#22240;&#28858;&#37027;&#32068;&#25976;&#20540;&#26159;&#24050;&#30693;&#33021;&#20837;&#36556;&#30340;;&#25563;&#25104;&#33258;&#24049;&#32232;&#30340;&#25976;&#23383;,
+&#22810;&#21322;&#26371;&#21345;&#22312;&#12300;&#36817;&#22320;&#40670;&#25481;&#36914;&#22823;&#27683;&#23652;&#12301;,&#32780;&#19988;&#20998;&#19981;&#20986;&#26159;&#27169;&#22411;&#37679;&#36996;&#26159;&#35373;&#35336;&#37679;&#12290;
+&quot;&quot;&quot;</code></pre><div class="codenote">&#20840;&#27284; 355 &#34892;;&#20989;&#24335;/&#39006;&#21029;:_perf&#12289;_pitch&#12289;_ballistic&#12289;build_launch_vehicle&#12289;run_once&#12289;run_launch_trade_study&#12289;ballistic_launch_demo&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(355 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+r&quot;&quot;&quot;Week 15 &#20027;&#36556; &#8212; STK/Aviator &#20841;&#31680;&#30332;&#23556;&#36617;&#20855; trade study(&#21487;&#22519;&#34892;)&#12290;
+
+&#23565;&#29031; AGI &#23448;&#26041;&#31684;&#20363; `LaunchVehicleTradeStudiesAviator.py`(&#26412;&#36039;&#26009;&#22846;&#20839;),
+&#25913;&#23531;&#25104;&#26032;&#29256; `ansys.stk.core` API&#12290;**&#36889;&#19968;&#25903;&#26159;&#30495;&#30340;&#26371;&#36305;&#30340;**:&#21855;&#21205; STK Engine&#12289;
+&#24314;&#20841;&#31680; Aviator &#36617;&#20855;&#12289;&#25475;&#25551;&#12289;&#25226;&#31532;&#20108;&#31680;&#29060;&#28779;&#29376;&#24907;&#39221;&#32102;&#34907;&#26143;&#35712;&#36556;&#36947;&#26681;&#25976;&#12290;
+
+    python week15_launch_aviator.py            # 1x1x1,&#32004;&#19968;&#20998;&#21322;
+    python week15_launch_aviator.py --full     # 3x3x3 = 27 &#27425;,&#25976;&#21313;&#20998;&#37912;
+
+## &#20841;&#20491;&#26371;&#35731;&#33139;&#26412;&#36305;&#19981;&#36215;&#20358;&#30340;&#38519;&#38449;
+
+1. **`VehiclePropagatorType` &#36889;&#20491;&#21517;&#23383;&#19981;&#23384;&#22312;**&#12290;&#26032;&#29256;&#26159; `PropagatorType`,
+   &#25104;&#21729; `AVIATOR` / `BALLISTIC` / `SIMPLE_ASCENT` / `STK_EXTERNAL` /
+   `ASTROGATOR`&#12290;&#23531;&#37679;&#36899; import &#37117;&#36942;&#19981;&#20102;,&#25803;&#22312;&#36617;&#20837;&#26399;,&#26371;&#36974;&#20303;&#31532; 2 &#20491;&#21839;&#38988;&#12290;
+2. `execute_command(f&quot;MissionModeler ... {fuel}&quot;)` &#36889;&#39006;&#23383;&#20018;&#33509;**&#23383;&#38754;&#19978;&#24118;&#33879; `...`**,
+   Connect &#25910;&#21040;&#26371;&#30452;&#25509;&#22833;&#25943;(&#37027;&#19981;&#26159;&#31034;&#24847;&#30340;&#30465;&#30053;&#34399;)&#12290;&#26412;&#27284;&#25913;&#29992;&#23448;&#26041;&#31684;&#20363;&#30340;
+   **object model** &#23531;&#27861;(&#23565;&#29031; `Aviator_ObjectModel_FuelConsumptionStudy.py`,
+   &#38568; STK &#23433;&#35037;&#22312; `CodeSamples/Automation/Python/`)&#12290;
+
+## &#26032;&#33290; API &#21517;&#31281;&#23565;&#29031;(&#23481;&#26131;&#23531;&#37679;&#30340;&#24190;&#20491;)
 
 | &#33290; `agi.stk12` | &#26032; `ansys.stk.core` |
 |---|---|
@@ -611,7 +1117,7 @@ import gc
 import os
 import sys
 
-# ---- &#26032;&#29256; API &#30340;&#21517;&#23383;&#12290;`VehiclePropagatorType` &#19981;&#23384;&#22312;,&#21029;&#20877;&#23531;&#22238;&#21435;&#12290;----
+# ---- &#26032;&#29256; API &#30340;&#21517;&#23383;&#12290;`VehiclePropagatorType` &#19981;&#23384;&#22312;&#12290;----
 from ansys.stk.core.stkengine import STKEngine
 from ansys.stk.core.stkobjects import STKObjectType, PropagatorType
 from ansys.stk.core.stkobjects.aviator import (
@@ -919,7 +1425,7 @@ if __name__ == &quot;__main__&quot;:
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(_rc)
-</code></pre><div class="filehead">week15_launch/week15_launch_deploy.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week15_launch/week15_launch_deploy.py</div><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 15 Lab - &#30332;&#23556;&#33287;&#37096;&#32626;
 #
@@ -927,8 +1433,21 @@ if __name__ == &quot;__main__&quot;:
 #   (A) Python &#35299;&#26512; = &#20445;&#35657;&#21487;&#36305;:&#20841;&#31680;&#28779;&#31661;&#12300;&#28779;&#31661;&#26041;&#31243; + &#30446;&#27161;&#36556;&#36947;&#36895;&#24230;&#12301;
 #       trade study &#8212;&#8212; &#19977;&#24373;&#22294;&#20998;&#21029;&#25475;&#20998;&#31680;&#27604;&#12289;&#30446;&#27161;&#39640;&#24230;&#12289;&#30332;&#23556;&#26041;&#20301;;
 #       &#21478;&#21360;&#37096;&#32626;&#36556;&#36947;&#30340;&#36890;&#32879;&#24190;&#20309;(&#36913;&#26399;&#12289;&#22320;&#24179;&#21322;&#35282;&#12289;&#26368;&#22823;&#26012;&#36317;)&#12290;
-#       **&#39318;&#27425;&#36890;&#32879;&#26178;&#21051;&#36996;&#27794;&#20570;**(&#35201;&#32350;&#22320;&#29699;&#33258;&#36681;&#25512;&#31639;,&#37027;&#26159; Week 14 &#30340;&#24037;&#20316;)&#8212;&#8212;
-#       &#25260;&#38957;&#21407;&#26412;&#23531;&#12300;&#31639;&#39318;&#27425;&#22320;&#38754;&#31449;&#21487;&#35211;&#12301;,&#31243;&#24335;&#35041;&#24478;&#20358;&#27794;&#26377;,&#24050;&#25913;&#25104;&#36889;&#19968;&#21477;&#12290;
+#       **&#39318;&#27425;&#36890;&#32879;&#26178;&#21051;&#19981;&#22312;&#26412;&#27284;**(&#35201;&#32350;&#22320;&#29699;&#33258;&#36681;&#25512;&#31639;,&#37027;&#26159; Week 14 &#30340;&#24037;&#20316;)&#12290;
+#   (B) STK/Aviator + Astrogator = &#27491;&#29260;:&#30332;&#23556;&#36617;&#20855;&#36556;&#36321; trade study
+#       (&#23565;&#29031; LaunchVehicleTradeStudiesAviator.py &#30340;&#19977;&#37325;&#36852;&#22280;),&#33287;
+#       &#24392;&#36947;&#30332;&#23556;&#36556;&#36321;(&#23565;&#29031; TASA notebook &#30340; ansys.stk.core &#23531;&#27861;)&#12290;
+#
+# &#36664;&#20986;:week15_launch.png + &#20027;&#25511;&#21488; trade study &#34920;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 423 &#34892;;&#20989;&#24335;/&#39006;&#21029;:inclination_from_azimuth&#12289;azimuth_for_inclination&#12289;sunsync_inclination&#12289;fireye_case&#12289;leop_inhibit&#12289;rotation_credit&#12289;hohmann_dv&#12289;dv_to_orbit&#12289;payload_capacity&#12289;staging_trade&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(423 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 Lab - &#30332;&#23556;&#33287;&#37096;&#32626;
+#
+# &#38617;&#36556;:
+#   (A) Python &#35299;&#26512; = &#20445;&#35657;&#21487;&#36305;:&#20841;&#31680;&#28779;&#31661;&#12300;&#28779;&#31661;&#26041;&#31243; + &#30446;&#27161;&#36556;&#36947;&#36895;&#24230;&#12301;
+#       trade study &#8212;&#8212; &#19977;&#24373;&#22294;&#20998;&#21029;&#25475;&#20998;&#31680;&#27604;&#12289;&#30446;&#27161;&#39640;&#24230;&#12289;&#30332;&#23556;&#26041;&#20301;;
+#       &#21478;&#21360;&#37096;&#32626;&#36556;&#36947;&#30340;&#36890;&#32879;&#24190;&#20309;(&#36913;&#26399;&#12289;&#22320;&#24179;&#21322;&#35282;&#12289;&#26368;&#22823;&#26012;&#36317;)&#12290;
+#       **&#39318;&#27425;&#36890;&#32879;&#26178;&#21051;&#19981;&#22312;&#26412;&#27284;**(&#35201;&#32350;&#22320;&#29699;&#33258;&#36681;&#25512;&#31639;,&#37027;&#26159; Week 14 &#30340;&#24037;&#20316;)&#12290;
 #   (B) STK/Aviator + Astrogator = &#27491;&#29260;:&#30332;&#23556;&#36617;&#20855;&#36556;&#36321; trade study
 #       (&#23565;&#29031; LaunchVehicleTradeStudiesAviator.py &#30340;&#19977;&#37325;&#36852;&#22280;),&#33287;
 #       &#24392;&#36947;&#30332;&#23556;&#36556;&#36321;(&#23565;&#29031; TASA notebook &#30340; ansys.stk.core &#23531;&#27861;)&#12290;
@@ -960,14 +1479,13 @@ LAUNCH_LAT_DEG = 22.111607
 V_EQUATOR_MS = 2*np.pi*RE*1000/86164.0905          # 465.10 m/s
 
 # &#25613;&#22833;**&#26126;&#32048;**,&#23565;&#25033;&#26680;&#24515;&#35264;&#24565; 2.1 &#37027;&#24373;&#34920;&#30340;&#19977;&#20491;&#37327;&#32026;&#21312;&#38291;&#12290;
-# &#33290;&#29256;&#21482;&#26377;&#19968;&#20491;&#23531;&#27515;&#30340; 1600,&#25152;&#20197; 2.1 &#35041;&#12300;&#33258;&#36681;&#21161;&#30410; -0.4 km/s&#12301;&#21644; 2.4 &#25972;&#31680;
-# &#22312;&#35611;&#30340;&#26041;&#20301;&#35282;,&#22312;&#31243;&#24335;&#35041;&#37117;&#19981;&#23384;&#22312; &#8212;&#8212; &#25945;&#26448;&#35498;&#26159;&#20027;&#35201;&#30340; trade,&#27169;&#22411;&#21371;&#34920;&#36948;&#19981;&#20102;&#12290;
+# &#33509;&#21482;&#23531;&#19968;&#20491;&#32317;&#25613;&#22833;&#24120;&#25976;(&#20363;&#22914; 1600),2.1 &#30340;&#12300;&#33258;&#36681;&#21161;&#30410; -0.4 km/s&#12301;&#21644; 2.4 &#25972;&#31680;
+# &#35611;&#30340;&#26041;&#20301;&#35282;&#22312;&#27169;&#22411;&#35041;&#37117;&#34920;&#36948;&#19981;&#20102;&#12290;
 LOSS_GRAVITY_MS = 1450.0     # 2.1 &#34920;:1.0-1.5 km/s
 LOSS_DRAG_MS = 300.0         # 2.1 &#34920;:0.1-0.3 km/s
 LOSS_STEERING_MS = 280.0     # 2.1 &#34920;:0.1-0.3 km/s
 # &#19977;&#38917;&#30456;&#21152; 2,030;&#22312;&#21443;&#32771;&#26781;&#20214;(&#23631;&#26481;&#21521;&#26481;)&#25187;&#25481;&#33258;&#36681;&#21161;&#30410; 431 &#20043;&#24460;&#28136; 1,599 m/s,
-# &#33287;&#33290;&#29256;&#23531;&#27515;&#30340; 1,600 &#24190;&#20046;&#19968;&#27171; &#8212;&#8212; &#36889;&#20491;&#37325;&#27083;**&#19981;&#21205;&#26082;&#26377;&#30340;&#20540;**,
-# &#26032;&#22686;&#30340;&#26159;&#12300;&#32239;&#24230;&#33287;&#26041;&#20301;&#35282;&#29694;&#22312;&#26377;&#24460;&#26524;&#12301;&#12290;
+# &#33287;&#21934;&#19968;&#24120;&#25976; 1,600 &#24190;&#20046;&#19968;&#27171; &#8212;&#8212; &#24046;&#21029;&#22312;&#26044;&#32239;&#24230;&#33287;&#26041;&#20301;&#35282;&#26377;&#20102;&#24460;&#26524;&#12290;
 
 
 def inclination_from_azimuth(lat_deg=LAUNCH_LAT_DEG, azimuth_deg=90.0):
@@ -1017,7 +1535,7 @@ def fireye_case(stages, ref_alt=550.0):
 
 
 # ---- CDS &#30340;&#37096;&#32626;&#24460;&#31105;&#20196;&#12290;**&#36889;&#26159;&#20841;&#20491;&#19981;&#21516;&#30340;&#26178;&#37912;,&#19981;&#26159;&#19968;&#20491;&#12290;** ----
-# &#26680;&#24515;&#35264;&#24565; 2.6 &#21407;&#26412;&#23531;&#12300;&#37096;&#32626;&#24460;&#19968;&#27573;&#26178;&#38291;&#20839;(&#36890;&#24120; 30 &#20998;&#37912;)&#19981;&#24471;&#20379;&#38651;&#25110;&#23637;&#38283;&#12301;,
+# &#24120;&#35211;&#30340;&#35492;&#23531;&#26159;&#12300;&#37096;&#32626;&#24460;&#19968;&#27573;&#26178;&#38291;&#20839;(&#36890;&#24120; 30 &#20998;&#37912;)&#19981;&#24471;&#20379;&#38651;&#25110;&#23637;&#38283;&#12301;:
 # &#25226;&#20841;&#20214;&#20107;&#20341;&#25104;&#19968;&#20214;,&#32780;&#19988;&#25226;&#12300;&#19981;&#24471;&#30332;&#23556;&#12301;&#23531;&#25104;&#12300;&#19981;&#24471;&#20379;&#38651;&#12301;&#12290;CDS Rev 13:
 #   &#23637;&#38283;&#29289;(&#22825;&#32218;&#12289;&#22826;&#38525;&#26495;&#12289;&#20280;&#26751;)&#33258;**&#37096;&#32626;&#38283;&#38364;&#33268;&#21205;**&#36215;&#33267;&#23569;&#31561; 30 &#20998;&#37912;;
 #   &#35338;&#34399;&#21063;&#26159;&#24478;**&#25972;&#21512;&#36914; P-POD &#37027;&#19968;&#21051;**&#36215;,&#21040;&#37096;&#32626;&#24460; 45 &#20998;&#37912;&#20839;,
@@ -1064,12 +1582,12 @@ def dv_to_orbit(alt_km, lat_deg=LAUNCH_LAT_DEG, azimuth_deg=90.0,
                 losses_ms=None):
     &quot;&quot;&quot;&#21040;&#22291;&#36556;&#36947;&#25152;&#38656; delta-V(m/s)= &#21443;&#32771;&#39640;&#24230;&#30340;&#20837;&#36556;&#38656;&#27714; + &#36681;&#31227;&#19978;&#21435;&#30340;&#20195;&#20729;&#12290;
 
-    &#33290;&#29256;&#23531;&#25104; `v_orb(alt) + (1600 + 2.2*(alt-300))`,**&#37027;&#26781;&#32218;&#24615;&#26012;&#29575;&#26159;&#32232;&#30340;**&#12290;
-    &#25343;&#12300;300 km &#20572;&#27850; + &#20841;&#33032;&#34909;&#36681;&#31227;&#12301;&#30070;&#29544;&#31435;&#23565;&#29031;,&#33290;&#29256;&#22312; 550 km &#22810;&#25910; 269 m/s&#12289;
+    **&#19981;&#35201;&#29992;&#32218;&#24615;&#26012;&#29575;**,&#20363;&#22914; `v_orb(alt) + (1600 + 2.2*(alt-300))`&#12290;
+    &#25343;&#12300;300 km &#20572;&#27850; + &#20841;&#33032;&#34909;&#36681;&#31227;&#12301;&#30070;&#29544;&#31435;&#23565;&#29031;,&#37027;&#26781;&#32218;&#22312; 550 km &#22810;&#25910; 269 m/s&#12289;
     1200 km &#22810;&#25910; 1,034 m/s &#8212;&#8212; &#27491;&#30906;&#30340;&#39640;&#24230;&#20195;&#20729;&#26159;**&#27425;&#32218;&#24615;**&#30340;,
-    &#22240;&#28858;&#36681;&#31227; delta-V &#38568; r &#25910;&#25986;&#12290;&#33290;&#29256;&#36996;&#35731; 550 km &#32102;&#20986; 9,735 m/s,
-    &#33853;&#22312;&#26680;&#24515;&#35264;&#24565; 2.1 &#33258;&#24049;&#35498;&#30340; 9.3-9.5 km/s **&#20043;&#22806;**,
-    &#32780;&#39511;&#35657;&#27573;&#37027;&#26781; 9000~10500 &#21448;&#23532;&#21040;&#25235;&#19981;&#21040;&#12290;
+    &#22240;&#28858;&#36681;&#31227; delta-V &#38568; r &#25910;&#25986;&#12290;&#23427;&#36996;&#35731; 550 km &#32102;&#20986; 9,735 m/s,
+    &#33853;&#22312;&#26680;&#24515;&#35264;&#24565; 2.1 &#35498;&#30340; 9.3-9.5 km/s **&#20043;&#22806;**,
+    &#32780; 9000~10500 &#36889;&#31278;&#23532;&#39686;&#30340;&#27298;&#26597;&#25235;&#19981;&#21040;&#12290;
 
     &#25613;&#22833;&#30001; 2.1 &#37027;&#24373;&#34920;&#30340;&#19977;&#20491;&#20998;&#38917;&#21152;&#32317;,&#20877;&#25187;&#25481;**&#38568;&#32239;&#24230;&#33287;&#26041;&#20301;&#35282;&#35722;&#21270;**&#30340;
     &#33258;&#36681;&#21161;&#30410;&#12290;`losses_ms` &#33509;&#32102;&#20102;&#23601;&#30452;&#25509;&#30070;&#28136;&#25613;&#22833;&#29992;(&#35206;&#23531;&#26126;&#32048;),
@@ -1091,8 +1609,7 @@ def payload_capacity(dv_req, stages):
 
     stages: list of dict,&#30001;&#19979;&#32780;&#19978;&#12290;&#27599;&#19968;&#31680;&#35201; isp&#12289;mp,&#32080;&#27083;&#36074;&#37327;&#20108;&#36984;&#19968;:
         ms  = &#20094;&#32080;&#27083;&#36074;&#37327;(kg)
-        eps = &#20094;&#32080;&#27083;&#36074;&#37327; /(&#20094;&#32080;&#27083; + &#25512;&#36914;&#21137;),&#25563;&#31639; ms = eps/(1-eps)*mp
-    (&#33290;&#29256; docstring &#23531; eps&#12289;&#31243;&#24335;&#21371;&#21482;&#35712; ms,eps &#26159;&#27515;&#21443;&#25976;;&#29694;&#22312;&#20841;&#31278;&#37117;&#21507;&#12290;)&quot;&quot;&quot;
+        eps = &#20094;&#32080;&#27083;&#36074;&#37327; /(&#20094;&#32080;&#27083; + &#25512;&#36914;&#21137;),&#25563;&#31639; ms = eps/(1-eps)*mp&quot;&quot;&quot;
     def stage_ms(st):
         if &quot;ms&quot; in st:
             return st[&quot;ms&quot;]
@@ -1132,7 +1649,7 @@ def staging_trade(dv_req, stages, share=None):
 
     &#23432;&#20303;&#30340;&#37327;&#26159;&#32317;&#25512;&#36914;&#21137;;&#21508;&#31680;&#32080;&#27083;&#27604; eps &#30001; stages &#30340;&#22522;&#28310;&#20540;&#21462;&#20986;&#24460;&#22266;&#23450;,
     &#25152;&#20197;&#32080;&#27083;&#36074;&#37327;&#36319;&#33879;&#25512;&#36914;&#21137;&#36208;(eps1 = eps2 &#26178;&#36617;&#20855;&#32317;&#37325;&#20063;&#25972;&#20491;&#22266;&#23450;)&#12290;
-    &#36889;&#26159;&#20998;&#31680;&#26368;&#20339;&#21270;&#30495;&#27491;&#30340;&#21839;&#27861; &#8212;&#8212; &#33290;&#29256;&#35731;&#25512;&#36914;&#21137;&#12289;&#32080;&#27083;&#27604;&#12289;&#36617;&#20855;&#32317;&#37325;&#19977;&#20214;&#20107;
+    &#36889;&#26159;&#20998;&#31680;&#26368;&#20339;&#21270;&#30495;&#27491;&#30340;&#21839;&#27861; &#8212;&#8212; &#33509;&#35731;&#25512;&#36914;&#21137;&#12289;&#32080;&#27083;&#27604;&#12289;&#36617;&#20855;&#32317;&#37325;&#19977;&#20214;&#20107;
     &#21516;&#26178;&#21205;,&#26354;&#32218;&#21934;&#35519;&#19978;&#21319;,argmax &#21482;&#26371;&#33853;&#22312;&#25475;&#25551;&#19978;&#30028;&#12290;
 
     &#22238;&#20659; dict:share / payload / best_i / at_edge / best_share /
@@ -1174,10 +1691,10 @@ def main():
     print(f&quot;&#22522;&#28310;&#20841;&#31680;&#28779;&#31661;&#21487;&#36865;&#37228;&#36617;: {pl0:.0f} kg &#21040; {target_alt:.0f} km&quot;)
 
     # --- Trade study 1:&#20998;&#31680; &#8212;&#8212; **&#32317;&#25512;&#36914;&#21137;&#22266;&#23450;**,&#20998;&#37197;&#32102;&#20841;&#31680; ---
-    # &#33290;&#29256;&#26159;&#12300;&#31532;&#19968;&#31680;&#19981;&#21205;&#12289;&#31532;&#20108;&#31680;&#25512;&#36914;&#21137;&#30001; 8 t &#21152;&#21040; 25 t&#12301;,&#37027;&#19981;&#26159;&#20998;&#31680;&#26368;&#20339;&#21270;:
+    # &#12300;&#31532;&#19968;&#31680;&#19981;&#21205;&#12289;&#31532;&#20108;&#31680;&#25512;&#36914;&#21137;&#30001; 8 t &#21152;&#21040; 25 t&#12301;&#19981;&#26159;&#20998;&#31680;&#26368;&#20339;&#21270;:
     # &#25512;&#36914;&#21137;&#38263;&#22823;&#32780; ms2 &#37336;&#22312; 500 kg,eps2 &#26371;&#24478; 0.059 &#19968;&#36335;&#12300;&#25913;&#21892;&#12301;&#21040; 0.020,
     # &#36617;&#20855;&#32317;&#37325;&#20063;&#36319;&#33879;&#28466; &#8212;&#8212; &#19977;&#20214;&#20107;&#21516;&#26178;&#22312;&#21205;,&#26354;&#32218;&#22240;&#27492;&#21934;&#35519;&#19978;&#21319;&#21040;&#24213;,
-    # argmax &#33853;&#22312;&#25475;&#25551;&#19978;&#30028; 25 t &#21371;&#34987;&#21360;&#25104;&#12300;&#26368;&#20339;&#12301;&#12290;
+    # argmax &#33853;&#22312;&#25475;&#25551;&#19978;&#30028; 25 t,&#21371;&#26371;&#34987;&#30070;&#25104;&#12300;&#26368;&#20339;&#12301;&#12290;
     # &#23448;&#26041;&#21443;&#32771;&#27284; LaunchVehicleTradeStudiesAviator.py &#30340;&#21839;&#27861;&#26159;&#23565;&#30340;:
     # &#23427;&#25226;&#31532;&#20108;&#31680;&#32317;&#37325;&#23432;&#20303;,&#25512;&#36914;&#21137;&#33287;&#37228;&#36617;&#19968;&#27604;&#19968;&#23565;&#25563;(emptyWeight2 +1000 /
     # fuelState2 -1000),&#20877;&#30475;&#36817;&#22320;&#40670;&#25744;&#19981;&#25744;&#24471;&#20303; 100 km&#12290;
@@ -1269,8 +1786,6 @@ def main():
 
     # &#37228;&#36617; vs &#30332;&#23556;&#26041;&#20301;&#12290;**&#36889;&#24373;&#22294;&#25226;&#26680;&#24515;&#35264;&#24565; 2.4 &#30340;&#20841;&#21322;&#25918;&#22312;&#19968;&#36215;**:
     # &#21516;&#19968;&#20491;&#26041;&#20301;&#35282;,&#24038;&#36600;&#26159;&#23427;&#35201;&#20184;&#30340;&#36939;&#21147;&#12289;&#21491;&#36600;&#26159;&#23427;&#25563;&#21040;&#30340;&#20670;&#35282;&#12290;
-    # (&#21407;&#26412;&#36889;&#19968;&#26684;&#30059;&#30340;&#26159;&#19968;&#20491;&#22320;&#29699;&#21152;&#19968;&#20491;&#22320;&#38754;&#31449;&#19977;&#35282;&#24418;,&#27794;&#26377;&#21487;&#35211;&#37648;&#12289;
-    #  &#27794;&#26377;&#36890;&#32879;&#26178;&#21051;,&#38500;&#20102;&#12300;&#36556;&#36947;&#27604;&#22320;&#29699;&#22823;&#19968;&#40670;&#12301;&#20043;&#22806;&#27794;&#26377;&#36039;&#35338;&#12290;)
     az = np.linspace(0, 360, 361)
     pl_az = [payload_capacity(dv_to_orbit(target_alt, LAUNCH_LAT_DEG, a), base)
              for a in az]
@@ -1347,7 +1862,16 @@ missile.export_tools.get_ephemeris_stk_export_tool().export(&quot;C:/temp/LV_eph
 
 if __name__ == &quot;__main__&quot;:
     main()
-</code></pre><div class="filehead">week15_launch/week15_verify.py</div><pre><code># -*- coding: utf-8 -*-
+</code></pre></details><div class="filehead">week15_launch/week15_verify.py</div><pre><code># -*- coding: utf-8 -*-
+# ================================================================
+# Week 15 &#39511;&#35657;&#27573; &#8212; &#28779;&#31661;&#26041;&#31243;&#33287;&#20837;&#36556;&#21028;&#23450;&#30340;&#22522;&#28310;&#32080;&#26524;
+#
+# Python &#36889;&#19968;&#20596;&#26159; Aviator trade study &#30340;&#37327;&#32026;&#39511;&#35657;&#12290;&#23427;&#33258;&#24049;&#30340;&#25976;&#23383;&#20808;&#31449;&#24471;&#20303;,
+# &#25165;&#33021;&#25343;&#21435;&#21028;&#26039; Aviator &#25475;&#25551;&#20986;&#20358;&#30340;&#37228;&#36617;&#37327;&#26159;&#21542;&#21512;&#29702;&#12290;
+#
+# &#22519;&#34892;:python week15_verify.py
+#   &#38626;&#38283;&#30908; 0 = &#20840;&#37096;&#36890;&#36942;,1 = &#26377;&#38917;&#30446;&#23565;&#19981;&#19978;
+# ================================================================</code></pre><div class="codenote">&#20840;&#27284; 222 &#34892;;&#20989;&#24335;/&#39006;&#21029;:main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(222 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 # ================================================================
 # Week 15 &#39511;&#35657;&#27573; &#8212; &#28779;&#31661;&#26041;&#31243;&#33287;&#20837;&#36556;&#21028;&#23450;&#30340;&#22522;&#28310;&#32080;&#26524;
 #
@@ -1428,11 +1952,11 @@ def main():
            for a in _az]
     v.expect(&quot;&#37228;&#36617;&#23792;&#20540;&#30340;&#26041;&#20301;&#35282;&quot;, float(max(_az, key=lambda a: _pl[a])), 90.0,
              tol=0.5, unit=&quot; deg&quot;)
-    # **&#36889;&#19968;&#38917;&#25165;&#26159;&#26371;&#25235;&#21040;&#30683;&#30462;&#30340;&#37027;&#19968;&#38917;&#12290;** &#33290;&#29256;&#21482;&#27298;&#26597; 9000~10500,&#23532;&#21040;
-    # &#23481;&#24471;&#19979; 9,735 &#8212;&#8212; &#32780;&#26680;&#24515;&#35264;&#24565; 2.1 &#33258;&#24049;&#23531;&#30340;&#26159; 9.3-9.5 km/s&#12290;
+    # **&#36889;&#19968;&#38917;&#25165;&#26159;&#26371;&#25235;&#21040;&#30683;&#30462;&#30340;&#37027;&#19968;&#38917;&#12290;** &#21482;&#27298;&#26597; 9000~10500 &#30340;&#35441;&#23532;&#21040;
+    # &#23481;&#24471;&#19979; 9,735 &#8212;&#8212; &#32780;&#26680;&#24515;&#35264;&#24565; 2.1 &#23531;&#30340;&#26159; 9.3-9.5 km/s&#12290;
     v.expect_between(&quot;delta-V &#33853;&#22312;&#26680;&#24515;&#35264;&#24565; 2.1 &#33258;&#24049;&#35498;&#30340; 9.3-9.5 km/s&quot;,
                      dv, 9300, 9500, unit=&quot; m/s&quot;)
-    # &#39640;&#24230;&#20195;&#20729;&#26159;&#27425;&#32218;&#24615;&#30340;(&#36681;&#31227; delta-V &#38568; r &#25910;&#25986;)&#12290;&#33290;&#29256;&#29992;&#32218;&#24615;&#26012;&#29575;,
+    # &#39640;&#24230;&#20195;&#20729;&#26159;&#27425;&#32218;&#24615;&#30340;(&#36681;&#31227; delta-V &#38568; r &#25910;&#25986;)&#12290;&#33509;&#29992;&#32218;&#24615;&#26012;&#29575;,
     # &#31561;&#39640;&#24230;&#38291;&#36317;&#30340;&#22686;&#37327;&#26371;&#19968;&#27171;&#22823;,&#21040; 1200 km &#22810;&#25910; 1,034 m/s&#12290;
     d_lo = m.dv_to_orbit(800) - m.dv_to_orbit(400)
     d_hi = m.dv_to_orbit(1200) - m.dv_to_orbit(800)
@@ -1448,9 +1972,8 @@ def main():
     v.expect(&quot;FIREYE &#24773;&#22659;&#30456;&#23565;&#21443;&#32771;&#24773;&#22659;&#30340;&#37228;&#36617;&#25613;&#22833;&quot;, _fc[&quot;payload_ref&quot;] - _fc[&quot;payload&quot;], 695, tol=15, unit=&quot; kg&quot;)
 
     # ---- &#20998;&#31680; trade:&#23432;&#20303;&#32317;&#25512;&#36914;&#21137;,&#25165;&#21839;&#24471;&#20986;&#26368;&#20339;&#20998;&#37197; ----
-    # &#33290;&#29256; trade study &#35731;&#25512;&#36914;&#21137;&#12289;&#32080;&#27083;&#27604;&#12289;&#36617;&#20855;&#32317;&#37325;&#19977;&#20214;&#20107;&#21516;&#26178;&#21205;,&#26354;&#32218;&#21934;&#35519;
-    # &#19978;&#21319;&#21040;&#24213;,argmax &#33853;&#22312;&#25475;&#25551;&#19978;&#30028; 25 t &#21371;&#34987;&#21360;&#25104;&#12300;&#26368;&#20339;&#12301;,&#22294;&#19978;&#36996;&#30059;&#20102;&#32005;&#32218;&#12290;
-    # &#19979;&#38754;&#27599;&#19968;&#38917;&#37117;&#26159;&#28858;&#20102;&#35731;&#37027;&#31278;&#37679;&#19979;&#27425;&#26371;&#34987;&#25235;&#21040;&#12290;
+    # &#33509;&#35731;&#25512;&#36914;&#21137;&#12289;&#32080;&#27083;&#27604;&#12289;&#36617;&#20855;&#32317;&#37325;&#19977;&#20214;&#20107;&#21516;&#26178;&#21205;,&#26354;&#32218;&#21934;&#35519;&#19978;&#21319;&#21040;&#24213;,
+    # argmax &#33853;&#22312;&#25475;&#25551;&#19978;&#30028; 25 t,&#21371;&#26371;&#34987;&#30070;&#25104;&#12300;&#26368;&#20339;&#12301;&#12290;&#19979;&#38754;&#27599;&#19968;&#38917;&#37117;&#25235;&#36889;&#31278;&#37679;&#12290;
     base = [{&quot;isp&quot;: 280, &quot;ms&quot;: 3000, &quot;mp&quot;: 90000},
             {&quot;isp&quot;: 320, &quot;ms&quot;: 500,  &quot;mp&quot;: 15000}]
     tr = m.staging_trade(dv, base)
@@ -1472,16 +1995,15 @@ def main():
     v.expect_true(&quot;&#37228;&#36617;&#20108;&#20998;&#19978;&#30028;&#26371;&#33258;&#24049;&#25744;&#38283;(&#33290;&#29256;&#23531;&#27515; 5000)&quot;, big &gt; 7500,
                   f&quot;{big:.0f} kg&quot;)
 
-    # ---- docstring &#35498;&#21507; eps&#12289;&#31243;&#24335;&#21371;&#21482;&#35712; ms,&#26159;&#21407;&#26412;&#30340;&#27515;&#21443;&#25976; ----
+    # ---- eps &#33287; ms &#20841;&#31278;&#32080;&#27083;&#36074;&#37327;&#35352;&#27861;&#37117;&#35201;&#30495;&#30340;&#34987;&#35712;&#21040;(&#19981;&#33021;&#26159;&#27515;&#21443;&#25976;) ----
     v.expect(&quot;eps &#35352;&#27861;&#33287; ms &#35352;&#27861;&#32102;&#21516;&#19968;&#20491;&#31572;&#26696;&quot;,
              m.payload_capacity(dv, [{&quot;isp&quot;: 280, &quot;eps&quot;: 3000/93000, &quot;mp&quot;: 90000},
                                      {&quot;isp&quot;: 320, &quot;eps&quot;: 500/15500,  &quot;mp&quot;: 15000}]),
              m.payload_capacity(dv, base), tol=1e-6, unit=&quot; kg&quot;)
 
     # ---- &#20027;&#36556;&#27284;:&#36889;&#19968;&#32068;&#23432;&#38272;&#25235;&#30340;&#26159;&#12300;&#36899; import &#37117;&#36942;&#19981;&#20102;&#12301;&#37027;&#19968;&#39006; ----
-    # &#33290;&#29256;&#23531; `from ansys.stk.core.stkobjects import VehiclePropagatorType`,
-    # &#37027;&#20491;&#21517;&#23383;&#19981;&#23384;&#22312;,&#25803;&#22312;&#36617;&#20837;&#26399;&#12290;&#27794;&#26377;&#20219;&#20309;&#27298;&#26597;&#22312;&#30475;&#36889;&#20214;&#20107;,&#25152;&#20197;&#23427;&#25850;&#20102;&#24456;&#20037;&#12290;
-    # &#36889;&#19968;&#32068;&#19981;&#38656;&#35201;&#21855;&#21205; STK Engine,&#21482;&#26159;&#25226;&#21517;&#23383;&#35299;&#26512;&#19968;&#27425;&#12290;
+    # &#20363;&#22914; `from ansys.stk.core.stkobjects import VehiclePropagatorType`:
+    # &#37027;&#20491;&#21517;&#23383;&#19981;&#23384;&#22312;,&#25803;&#22312;&#36617;&#20837;&#26399;&#12290;&#36889;&#19968;&#32068;&#19981;&#38656;&#35201;&#21855;&#21205; STK Engine,&#21482;&#26159;&#25226;&#21517;&#23383;&#35299;&#26512;&#19968;&#27425;&#12290;
     import importlib.util as _ilu
     av_path = os.path.join(HERE, &quot;week15_launch_aviator.py&quot;)
     # find_spec &#23565;&#40670;&#20998;&#21517;&#31281;&#26371;&#20808; import &#29238;&#22871;&#20214;;&#29238;&#22871;&#20214; `ansys` &#19981;&#23384;&#22312;&#26178;
@@ -1501,7 +2023,7 @@ def main():
             imported, why = False, f&quot;{type(exc).__name__}: {exc}&quot;
         v.expect_true(&quot;&#20027;&#36556;&#27284; import &#24471;&#36215;&#20358;(API &#21517;&#31281;&#20840;&#37096;&#23384;&#22312;)&quot;, imported, why)
 
-    # &#33290;&#29256;&#19977;&#34892; Connect &#23383;&#20018;&#23383;&#38754;&#19978;&#23601;&#26377; `...`,Connect &#25910;&#21040;&#26371;&#30452;&#25509;&#22833;&#25943;&#12290;
+    # Connect &#23383;&#20018;&#33509;&#23383;&#38754;&#19978;&#24118;&#33879; `...`,Connect &#25910;&#21040;&#26371;&#30452;&#25509;&#22833;&#25943;&#12290;
     # &#29992; AST &#21482;&#30475;&#30495;&#27491;&#30340;&#21628;&#21483;&#12290;&#25913;&#29992; grep &#30340;&#35441;&#26371;&#25235;&#21040;&#35498;&#26126;&#25991;&#20214;&#35041;
     # **&#25551;&#36848;&#37027;&#20491;&#37679;&#35492;**&#30340;&#21477;&#23376;,&#35722;&#25104;&#33258;&#24049;&#35492;&#22577;&#33258;&#24049;&#12290;
     import ast as _ast
@@ -1571,4 +2093,4 @@ if __name__ == &quot;__main__&quot;:
     _rc = main()
     if &quot;ipykernel&quot; not in sys.modules:
         raise SystemExit(_rc)
-</code></pre><div class="pager"><span><a href="week14.html">&larr; Week 14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316;</a></span><span><a href="week16.html">Week 16 &#8212; &#25972;&#21512;&#23637;&#31034; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
+</code></pre></details><div class="pager"><span><a href="week14.html">&larr; Week 14 &#8212; &#25972;&#21512;&#28204;&#35430;&#33287;&#36939;&#20316;</a></span><span><a href="week16.html">Week 16 &#8212; &#25972;&#21512;&#23637;&#31034; &rarr;</a></span></div><footer class="lic">&#26412;&#38913;&#20839;&#23481;&#20197; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> &#25480;&#27402;(&#22995;&#21517;&#27161;&#31034;&#12289;&#38750;&#21830;&#26989;&#24615;&#12289;&#30456;&#21516;&#26041;&#24335;&#20998;&#20139;)&#12290;&#31243;&#24335;&#30908;&#33287; notebook &#20197; <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a> &#25480;&#27402;&#12290;<br>&#21830;&#26989;&#20351;&#29992;&#35531;&#21478;&#34892;&#32879;&#32097;&#21462;&#24471;&#25480;&#27402;;&#21488;&#28771;&#22320;&#21312; STK &#36575;&#39636;&#20351;&#29992;&#25480;&#27402;&#35531;&#27965;&#24605;&#28196;&#31185;&#25216;&#12290;</footer></main></div></body></html>
