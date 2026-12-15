@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 11 互動:陽春型 GNSS 欺騙的 Doppler／C/N0 一致性檢查</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-real: #257de0; --c-spoof: #f47230; --c-pred: #191919;
+  --good: #008a17; --bad: #d03b3c; --warn: #b07800; --grid: rgba(0,0,0,0.08); --limit: #d03b3c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-real: #338ced; --c-spoof: #f5853f; --c-pred: #efefef;
+    --good: #0aac23; --bad: #eb6263; --warn: #e0a72e; --grid: rgba(255,255,255,0.09); --limit: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-real); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; margin: 6px 0; }
+.chk input { margin-top: 4px; accent-color: var(--c-real); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-real); color: var(--c-real); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-real); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); } .badge.mid { color: var(--warn); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+.grid2 > * { min-width: 0; }
+canvas { width: 100%; display: block; }
+#c-rms, #c-vel { height: 220px; } #c-snap { height: 230px; } #c-cn0 { height: 230px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+td.num, th.num { text-align: right; }
+tr.on td { font-weight: 600; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 11 互動:陽春型 GNSS 欺騙的 Doppler／C/N0 一致性檢查</h1>
+<p class="sub">模型與 <code>spoof_doppler_demo.py</code> 相同(正文 3.1–3.2 節「步驟一:軟體一致性檢查」):GPS 6 面 × 4 顆簡化星座、台北固定站、12 小時每 30 秒共 1,440 曆元、接收機時鐘 0.8 ppm、Doppler 追蹤雜訊 0.3 Hz、門檻 10 Hz;陽春型欺騙 = 單一靜止發射源,各頻道只剩時鐘漂移。預設值重現 README 結果:1 Hz ≈ 0.190 m/s、1 ppm ≈ 1,575 Hz、靜止接收機 |Doppler| 最大 3,668 Hz(理論上限 4,889 Hz)、欺騙殘差 RMS 最小 1,440 Hz、誤報 0%／偵測 100%、欺騙擬合速度中位數 615 m/s(最小 119 m/s,96.4% 曆元 &gt; 300 m/s;README 為 96.5%,差一個離 300 m/s 僅 0.04 m/s 的曆元)。雜訊改用可攜式亂數(同種子),與 numpy 抽樣不同,因此真實殘差 0.47 Hz(README 0.48)、C/N0 統計只在小數位上不同。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">情境與門檻</h2>
+<div class="presets" role="group" aria-label="情境預設">
+  <button type="button" data-preset="base">固定站(本章基準)</button>
+  <button type="button" data-preset="noclk">未扣除時鐘項</button>
+  <button type="button" data-preset="move">移動平台未補償 1 m/s</button>
+  <button type="button" data-preset="adv">欺騙器模擬 Doppler</button>
+  <button type="button" data-preset="layers">加步驟二＋四</button>
+</div>
+<fieldset>
+<legend>接收機</legend>
+<div class="ctl"><label for="noise_hz">Doppler 追蹤雜訊(1σ) <output id="noise_hz-o" for="noise_hz"></output></label>
+  <input type="range" id="noise_hz" min="0" max="5" step="0.05"></div>
+<div class="ctl"><label for="clk_ppm">振盪器頻率誤差 <output id="clk_ppm-o" for="clk_ppm"></output></label>
+  <input type="range" id="clk_ppm" min="-5" max="5" step="0.1">
+  <small>各頻道共同;1 ppm 在 L1 約 1.6 kHz</small></div>
+<div class="ctl"><label for="v_east">未補償的載具速度(東向) <output id="v_east-o" for="v_east"></output></label>
+  <input type="range" id="v_east" min="0" max="10" step="0.1">
+  <small>固定站為 0;移動平台需慣導提供速度(1 m/s ≈ 5 Hz)</small></div>
+</fieldset>
+<fieldset>
+<legend>欺騙器</legend>
+<div class="ctl"><label for="sim_frac">模擬各星 Doppler 的比例 <output id="sim_frac-o" for="sim_frac"></output></label>
+  <input type="range" id="sim_frac" min="0" max="1" step="0.001">
+  <small>0 = 陽春型(本章);1 = 完整模擬幾何 Doppler 的進階型</small></div>
+<div class="ctl"><label for="cn0_spoof">欺騙 C/N0 平均 <output id="cn0_spoof-o" for="cn0_spoof"></output></label>
+  <input type="range" id="cn0_spoof" min="35" max="55" step="0.5"></div>
+<div class="ctl"><label for="cn0_spoof_sd">欺騙 C/N0 各星離散(1σ) <output id="cn0_spoof_sd-o" for="cn0_spoof_sd"></output></label>
+  <input type="range" id="cn0_spoof_sd" min="0.1" max="6" step="0.1">
+  <small>真實訊號:34 + 15·sin(仰角) ± 1 dB-Hz</small></div>
+</fieldset>
+<fieldset>
+<legend>步驟一門檻</legend>
+<div class="ctl"><label for="thr_hz">Doppler 殘差 RMS 門檻 <output id="thr_hz-o" for="thr_hz"></output></label>
+  <input type="range" id="thr_hz" min="1" max="50" step="0.5">
+  <small>正文:固定站 5–10 Hz</small></div>
+<div class="ctl"><label for="vmax">擬合速度上限 <output id="vmax-o" for="vmax"></output></label>
+  <input type="range" id="vmax" min="10" max="1000" step="10">
+  <small>移動平台:Doppler 硬擬合的速度超過載具能力即異常</small></div>
+<div class="ctl"><label for="cn0_std_thr">C/N0 標準差門檻 <output id="cn0_std_thr-o" for="cn0_std_thr"></output></label>
+  <input type="range" id="cn0_std_thr" min="0.5" max="5" step="0.1">
+  <small>正文:低於 1–2 dB 且與仰角幾乎不相關(|r| &lt; 0.5)即可疑</small></div>
+<label class="chk"><input type="checkbox" id="remove_clk"><span>扣除共同時鐘項(各頻道殘差中位數)</span></label>
+</fieldset>
+<fieldset>
+<legend>其他獨立指標(第八節)</legend>
+<label class="chk"><input type="checkbox" id="step2"><span>步驟二:多星系比對＋Galileo OSNMA(陽春型只模擬 GPS L1 C/A)</span></label>
+<label class="chk"><input type="checkbox" id="step4"><span>步驟四:雙天線到達角(單一發射源各星方向相同)</span></label>
+</fieldset>
+<button type="button" id="reset">回到本章基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">真實殘差 RMS(99 百分位)</div><div class="v" id="k-rr"></div></div>
+  <div class="kpi"><div class="k">欺騙殘差 RMS(最小)</div><div class="v" id="k-sr"></div></div>
+  <div class="kpi"><div class="k">欺騙擬合速度(中位數／最小)</div><div class="v" id="k-sv"></div></div>
+  <div class="kpi"><div class="k">C/N0 標準差(真實／欺騙,t = 3 h)</div><div class="v" id="k-cn"></div></div>
+  <div class="kpi"><div class="k">共同時鐘漂移</div><div class="v" id="k-clk"></div></div>
+  <div class="kpi"><div class="k">靜止 |Doppler| 最大／理論上限</div><div class="v" id="k-dop"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-fa"></span>
+  <span class="badge" id="b-det"></span>
+  <span class="badge" id="b-state"></span>
+</div>
+
+<div class="grid2">
+<div class="card chart">
+  <h2>(a) 扣除時鐘項後的 Doppler 殘差 RMS(12 小時)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-real)"></i>真實訊號</span>
+    <span><i class="sw" style="background:var(--c-spoof)"></i>欺騙</span>
+    <span><i class="sw" style="background:var(--limit)"></i>門檻</span>
+  </div>
+  <canvas id="c-rms" role="img" aria-label="殘差 RMS 對時間,對數軸"></canvas>
+</div>
+<div class="card chart">
+  <h2>(b) t = 3 h 各星 Doppler</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-real)"></i>真實量測</span>
+    <span><i class="sw" style="background:var(--c-spoof)"></i>欺騙量測</span>
+    <span><i class="sw" style="background:var(--c-pred);height:3px"></i>星曆預測＋時鐘</span>
+  </div>
+  <canvas id="c-snap" role="img" aria-label="各星 Doppler 長條圖"></canvas>
+</div>
+<div class="card chart">
+  <h2>(c) Doppler 硬擬合的接收機速度</h2>
+  <canvas id="c-vel" role="img" aria-label="擬合速度對時間,對數軸"></canvas>
+  <p class="note">把各星 Doppler 擬合成「速度＋時鐘漂移」;陽春型各星 Doppler 相同,只能用不合理的高速解釋。</p>
+</div>
+<div class="card chart">
+  <h2>(d) C/N0 對仰角(t = 3 h)</h2>
+  <canvas id="c-cn0" role="img" aria-label="C/N0 對仰角散佈圖"></canvas>
+  <p class="note" id="cn0-note"></p>
+</div>
+</div>
+
+<div class="card chart">
+  <h2>步驟一各指標(1,440 曆元)</h2>
+  <div class="tw"><table aria-label="各指標誤報率與偵測率">
+    <thead><tr><th>指標</th><th>判定</th><th class="num">真實:誤報率</th><th class="num">欺騙:偵測率</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note">Doppler 殘差、擬合速度與 C/N0 都取自同一組追蹤迴路,獨立性低,合計只算一項指標。AGC 正文未給數字,本頁不建模。</p>
+</div>
+
+<div class="card chart">
+  <h2>五步實作總覽(正文第二節)</h2>
+  <div class="tw"><table aria-label="五步實作">
+    <thead><tr><th>步驟</th><th>措施</th><th>硬體成本</th><th>對陽春型</th><th>本頁</th></tr></thead>
+    <tbody id="steps"></tbody>
+  </table></div>
+  <p class="note">告警分級(第八節):任一指標超限 → 可疑;兩項以上獨立指標同時超限 → 確認,停用 GNSS 改用備援。進階型欺騙下前三步僅部分有效,第四、五步仍有作用。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 spoof_doppler_demo.py 同一套幾何與偵測邏輯(單位:m、s、Hz)。雜訊改用可攜式亂數 mulberry32 + Box-Muller,
+// Python 參考實作(spoof_interactive_check.py)用同一亂數序列。
+var SPOOF = (function () {
+  var C = {
+    C_LIGHT: 299792458.0, F_L1: 1575.42e6, MU: 3.986004418e14, WE: 7.2921151467e-5,
+    A_GPS: 26559.7e3, INC_DEG: 55.0, RE: 6378137.0, LAT_DEG: 25.03, LON_DEG: 121.56, MASK_DEG: 5.0,
+    T_SPAN: 12 * 3600, DT: 30.0, SEED: 20261115, T_SNAP: 3 * 3600, RATIO_THR: 0.01, CORR_THR: 0.5,
+    CN0_REAL: [34.0, 15.0, 1.0]          // 34 + 15·sin(el) + N(0, 1)
+  };
+  C.LAM = C.C_LIGHT / C.F_L1;
+  var BASELINE = { noise_hz: 0.3, clk_ppm: 0.8, v_east: 0, sim_frac: 0, cn0_spoof: 48.0, cn0_spoof_sd: 0.5,
+                   thr_hz: 10.0, vmax: 300, cn0_std_thr: 2.0, remove_clk: 1, step2: 0, step4: 0 };
+  var D2R = Math.PI / 180;
+  function rad(x) { return x * D2R; }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) { var u1 = r(), u2 = r(); return Math.sqrt(-2 * Math.log(1 - u1)) * Math.cos(2 * Math.PI * u2); }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function gpsStates(t) {          // 24 顆星 ECEF 位置與速度(含地球自轉速度項)
+    var n = Math.sqrt(C.MU / Math.pow(C.A_GPS, 3)), v = n * C.A_GPS, inc = rad(C.INC_DEG), out = [];
+    var ci = Math.cos(inc), si = Math.sin(inc), th = C.WE * t, ct = Math.cos(th), st = Math.sin(th);
+    for (var p = 0; p < 6; p++) {
+      var raan = rad(60.0 * p), co = Math.cos(raan), so = Math.sin(raan);
+      for (var k = 0; k < 4; k++) {
+        var u = rad(90.0 * k + 15.0 * p) + n * t, cu = Math.cos(u), su = Math.sin(u);
+        var ro = [C.A_GPS * cu, C.A_GPS * su, 0], vo = [-v * su, v * cu, 0];
+        var R = [[co, -so * ci, so * si], [so, co * ci, -co * si], [0, si, ci]];
+        var re = [dot(R[0], ro), dot(R[1], ro), dot(R[2], ro)], ve = [dot(R[0], vo), dot(R[1], vo), dot(R[2], vo)];
+        var r = [ct * re[0] + st * re[1], -st * re[0] + ct * re[1], re[2]];
+        var vv = [ct * ve[0] + st * ve[1], -st * ve[0] + ct * ve[1], ve[2]];
+        out.push({ r: r, v: [vv[0] + C.WE * r[1], vv[1] - C.WE * r[0], vv[2]] });
+      }
+    }
+    return out;
+  }
+  var GEO = null;
+  function geometry() {            // 與參數無關:可見衛星、視線、幾何 Doppler 與標準常態雜訊,只算一次
+    if (GEO) return GEO;
+    var lat = rad(C.LAT_DEG), lon = rad(C.LON_DEG);
+    var rr = [C.RE * Math.cos(lat) * Math.cos(lon), C.RE * Math.cos(lat) * Math.sin(lon), C.RE * Math.sin(lat)];
+    var nr = Math.sqrt(dot(rr, rr)), up = [rr[0] / nr, rr[1] / nr, rr[2] / nr], east = [-Math.sin(lon), Math.cos(lon), 0];
+    var R = rng(C.SEED), ep = [], mask = rad(C.MASK_DEG);
+    for (var t = 0; t < C.T_SPAN; t += C.DT) {
+      var S = gpsStates(t), e = { t: t, idx: [], u: [], vs: [], el: [], geo: [], ue: [] };
+      for (var i = 0; i < 24; i++) {
+        var l = [S[i].r[0] - rr[0], S[i].r[1] - rr[1], S[i].r[2] - rr[2]], nl = Math.sqrt(dot(l, l));
+        var u = [l[0] / nl, l[1] / nl, l[2] / nl], el = Math.asin(dot(u, up));
+        if (el > mask) {
+          e.idx.push(i); e.u.push(u); e.vs.push(S[i].v); e.el.push(el);
+          e.geo.push(-dot(S[i].v, u) / C.LAM); e.ue.push(dot(east, u));
+        }
+      }
+      if (e.idx.length < 4) continue;
+      var nn = e.idx.length, z = [];
+      for (var j = 0; j < 3 * nn; j++) z.push(gauss(R));
+      e.zd = z.slice(0, nn); e.zr = z.slice(nn, 2 * nn); e.zs = z.slice(2 * nn);
+      ep.push(e);
+    }
+    GEO = ep;
+    return ep;
+  }
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  function std(a) { var m = mean(a), s = 0; for (var i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m); return Math.sqrt(s / a.length); }
+  function sorted(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+  function median(a) { var s = sorted(a), n = s.length; return n % 2 ? s[(n - 1) / 2] : 0.5 * (s[n / 2 - 1] + s[n / 2]); }
+  function pct(a, q) {
+    var s = sorted(a), h = (s.length - 1) * q / 100, lo = Math.floor(h), f = h - lo;
+    return lo + 1 < s.length ? s[lo] + (s[lo + 1] - s[lo]) * f : s[lo];
+  }
+  function corr(x, y) {
+    var mx = mean(x), my = mean(y), sxy = 0, sxx = 0, syy = 0;
+    for (var i = 0; i < x.length; i++) { var dx = x[i] - mx, dy = y[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+    return sxy / Math.sqrt(sxx * syy);
+  }
+  function frac(a, f) { var c = 0; for (var i = 0; i < a.length; i++) c += f(a[i], i) ? 1 : 0; return c / a.length; }
+  function detector(meas, pred, removeClk) {     // 正文 3.1 虛擬碼
+    var res = meas.map(function (m, i) { return m - pred[i]; }), c = removeClk ? median(res) : 0;
+    var s = 0; for (var i = 0; i < res.length; i++) s += (res[i] - c) * (res[i] - c);
+    return [Math.sqrt(s / res.length), std(meas) / std(pred)];
+  }
+  function fitSpeed(meas, u, vs) {                // -λ f_i = v_sat_i·u_i − v·u_i + d,最小平方(法方程式)
+    var A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], b = [0, 0, 0, 0];
+    for (var i = 0; i < meas.length; i++) {
+      var h = [-u[i][0], -u[i][1], -u[i][2], 1], y = -C.LAM * meas[i] - dot(vs[i], u[i]);
+      for (var r = 0; r < 4; r++) { b[r] += h[r] * y; for (var c = 0; c < 4; c++) A[r][c] += h[r] * h[c]; }
+    }
+    for (var k = 0; k < 4; k++) {                  // 部分選樞高斯消去
+      var piv = k;
+      for (r = k + 1; r < 4; r++) if (Math.abs(A[r][k]) > Math.abs(A[piv][k])) piv = r;
+      var tmp = A[k]; A[k] = A[piv]; A[piv] = tmp; var tb = b[k]; b[k] = b[piv]; b[piv] = tb;
+      for (r = k + 1; r < 4; r++) {
+        var f = A[r][k] / A[k][k];
+        for (c = k; c < 4; c++) A[r][c] -= f * A[k][c];
+        b[r] -= f * b[k];
+      }
+    }
+    var x = [0, 0, 0, 0];
+    for (k = 3; k >= 0; k--) { var s = b[k]; for (c = k + 1; c < 4; c++) s -= A[k][c] * x[c]; x[k] = s / A[k][k]; }
+    return Math.sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+  }
+  function scenario(p) {
+    var G = geometry(), clk = p.clk_ppm * 1e-6 * C.F_L1, rm = p.remove_clk >= 0.5;
+    var S = { rr: [], rs: [], qr: [], qs: [], vr: [], vs: [], cr: [], cs: [], kr: [], ks: [], t: [] }, maxDop = 0, nmin = 99, nmax = 0, snap = null;
+    G.forEach(function (e) {
+      var n = e.idx.length, real = [], spf = [], cnr = [], cns = [];
+      for (var i = 0; i < n; i++) {
+        maxDop = Math.max(maxDop, Math.abs(e.geo[i]));
+        var w = p.noise_hz * e.zd[i];
+        real.push(e.geo[i] + p.v_east * e.ue[i] / C.LAM + clk + w);
+        spf.push(p.sim_frac * e.geo[i] + clk + w);      // 單一靜止發射源:幾何 Doppler 只模擬 sim_frac
+        cnr.push(C.CN0_REAL[0] + C.CN0_REAL[1] * Math.sin(e.el[i]) + C.CN0_REAL[2] * e.zr[i]);
+        cns.push(p.cn0_spoof + p.cn0_spoof_sd * e.zs[i]);
+      }
+      nmin = Math.min(nmin, n); nmax = Math.max(nmax, n);
+      var dr = detector(real, e.geo, rm), ds = detector(spf, e.geo, rm);
+      S.t.push(e.t); S.rr.push(dr[0]); S.qr.push(dr[1]); S.rs.push(ds[0]); S.qs.push(ds[1]);
+      S.vr.push(fitSpeed(real, e.u, e.vs)); S.vs.push(fitSpeed(spf, e.u, e.vs));
+      S.cr.push(std(cnr)); S.cs.push(std(cns)); S.kr.push(corr(e.el, cnr)); S.ks.push(corr(e.el, cns));
+      if (e.t === C.T_SNAP) snap = { idx: e.idx, el: e.el, geo: e.geo, real: real, spoof: spf, cnr: cnr, cns: cns, clk: clk };
+    });
+    function fDop(r, q) { return r > p.thr_hz || q < C.RATIO_THR; }
+    function fCn(s, k) { return s < p.cn0_std_thr && Math.abs(k) < C.CORR_THR; }
+    var anyR = S.t.map(function (_, i) { return fDop(S.rr[i], S.qr[i]) || S.vr[i] > p.vmax || fCn(S.cr[i], S.kr[i]); });
+    var anyS = S.t.map(function (_, i) { return fDop(S.rs[i], S.qs[i]) || S.vs[i] > p.vmax || fCn(S.cs[i], S.ks[i]); });
+    // 第八節:獨立指標 = 步驟一(同一追蹤迴路算一項)+ 步驟二(只對只模擬 GPS L1 C/A 的陽春型)+ 步驟四(單一發射源)
+    var indep = (p.step2 >= 0.5 && p.sim_frac === 0 ? 1 : 0) + (p.step4 >= 0.5 ? 1 : 0);
+    var out = {
+      lam: C.LAM, hz_per_mps: 1 / C.LAM, one_ppm_hz: 1e-6 * C.F_L1, clk_hz: clk,
+      theory_max_hz: Math.sqrt(C.MU / C.A_GPS) * C.RE / C.A_GPS / C.LAM, max_abs_dop: maxDop,
+      epochs: S.t.length, nsat_min: nmin, nsat_max: nmax,
+      real_rms_p99: pct(S.rr, 99), real_rms_max: Math.max.apply(null, S.rr),
+      spoof_rms_min: Math.min.apply(null, S.rs), spoof_rms_med: median(S.rs),
+      real_ratio_med: median(S.qr), spoof_ratio_max: Math.max.apply(null, S.qs),
+      real_fit_p99: pct(S.vr, 99), spoof_fit_min: Math.min.apply(null, S.vs), spoof_fit_med: median(S.vs),
+      spoof_fit_over: frac(S.vs, function (v) { return v > p.vmax; }),
+      fa_dop: frac(S.rr, function (r, i) { return fDop(r, S.qr[i]); }), det_dop: frac(S.rs, function (r, i) { return fDop(r, S.qs[i]); }),
+      fa_vel: frac(S.vr, function (v) { return v > p.vmax; }), det_vel: frac(S.vs, function (v) { return v > p.vmax; }),
+      fa_cn0: frac(S.cr, function (s, i) { return fCn(s, S.kr[i]); }), det_cn0: frac(S.cs, function (s, i) { return fCn(s, S.ks[i]); }),
+      fa_any: frac(anyR, function (a) { return a; }), det_any: frac(anyS, function (a) { return a; }),
+      cn0_std_real: std(snap.cnr), cn0_std_spoof: std(snap.cns), cn0_corr_real: corr(snap.el, snap.cnr), cn0_corr_spoof: corr(snap.el, snap.cns),
+      spoof_suspect: frac(anyS, function (a) { return a || indep >= 1; }),
+      spoof_confirm: frac(anyS, function (a) { return (a ? 1 : 0) + indep >= 2; }),
+      pass_fa: false, pass_det: false
+    };
+    out.pass_fa = out.fa_any === 0;
+    out.pass_det = out.det_any === 1;
+    out.series = S; out.snap = snap;
+    return out;
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, rng: rng, gauss: gauss };
+})();
+if (typeof module !== "undefined") module.exports = SPOOF;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":5.0,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":1.0,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.0,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":2.1268859807002749e-13,"real_rms_max":2.5421149729252077e-13,"spoof_rms_min":1440.1682412378923,"spoof_rms_med":2230.442846041563,"real_ratio_med":1.0,"spoof_ratio_max":0.0,"real_fit_p99":8.076261245903595e-13,"spoof_fit_min":118.88806261721031,"spoof_fit_med":614.7914726082536,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":5.0,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":5.0,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":7.891984791507914,"real_rms_max":9.968465927835794,"spoof_rms_min":1440.0651399668952,"spoof_rms_med":2230.8745722446474,"real_ratio_med":1.0000199961822043,"spoof_ratio_max":0.00521781736477721,"real_fit_p99":4.468162128256457,"spoof_fit_min":118.46984966730282,"spoof_fit_med":615.1909431504146,"spoof_fit_over":0.9638888888888889,"fa_dop":0.3638888888888889,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.3638888888888889,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":false,"pass_det":true}},{"p":{"noise_hz":2.0,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10.0,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":3.156793916603042,"real_rms_max":3.987386371134425,"spoof_rms_min":1440.1255535279336,"spoof_rms_med":2230.469209862847,"real_ratio_med":1.0000075428962671,"spoof_ratio_max":0.0020871269459108895,"real_fit_p99":1.7872648513024538,"spoof_fit_min":118.72000139018712,"spoof_fit_med":614.4631936673542,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":0,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":1260.5966645255764,"real_rms_max":1260.6842347908307,"spoof_rms_min":1603.2657359436137,"spoof_rms_med":2466.516474880793,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":1.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":1.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":false,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.0,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":0,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":0.0,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4817451591153437,"real_rms_max":0.5481462088251002,"spoof_rms_min":1521.938637998665,"spoof_rms_med":2195.362148790042,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.0003130690418866336,"real_fit_p99":0.2680897276954205,"spoof_fit_min":118.86278768777791,"spoof_fit_med":614.7422276753853,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":-5.0,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":-7877.099999999999,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.47351908749059574,"real_rms_max":0.5981079556699999,"spoof_rms_min":1440.1617150776744,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097196,"spoof_ratio_max":0.0003130690418866935,"real_fit_p99":0.2680897276950664,"spoof_fit_min":118.86278768777763,"spoof_fit_med":614.7422276753857,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":1.0,"clk_ppm":5.0,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":7877.099999999999,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":1.5783969583016721,"real_rms_max":1.9936931855670954,"spoof_rms_min":1440.1466561966288,"spoof_rms_med":2230.2999708401026,"real_ratio_med":1.0000036955175085,"spoof_ratio_max":0.0010435634729554339,"real_fit_p99":0.8936324256507239,"spoof_fit_min":118.80390302733008,"spoof_fit_med":614.6273270737926,"spoof_fit_over":0.9631944444444445,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9631944444444445,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":1.0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":3.491137430985686,"real_rms_max":3.649862585953787,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":0.9993054875572451,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":1.0959870624712762,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":5.0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":30.0,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":16.616423532347763,"real_rms_max":16.794444447517254,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":0.9965180219315276,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":5.090407490457769,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":1.0,"fa_dop":1.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":1.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":1.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":false,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":10.0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":50.0,"vmax":10.0,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":33.17591472309267,"real_rms_max":33.45444480210265,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":0.993062841185459,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":10.09005110112038,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":1.0,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.49027777777777776,"det_vel":1.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.49027777777777776,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":false,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":1.0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":0.08047261338253872,"spoof_rms_med":0.27226375493496024,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":1.0002809090757148,"real_fit_p99":0.2680897276954021,"spoof_fit_min":0.004134164975600217,"spoof_fit_med":0.08085724585682044,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":0.0,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":0.775,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":0.775,"spoof_confirm":0.0,"pass_fa":true,"pass_det":false}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0.995,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":6.919477916371849,"spoof_rms_med":11.136706337405354,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.9952809091067872,"real_fit_p99":0.2680897276954021,"spoof_fit_min":0.5406699294397617,"spoof_fit_med":3.085084361661652,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":0.8076388888888889,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":0.9513888888888888,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":0.9513888888888888,"spoof_confirm":0.0,"pass_fa":true,"pass_det":false}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0.5,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":1000.0,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":720.0776161648148,"spoof_rms_med":1115.1245965309058,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.5002809152573904,"real_fit_p99":0.2680897276954021,"spoof_fit_min":59.418767969803106,"spoof_fit_med":307.3464919165365,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0.9,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":1,"step4":1},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":144.01049332530127,"spoof_rms_med":223.0470904215499,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.9002809097627394,"real_fit_p99":0.2680897276954021,"spoof_fit_min":11.863635825306481,"spoof_fit_med":61.46686809963883,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":1.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":1,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":1.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":1.0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":1},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":0.08047261338253872,"spoof_rms_med":0.27226375493496024,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":1.0002809090757148,"real_fit_p99":0.2680897276954021,"spoof_fit_min":0.004134164975600217,"spoof_fit_med":0.08085724585682044,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":0.0,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":0.775,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.775,"pass_fa":true,"pass_det":false}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":1.0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":1,"step4":1},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":0.08047261338253872,"spoof_rms_med":0.27226375493496024,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":1.0002809090757148,"real_fit_p99":0.2680897276954021,"spoof_fit_min":0.004134164975600217,"spoof_fit_med":0.08085724585682044,"spoof_fit_over":0.0,"fa_dop":0.0,"det_dop":0.0,"fa_vel":0.0,"det_vel":0.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":0.775,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.775,"pass_fa":true,"pass_det":false}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":3.0,"thr_hz":10,"vmax":300,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.15138888888888888,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":2.1799093525677318,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201134,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":35.0,"cn0_spoof_sd":6.0,"thr_hz":10,"vmax":300,"cn0_std_thr":5.0,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.3416666666666667,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":4.359818705135464,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201185,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.3,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":55.0,"cn0_spoof_sd":0.1,"thr_hz":10,"vmax":300,"cn0_std_thr":0.5,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.4735190874903793,"real_rms_max":0.5981079556701753,"spoof_rms_min":1440.1617150776747,"spoof_rms_med":2230.3133624905154,"real_ratio_med":1.0000010927097198,"spoof_ratio_max":0.00031306904188664283,"real_fit_p99":0.2680897276954021,"spoof_fit_min":118.8627876877779,"spoof_fit_med":614.7422276753852,"spoof_fit_over":0.9638888888888889,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":0.9638888888888889,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.0726636450855918,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855200647,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}},{"p":{"noise_hz":0.05,"clk_ppm":0.8,"v_east":0,"sim_frac":0,"cn0_spoof":48,"cn0_spoof_sd":0.5,"thr_hz":50.0,"vmax":10.0,"cn0_std_thr":2,"remove_clk":1,"step2":0,"step4":0},"out":{"lam":0.19029367279836487,"hz_per_mps":5.2550354685707275,"one_ppm_hz":1575.4199999999998,"clk_hz":1260.336,"theory_max_hz":4888.815359048851,"max_abs_dop":3667.9300986550047,"epochs":1440.0,"nsat_min":6.0,"nsat_max":9.0,"real_rms_p99":0.07891984791502395,"real_rms_max":0.09968465927838563,"spoof_rms_min":1440.1671505298134,"spoof_rms_med":2230.42070119652,"real_ratio_med":1.0000001811691446,"spoof_ratio_max":5.217817364780235e-05,"real_fit_p99":0.04468162128259506,"spoof_fit_min":118.88384851978923,"spoof_fit_med":614.7832650437264,"spoof_fit_over":1.0,"fa_dop":0.0,"det_dop":1.0,"fa_vel":0.0,"det_vel":1.0,"fa_cn0":0.0,"det_cn0":0.775,"fa_any":0.0,"det_any":1.0,"cn0_std_real":4.109986284652001,"cn0_std_spoof":0.36331822542795505,"cn0_corr_real":0.954505492949055,"cn0_corr_spoof":-0.06324644855201018,"spoof_suspect":1.0,"spoof_confirm":0.0,"pass_fa":true,"pass_det":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["noise_hz", "clk_ppm", "v_east", "sim_frac", "cn0_spoof", "cn0_spoof_sd", "thr_hz", "vmax", "cn0_std_thr"];
+  var CHK = ["remove_clk", "step2", "step4"];
+  var FMT = {
+    noise_hz: function (v) { return v.toFixed(2) + " Hz"; }, clk_ppm: function (v) { return v.toFixed(1) + " ppm"; },
+    v_east: function (v) { return v.toFixed(1) + " m/s"; }, sim_frac: function (v) { return (100 * v).toFixed(1) + " %"; },
+    cn0_spoof: function (v) { return v.toFixed(1) + " dB-Hz"; }, cn0_spoof_sd: function (v) { return v.toFixed(1) + " dB"; },
+    thr_hz: function (v) { return v.toFixed(1) + " Hz"; }, vmax: function (v) { return v.toFixed(0) + " m/s"; },
+    cn0_std_thr: function (v) { return v.toFixed(1) + " dB"; }
+  };
+  var B = SPOOF.BASELINE;
+  var PRESETS = {
+    base: {}, noclk: { remove_clk: 0 }, move: { v_east: 1 }, adv: { sim_frac: 1 }, layers: { step2: 1, step4: 1 }
+  };
+  var STEPS = [
+    ["1", "Doppler 殘差、C/N0、AGC 一致性檢查", "無(軟體)", "高", "模型計算(AGC 除外)"],
+    ["2", "多星系、多頻、Galileo OSNMA", "低(多數新型模組已支援)", "中至高", "勾選:算一項獨立指標"],
+    ["3", "OCXO／銣鐘保持時間、跳變限制", "中", "偵測後維持運作", "未建模"],
+    ["4", "天線安裝與遮蔽;雙天線到達角檢查", "中", "高", "勾選:算一項獨立指標"],
+    ["5", "CRPA 波束調零天線", "高", "高(可直接抑制)", "未建模"]
+  ];
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = {};
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    CHK.forEach(function (k) { p[k] = el(k).checked ? 1 : 0; });
+    return p;
+  }
+  function setParams(q) {
+    IDS.forEach(function (k) { el(k).value = q[k]; });
+    CHK.forEach(function (k) { el(k).checked = q[k] >= 0.5; });
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function fmtTick(v) { return v >= 1 ? v.toLocaleString("en-US") : String(v); }
+  function logChart(id, series, line, lineLabel) {   // 時間軸 0–12 h,y 對數
+    var o = canvas(id), g = o.g, L = 50, R = o.w - 18, T = 8, Bm = o.h - 32;
+    var all = [line]; series.forEach(function (s) { s[0].forEach(function (v) { if (v > 0) all.push(v); }); });
+    var lo = Math.floor(Math.log10(Math.max(Math.min.apply(null, all), 1e-3))), hi = Math.ceil(Math.log10(Math.max.apply(null, all) * 1.01));
+    if (hi - lo < 2) hi = lo + 2;
+    var x = function (h) { return L + (R - L) * h / 12; }, y = function (v) { return Bm - (Bm - T) * (Math.log10(Math.max(v, Math.pow(10, lo))) - lo) / (hi - lo); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var e = lo; e <= hi; e++) {
+      g.beginPath(); g.moveTo(L, y(Math.pow(10, e))); g.lineTo(R, y(Math.pow(10, e))); g.stroke();
+      g.textAlign = "right"; g.fillText(fmtTick(Math.pow(10, e)), L - 4, y(Math.pow(10, e)));
+    }
+    for (var h = 0; h <= 12; h += 3) {
+      g.beginPath(); g.moveTo(x(h), T); g.lineTo(x(h), Bm); g.stroke(); g.textAlign = "center"; g.fillText(h + " h", x(h), Bm + 12);
+    }
+    series.forEach(function (s) {
+      g.strokeStyle = css(s[1]); g.lineWidth = 1.2; g.beginPath();
+      s[0].forEach(function (v, i) { var xx = x(i * 30 / 3600), yy = y(v); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); });
+      g.stroke();
+    });
+    g.strokeStyle = css("--limit"); g.lineWidth = 1.5; g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(L, y(line)); g.lineTo(R, y(line)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    g.font = "bold 12px system-ui, sans-serif"; g.textAlign = "left"; var tw = g.measureText(lineLabel).width;
+    g.fillStyle = css("--surface-1"); g.fillRect(L + 4, y(line) - 18, tw + 6, 15);
+    g.fillStyle = css("--limit"); g.fillText(lineLabel, L + 7, y(line) - 10);
+  }
+  function drawSnap(s) {
+    var o = canvas("c-snap"), g = o.g, L = 46, R = o.w - 8, T = 8, Bm = o.h - 24, sn = s.snap, n = sn.idx.length;
+    var vals = sn.real.concat(sn.spoof, sn.geo.map(function (v) { return v + sn.clk; }), [0]);
+    var lo = Math.floor(Math.min.apply(null, vals) / 1000) * 1000, hi = Math.ceil(Math.max.apply(null, vals) / 1000) * 1000;
+    if (hi === lo) hi = lo + 1000;
+    var y = function (v) { return Bm - (Bm - T) * (v - lo) / (hi - lo); }, bw = (R - L) / n;
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var v = lo; v <= hi; v += 1000) {
+      g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText((v / 1000) + " kHz", L - 4, y(v));
+    }
+    for (var i = 0; i < n; i++) {
+      var x0 = L + i * bw;
+      g.fillStyle = css("--c-real"); g.fillRect(x0 + bw * 0.1, Math.min(y(0), y(sn.real[i])), bw * 0.38, Math.max(Math.abs(y(sn.real[i]) - y(0)), 1));
+      g.fillStyle = css("--c-spoof"); g.fillRect(x0 + bw * 0.52, Math.min(y(0), y(sn.spoof[i])), bw * 0.38, Math.max(Math.abs(y(sn.spoof[i]) - y(0)), 1));
+      g.strokeStyle = css("--c-pred"); g.lineWidth = 2.5; var yp = y(sn.geo[i] + sn.clk);
+      g.beginPath(); g.moveTo(x0 + bw * 0.08, yp); g.lineTo(x0 + bw * 0.92, yp); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+      g.fillText("G" + ("0" + (sn.idx[i] + 1)).slice(-2), x0 + bw / 2, Bm + 12);
+    }
+  }
+  function drawCn0(s, p) {
+    var o = canvas("c-cn0"), g = o.g, L = 40, R = o.w - 10, T = 8, Bm = o.h - 32, sn = s.snap;
+    var vals = sn.cnr.concat(sn.cns), lo = Math.floor(Math.min.apply(null, vals) / 5) * 5, hi = Math.ceil(Math.max.apply(null, vals) / 5) * 5;
+    if (hi === lo) hi = lo + 5;
+    var x = function (d) { return L + (R - L) * d / 90; }, y = function (v) { return Bm - (Bm - T) * (v - lo) / (hi - lo); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var v = lo; v <= hi; v += 5) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 4, y(v)); }
+    for (var d = 0; d <= 90; d += 15) { g.beginPath(); g.moveTo(x(d), T); g.lineTo(x(d), Bm); g.stroke(); g.textAlign = "center"; g.fillText(d + "°", x(d), Bm + 12); }
+    g.fillText("仰角(縱軸 C/N0 dB-Hz)", (L + R) / 2, Bm + 26);
+    sn.el.forEach(function (e, i) {
+      var xx = x(e * 180 / Math.PI);
+      g.fillStyle = css("--c-real"); g.beginPath(); g.arc(xx, y(sn.cnr[i]), 4, 0, 7); g.fill();
+      g.fillStyle = css("--c-spoof"); g.fillRect(xx - 3.5, y(sn.cns[i]) - 3.5, 7, 7);
+    });
+    el("cn0-note").textContent = "● 真實:標準差 " + s.cn0_std_real.toFixed(1) + " dB、與仰角相關 " + s.cn0_corr_real.toFixed(2) +
+      ";■ 欺騙:標準差 " + s.cn0_std_spoof.toFixed(1) + " dB、相關 " + s.cn0_corr_spoof.toFixed(2) + "(門檻 " + p.cn0_std_thr.toFixed(1) + " dB、|r| < 0.5)。";
+  }
+  function pc(v) { return (100 * v).toFixed(1) + " %"; }
+  function table(s, p) {
+    var rows = [
+      ["Doppler 殘差", "RMS > " + p.thr_hz.toFixed(1) + " Hz 或 std(meas)/std(pred) < 0.01", s.fa_dop, s.det_dop],
+      ["擬合速度", "> " + p.vmax.toFixed(0) + " m/s", s.fa_vel, s.det_vel],
+      ["C/N0", "標準差 < " + p.cn0_std_thr.toFixed(1) + " dB 且 |r| < 0.5", s.fa_cn0, s.det_cn0],
+      ["步驟一合計", "任一超限", s.fa_any, s.det_any]];
+    el("tbl").innerHTML = rows.map(function (r, i) {
+      return "<tr" + (i === 3 ? " class=on" : "") + "><td>" + r[0] + "</td><td>" + r[1] + "</td><td class=num>" + pc(r[2]) + "</td><td class=num>" + pc(r[3]) + "</td></tr>";
+    }).join("");
+    el("steps").innerHTML = STEPS.map(function (r, i) {
+      var on = i === 0 || (i === 1 && p.step2) || (i === 3 && p.step4);
+      return "<tr" + (on ? " class=on" : "") + ">" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+    }).join("");
+  }
+  function update() {
+    var p = params(), s = SPOOF.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      var q = Object.assign({}, B, PRESETS[b.dataset.preset]);
+      b.setAttribute("aria-pressed", String(IDS.concat(CHK).every(function (k) { return Math.abs(q[k] - p[k]) < 1e-9; })));
+    });
+    el("k-rr").textContent = s.real_rms_p99.toFixed(2) + " Hz";
+    el("k-sr").textContent = s.spoof_rms_min.toFixed(0) + " Hz";
+    el("k-sv").textContent = s.spoof_fit_med.toFixed(0) + "／" + s.spoof_fit_min.toFixed(0) + " m/s";
+    el("k-cn").textContent = s.cn0_std_real.toFixed(1) + "／" + s.cn0_std_spoof.toFixed(1) + " dB";
+    el("k-clk").textContent = s.clk_hz.toFixed(0) + " Hz";
+    el("k-dop").textContent = s.max_abs_dop.toFixed(0) + "／" + s.theory_max_hz.toFixed(0) + " Hz";
+    var bf = el("b-fa"), bd = el("b-det"), bs = el("b-state");
+    bf.className = "badge " + (s.pass_fa ? "ok" : "no");
+    bf.textContent = (s.pass_fa ? "PASS" : "FAIL") + " 真實訊號誤報率 " + pc(s.fa_any);
+    bd.className = "badge " + (s.pass_det ? "ok" : "no");
+    bd.textContent = (s.pass_det ? "PASS" : "FAIL") + " 步驟一欺騙偵測率 " + pc(s.det_any);
+    var st = s.spoof_confirm === 1 ? ["ok", "確認(停用 GNSS)"] : s.spoof_suspect === 1 ? ["mid", "可疑(未達確認)"] : ["no", "有曆元未告警"];
+    bs.className = "badge " + st[0];
+    bs.textContent = "欺騙期間告警:" + st[1] + ";確認 " + pc(s.spoof_confirm);
+    logChart("c-rms", [[s.series.rr, "--c-real"], [s.series.rs, "--c-spoof"]], p.thr_hz, "門檻 " + p.thr_hz.toFixed(1) + " Hz");
+    logChart("c-vel", [[s.series.vr, "--c-real"], [s.series.vs, "--c-spoof"]], p.vmax, "上限 " + p.vmax.toFixed(0) + " m/s");
+    drawSnap(s); drawCn0(s, p); table(s, p);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 spoof_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = SPOOF.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  CHK.forEach(function (k) { el(k).addEventListener("change", update); });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { setParams(Object.assign({}, B, PRESETS[b.dataset.preset])); update(); });
+  });
+  el("reset").addEventListener("click", function () { setParams(B); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setParams(B); update(); selfTest();
+})();
+</script>
+</body>
+</html>

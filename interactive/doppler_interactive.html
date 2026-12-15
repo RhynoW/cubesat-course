@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 9 互動:評估基準有多準(Starlink 都卜勒定位)</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-a: #ec4647; --c-b: #f47230; --c-c: #257de0; --c-ref: #9b6bd6;
+  --c-noise: #8a8a86; --c-bs: #00a888; --c-eph: #f47230;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-a: #eb6263; --c-b: #f5853f; --c-c: #338ced; --c-ref: #b08ae6;
+    --c-noise: #77777a; --c-bs: #00b894; --c-eph: #f5853f;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-c); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-c); color: var(--c-c); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-c); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--text-secondary); font-size: 0.78rem; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note, p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-age { height: 230px; } #c-budget { height: 230px; } #c-sweep { height: 260px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+#busy { color: var(--text-secondary); font-size: 0.82rem; min-height: 1.2em; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 9 互動:評估基準有多準(Starlink 都卜勒定位)</h1>
+<p class="sub">模型與 <code>pnt_sim.py</code> 相同:含光行時的距離率、<code>EphemError</code> 的 RTN 星曆誤差、Gauss–Newton 批次最小平方 <code>solve</code>(A 單站 / B 單站+估衛星頻偏 / C 差分)。
+預設值 = 本章設定:MEME 星齡 2 h(自報 3D 1σ 11.6 m)、受評 SupGP TLE 3D 誤差 323 m、120 s @ 1 Hz、雜訊 0.05 m/s、衛星頻偏 0.5 m/s、基線 38 km。
+招牌陷阱:視窗放在第 7 小時,基準 σ 174 m,與受評的 323 m 同量級。59 顆通過門檻的衛星:自報 σ 中位數 7.6 m、最大 15 m。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">情境參數</h2>
+<fieldset>
+<legend>評估基準(MEME 營運星曆)</legend>
+<div class="presets" role="group" aria-label="MEME 星齡預設">
+  <button type="button" data-k="age_h" data-v="0.5">剛發布 0.5 h</button>
+  <button type="button" data-k="age_h" data-v="2">門檻 2 h</button>
+  <button type="button" data-k="age_h" data-v="7">原規劃 7 h</button>
+  <button type="button" data-k="age_h" data-v="24">放一天 24 h</button>
+</div>
+<div class="ctl"><label for="age_h">星曆起點到視窗結束 <output id="age_h-o" for="age_h"></output></label>
+  <input type="range" id="age_h" min="0" max="1000" step="1">
+  <small>自報 σ 取 Primer 第 4 節表(59 份 MEME 中位數),對數內插</small></div>
+</fieldset>
+<fieldset>
+<legend>受評星曆(接收端手上的預測)</legend>
+<div class="presets" role="group" aria-label="受評星曆預設">
+  <button type="button" data-k="sig_eval" data-v="P1">P1 沿軌 10 m</button>
+  <button type="button" data-k="sig_eval" data-v="P2">P2 100 m</button>
+  <button type="button" data-k="sig_eval" data-v="P3">P3 1 km</button>
+  <button type="button" data-k="sig_eval" data-v="supgp">實測 SupGP</button>
+  <button type="button" data-k="sig_eval" data-v="gp">實測 GP</button>
+</div>
+<div class="ctl"><label for="sig_eval">3D 星曆誤差 1σ <output id="sig_eval-o" for="sig_eval"></output></label>
+  <input type="range" id="sig_eval" min="0" max="1000" step="1">
+  <small>RTN 比例同 <code>pnt_sim.py --sweep</code>:R = T/10、N = T/5、沿軌漂移 = T/2000 每秒</small></div>
+</fieldset>
+<fieldset>
+<legend>幾何與觀測</legend>
+<div class="ctl"><label for="n_sat">衛星數 <output id="n_sat-o" for="n_sat"></output></label>
+  <input type="range" id="n_sat" min="3" max="6" step="1">
+  <small>依平均仰角取前 N 顆(同 <code>trial</code> 的選星)</small></div>
+<div class="ctl"><label for="window">觀測視窗 <output id="window-o" for="window"></output></label>
+  <input type="range" id="window" min="15" max="120" step="15"></div>
+<div class="ctl"><label for="sig_z">距離率雜訊 1σ <output id="sig_z-o" for="sig_z"></output></label>
+  <input type="range" id="sig_z" min="0.01" max="0.5" step="0.01"></div>
+<div class="ctl"><label for="sig_bs">衛星頻偏 1σ <output id="sig_bs-o" for="sig_bs"></output></label>
+  <input type="range" id="sig_bs" min="0" max="2" step="0.05">
+  <small>只影響 A;B 逐星估掉、C 差分消掉</small></div>
+<div class="ctl"><label for="baseline_km">差分基線 <output id="baseline_km-o" for="baseline_km"></output></label>
+  <input type="range" id="baseline_km" min="0" max="1000" step="1">
+  <small>沿 Rover→Base 方位放基準站(同 <code>--baseline-sweep</code>)</small></div>
+</fieldset>
+<button type="button" id="reset">回到本章設定</button>
+<p class="note" id="geom"></p>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">MEME 自報 3D 1σ</div><div class="v" id="k-ref"></div><div class="s" id="k-ref-s"></div></div>
+  <div class="kpi"><div class="k">受評星曆 3D 1σ</div><div class="v" id="k-eval"></div><div class="s" id="k-eval-s"></div></div>
+  <div class="kpi"><div class="k">基準 / 受評</div><div class="v" id="k-ratio"></div><div class="s">要 ≤ 0.1(低一個量級)</div></div>
+  <div class="kpi"><div class="k">C 差分 定位 1σ</div><div class="v" id="k-c"></div><div class="s" id="k-c-s"></div></div>
+  <div class="kpi"><div class="k">B 單站 定位 1σ</div><div class="v" id="k-b"></div><div class="s" id="k-b-s"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-age"></span>
+  <span class="badge" id="b-sig"></span>
+  <span class="badge" id="b-ratio"></span>
+  <span class="badge" id="b-base"></span>
+</div>
+<p id="busy" aria-live="polite"></p>
+
+<div class="card chart">
+  <h2>評估基準的尺有多準:MEME 自報 σ 隨星齡成長</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-ref)"></i>MEME 自報 3D 1σ</span>
+    <span><i class="sw" style="background:var(--c-eph)"></i>受評星曆 3D 誤差</span>
+    <span><i class="sw" style="background:var(--good)"></i>受評 / 10(基準要在它之下)</span>
+  </div>
+  <canvas id="c-age" role="img" aria-label="MEME 自報標準差對星齡的對數圖,標出門檻與受評星曆誤差"></canvas>
+  <p class="note">虛線:門檻 2 h 與 20 m。MEME 實際誤差約為自報 σ 的 0.2–0.6 倍(Primer 第 5 節),自報值偏保守。</p>
+</div>
+
+<div class="card chart">
+  <h2>定位誤差預算(1σ 3D,單一幾何線性化)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-noise)"></i>量測雜訊(形式 σ)</span>
+    <span><i class="sw" style="background:var(--c-bs)"></i>衛星頻偏(未估)</span>
+    <span><i class="sw" style="background:var(--c-eph)"></i>受評星曆誤差</span>
+    <span><i class="sw" style="background:var(--c-ref)"></i>評估基準本身(評分不確定度)</span>
+  </div>
+  <canvas id="c-budget" role="img" aria-label="三種模式的誤差分項對數長條圖"></canvas>
+  <div class="tw"><table aria-label="三種模式的誤差分項">
+    <thead><tr><th>模式</th><th>雜訊</th><th>頻偏</th><th>受評星曆</th><th>合計</th><th>評分不確定度</th><th>SupGP 型態</th><th>GP 型態</th><th>本章 MC(SupGP / GP)</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note">合計 = 前三項平方和開根號。評分不確定度 = 把 MEME 自報 σ 當成「基準本身的星曆誤差」再傳到定位解,它不在合計裡,而是合計這個分數本身的誤差棒。實測型態 = 把這幾顆衛星的實測平均 RTN 偏差(<code>results_stk_*/ephem_diff.csv</code>)當成確定的星曆誤差,線性化傳到定位解(無雜訊、無頻偏);對照腳本另用 <code>solve</code> 非線性解核對。</p>
+</div>
+
+<div class="card chart">
+  <h2>定位誤差 vs 受評星曆誤差</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-a)"></i>A 單站</span>
+    <span><i class="sw" style="background:var(--c-b)"></i>B 單站+估衛星頻偏</span>
+    <span><i class="sw" style="background:var(--c-c)"></i>C 差分</span>
+    <span><i class="sw" style="background:var(--c-ref)"></i>C 的評分不確定度</span>
+    <span>○ 本章 200 次 MC 中位數</span>
+  </div>
+  <canvas id="c-sweep" role="img" aria-label="三種模式定位誤差對受評星曆誤差的對數圖,附本章蒙地卡羅中位數"></canvas>
+  <p class="note">曲線是本頁的線性化 1σ(單一幾何);圓圈是本章 <code>results_stk_syn</code> / <code>results_stk_supgp</code> / <code>results_stk_gp</code> 的 3D 誤差中位數(平均 4.3 顆、隨機起點)。紫線碰到 C 曲線,代表基準誤差與受評誤差同量級,分數失去意義。</p>
+</div>
+<p class="note">限制:單一 120 s 視窗、固定 6 顆衛星子集;線性化 1σ 不含 GP 重尾(一顆壞衛星就能把解拉走,見 Primer 6.1.1)。這是觀測量模擬,不含訊號擷取與追蹤。</p>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 pnt_sim.py 同一套計算(單位 m、s)。Hermite 內插、光行時、EphemError.apply、solve 逐式對照。
+var PNT = (function () {
+  var DATA = /*DATA_START*/{"epoch_utc":"2026-11-11T21:00:00","t_start":82.0,"window_max":120,"rover_llh":[24.993, 121.301, 100.0],"base_llh":[24.787, 120.997, 70.0],"mask_deg":25.0,"t_nodes":[70.0, 80.0, 90.0, 100.0, 110.0, 120.0, 130.0, 140.0, 150.0, 160.0, 170.0, 180.0, 190.0, 200.0, 210.0],
+"sats":[
+{"norad":"56840","name":"STARLINK-30073","x":[[-2881.395785585,5426.853161214,3045.659690896,-6.022469798,-0.976179038,-3.946441414],[-2941.449224486,5416.801485007,3006.007347994,-5.988108810,-1.034144159,-3.983945361],[-3001.155785062,5406.170531129,2965.982428029,-5.953094832,-1.092033548,-4.020956072],[-3060.508958209,5394.961087897,2925.589886456,-5.917432042,-1.149840997,-4.057468931],[-3119.502276731,5383.174005355,2884.834724484,-5.881124682,-1.207560303,-4.093479379],[-3178.129316834,5370.810196188,2843.721988693,-5.844177087,-1.265185266,-4.128982932],[-3236.383698242,5357.870634916,2802.256770208,-5.806593659,-1.322709693,-4.163975167],[-3294.259084959,5344.356357887,2760.444204081,-5.768378872,-1.380127396,-4.198451723],[-3351.749186041,5330.268463289,2718.289468662,-5.729537267,-1.437432193,-4.232408303],[-3408.847756300,5315.608111074,2675.797784958,-5.690073458,-1.494617911,-4.265840676],[-3465.548596910,5300.376523067,2632.974416190,-5.649992137,-1.551678376,-4.298744677],[-3521.845556366,5284.574982300,2589.824666493,-5.609298043,-1.608607440,-4.331116203],[-3577.732530947,5268.204833386,2546.353880784,-5.567995988,-1.665398962,-4.362951217],[-3633.203465403,5251.267482391,2502.567444066,-5.526090855,-1.722046809,-4.394245748],[-3688.252353642,5233.764396683,2458.470780711,-5.483587589,-1.778544859,-4.424995893]]},
+{"norad":"59152","name":"STARLINK-31312","x":[[-3146.812767888,5528.870403775,2561.868888069,-3.952902091,-4.272563119,4.351432873],[-3186.178619915,5485.834112522,2605.223512943,-3.920202717,-4.334614664,4.319402585],[-3225.215515382,5442.179731498,2648.255156178,-3.887111314,-4.396179897,4.286837204],[-3263.919550834,5397.912159019,2690.958487103,-3.853631266,-4.457251795,4.253740795],[-3302.286856644,5353.036363566,2733.328215996,-3.819766001,-4.517823392,4.220117492],[-3340.313597996,5307.557382472,2775.359094746,-3.785518975,-4.577887787,4.185971483],[-3377.995974769,5261.480321927,2817.045917489,-3.750893682,-4.637438135,4.151307021],[-3415.330221939,5214.810356345,2858.383521240,-3.715893654,-4.696467651,4.116128425],[-3452.312609991,5167.552727709,2899.366786530,-3.680522460,-4.754969611,4.080440076],[-3488.939445272,5119.712744965,2939.990638031,-3.644783702,-4.812937348,4.044246419],[-3525.207070503,5071.295783304,2980.250045329,-3.608681018,-4.870364271,4.007551956],[-3561.111864652,5022.307283872,3020.140023095,-3.572218085,-4.927243828,3.970361259],[-3596.650243673,4972.752752877,3059.655632063,-3.535398610,-4.983569536,3.932678963],[-3631.818660816,4922.637760967,3098.791979617,-3.498226338,-5.039334977,3.894509758],[-3666.613606939,4871.967942614,3137.544220358,-3.460705045,-5.094533798,3.855858398]]},
+{"norad":"53081","name":"STARLINK-4326","x":[[-3335.999488182,5530.861778244,2262.163292762,2.578004575,-1.377684675,7.136070262],[-3310.023536108,5516.723677604,2333.381362215,2.617114585,-1.449915758,7.107395525],[-3283.658628182,5501.863873233,2404.308247281,2.655794974,-1.522023807,7.077833989],[-3256.909083908,5486.283643708,2474.935098528,2.694041091,-1.593999182,7.047389385],[-3229.779268898,5469.984364143,2545.253104425,2.731848359,-1.665832256,7.016065559],[-3202.273594313,5452.967505455,2615.253492294,2.769212264,-1.737513415,6.983866458],[-3174.396516056,5435.234634729,2684.927529555,2.806128364,-1.809033058,6.950796141],[-3146.152534078,5416.787415044,2754.266524820,2.842592289,-1.880381600,6.916858781],[-3117.546191675,5397.627605268,2823.261828986,2.878599739,-1.951549470,6.882058658],[-3088.582074773,5377.757059889,2891.904836329,2.914146488,-2.022527115,6.846400165],[-3059.264811046,5357.177728706,2960.186985742,2.949228382,-2.093305010,6.809887797],[-3029.599069659,5335.891657040,3028.099761389,2.983841340,-2.163873633,6.772526168],[-2999.589560143,5313.900985193,3095.634694146,3.017981355,-2.234223487,6.734320001],[-2969.241031674,5291.207948245,3162.783362648,3.051644493,-2.304345101,6.695274122],[-2938.558272363,5267.814875846,3229.537394336,3.084826900,-2.374229029,6.655393467]]},
+{"norad":"58417","name":"STARLINK-30955","x":[[-3095.886812846,5388.923356536,2898.909154320,-3.993065655,-4.495493304,4.080606491],[-3135.659068828,5343.666753263,2939.534700296,-3.961318704,-4.555742096,4.044418863],[-3175.111854756,5297.810231252,2979.795862099,-3.929172157,-4.615475910,4.007730408],[-3214.241190718,5251.358974242,3019.687654277,-3.896629238,-4.674687969,3.970545699],[-3253.043129088,5204.318233560,3059.205137454,-3.863693212,-4.733371561,3.932869371],[-3291.513755325,5156.693327103,3098.343418765,-3.830367378,-4.791520032,3.894706115],[-3329.649188027,5108.489639047,3137.097652597,-3.796655073,-4.849126790,3.856060681],[-3367.445579334,5059.712619189,3175.463041177,-3.762559672,-4.906185308,3.816937882],[-3404.899115339,5010.367782288,3213.434835146,-3.728084589,-4.962689123,3.777342586],[-3442.006016458,4960.460707425,3251.008334147,-3.693233274,-5.018631833,3.737279722],[-3478.762537896,4909.997037204,3288.178887373,-3.658009211,-5.074007109,3.696754271],[-3515.164969715,4858.982477544,3324.941894214,-3.622415928,-5.128808678,3.655771280],[-3551.209637438,4807.422796649,3361.292804766,-3.586456983,-5.183030338,3.614335851],[-3586.892902391,4755.323824363,3397.227120386,-3.550135974,-5.236665954,3.572453141],[-3622.211162035,4702.691451522,3432.740394250,-3.513456532,-5.289709460,3.530128360]]},
+{"norad":"59690","name":"STARLINK-32106","x":[[-2593.031370730,5870.099628221,2420.035259716,-4.343999128,-3.759930486,4.450614195],[-2636.338475996,5832.171440032,2464.390475780,-4.317349134,-3.825635740,4.420337427],[-2679.376901028,5793.588354664,2508.440182542,-4.290263520,-3.890908675,4.389512973],[-2722.142303146,5754.354732461,2552.178922303,-4.262745002,-3.955741870,4.358144676],[-2764.630366969,5714.475007683,2595.601276163,-4.234796337,-4.020127960,4.326236444],[-2806.836805058,5673.953688073,2638.701864632,-4.206420329,-4.084059625,4.293792259],[-2848.757358169,5632.795354260,2681.475348353,-4.177619820,-4.147529602,4.260816167],[-2890.387795691,5591.004659231,2723.916428761,-4.148397696,-4.210530680,4.227312282],[-2931.723916084,5548.586327792,2766.019848740,-4.118756887,-4.273055704,4.193284780],[-2972.761547296,5505.545156015,2807.780393275,-4.088700360,-4.335097575,4.158737906],[-3013.496547132,5461.886010656,2849.192889997,-4.058231124,-4.396649246,4.123675966],[-3053.924803795,5417.613828647,2890.252210136,-4.027352234,-4.457703737,4.088103332],[-3094.042236185,5372.733616469,2930.953268900,-3.996066781,-4.518254121,4.052024437],[-3133.844794311,5327.250449567,2971.291026118,-3.964377898,-4.578293534,4.015443776],[-3173.328459699,5281.169471760,3011.260486883,-3.932288758,-4.637815167,3.978365906]]},
+{"norad":"55291","name":"STARLINK-5327","x":[[-3543.410896421,5324.553639282,2656.162974546,-0.448814716,-3.554476010,6.507556944],[-3547.713287679,5288.694586171,2721.077361987,-0.411670390,-3.617272027,6.475190437],[-3551.644447031,5252.209463389,2785.664187140,-0.374568981,-3.679688662,6.442045153],[-3555.204823194,5215.102102598,2849.915682403,-0.337514401,-3.741718360,6.408125137],[-3558.394903814,5177.376410909,2913.824121258,-0.300510536,-3.803353616,6.373434528],[-3561.215215533,5139.036370140,2977.381818677,-0.263561266,-3.864586953,6.337977555],[-3563.666323619,5100.086036631,3040.581132485,-0.226670447,-3.925410944,6.301758541],[-3565.748831797,5060.529540783,3103.414464252,-0.189841919,-3.985818207,6.264781902],[-3567.463382089,5020.371086577,3165.874260182,-0.153079502,-4.045801406,6.227052147],[-3568.810654622,4979.614951115,3227.953012027,-0.116386997,-4.105353251,6.188573875],[-3569.791367377,4938.265483990,3289.643257937,-0.079768186,-4.164466498,6.149351770],[-3570.406276155,4896.327107266,3350.937583577,-0.043226830,-4.223133958,6.109390622],[-3570.656174237,4853.804314609,3411.828622856,-0.006766668,-4.281348491,6.068695304],[-3570.541892188,4810.701670808,3472.309058836,0.029608580,-4.339103006,6.027270779],[-3570.064297657,4767.023811293,3532.371624637,0.065895217,-4.396390466,5.985122100]]}],
+"eph":{"supgp": [[-149.30055708731936, 240.117251732554, -74.80490360748384], [128.30861740685296, -214.0454303795964, 138.63920342461478], [86.76404369869941, -595.5639371643373, 42.44643030927308], [63.96434170459444, -335.5698527076938, 162.56860524372925], [73.92958315022962, -203.12522229845746, 186.66363606656023], [57.60116533044784, 511.1444958056121, 87.04218823003234]], "gp": [[-70.40945010154982, -1170.7640195785611, 11.44268367365701], [35.348493826317416, -110.24623171250613, 376.41373971856905], [98.44475779009112, -3761.8705684751144, 73.48266760825406], [80.58349363305732, 1519.3980570750705, 126.99740487403625], [-69.27885965779544, 5381.380594265001, 329.3633277166721], [-315.6116689769055, 23668.716534100575, 40.90976848011372]]},
+"eval3d":{"supgp": 322.6269709024185, "gp": 2907.6800715639442},
+"chapter":{"SupGP": {"A": [440.42955612226103, 867.737232786612], "B": [264.97619935117643, 475.16766709697725], "C": [23.869521852084752, 60.05004968177238]}, "GP": {"A": [11025.250693736096, 107266.76935374344], "B": [6299.465905257306, 46946.23919911183], "C": [508.27166779302866, 1769.816302072526]}, "P0": {"A": [69.1059987321931, 149.5565590340604], "B": [1.8370985047746506, 3.2494103133842627], "C": [1.4915719275031762, 3.0231388981931704]}, "P1": {"A": [72.18103856657568, 140.25012376144534], "B": [9.268750495060633, 17.050056665861685], "C": [1.7466321700290361, 3.69766401365061]}, "P2": {"A": [180.68687007077, 315.80845207912444], "B": [90.87629473082029, 166.85850657397376], "C": [7.515593241831358, 18.170617590110545]}, "P3": {"A": [1474.0217999657102, 3172.3319184069314], "B": [859.8449379026413, 1630.4466557434348], "C": [70.89268397198126, 182.57778964083133]}}}/*DATA_END*/;
+  var C = {
+    C: 299792458.0, OMEGA_E: 7.2921150e-5, F_CARRIER: 11.45e9, RE: 6378137.0,
+    WGS_A: 6378137.0, WGS_F: 1 / 298.257223563, THETA0: 0.10500903987962643,
+    H_RR: 0.05, MAX_ITER: 25,
+    UNIT: [100.0, 100.0, 100.0, 1.0],
+    AGE_H: [0.5, 2, 4, 7, 12, 24], AGE_SIG: [4.8, 11.6, 46, 174, 674, 3800],
+    GATE_AGE_H: 2.0, GATE_SIG_M: 20.0, GATE_RATIO: 0.1,
+    PROFILE_T: { P1: 10.0, P2: 100.0, P3: 1000.0 }
+  };
+  C.LAMBDA = C.C / C.F_CARRIER;
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  var BASELINE = { n_sat: 6, window: 120, sig_z: 0.05, sig_bs: 0.5, baseline_km: 38.26503779023333,
+                   sig_eval: DATA.eval3d.supgp, age_h: 2.0 };
+  var NODES = DATA.t_nodes, NS = DATA.sats.length;
+
+  // ---- TableSource:地固 → ECI,三次 Hermite(scipy CubicHermiteSpline 的係數與求值順序)
+  var SPL = DATA.sats.map(function (s) {
+    var r = [], v = [];
+    s.x.forEach(function (row, i) {
+      var th = C.THETA0 + C.OMEGA_E * NODES[i], c = Math.cos(th), sn = Math.sin(th);
+      var x = row[0] * 1e3, y = row[1] * 1e3, z = row[2] * 1e3, vx = row[3] * 1e3, vy = row[4] * 1e3, vz = row[5] * 1e3;
+      var X = c * x - sn * y, Y = sn * x + c * y;
+      r.push([X, Y, z]);
+      v.push([c * vx - sn * vy - C.OMEGA_E * Y, sn * vx + c * vy + C.OMEGA_E * X, vz]);
+    });
+    return [0, 1, 2].map(function (k) {
+      var out = [];
+      for (var i = 0; i + 1 < NODES.length; i++) {
+        var dx = NODES[i + 1] - NODES[i], d0 = v[i][k], d1 = v[i + 1][k];
+        var slope = (r[i + 1][k] - r[i][k]) / dx, t = (d0 + d1 - 2 * slope) / dx;
+        out.push([t / dx, (slope - d0) / dx - t, d0, r[i][k]]);
+      }
+      return out;
+    });
+  });
+  function findIv(x) {
+    var n = NODES.length;
+    if (!(NODES[0] <= x && x <= NODES[n - 1])) return x < NODES[0] ? 0 : n - 2;
+    if (x === NODES[n - 1]) return n - 2;
+    var lo = 0, hi = n - 2;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (x < NODES[mid]) hi = mid; else if (x >= NODES[mid + 1]) lo = mid + 1; else { lo = mid; break; }
+    }
+    return lo;
+  }
+  function state(j, t) {
+    var i = findIv(t), s = t - NODES[i], s2 = s * s, s3 = s2 * s, o = [0, 0, 0, 0, 0, 0];
+    for (var k = 0; k < 3; k++) {
+      var c = SPL[j][k][i];
+      o[k] = ((c[3] + c[2] * s) + c[1] * s2) + c[0] * s3;
+      o[k + 3] = (c[2] + (c[1] * s) * 2) + (c[0] * s2) * 3;
+    }
+    return o;
+  }
+  function nrm(a, b, c) { return Math.sqrt(a * a + b * b + c * c); }
+  // ---- EphemError.apply:沿軌 = 時間平移,徑向 / 法向 = 位置偏移
+  function apply(j, t, E, slot) {
+    if (!E || (E.dR[slot] === 0 && E.dT[slot] === 0 && E.dN[slot] === 0 && E.dTd[slot] === 0)) return state(j, t);
+    var a = state(j, t), sp = nrm(a[3], a[4], a[5]);
+    var b = state(j, t + (E.dT[slot] + E.dTd[slot] * (t - E.t_ref)) / sp);
+    var rn = nrm(b[0], b[1], b[2]);
+    var h0 = b[1] * b[5] - b[2] * b[4], h1 = b[2] * b[3] - b[0] * b[5], h2 = b[0] * b[4] - b[1] * b[3], hn = nrm(h0, h1, h2);
+    var dR = E.dR[slot], dN = E.dN[slot];
+    return [b[0] + dR * (b[0] / rn) + dN * (h0 / hn), b[1] + dR * (b[1] / rn) + dN * (h1 / hn),
+            b[2] + dR * (b[2] / rn) + dN * (h2 / hn)];
+  }
+  function rho(tt, j, rx, E) {
+    var th = C.THETA0 + C.OMEGA_E * tt, c = Math.cos(th), s = Math.sin(th);
+    var X = c * rx[0] - s * rx[1], Y = s * rx[0] + c * rx[1], Z = rx[2], tau = 0.003, p;
+    for (var k = 0; k < 3; k++) { p = apply(j, tt - tau, E, j); tau = nrm(p[0] - X, p[1] - Y, p[2] - Z) / C.C; }
+    p = apply(j, tt - tau, E, j);
+    return nrm(p[0] - X, p[1] - Y, p[2] - Z);
+  }
+  function rangeRate(t, j, rx, E) { return (rho(t + C.H_RR, j, rx, E) - rho(t - C.H_RR, j, rx, E)) / (2 * C.H_RR); }
+  function model(rx, E, O, only) {
+    var out = new Float64Array(O.n);
+    for (var i = 0; i < O.n; i++) if (only === undefined || O.sat[i] === only) out[i] = rangeRate(O.t[i], O.sat[i], rx, E);
+    return out;
+  }
+  // ---- 線性代數:Householder QR(最小平方與 (JᵀJ)⁻¹)
+  function qr(cols, m) {
+    var n = cols.length, A = cols.map(function (c) { return Float64Array.from(c); }), vs = [];
+    for (var k = 0; k < n; k++) {
+      var a = A[k], s = 0, i, j;
+      for (i = k; i < m; i++) s += a[i] * a[i];
+      var al = a[k] > 0 ? -Math.sqrt(s) : Math.sqrt(s), v = new Float64Array(m), vv = 0;
+      for (i = k; i < m; i++) v[i] = a[i];
+      v[k] -= al;
+      for (i = k; i < m; i++) vv += v[i] * v[i];
+      vs.push([v, vv]);
+      if (vv === 0) continue;
+      for (j = k; j < n; j++) {
+        var d = 0, b = A[j];
+        for (i = k; i < m; i++) d += v[i] * b[i];
+        d = 2 * d / vv;
+        for (i = k; i < m; i++) b[i] -= d * v[i];
+      }
+    }
+    return { A: A, vs: vs, n: n, m: m };
+  }
+  function qrSolve(F, rhs) {
+    var y = Float64Array.from(rhs), n = F.n, m = F.m, x = new Array(n), i, k;
+    for (k = 0; k < n; k++) {
+      var v = F.vs[k][0], vv = F.vs[k][1], d = 0;
+      if (vv === 0) continue;
+      for (i = k; i < m; i++) d += v[i] * y[i];
+      d = 2 * d / vv;
+      for (i = k; i < m; i++) y[i] -= d * v[i];
+    }
+    for (k = n - 1; k >= 0; k--) {
+      var s = y[k];
+      for (i = k + 1; i < n; i++) s -= F.A[i][k] * x[i];
+      x[k] = s / F.A[k][k];
+    }
+    return x;
+  }
+  function qrCov(F) {          // (RᵀR)⁻¹ = R⁻¹ R⁻ᵀ
+    var n = F.n, Ri = [], i, j, k;
+    for (i = 0; i < n; i++) Ri.push(new Array(n).fill(0));
+    for (j = 0; j < n; j++) {
+      Ri[j][j] = 1 / F.A[j][j];
+      for (i = j - 1; i >= 0; i--) {
+        var s = 0;
+        for (k = i + 1; k <= j; k++) s += F.A[k][i] * Ri[k][j];
+        Ri[i][j] = -s / F.A[i][i];
+      }
+    }
+    var P = [];
+    for (i = 0; i < n; i++) {
+      P.push(new Array(n));
+      for (j = 0; j < n; j++) { var t = 0; for (k = Math.max(i, j); k < n; k++) t += Ri[i][k] * Ri[j][k]; P[i][j] = t; }
+    }
+    return P;
+  }
+  // ---- solve:Gauss–Newton 批次加權最小平方(pnt_sim.solve,無高度輔助)
+  function solve(O, z, E, x0, mode, sigma, ns) {
+    var nb = mode === "B" ? 1 + ns : 2, r = x0.slice(), bias = new Array(nb).fill(0), F, cols, it, k, i;
+    for (it = 0; it < C.MAX_ITER; it++) {
+      var base = model(r, E, O);
+      cols = [];
+      for (k = 0; k < 3; k++) {
+        var rp = r.slice(), rm = r.slice();
+        rp[k] = r[k] + 1.0; rm[k] = r[k] - 1.0;
+        var mp = model(rp, E, O), mm = model(rm, E, O), col = new Float64Array(O.n);
+        for (i = 0; i < O.n; i++) col[i] = (mp[i] - mm[i]) / 2 / sigma;
+        cols.push(col);
+      }
+      for (k = 0; k < nb; k++) cols.push(new Float64Array(O.n));
+      var res = new Float64Array(O.n);
+      for (i = 0; i < O.n; i++) {
+        var pred;
+        if (mode === "B") {
+          pred = base[i] + bias[0] * O.tt[i] + bias[1 + O.sat[i]];
+          cols[3][i] = O.tt[i] / sigma; cols[4 + O.sat[i]][i] = 1.0 / sigma;
+        } else {
+          pred = base[i] + bias[0] + bias[1] * O.tt[i];
+          cols[3][i] = 1.0 / sigma; cols[4][i] = O.tt[i] / sigma;
+        }
+        res[i] = (z[i] - pred) / sigma;
+      }
+      F = qr(cols, O.n);
+      var dx = qrSolve(F, res), st = dx.slice(0, 3), sn = nrm(st[0], st[1], st[2]);
+      if (sn > 50e3) st = st.map(function (q) { return q / sn * 50e3; });
+      for (k = 0; k < 3; k++) r[k] = r[k] + st[k];
+      for (k = 0; k < nb; k++) bias[k] = bias[k] + dx[3 + k];
+      if (nrm(dx[0], dx[1], dx[2]) < 1e-3) { it++; break; }
+    }
+    return { r: r, cov: qrCov(F), Jw: cols, it: it };
+  }
+  // ---- 座標
+  function llh2ecef(l) {
+    var a = C.WGS_A, f = C.WGS_F, e2 = f * (2 - f), la = l[0] * D2R, lo = l[1] * D2R, sl = Math.sin(la);
+    var n = a / Math.sqrt(1 - e2 * (sl * sl));
+    return [(n + l[2]) * Math.cos(la) * Math.cos(lo), (n + l[2]) * Math.cos(la) * Math.sin(lo), (n * (1 - e2) + l[2]) * sl];
+  }
+  function bearing(f, t) {
+    var la1 = f[0] * D2R, lo1 = f[1] * D2R, la2 = t[0] * D2R, lo2 = t[1] * D2R;
+    var y = Math.sin(lo2 - lo1) * Math.cos(la2);
+    var x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(lo2 - lo1);
+    var d = Math.atan2(y, x) * R2D % 360;
+    return d < 0 ? d + 360 : d;
+  }
+  function offsetSite(l, km, brg) {
+    var lat = l[0] * D2R, lon = l[1] * D2R, d = km * 1e3 / C.RE, b = brg * D2R;
+    var lat2 = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(b));
+    var lon2 = lon + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(lat2));
+    return [lat2 * R2D, lon2 * R2D, l[2]];
+  }
+  function elevMin(site, O) {
+    var up = nrm(site[0], site[1], site[2]), m = Infinity, tc = [O.t0, O.t0 + Math.floor(O.nt / 2), O.t0 + O.nt - 1];
+    for (var j = 0; j < O.ns; j++) tc.forEach(function (t) {
+      var p = state(j, t), th = C.THETA0 + C.OMEGA_E * t, c = Math.cos(th), s = Math.sin(th);
+      var lx = c * p[0] + s * p[1] - site[0], ly = -s * p[0] + c * p[1] - site[1], lz = p[2] - site[2];
+      var e = Math.asin((lx * (site[0] / up) + ly * (site[1] / up) + lz * (site[2] / up)) / nrm(lx, ly, lz)) * R2D;
+      if (e < m) m = e;
+    });
+    return m;
+  }
+  function eph(ns, t_ref, rows) {
+    var E = { t_ref: t_ref, dR: new Array(ns).fill(0), dT: new Array(ns).fill(0), dN: new Array(ns).fill(0), dTd: new Array(ns).fill(0) };
+    if (rows) for (var i = 0; i < ns; i++) { E.dR[i] = rows[i][0]; E.dT[i] = rows[i][1]; E.dN[i] = rows[i][2]; }
+    return E;
+  }
+  // ---- 幾何相關部分(只跟衛星數、視窗、基線、雜訊有關;其餘參數只做縮放)
+  var cache = {};
+  function core(p) {
+    var key = [p.n_sat, p.window, p.baseline_km, p.sig_z].join("|");
+    if (cache[key]) return cache[key];
+    var ns = p.n_sat, t0 = DATA.t_start, nt = Math.floor(p.window + 1e-9) + 1, O = { n: ns * nt, ns: ns, nt: nt, t0: t0, t: [], sat: [], tt: [] };
+    for (var j = 0; j < ns; j++) for (var q = 0; q < nt; q++) { O.t.push(t0 + q); O.sat.push(j); }
+    var sum = 0; O.t.forEach(function (v) { sum += v; });
+    var tm = sum / O.n; O.tt = O.t.map(function (v) { return v - tm; });
+    var rovL = DATA.rover_llh, baseL = offsetSite(rovL, p.baseline_km, bearing(rovL, DATA.base_llh));
+    var rov = llh2ecef(rovL), bas = llh2ecef(baseL);
+    var zr = model(rov, null, O), zb = model(bas, null, O), out = { noise: {}, Q: {}, pat: {}, ns: ns };
+    var D = {};
+    "ABC".split("").forEach(function (m) {
+      var se = m === "C" ? p.sig_z * Math.sqrt(2) : p.sig_z, d = solve(O, zr, null, rov, m, se, ns);
+      D[m] = [d, se];
+      out.noise[m] = Math.sqrt(d.cov[0][0] + d.cov[1][1] + d.cov[2][2]);
+      out.Q[m] = [0, 0, 0, 0];
+    });
+    function pos2(m, dz) {
+      var d = D[m][0], se = D[m][1], n = d.Jw.length, w = new Array(n), k, i, r = 0;
+      for (k = 0; k < n; k++) { var s = 0, col = d.Jw[k]; for (i = 0; i < O.n; i++) s += col[i] * (dz[i] / se); w[k] = s; }
+      for (i = 0; i < 3; i++) { var t = 0; for (k = 0; k < n; k++) t += d.cov[i][k] * w[k]; r += t * t; }
+      return r;
+    }
+    var bsQ = 0, i, c;
+    for (i = 0; i < ns; i++) {
+      var dz = new Float64Array(O.n);
+      for (var k = 0; k < O.n; k++) dz[k] = O.sat[k] === i ? -1 : 0;
+      bsQ += pos2("A", dz);
+    }
+    out.bsQ = bsQ;
+    for (i = 0; i < ns; i++) for (c = 0; c < 4; c++) {
+      var E = eph(ns, t0);
+      [E.dR, E.dT, E.dN, E.dTd][c][i] = C.UNIT[c];
+      var mr = model(rov, E, O, i), mb = model(bas, E, O, i), dr = new Float64Array(O.n), dc = new Float64Array(O.n);
+      for (k = 0; k < O.n; k++) if (O.sat[k] === i) { dr[k] = mr[k] - zr[k]; dc[k] = dr[k] - (mb[k] - zb[k]); }
+      "ABC".split("").forEach(function (m) { out.Q[m][c] += pos2(m, m === "C" ? dc : dr) / (C.UNIT[c] * C.UNIT[c]); });
+    }
+    ["supgp", "gp"].forEach(function (kind) {      // 實測平均 RTN 當成確定誤差,線性化傳到定位解
+      var E = eph(ns, t0, DATA.eph[kind]), mr = model(rov, E, O), mb = model(bas, E, O);
+      var dr = new Float64Array(O.n), dc = new Float64Array(O.n);
+      for (var k = 0; k < O.n; k++) { dr[k] = mr[k] - zr[k]; dc[k] = dr[k] - (mb[k] - zb[k]); }
+      "ABC".split("").forEach(function (m) { out.pat[kind + "_" + m] = Math.sqrt(pos2(m, m === "C" ? dc : dr)); });
+    });
+    out.el_rov_min = elevMin(rov, O); out.el_base_min = elevMin(bas, O);
+    out.base_llh = baseL;
+    cache[key] = out;
+    return out;
+  }
+  function ageSigma(h) {
+    var xs = C.AGE_H.map(Math.log), ys = C.AGE_SIG.map(Math.log), x = Math.log(h), n = xs.length;
+    if (x <= xs[0]) return C.AGE_SIG[0];
+    if (x >= xs[n - 1]) return C.AGE_SIG[n - 1];
+    var j = 0;
+    while (xs[j + 1] <= x) j++;
+    return Math.exp(ys[j] + (ys[j + 1] - ys[j]) * (x - xs[j]) / (xs[j + 1] - xs[j]));
+  }
+  function split(s3d, drift) { var t = s3d / Math.sqrt(1.05); return [t / 10, t, t / 5, drift ? t / 2000 : 0.0]; }
+  function quad(sg, Q) { return sg[0] * sg[0] * Q[0] + sg[1] * sg[1] * Q[1] + sg[2] * sg[2] * Q[2] + sg[3] * sg[3] * Q[3]; }
+  function scenario(p) {
+    var k = core(p), o = {}, sref = ageSigma(p.age_h), sev = split(p.sig_eval, true), srf = split(sref, false);
+    var bs = p.sig_bs * Math.sqrt(k.bsQ);
+    o.bs_A = bs;
+    "ABC".split("").forEach(function (m) {
+      var n = k.noise[m], ev = quad(sev, k.Q[m]);
+      o["noise_" + m] = n; o["eph_" + m] = Math.sqrt(ev); o["ref_" + m] = Math.sqrt(quad(srf, k.Q[m]));
+      o["tot_" + m] = Math.sqrt(m === "A" ? n * n + ev + bs * bs : n * n + ev);
+      o["supgp_" + m] = k.pat["supgp_" + m]; o["gp_" + m] = k.pat["gp_" + m];
+    });
+    o.sig_ref = sref; o.ratio = sref / p.sig_eval;
+    o.pass_age = p.age_h <= C.GATE_AGE_H; o.pass_sig = sref <= C.GATE_SIG_M; o.pass_ratio = o.ratio <= C.GATE_RATIO;
+    o.el_rov_min = k.el_rov_min; o.el_base_min = k.el_base_min; o.base_ok = k.el_base_min > DATA.mask_deg;
+    return o;
+  }
+  return { C: C, DATA: DATA, BASELINE: BASELINE, scenario: scenario, core: core, ageSigma: ageSigma,
+           split: split, quad: quad };
+})();
+if (typeof module !== "undefined") module.exports = PNT;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":7.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":216.4965158,"ref_B":152.003362,"ref_C":11.45356247,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":174.0,"ratio":0.539322548,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":false,"pass_sig":false,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":2907.6800715639442,"age_h":24.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":3619.882644,"eph_B":2547.047476,"eph_C":191.8075653,"ref_A":4728.084827,"ref_B":3319.613653,"ref_C":250.1352723,"tot_A":3620.447993,"tot_B":2547.04793,"tot_C":191.8106589,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":3800.0,"ratio":1.306883806,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":false,"pass_sig":false,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":10.2469507659596,"age_h":0.5},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":12.75682273,"eph_B":8.976046004,"eph_C":0.6759487392,"ref_A":5.972317676,"ref_B":4.193196193,"ref_C":0.315960344,"tot_A":65.23839632,"tot_B":9.103810383,"tot_C":1.282047309,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":4.8,"ratio":0.468432035,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":3,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":2.485757896,"noise_B":3.084062297,"noise_C":3.515392529,"eph_A":463.1929027,"eph_B":331.5435177,"eph_C":38.3248161,"ref_A":16.64442803,"ref_B":11.86058386,"ref_C":1.377083377,"tot_A":469.1447914,"tot_B":331.5578615,"tot_C":38.48570532,"supgp_A":426.2631694,"supgp_B":483.0217132,"supgp_C":44.94202746,"gp_A":2358.005695,"gp_B":2600.264503,"gp_C":190.4282793,"bs_A":74.45126731,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":36.51603996,"el_base_min":34.57509489,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":4,"window":60.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":1.691276199,"noise_B":5.287027477,"noise_C":2.391825739,"eph_A":809.4134892,"eph_B":380.8895448,"eph_C":40.90498784,"ref_A":29.09436665,"ref_B":13.62653378,"ref_C":1.469343183,"tot_A":817.6272053,"tot_B":380.9262369,"tot_C":40.97485644,"supgp_A":435.8867075,"supgp_B":519.5806799,"supgp_C":55.01395848,"gp_A":4130.633014,"gp_B":3054.15316,"gp_C":186.8983545,"bs_A":115.5906133,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":37.88578663,"el_base_min":39.3003702,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":5,"window":90.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":1.010852693,"noise_B":2.354692608,"noise_C":1.429561587,"eph_A":454.049282,"eph_B":329.5126029,"eph_C":27.26473496,"ref_A":16.31952157,"ref_B":11.8079995,"ref_C":0.9788382938,"tot_A":459.6102826,"tot_B":329.5210161,"tot_C":27.30218707,"supgp_A":467.9940402,"supgp_B":559.4808662,"supgp_C":34.13059895,"gp_A":4076.761828,"gp_B":3846.551354,"gp_C":420.6402009,"bs_A":71.27299311,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":27.39444856,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":15.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":3.659691977,"noise_B":26.67874239,"noise_C":5.175586028,"eph_A":908.1246344,"eph_B":400.2913601,"eph_C":59.01318632,"ref_A":32.64614492,"ref_B":14.34787388,"ref_C":2.119668022,"tot_A":919.0233383,"tot_B":401.1794215,"tot_C":59.2397067,"supgp_A":656.0771149,"supgp_B":360.2494482,"supgp_C":53.05199997,"gp_A":23510.94653,"gp_B":832.9720674,"gp_C":308.7277305,"bs_A":141.0678962,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":27.39444856,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":3,"window":15.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":31.61650236,"noise_B":214.0345217,"noise_C":44.71248643,"eph_A":451.5883439,"eph_B":543.2425748,"eph_C":51.36520786,"ref_A":16.1636178,"ref_B":19.4967968,"ref_C":1.846130228,"tot_A":466.717547,"tot_B":583.8863516,"tot_C":68.09986065,"supgp_A":375.196664,"supgp_B":392.3634456,"supgp_C":50.00739441,"gp_A":2255.627657,"gp_B":2935.863954,"gp_C":195.3942033,"bs_A":113.5501349,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":37.88578663,"el_base_min":39.3003702,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.01,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.1540609363,"noise_B":0.3039711584,"noise_C":0.2178750655,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":406.713704,"tot_B":282.6124839,"tot_C":21.28347512,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.5,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":7.703046813,"noise_B":15.19855792,"noise_C":10.89375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":406.7866151,"tot_B":283.0207056,"tot_C":23.90842328,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.0,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":401.6514511,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":0.0,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":2.0,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":476.2429879,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":255.8974313,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":5.0,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":2.8254247,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.101369121,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":3.02816171,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":3.470048033,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":91.33123981,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":26.21126864,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":320.0,"sig_eval":322.6269709024185,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":136.9507993,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":4.915490666,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":136.955132,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":208.3308154,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":3928.266948,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.03595483653,"el_rov_min":26.03876338,"el_base_min":17.6111308,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":false}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":80.0,"sig_eval":1024.69507659596,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":1275.682273,"eph_B":897.6046004,"eph_C":137.526635,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":1.553578626,"tot_A":1277.285627,"tot_B":897.6058872,"tot_C":137.5309496,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":56.98491774,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":1378.420486,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.01132044085,"el_rov_min":26.03876338,"el_base_min":24.02736861,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":false}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":1.0,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":1.244938423,"eph_B":0.875972395,"eph_C":0.06596584239,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":63.99110642,"tot_B":1.754220415,"tot_C":1.091370742,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.6,"ratio":11.6,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":10000.0,"age_h":2.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":12449.38423,"eph_B":8759.72395,"eph_C":659.6584239,"ref_A":14.43310105,"ref_B":10.13355747,"ref_C":0.7635708313,"tot_A":12449.54863,"tot_B":8759.724082,"tot_C":659.6593234,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.6,"ratio":0.00116,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":1.9},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":13.96948903,"ref_B":9.808052988,"ref_C":0.7390438351,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":11.22739127,"ratio":0.03479991534,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":322.6269709024185,"age_h":2.1},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":401.6507125,"eph_B":282.6123204,"eph_C":21.28235991,"ref_A":15.90279923,"ref_B":11.16544042,"ref_C":0.8413239528,"tot_A":406.7144043,"tot_B":282.6164072,"tot_C":21.31022248,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":12.78120831,"ratio":0.0396160565,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":false,"pass_sig":true,"pass_ratio":true,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":38.26503779023333,"sig_eval":102.46950765959599,"age_h":2.6},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":127.5682273,"eph_B":89.76046004,"eph_C":6.759487392,"ref_A":24.3121349,"ref_B":17.06967999,"ref_C":1.286212644,"tot_A":142.7128741,"tot_B":89.77332649,"tot_C":6.846707851,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":26.95436684,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":683.4568742,"bs_A":63.97435783,"sig_ref":19.53985937,"ratio":0.1906895019,"el_rov_min":26.03876338,"el_base_min":25.38304122,"pass_age":false,"pass_sig":true,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":4,"window":45.0,"sig_z":0.1,"sig_bs":1.0,"baseline_km":20.0,"sig_eval":102.46950765959599,"age_h":4.0},"out":{"noise_A":3.889817987,"noise_B":14.99845927,"noise_C":5.501033352,"eph_A":270.8718556,"eph_B":140.1103092,"eph_C":7.343864324,"ref_A":121.5780202,"ref_B":62.59878117,"ref_C":3.292917098,"tot_A":360.0972287,"tot_B":140.9107964,"tot_C":9.175713114,"supgp_A":435.1319783,"supgp_B":463.3253865,"supgp_C":29.5958202,"gp_A":3606.40646,"gp_B":3060.392103,"gp_C":101.0126738,"bs_A":237.2410615,"sig_ref":46.0,"ratio":0.4489140336,"el_rov_min":37.88578663,"el_base_min":38.62898723,"pass_age":false,"pass_sig":false,"pass_ratio":false,"base_ok":true}},{"p":{"n_sat":6,"window":120.0,"sig_z":0.05,"sig_bs":0.5,"baseline_km":160.0,"sig_eval":1024.69507659596,"age_h":12.0},"out":{"noise_A":0.7703046813,"noise_B":1.519855792,"noise_C":1.089375327,"eph_A":1275.682273,"eph_B":897.6046004,"eph_C":256.2853478,"ref_A":838.6129403,"ref_B":588.7946321,"ref_C":168.2293665,"tot_A":1277.285627,"tot_B":897.6058872,"tot_C":256.2876631,"supgp_A":360.6715182,"supgp_B":241.3176251,"supgp_C":113.7012237,"gp_A":5179.389697,"gp_B":4693.632187,"gp_C":2516.686322,"bs_A":63.97435783,"sig_ref":674.0,"ratio":0.6577566492,"el_rov_min":26.03876338,"el_base_min":21.65125383,"pass_age":false,"pass_sig":false,"pass_ratio":false,"base_ok":false}},{"p":{"n_sat":3,"window":105.0,"sig_z":0.03,"sig_bs":0.5,"baseline_km":10.0,"sig_eval":322.6269709024185,"age_h":1.0},"out":{"noise_A":1.738734031,"noise_B":2.332015952,"noise_C":2.458941248,"eph_A":565.0334695,"eph_B":414.5773406,"eph_C":11.86298335,"ref_A":13.05428492,"ref_B":9.565078124,"ref_C":0.2742088583,"tot_A":569.8012693,"tot_B":414.5838994,"tot_C":12.11514614,"supgp_A":490.2847127,"supgp_B":524.8365776,"supgp_C":14.46219806,"gp_A":4396.225366,"gp_B":3674.40003,"gp_C":66.8921705,"bs_A":73.5366693,"sig_ref":7.461903242,"ratio":0.02312857856,"el_rov_min":37.88578663,"el_base_min":38.2582372,"pass_age":true,"pass_sig":true,"pass_ratio":true,"base_ok":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var M = PNT, B = M.BASELINE, el = function (id) { return document.getElementById(id); };
+  var S = {};
+  // 滑桿 ↔ 數值(對數軸用 0–1000 位置)
+  function logMap(lo, hi) {
+    return { to: function (v) { return lo * Math.pow(hi / lo, v / 1000); },
+             from: function (x) { return Math.round(1000 * Math.log(x / lo) / Math.log(hi / lo)); } };
+  }
+  var MAP = { age_h: logMap(0.5, 24), sig_eval: logMap(1, 10000), baseline_km: logMap(5, 320) };
+  var IDS = ["age_h", "sig_eval", "n_sat", "window", "sig_z", "sig_bs", "baseline_km"];
+  function fm(v) { return v >= 1000 ? (v / 1000).toFixed(v >= 1e4 ? 0 : 2) + " km" : v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2) + " m"; }
+  var FMT = {
+    age_h: function (v) { return v.toFixed(1) + " h"; }, sig_eval: fm,
+    n_sat: function (v) { return v + " 顆"; }, window: function (v) { return v + " s"; },
+    sig_z: function (v) { return v.toFixed(2) + " m/s(" + (v / M.C.LAMBDA).toFixed(1) + " Hz)"; },
+    sig_bs: function (v) { return v.toFixed(2) + " m/s(" + (v / M.C.LAMBDA).toFixed(0) + " Hz)"; },
+    baseline_km: function (v) { return v.toFixed(v < 10 ? 1 : 0) + " km"; }
+  };
+  var PRE = { P1: M.C.PROFILE_T.P1 * Math.sqrt(1.05), P2: M.C.PROFILE_T.P2 * Math.sqrt(1.05),
+              P3: M.C.PROFILE_T.P3 * Math.sqrt(1.05), supgp: M.DATA.eval3d.supgp, gp: M.DATA.eval3d.gp };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function syncSliders() {
+    IDS.forEach(function (k) { el(k).value = MAP[k] ? MAP[k].from(S[k]) : S[k]; el(k + "-o").textContent = FMT[k](S[k]); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      var v = b.dataset.k === "sig_eval" ? PRE[b.dataset.v] : parseFloat(b.dataset.v);
+      b.setAttribute("aria-pressed", String(Math.abs(S[b.dataset.k] - v) < 1e-9));
+    });
+  }
+  function setBase() { IDS.forEach(function (k) { S[k] = B[k]; }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function lg(v) { return Math.log(v) / Math.LN10; }
+  function logAxes(g, L, R, T, Bt, xl, xh, yl, yh, xt, yt, xf, yf) {
+    var x = function (v) { return L + (R - L) * (lg(v) - xl) / (xh - xl); };
+    var y = function (v) { return Bt - (Bt - T) * (lg(Math.max(v, Math.pow(10, yl))) - yl) / (yh - yl); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.lineWidth = 1;
+    xt.forEach(function (v) { g.beginPath(); g.moveTo(x(v), T); g.lineTo(x(v), Bt); g.stroke(); g.textAlign = "center"; g.fillText(xf(v), x(v), Bt + 12); });
+    yt.forEach(function (v) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(yf(v), L - 4, y(v)); });
+    return { x: x, y: y };
+  }
+  function dash(g, color, pts) { g.strokeStyle = color; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.stroke(); g.setLineDash([]); }
+  function short(v) { return v >= 1000 ? (v / 1000) + " km" : v + " m"; }
+  function drawAge(s) {
+    var o = canvas("c-age"), g = o.g, L = 52, R = o.w - 12, T = 10, Bt = o.h - 34;
+    var A = logAxes(g, L, R, T, Bt, lg(0.5), lg(24), 0, 4, [0.5, 1, 2, 4, 7, 12, 24], [1, 10, 100, 1000, 10000],
+                    function (v) { return v + ""; }, short);
+    g.fillStyle = css("--text-secondary"); g.textAlign = "center"; g.fillText("距 MEME 起點(h,對數軸)", (L + R) / 2, Bt + 27);
+    dash(g, css("--text-secondary"), [A.x(M.C.GATE_AGE_H), T, A.x(M.C.GATE_AGE_H), Bt]);
+    dash(g, css("--text-secondary"), [L, A.y(M.C.GATE_SIG_M), R, A.y(M.C.GATE_SIG_M)]);
+    g.textAlign = "left"; g.fillText("20 m", L + 4, A.y(M.C.GATE_SIG_M) - 8);
+    g.lineWidth = 2;
+    [[css("--c-eph"), S.sig_eval, "受評 " + fm(S.sig_eval)], [css("--good"), S.sig_eval / 10, "受評 / 10"]].forEach(function (q) {
+      g.strokeStyle = q[0]; g.beginPath(); g.moveTo(L, A.y(q[1])); g.lineTo(R, A.y(q[1])); g.stroke();
+      g.fillStyle = q[0]; g.textAlign = "right"; g.fillText(q[2], R - 2, A.y(q[1]) - 8);
+    });
+    g.strokeStyle = css("--c-ref"); g.beginPath();
+    for (var i = 0; i <= 120; i++) { var h = 0.5 * Math.pow(48, i / 120), X = A.x(h), Y = A.y(M.ageSigma(h)); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css("--c-ref");
+    M.C.AGE_H.forEach(function (h, i) { g.beginPath(); g.arc(A.x(h), A.y(M.C.AGE_SIG[i]), 3, 0, 7); g.fill(); });
+    g.fillStyle = css(s.pass_ratio ? "--good" : "--bad"); g.beginPath(); g.arc(A.x(S.age_h), A.y(s.sig_ref), 6, 0, 7); g.fill();
+    g.fillStyle = css("--text-primary"); g.textAlign = S.age_h > 8 ? "right" : "left";
+    g.fillText(fm(s.sig_ref), A.x(S.age_h) + (S.age_h > 8 ? -10 : 10), A.y(s.sig_ref) + 12);
+  }
+  function drawBudget(s) {
+    var o = canvas("c-budget"), g = o.g, L = 70, R = o.w - 12, T = 6, Bt = o.h - 22;
+    var A = logAxes(g, L, R, T, Bt, -1, 5, -1, 5, o.w < 520 ? [0.1, 10, 1000, 100000] : [0.1, 1, 10, 100, 1000, 10000, 100000], [],
+                    function (v) { return v < 1 ? "0.1 m" : short(v); }, null);
+    var rows = [["A 單站", "A"], ["B 估頻偏", "B"], ["C 差分", "C"]], bh = (Bt - T) / 3;
+    var parts = [["noise_", "--c-noise"], ["bs_", "--c-bs"], ["eph_", "--c-eph"], ["ref_", "--c-ref"]];
+    rows.forEach(function (r, i) {
+      var y0 = T + i * bh + bh * 0.08, hh = bh * 0.84 / 4;
+      g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText(r[0], L - 6, y0 + bh * 0.42);
+      parts.forEach(function (q, j) {
+        var v = q[0] === "bs_" ? (r[1] === "A" ? s.bs_A : 0) : s[q[0] + r[1]];
+        if (!(v > 0.1)) return;
+        g.fillStyle = css(q[1]); g.fillRect(L, y0 + j * hh, A.x(v) - L, hh * 0.85);
+      });
+      var tot = s["tot_" + r[1]];
+      g.strokeStyle = css("--limit"); g.lineWidth = 2; g.beginPath(); g.moveTo(A.x(tot), y0 - 2); g.lineTo(A.x(tot), y0 + bh * 0.84); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = css("--text-primary"); g.textAlign = A.x(tot) > R - 70 ? "right" : "left";
+      g.fillText("合計 " + fm(tot), A.x(tot) + (A.x(tot) > R - 70 ? -5 : 5), y0 + hh * 0.4);
+    });
+  }
+  function drawSweep(s, k) {
+    var o = canvas("c-sweep"), g = o.g, L = 56, R = o.w - 12, T = 10, Bt = o.h - 34;
+    var A = logAxes(g, L, R, T, Bt, 0, 4, -1, 5, [1, 10, 100, 1000, 10000], [0.1, 1, 10, 100, 1000, 10000, 100000],
+                    short, function (v) { return v < 1 ? "0.1 m" : short(v); });
+    g.fillStyle = css("--text-secondary"); g.textAlign = "center"; g.fillText("受評星曆 3D 誤差 1σ(對數軸)", (L + R) / 2, Bt + 27);
+    var bs = S.sig_bs * Math.sqrt(k.bsQ), col = { A: "--c-a", B: "--c-b", C: "--c-c" };
+    g.lineWidth = 2;
+    "ABC".split("").forEach(function (m) {
+      g.strokeStyle = css(col[m]); g.beginPath();
+      for (var i = 0; i <= 100; i++) {
+        var e = Math.pow(10, 4 * i / 100), n = k.noise[m], ev = M.quad(M.split(e, true), k.Q[m]);
+        var t = Math.sqrt(m === "A" ? n * n + ev + bs * bs : n * n + ev);
+        if (i) g.lineTo(A.x(e), A.y(t)); else g.moveTo(A.x(e), A.y(t));
+      }
+      g.stroke();
+    });
+    g.strokeStyle = css("--c-ref"); g.setLineDash([5, 3]); g.beginPath(); g.moveTo(L, A.y(s.ref_C)); g.lineTo(R, A.y(s.ref_C)); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 1.5;
+    var ch = M.DATA.chapter, xs = { P1: PRE.P1, P2: PRE.P2, P3: PRE.P3, SupGP: PRE.supgp, GP: PRE.gp };
+    Object.keys(xs).forEach(function (key) {
+      "ABC".split("").forEach(function (m) {
+        g.strokeStyle = css(col[m]); g.beginPath(); g.arc(A.x(xs[key]), A.y(ch[key][m][0]), 4, 0, 7); g.stroke();
+      });
+    });
+    g.lineWidth = 1; g.fillStyle = css("--text-primary");
+    "ABC".split("").forEach(function (m) { g.beginPath(); g.arc(A.x(S.sig_eval), A.y(s["tot_" + m]), 5, 0, 7); g.fill(); });
+  }
+  function table(s) {
+    var ch = M.DATA.chapter, nm = { A: "A 單站", B: "B 單站+估頻偏", C: "C 差分" };
+    el("tbl").innerHTML = "ABC".split("").map(function (m) {
+      return "<tr><td>" + nm[m] + "</td><td>" + fm(s["noise_" + m]) + "</td><td>" + (m === "A" ? fm(s.bs_A) : "—") +
+        "</td><td>" + fm(s["eph_" + m]) + "</td><th>" + fm(s["tot_" + m]) + "</th><td>±" + fm(s["ref_" + m]) +
+        "</td><td>" + fm(s["supgp_" + m]) + "</td><td>" + fm(s["gp_" + m]) + "</td><td>" + fm(ch.SupGP[m][0]) + " / " + fm(ch.GP[m][0]) + "</td></tr>";
+    }).join("");
+  }
+  function badge(id, ok, txt) { var b = el(id); b.className = "badge " + (ok ? "ok" : "no"); b.textContent = (ok ? "PASS " : "FAIL ") + txt; }
+  function update() {
+    var p = {}; IDS.forEach(function (k) { p[k] = S[k]; });
+    var s = M.scenario(p), k = M.core(p);
+    syncSliders();
+    el("k-ref").textContent = fm(s.sig_ref); el("k-ref-s").textContent = "星齡 " + S.age_h.toFixed(1) + " h";
+    el("k-eval").textContent = fm(S.sig_eval); el("k-eval-s").textContent = "沿軌 1σ " + fm(S.sig_eval / Math.sqrt(1.05));
+    el("k-ratio").textContent = s.ratio.toFixed(s.ratio < 0.1 ? 3 : 2);
+    el("k-c").textContent = fm(s.tot_C); el("k-c-s").textContent = "評分不確定度 ±" + fm(s.ref_C);
+    el("k-b").textContent = fm(s.tot_B); el("k-b-s").textContent = "評分不確定度 ±" + fm(s.ref_B);
+    badge("b-age", s.pass_age, "基準 1 星齡 " + S.age_h.toFixed(1) + " ≤ 2 h");
+    badge("b-sig", s.pass_sig, "基準 2 自報 σ " + fm(s.sig_ref) + " ≤ 20 m");
+    badge("b-ratio", s.pass_ratio, "量級:基準 / 受評 " + s.ratio.toFixed(2) + " ≤ 0.1");
+    badge("b-base", s.base_ok, "C 共視:基準站最低仰角 " + s.el_base_min.toFixed(1) + "° > 25°");
+    el("geom").textContent = "幾何:" + M.DATA.epoch_utc.replace("T", " ") + " UTC 後 " + M.DATA.t_start + " s 起(120 s 內 Rover 與 Base 同時有 6 顆 > 25° 的第一個起點);使用 " +
+      M.DATA.sats.slice(0, S.n_sat).map(function (q) { return q.name; }).join("、") + "。Rover 最低仰角 " + s.el_rov_min.toFixed(1) + "°。";
+    drawAge(s); drawBudget(s); drawSweep(s, k); table(s);
+    el("busy").textContent = "";
+  }
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true; el("busy").textContent = "計算中…";
+    setTimeout(function () { pending = false; update(); }, 15);
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 doppler_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0, i = 0;
+    (function step() {
+      if (i < ref.length) {
+        var r = ref[i++], s = M.scenario(r.p), good = true;
+        Object.keys(r.out).forEach(function (k) {
+          if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+          else { var d = Math.abs(s[k] - r.out[k]) / Math.max(1, Math.abs(r.out[k])); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+        });
+        ok += good ? 1 : 0;
+        box.textContent = "自我檢查:計算中 " + i + "/" + ref.length + "…";
+        setTimeout(step, 0); return;
+      }
+      box.className = ok === ref.length ? "ok" : "no";
+      box.textContent = "自我檢查:與 Python 參考實作(pnt_sim.py)一致 " + ok + "/" + ref.length + "(最大相對差 " + maxd.toExponential(1) + ")";
+    })();
+  }
+  IDS.forEach(function (k) {
+    el(k).addEventListener("input", function () { var v = parseFloat(el(k).value); S[k] = MAP[k] ? MAP[k].to(v) : v; schedule(); });
+  });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { S[b.dataset.k] = b.dataset.k === "sig_eval" ? PRE[b.dataset.v] : parseFloat(b.dataset.v); schedule(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); schedule(); });
+  window.addEventListener("resize", schedule);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
+  setBase(); update(); setTimeout(selfTest, 50);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 8 互動:星座設計的 14 年總擁有成本</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-550: #257de0; --c-800: #00a888; --c-1200: #f47230;
+  --g-nre: #9b6bd6; --g-init: #257de0; --g-ground: #8a8a86; --g-rep: #f47230; --g-ops: #00a888;
+  --good: #008a17; --bad: #d03b3c; --warn: #a86400; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-550: #338ced; --c-800: #00b894; --c-1200: #f5853f;
+    --g-nre: #b08ae6; --g-init: #338ced; --g-ground: #77777a; --g-rep: #f5853f; --g-ops: #00b894;
+    --good: #0aac23; --bad: #eb6263; --warn: #e0a030; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-550); }
+.ctl small, .hint { color: var(--text-secondary); font-size: 0.8rem; }
+details summary { cursor: pointer; font-weight: 600; margin: 6px 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-550); color: var(--c-550); font-weight: 600; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--c-550); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--text-secondary); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); } .badge.warn { color: var(--warn); }
+.badge[hidden] { display: none; }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-curve { height: 250px; } #c-stack { height: 70px; } #c-flow { height: 190px; } #c-tor { height: 300px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+.tblwrap { overflow-x: auto; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 8 互動:星座設計的 14 年總擁有成本</h1>
+<p class="sub">模型與 <code>tw_cost.tco()</code> 相同(研發 3 年 + 部署 1 年 + 營運 10 年,Wright 學習曲線,依 <code>tw_replenish</code> 的失效率補網);各設計的服務比例、容量與閘道天線數取自 <code>results/capacity.csv</code>(晴天),成本參數不會改變它們。預設值 = 決策摘要的基準:滿足基準需求 99% 以上且 TCO 最低的設計是 <b>1200 km、96 顆</b>,TCO 約 <b>2628 M USD</b>(低 / 高情境 1117 ~ 6397),補網佔總成本 54~58%,每 GB 2.78 USD;龍捲風圖前兩名是第一顆衛星量產成本與每次發射單價。所有成本參數都是假設(類別 A),不是報價。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>星座(傾角 25°,最近距離 ≥ 20 km)</legend>
+<div class="presets" role="group" aria-label="軌道高度" id="g-h"></div>
+<div class="presets" role="group" aria-label="星數" id="g-N"></div>
+<div class="hint">具星間鏈路 + 再生式的比例(只加成本,不改服務比例)</div>
+<div class="presets" role="group" aria-label="星間鏈路比例" id="g-f"></div>
+<div class="ctl"><label for="req">需求門檻(服務比例) <output id="req-o" for="req"></output></label>
+  <input type="range" id="req" min="0.9" max="1" step="0.005">
+  <small>決策摘要用 99%:基準需求 17.1 Gbps 被滿足的時間比例</small></div>
+</fieldset>
+<fieldset>
+<legend>成本參數 [假設]</legend>
+<div class="presets" role="group" aria-label="成本情境">
+  <button type="button" data-sc="0">全部取低</button>
+  <button type="button" data-sc="1">基準</button>
+  <button type="button" data-sc="2">全部取高</button>
+</div>
+<div id="cost-main"></div>
+<details><summary>其他成本參數</summary><div id="cost-more"></div></details>
+<details><summary>衛星壽命與發射 [假設]</summary><div id="rp"></div></details>
+</fieldset>
+<button type="button" id="reset">回到決策摘要基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">TCO(14 年,未折現)</div><div class="v" id="k-tco"></div><div class="s" id="k-tco2"></div></div>
+  <div class="kpi"><div class="k">現值 NPV</div><div class="v" id="k-npv"></div><div class="s" id="k-npv2"></div></div>
+  <div class="kpi"><div class="k">年化成本</div><div class="v" id="k-ann"></div><div class="s" id="k-ann2"></div></div>
+  <div class="kpi"><div class="k">每 GB(滿足的需求)</div><div class="v" id="k-gb"></div><div class="s" id="k-gb2"></div></div>
+  <div class="kpi"><div class="k">補網佔總成本</div><div class="v" id="k-rep"></div><div class="s" id="k-rep2"></div></div>
+  <div class="kpi"><div class="k">服務比例</div><div class="v" id="k-frac"></div><div class="s" id="k-frac2"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-req"></span>
+  <span class="badge" id="b-best"></span>
+  <span class="badge warn" id="b-ow" hidden></span>
+</div>
+
+<div class="card chart">
+  <h2>TCO 對星數(三種高度,無星間鏈路)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-550)"></i>550 km</span>
+    <span><i class="sw" style="background:var(--c-800)"></i>800 km</span>
+    <span><i class="sw" style="background:var(--c-1200)"></i>1200 km</span>
+    <span>實心 = 達需求門檻;空心 = 未達;外圈 = 可行設計中 TCO 最低</span>
+  </div>
+  <canvas id="c-curve" role="img" aria-label="18 個設計的 TCO 對星數折線圖"></canvas>
+  <p class="note">星數加倍,TCO 不到兩倍(學習曲線、固定成本攤提);高度越高,同星數的服務比例越好,但每次發射載得越少。</p>
+</div>
+
+<div class="card chart">
+  <h2>成本結構(所選設計)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--g-nre)"></i>研發 NRE</span>
+    <span><i class="sw" style="background:var(--g-init)"></i>初始部署(衛星、溢價、發射、保險)</span>
+    <span><i class="sw" style="background:var(--g-ground)"></i>地面段與頻譜(一次性)</span>
+    <span><i class="sw" style="background:var(--g-rep)"></i>營運期補網</span>
+    <span><i class="sw" style="background:var(--g-ops)"></i>營運固定支出</span>
+  </div>
+  <canvas id="c-stack" role="img" aria-label="TCO 分項堆疊長條"></canvas>
+  <div class="tblwrap"><table aria-label="TCO 分項">
+    <thead><tr><th>項目</th><th>M USD</th><th>佔 TCO</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+</div>
+
+<div class="card chart">
+  <h2>逐年現金流(M USD)</h2>
+  <canvas id="c-flow" role="img" aria-label="14 年逐年現金流長條圖"></canvas>
+  <p class="note">研發期平攤 NRE、地面段與頻譜;第 4 年一次付初始衛星與發射;之後每年補造 N(1 + DOA) / τ 顆。現值以折現率逐年折回。</p>
+</div>
+
+<div class="card chart">
+  <h2>龍捲風圖:一次動一個參數(低 / 高),其他維持目前設定</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-550)"></i>取低值</span>
+    <span><i class="sw" style="background:var(--c-1200)"></i>取高值</span>
+  </div>
+  <canvas id="c-tor" role="img" aria-label="成本參數敏感度龍捲風圖"></canvas>
+  <p class="note">折現率只影響現值,不影響未折現 TCO;沒有星間鏈路時,溢價參數也不影響。</p>
+</div>
+<p class="hint">本頁沒有涵蓋:交會迴避的營運成本、1200 km 的輻射環境、頻譜與執照的取得時程、備援價值本身(決策摘要「本摘要沒有涵蓋的」)。</p>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 tw_cost.tco() / tw_replenish 同一套公式(金額 M USD;年)
+var TW8 = (function () {
+  var C = {
+    DEV_YEARS: 3, DEPLOY_YEARS: 1, OPS_YEARS: 10, ANT_REDUNDANCY: 1.5, DEMAND_GBPS: 17.1,
+    GB_PER_GBPS_YEAR: 1e9 / 8 * 365.25 * 86400 / 1e9,
+    CAP_DERATE: { "550": 1.0, "800": 0.85, "1200": 0.60 },
+    // tw_cost.PARAMS:[低, 基準, 高]
+    PARAMS: {
+      c1_sat: [4.0, 8.0, 15.0], learning: [0.85, 0.90, 0.95], nre_sat: [60.0, 120.0, 250.0],
+      isl_premium: [0.5, 1.0, 2.0], launch_cost: [8.0, 15.0, 30.0], gw_site: [3.0, 5.0, 10.0],
+      gw_antenna: [1.5, 3.0, 5.0], ttc_station: [1.0, 2.0, 4.0], noc: [10.0, 20.0, 40.0],
+      spectrum_once: [2.0, 5.0, 15.0], spectrum_year: [1.0, 2.0, 5.0], insurance: [0.05, 0.08, 0.12],
+      staff_fte: [25.0, 40.0, 70.0], staff_cost: [0.12, 0.15, 0.20], ground_maint: [0.03, 0.04, 0.06],
+      software_year: [2.0, 4.0, 8.0], discount: [0.05, 0.08, 0.12]
+    },
+    // tw_replenish.PARAMS 中 tco() 用到的
+    RP: { life_years: 5.0, survive_life: 0.90, doa: 0.02, sat_mass_kg: 150.0, launch_cap_kg: 1500.0 },
+    // tw_cost.load_designs():[h_km, N, frac_base, frac_base_p05, ceiling_gbps, nsat_serving_peak](capacity.csv 晴天)
+    DESIGNS: [
+      [550, 48, 0.379, 0.0, 10.25, 2], [550, 72, 0.564, 0.288, 14.88, 3], [550, 96, 0.689, 0.552, 19.88, 4],
+      [550, 144, 0.925, 0.697, 30.07, 5], [550, 192, 0.985, 0.932, 40.08, 6], [550, 240, 0.997, 0.969, 49.95, 8],
+      [800, 48, 0.564, 0.412, 14.38, 3], [800, 72, 0.753, 0.552, 21.93, 4], [800, 96, 0.936, 0.678, 29.0, 4],
+      [800, 144, 0.995, 0.963, 43.83, 6], [800, 192, 1.0, 1.0, 57.98, 9], [800, 240, 1.0, 1.0, 71.85, 10],
+      [1200, 48, 0.785, 0.554, 21.3, 4], [1200, 72, 0.977, 0.854, 31.73, 5], [1200, 96, 1.0, 1.0, 42.38, 7],
+      [1200, 144, 1.0, 1.0, 63.8, 9], [1200, 192, 1.0, 1.0, 84.78, 11], [1200, 240, 1.0, 1.0, 106.15, 14]
+    ],
+    // results/ops_oneweb.csv:[h_km, N, 24 h 內 < 50 km 事件數]
+    ONEWEB: [[550, 240, 26], [800, 144, 0], [1200, 96, 4787]]
+  };
+  C.COST_KEYS = Object.keys(C.PARAMS);
+  C.RP_KEYS = Object.keys(C.RP);
+  C.ITEM_KEYS = ["nre", "init_sat", "init_isl", "init_launch", "ground", "spectrum_once", "init_ins",
+                 "rep_sat", "rep_isl", "rep_launch", "rep_ins", "staff", "maint", "soft", "spec"];
+  var BASELINE = { h: 1200, N: 96, f_den: 0, req: 0.99 };
+  C.COST_KEYS.forEach(function (k) { BASELINE[k] = C.PARAMS[k][1]; });
+  C.RP_KEYS.forEach(function (k) { BASELINE[k] = C.RP[k]; });
+
+  function floordiv(a, b) {               // 同 CPython float //(正數)
+    var m = a % b, d = (a - m) / b, f = Math.floor(d);
+    if (d - f > 0.5) f += 1;
+    return f;
+  }
+  function perLaunch(h, p) { return Math.max(1, floordiv(p.launch_cap_kg * C.CAP_DERATE[String(h)] * 0.9, p.sat_mass_kg)); }
+  function satCostTotal(n, c1, learning) {
+    var k = Math.log2(learning), s = 0;
+    for (var i = 1; i <= n; i++) s += Math.pow(i, k);
+    return c1 * s;
+  }
+  function tco(d, nIsl, p) {
+    var h = d[0], N = d[1], kpl = perLaunch(h, p);
+    var lam = -Math.log(p.survive_life) / p.life_years;
+    var tau = (1 - Math.exp(-lam * p.life_years)) / lam;
+    var build = N * (1 + p.doa) / tau;
+    var ant = Math.ceil(d[5] * C.ANT_REDUNDANCY);
+    var it = {};
+    var initSat = satCostTotal(N, p.c1_sat, p.learning), initIsl = nIsl * p.isl_premium;
+    var nLaunch = Math.ceil(N / kpl), initLaunch = nLaunch * p.launch_cost;
+    var ground = 3 * p.gw_site + ant * p.gw_antenna + 2 * p.ttc_station + p.noc;
+    it.nre = p.nre_sat; it.init_sat = initSat; it.init_isl = initIsl; it.init_launch = initLaunch;
+    it.ground = ground; it.spectrum_once = p.spectrum_once;
+    it.init_ins = p.insurance * (initSat + initIsl + initLaunch);
+    var built = N, k = Math.log2(p.learning), ops = [];
+    for (var y = 0; y < C.OPS_YEARS; y++) {
+      var unit = p.c1_sat * Math.pow(built + build / 2.0, k);
+      var a = build * unit, b = build * (nIsl / N) * p.isl_premium, c = (build / kpl) * p.launch_cost;
+      ops.push([a, b, c, p.insurance * (a + b + c), p.staff_fte * p.staff_cost, p.ground_maint * ground,
+                p.software_year, p.spectrum_year]);
+      built += build;
+    }
+    ["rep_sat", "rep_isl", "rep_launch", "rep_ins", "staff", "maint", "soft", "spec"].forEach(function (key, j) {
+      var s = 0; ops.forEach(function (r) { s += r[j]; }); it[key] = s;
+    });
+    var total = 0; C.ITEM_KEYS.forEach(function (key) { total += it[key]; });
+    var pre = it.nre + it.ground + it.spectrum_once, flows = [];
+    for (var i = 0; i < C.DEV_YEARS; i++) flows.push(pre / C.DEV_YEARS);
+    flows.push(it.init_sat + it.init_isl + it.init_launch + it.init_ins);
+    ops.forEach(function (r) { var s = 0; r.forEach(function (v) { s += v; }); flows.push(s); });
+    var npv = 0, opsTot = 0;
+    flows.forEach(function (f, i) { npv += f / Math.pow(1 + p.discount, i + 1); if (i >= C.DEV_YEARS + C.DEPLOY_YEARS) opsTot += f; });
+    return { items: it, total: total, flows: flows, npv: npv, annualized: total / (C.DEV_YEARS + C.DEPLOY_YEARS + C.OPS_YEARS),
+             annual_ops: opsTot / C.OPS_YEARS, capex_part: total - opsTot, launches_init: nLaunch,
+             build_per_year: build, antennas: ant, k_per_launch: kpl };
+  }
+  function scenario(p) {
+    var idx = -1;
+    C.DESIGNS.forEach(function (d, i) { if (d[0] === p.h && d[1] === p.N) idx = i; });
+    var d = C.DESIGNS[idx], nIsl = p.f_den ? p.N / p.f_den : 0, t = tco(d, nIsl, p);
+    var rep = t.items.rep_sat + t.items.rep_isl + t.items.rep_launch + t.items.rep_ins;
+    var out = { n_isl: nIsl, total: t.total, npv: t.npv, annualized: t.annualized, annual_ops: t.annual_ops,
+                capex_part: t.capex_part, launches_init: t.launches_init, build_per_year: t.build_per_year,
+                antennas: t.antennas, k_per_launch: t.k_per_launch, rep_share: rep / t.total,
+                frac_base: d[2], frac_p05: d[3], ceiling_gbps: d[4],
+                cost_gbps_yr: t.annualized / d[4],
+                cost_per_gb: t.annualized * 1e6 / (Math.max(d[2] * C.DEMAND_GBPS, 1e-9) * C.GB_PER_GBPS_YEAR),
+                pass_req: d[2] >= p.req };
+    C.ITEM_KEYS.forEach(function (k) { out[k] = t.items[k]; });
+    var curve = C.DESIGNS.map(function (dd) { return tco(dd, 0, p).total; }), best = -1, nf = 0;
+    curve.forEach(function (v, i) {
+      if (C.DESIGNS[i][2] >= p.req) { nf++; if (best < 0 || v < curve[best]) best = i; }
+    });
+    out.n_feasible = nf; out.best_h = best < 0 ? 0 : C.DESIGNS[best][0]; out.best_N = best < 0 ? 0 : C.DESIGNS[best][1];
+    out.best_total = best < 0 ? 0 : curve[best]; out.is_best = best === idx;
+    var tor = C.COST_KEYS.map(function (k) {
+      var lo = Object.assign({}, p), hi = Object.assign({}, p);
+      lo[k] = C.PARAMS[k][0]; hi[k] = C.PARAMS[k][2];
+      return [k, tco(d, nIsl, lo).total, tco(d, nIsl, hi).total];
+    });
+    return { out: out, flows: t.flows, curve: curve, best: best, tor: tor };
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, tco: tco };
+})();
+if (typeof module !== "undefined") module.exports = TW8;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{},"out":{"n_isl":0.0,"total":2627.555944675858,"npv":1567.918909738327,"annualized":187.682567476847,"annual_ops":162.14191817579,"capex_part":1006.136762917963,"launches_init":20.0,"build_per_year":20.633803386429,"antennas":11.0,"k_per_launch":5.0,"rep_share":0.560452075147,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":42.38,"cost_gbps_yr":4.428564593602,"cost_per_gb":2.782363358769,"pass_req":true,"nre":120.0,"init_sat":449.200706405521,"init_isl":0.0,"init_launch":300.0,"ground":72.0,"spectrum_once":5.0,"init_ins":59.936056512442,"rep_sat":744.522177812598,"rep_isl":0.0,"rep_launch":619.014101592861,"rep_ins":109.082902352437,"staff":60.0,"maint":28.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":2627.555944675858,"is_best":true}},{"p":{"c1_sat":4.0,"learning":0.85,"nre_sat":60.0,"isl_premium":0.5,"launch_cost":8.0,"gw_site":3.0,"gw_antenna":1.5,"ttc_station":1.0,"noc":10.0,"spectrum_once":2.0,"spectrum_year":1.0,"insurance":0.05,"staff_fte":25.0,"staff_cost":0.12,"ground_maint":0.03,"software_year":2.0,"discount":0.05},"out":{"n_isl":0.0,"total":1117.461595056433,"npv":803.5561823121,"annualized":79.818685361174,"annual_ops":67.192233547565,"capex_part":445.539259580785,"launches_init":20.0,"build_per_year":20.633803386429,"antennas":11.0,"k_per_launch":5.0,"rep_share":0.537532867468,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":42.38,"cost_gbps_yr":1.883404562557,"cost_per_gb":1.18329895248,"pass_req":true,"nre":60.0,"init_sat":169.561199600748,"init_isl":0.0,"init_launch":160.0,"ground":37.5,"spectrum_once":2.0,"init_ins":16.478059980037,"rep_sat":241.928036746329,"rep_isl":0.0,"rep_launch":330.140854182859,"rep_ins":28.603444546459,"staff":30.0,"maint":11.25,"soft":20.0,"spec":10.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":1117.461595056433,"is_best":true}},{"p":{"c1_sat":15.0,"learning":0.95,"nre_sat":250.0,"isl_premium":2.0,"launch_cost":30.0,"gw_site":10.0,"gw_antenna":5.0,"ttc_station":4.0,"noc":40.0,"spectrum_once":15.0,"spectrum_year":5.0,"insurance":0.12,"staff_fte":70.0,"staff_cost":0.2,"ground_maint":0.06,"software_year":8.0,"discount":0.12},"out":{"n_isl":0.0,"total":6397.083630529256,"npv":3007.452129479896,"annualized":456.934545037804,"annual_ops":408.827949059807,"capex_part":2308.804139931183,"launches_init":20.0,"build_per_year":20.633803386429,"antennas":11.0,"k_per_launch":5.0,"rep_share":0.58440372309,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":42.38,"cost_gbps_yr":10.781843913115,"cost_per_gb":6.773979877624,"pass_req":true,"nre":250.0,"init_sat":1106.075124938556,"init_isl":0.0,"init_launch":600.0,"ground":133.0,"spectrum_once":15.0,"init_ins":204.729014992627,"rep_sat":2099.899913419701,"rep_isl":0.0,"rep_launch":1238.028203185722,"rep_ins":400.551373992651,"staff":140.0,"maint":79.8,"soft":80.0,"spec":50.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":6397.083630529256,"is_best":true}},{"p":{"h":550,"N":48,"f_den":24,"req":0.95,"c1_sat":4.0,"learning":0.85,"launch_cost":8.0,"insurance":0.0,"staff_fte":25.0,"discount":0.05,"life_years":3.0,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":2.0,"total":697.496770931544,"npv":514.167918288515,"annualized":49.821197923682,"annual_ops":40.764889953052,"capex_part":289.847871401026,"launches_init":2.0,"build_per_year":17.851484105137,"antennas":3.0,"k_per_launch":27.0,"rep_share":0.417132969866,"frac_base":0.379,"frac_p05":0.0,"ceiling_gbps":10.25,"cost_gbps_yr":4.860604675481,"cost_per_gb":1.948789204963,"pass_req":false,"nre":120.0,"init_sat":98.847871401026,"init_isl":2.0,"init_launch":16.0,"ground":48.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":230.617494915935,"rep_isl":7.43811837714,"rep_launch":52.893286237442,"rep_ins":0.0,"staff":37.5,"maint":19.2,"soft":40.0,"spec":20.0,"n_feasible":10.0,"best_h":1200.0,"best_N":72.0,"best_total":934.746188865492,"is_best":false}},{"p":{"h":550,"N":72,"f_den":12,"c1_sat":12.5,"learning":0.95,"launch_cost":30.0,"insurance":0.12,"staff_fte":70.0,"discount":0.12,"life_years":7.5,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":6.0,"total":3661.701888559344,"npv":1783.582483873028,"annualized":261.550134897096,"annual_ops":208.087405127042,"capex_part":1580.827837288921,"launches_init":18.0,"build_per_year":10.34072814853,"antennas":5.0,"k_per_launch":4.0,"rep_share":0.517320663703,"frac_base":0.564,"frac_p05":0.288,"ceiling_gbps":14.88,"cost_gbps_yr":17.577294011902,"cost_per_gb":6.874890002397,"pass_req":false,"nre":120.0,"init_sat":705.631997579394,"init_isl":6.0,"init_launch":540.0,"ground":54.0,"spectrum_once":5.0,"init_ins":150.195839709527,"rep_sat":907.144232608862,"rep_isl":8.617273457108,"rep_launch":775.554611139764,"rep_ins":202.957934064688,"staff":105.0,"maint":21.6,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":6678.394359021329,"is_best":false}},{"p":{"h":550,"f_den":6,"req":0.995,"c1_sat":20.0,"learning":0.8,"launch_cost":22.0,"discount":0.0,"life_years":10.0},"out":{"n_isl":16.0,"total":2030.341528337404,"npv":2030.341528337403,"annualized":145.024394881243,"annual_ops":88.415836702835,"capex_part":1146.183161309051,"launches_init":11.0,"build_per_year":10.316901693214,"antennas":6.0,"k_per_launch":9.0,"rep_share":0.36513973471,"frac_base":0.689,"frac_p05":0.552,"ceiling_gbps":19.88,"cost_gbps_yr":7.294989682155,"cost_per_gb":3.120410636772,"pass_req":false,"nre":120.0,"init_sat":634.762186397269,"init_isl":16.0,"init_launch":242.0,"ground":57.0,"spectrum_once":5.0,"init_ins":71.420974911782,"rep_sat":417.05716599973,"rep_isl":17.194836155357,"rep_launch":252.190930278573,"rep_ins":54.915434594693,"staff":60.0,"maint":22.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":2447.224069050305,"is_best":false}},{"p":{"h":550,"N":144,"f_den":1,"req":1.0,"insurance":0.0,"staff_fte":25.0,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":144.0,"total":2766.582795264085,"npv":1649.235015612257,"annualized":197.613056804577,"annual_ops":170.980518514903,"capex_part":1056.777610115058,"launches_init":6.0,"build_per_year":32.132671389246,"antennas":8.0,"k_per_launch":27.0,"rep_share":0.573669867342,"frac_base":0.925,"frac_p05":0.697,"ceiling_gbps":30.07,"cost_gbps_yr":6.571767768692,"cost_per_gb":3.167114852396,"pass_req":false,"nre":120.0,"init_sat":634.777610115058,"init_isl":144.0,"init_launch":90.0,"ground":63.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":1087.263630205196,"rep_isl":321.326713892462,"rep_launch":178.514841051368,"rep_ins":0.0,"staff":37.5,"maint":25.2,"soft":40.0,"spec":20.0,"n_feasible":6.0,"best_h":1200.0,"best_N":96.0,"best_total":1834.251154240064,"is_best":false}},{"p":{"h":550,"N":192,"req":0.9,"c1_sat":4.0,"learning":0.85,"launch_cost":8.0,"insurance":0.12,"staff_fte":70.0,"discount":0.05,"life_years":3.0,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":0.0,"total":3405.368972190416,"npv":2363.103966104778,"annualized":243.240640870744,"annual_ops":245.962756113807,"capex_part":945.741411052348,"launches_init":48.0,"build_per_year":68.938187656868,"antennas":9.0,"k_per_launch":4.0,"rep_share":0.666073949596,"frac_base":0.985,"frac_p05":0.932,"ceiling_gbps":40.08,"cost_gbps_yr":6.068878265238,"cost_per_gb":3.660916454586,"pass_req":true,"nre":120.0,"init_sat":289.876259868168,"init_isl":0.0,"init_launch":384.0,"ground":66.0,"spectrum_once":5.0,"init_ins":80.86515118418,"rep_sat":646.439426450202,"rep_isl":0.0,"rep_launch":1378.763753137358,"rep_ins":243.024381550507,"staff":105.0,"maint":26.4,"soft":40.0,"spec":20.0,"n_feasible":12.0,"best_h":800.0,"best_N":96.0,"best_total":2301.794983713571,"is_best":false}},{"p":{"h":550,"N":240,"f_den":24,"req":0.95,"c1_sat":12.5,"learning":0.95,"launch_cost":30.0,"discount":0.12,"life_years":7.5},"out":{"n_isl":10.0,"total":7798.878482838193,"npv":3783.798961828687,"annualized":557.062748774157,"annual_ops":438.415818236195,"capex_part":3414.720300476244,"launches_init":27.0,"build_per_year":34.389672310715,"antennas":12.0,"k_per_launch":9.0,"rep_share":0.542918855792,"frac_base":0.997,"frac_p05":0.969,"ceiling_gbps":49.95,"cost_gbps_yr":11.152407382866,"cost_per_gb":8.28321375874,"pass_req":true,"nre":120.0,"init_sat":2156.592870811337,"init_isl":10.0,"init_launch":810.0,"ground":75.0,"spectrum_once":5.0,"init_ins":238.127429664907,"rep_sat":2759.865395033708,"rep_isl":14.329030129464,"rep_launch":1146.32241035715,"rep_ins":313.641346841626,"staff":60.0,"maint":30.0,"soft":40.0,"spec":20.0,"n_feasible":10.0,"best_h":1200.0,"best_N":72.0,"best_total":3227.339116505909,"is_best":false}},{"p":{"h":800,"N":48,"f_den":12,"c1_sat":20.0,"learning":0.8,"launch_cost":22.0,"insurance":0.0,"staff_fte":25.0,"discount":0.0,"life_years":10.0,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":4.0,"total":1086.749397916147,"npv":1086.749397916147,"annualized":77.62495699401,"annual_ops":44.67052452476,"capex_part":640.044152668543,"launches_init":3.0,"build_per_year":5.355445231541,"antennas":5.0,"k_per_launch":22.0,"rep_share":0.30145426892,"frac_base":0.564,"frac_p05":0.412,"ceiling_gbps":14.38,"cost_gbps_yr":5.398119401531,"cost_per_gb":2.040385262981,"pass_req":false,"nre":120.0,"init_sat":391.044152668544,"init_isl":4.0,"init_launch":66.0,"ground":54.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":269.587921905909,"rep_isl":4.462871026284,"rep_launch":53.55445231541,"rep_ins":0.0,"staff":37.5,"maint":21.6,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":1668.677605314101,"is_best":false}},{"p":{"h":800,"N":72,"f_den":6,"req":0.995,"insurance":0.12,"staff_fte":70.0,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":12.0,"total":2732.257215454764,"npv":1613.525990169536,"annualized":195.16122967534,"annual_ops":174.01319512273,"capex_part":992.125264227461,"launches_init":24.0,"build_per_year":15.511092222795,"antennas":6.0,"k_per_launch":3.0,"rep_share":0.568150005222,"frac_base":0.753,"frac_p05":0.552,"ceiling_gbps":21.93,"cost_gbps_yr":8.899280878948,"cost_per_gb":3.842275301971,"pass_req":false,"nre":120.0,"init_sat":351.326128774519,"init_isl":12.0,"init_launch":360.0,"ground":57.0,"spectrum_once":5.0,"init_ins":86.799135452942,"rep_sat":584.604239227574,"rep_isl":25.851820371325,"rep_launch":775.554611139764,"rep_ins":166.32128048864,"staff":105.0,"maint":22.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":4273.203330562834,"is_best":false}},{"p":{"h":800,"f_den":1,"req":1.0,"c1_sat":4.0,"learning":0.85,"launch_cost":8.0,"discount":0.05,"life_years":3.0},"out":{"n_isl":96.0,"total":1938.29798125732,"npv":1360.907319933022,"annualized":138.449855804094,"annual_ops":134.853188568851,"capex_part":589.766095568807,"launches_init":14.0,"build_per_year":34.389672310715,"antennas":6.0,"k_per_launch":7.0,"rep_share":0.62205703011,"frac_base":0.936,"frac_p05":0.678,"ceiling_gbps":29.0,"cost_gbps_yr":4.774132958762,"cost_per_gb":2.192838100945,"pass_req":false,"nre":120.0,"init_sat":169.561199600748,"init_isl":96.0,"init_launch":112.0,"ground":57.0,"spectrum_once":5.0,"init_ins":30.20489596806,"rep_sat":379.496863159237,"rep_isl":343.896723107145,"rep_launch":393.024826408166,"rep_ins":89.313473013964,"staff":60.0,"maint":22.8,"soft":40.0,"spec":20.0,"n_feasible":6.0,"best_h":1200.0,"best_N":96.0,"best_total":1705.836245309931,"is_best":false}},{"p":{"h":800,"N":144,"req":0.9,"c1_sat":12.5,"learning":0.95,"launch_cost":30.0,"insurance":0.0,"staff_fte":25.0,"discount":0.12,"life_years":7.5,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":0.0,"total":3943.348830712896,"npv":1933.493203795979,"annualized":281.66777362235,"annual_ops":219.951690416771,"capex_part":1743.831926545184,"launches_init":7.0,"build_per_year":21.421780926164,"antennas":9.0,"k_per_launch":22.0,"rep_share":0.526358938373,"frac_base":0.995,"frac_p05":0.963,"ceiling_gbps":43.83,"cost_gbps_yr":6.426369464347,"cost_per_gb":4.196661974164,"pass_req":true,"nre":120.0,"init_sat":1342.831926545184,"init_isl":0.0,"init_launch":210.0,"ground":66.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":1783.50170972002,"rep_isl":0.0,"rep_launch":292.115194447693,"rep_ins":0.0,"staff":37.5,"maint":26.4,"soft":40.0,"spec":20.0,"n_feasible":12.0,"best_h":1200.0,"best_N":72.0,"best_total":2305.846304141141,"is_best":false}},{"p":{"h":800,"N":192,"f_den":24,"req":0.95,"c1_sat":20.0,"learning":0.8,"launch_cost":22.0,"insurance":0.12,"staff_fte":70.0,"discount":0.0,"life_years":10.0,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":8.0,"total":5594.716385200622,"npv":5594.716385200622,"annualized":399.622598942902,"annual_ops":265.460726577873,"capex_part":2940.109119421895,"launches_init":64.0,"build_per_year":20.68145629706,"antennas":14.0,"k_per_launch":3.0,"rep_share":0.439201399427,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":57.98,"cost_gbps_yr":6.892421506432,"cost_per_gb":5.924339652759,"pass_req":true,"nre":120.0,"init_sat":1025.168856626692,"init_isl":8.0,"init_launch":1408.0,"ground":81.0,"spectrum_once":5.0,"init_ins":292.940262795203,"rep_sat":668.677656822803,"rep_isl":8.617273457108,"rep_launch":1516.640128451094,"rep_ins":263.272207047721,"staff":105.0,"maint":32.4,"soft":40.0,"spec":20.0,"n_feasible":10.0,"best_h":1200.0,"best_N":72.0,"best_total":3187.723208877224,"is_best":false}},{"p":{"h":800,"N":240,"f_den":12},"out":{"n_isl":20.0,"total":4999.40179829092,"npv":2949.903365782437,"annualized":357.100128449351,"annual_ops":314.269190550575,"capex_part":1856.709892785173,"launches_init":35.0,"build_per_year":51.584508466072,"antennas":15.0,"k_per_launch":7.0,"rep_share":0.597889912855,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":71.85,"cost_gbps_yr":4.970078336108,"cost_per_gb":5.293950984189,"pass_req":true,"nre":120.0,"init_sat":980.65730813442,"init_isl":20.0,"init_launch":525.0,"ground":84.0,"spectrum_once":5.0,"init_ins":122.052584650754,"rep_sat":1619.308275621739,"rep_isl":42.987090388393,"rep_launch":1105.382324272966,"rep_ins":221.414215222648,"staff":60.0,"maint":33.6,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":2627.555944675858,"is_best":false}},{"p":{"N":48,"f_den":6,"req":0.995,"c1_sat":4.0,"learning":0.85,"launch_cost":8.0,"insurance":0.0,"staff_fte":25.0,"discount":0.05,"life_years":3.0,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":8.0,"total":782.775260351207,"npv":573.419093433742,"annualized":55.912518596515,"annual_ops":46.992738895018,"capex_part":312.847871401026,"launches_init":3.0,"build_per_year":17.851484105137,"antennas":6.0,"k_per_launch":16.0,"rep_share":0.446651046168,"frac_base":0.785,"frac_p05":0.554,"ceiling_gbps":21.3,"cost_gbps_yr":2.625000873076,"cost_per_gb":1.055915848588,"pass_req":false,"nre":120.0,"init_sat":98.847871401026,"init_isl":8.0,"init_launch":24.0,"ground":57.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":230.617494915935,"rep_isl":29.752473508561,"rep_launch":89.257420525684,"rep_ins":0.0,"staff":37.5,"maint":22.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":1111.425782009206,"is_best":false}},{"p":{"N":72,"f_den":1,"req":1.0,"c1_sat":12.5,"learning":0.95,"launch_cost":30.0,"insurance":0.12,"staff_fte":70.0,"discount":0.12,"life_years":7.5,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":72.0,"total":5327.807862027456,"npv":2573.447490552304,"annualized":380.557704430533,"annual_ops":305.926002473854,"capex_part":2268.547837288921,"launches_init":36.0,"build_per_year":10.34072814853,"antennas":8.0,"k_per_launch":2.0,"rep_share":0.538506661471,"frac_base":0.977,"frac_p05":0.854,"ceiling_gbps":31.73,"cost_gbps_yr":11.993624469919,"cost_per_gb":5.774519662794,"pass_req":false,"nre":120.0,"init_sat":705.631997579394,"init_isl":72.0,"init_launch":1080.0,"ground":63.0,"spectrum_once":5.0,"init_ins":222.915839709527,"rep_sat":907.144232608862,"rep_isl":103.407281485302,"rep_launch":1551.109222279528,"rep_ins":307.399288364843,"staff":105.0,"maint":25.2,"soft":40.0,"spec":20.0,"n_feasible":6.0,"best_h":1200.0,"best_N":96.0,"best_total":6678.394359021329,"is_best":false}},{"p":{"req":0.9,"c1_sat":20.0,"learning":0.8,"launch_cost":22.0,"discount":0.0,"life_years":10.0},"out":{"n_isl":0.0,"total":2447.224069050305,"npv":2447.224069050304,"annualized":174.801719217879,"annual_ops":108.948090774125,"capex_part":1357.743161309051,"launches_init":20.0,"build_per_year":10.316901693214,"antennas":11.0,"k_per_launch":5.0,"rep_share":0.384386913989,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":42.38,"cost_gbps_yr":4.124627636099,"cost_per_gb":2.591406890582,"pass_req":true,"nre":120.0,"init_sat":634.762186397269,"init_isl":0.0,"init_launch":440.0,"ground":72.0,"spectrum_once":5.0,"init_ins":85.980974911782,"rep_sat":417.05716599973,"rep_isl":0.0,"rep_launch":453.943674501431,"rep_ins":69.680067240093,"staff":60.0,"maint":28.8,"soft":40.0,"spec":20.0,"n_feasible":12.0,"best_h":1200.0,"best_N":72.0,"best_total":1988.988736636996,"is_best":false}},{"p":{"N":144,"f_den":24,"req":0.95,"insurance":0.0,"staff_fte":25.0,"survive_life":0.8,"doa":0.0,"sat_mass_kg":100.0,"launch_cap_kg":3000.0},"out":{"n_isl":6.0,"total":2513.573647673291,"npv":1508.543748989232,"annualized":179.540974833807,"annual_ops":153.179603755823,"capex_part":981.777610115058,"launches_init":9.0,"build_per_year":32.132671389246,"antennas":14.0,"k_per_launch":16.0,"rep_share":0.557730241505,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":63.8,"cost_gbps_yr":2.814121862599,"cost_per_gb":2.661665579766,"pass_req":true,"nre":120.0,"init_sat":634.777610115058,"init_isl":6.0,"init_launch":135.0,"ground":81.0,"spectrum_once":5.0,"init_ins":0.0,"rep_sat":1087.263630205196,"rep_isl":13.388613078853,"rep_launch":301.243794274183,"rep_ins":0.0,"staff":37.5,"maint":32.4,"soft":40.0,"spec":20.0,"n_feasible":10.0,"best_h":1200.0,"best_N":72.0,"best_total":1491.683376025608,"is_best":false}},{"p":{"N":192,"f_den":12,"c1_sat":4.0,"learning":0.85,"launch_cost":8.0,"insurance":0.12,"staff_fte":70.0,"discount":0.05,"life_years":3.0,"survive_life":0.95,"doa":0.05,"sat_mass_kg":250.0,"launch_cap_kg":1200.0},"out":{"n_isl":16.0,"total":5495.526684184001,"npv":3781.426161126863,"annualized":392.537620298857,"annual_ops":407.778527313165,"capex_part":1417.741411052348,"launches_init":96.0,"build_per_year":68.938187656868,"antennas":17.0,"k_per_launch":2.0,"rep_share":0.705443808378,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":84.78,"cost_gbps_yr":4.630073369885,"cost_per_gb":5.819306003434,"pass_req":true,"nre":120.0,"init_sat":289.876259868168,"init_isl":16.0,"init_launch":768.0,"ground":90.0,"spectrum_once":5.0,"init_ins":128.86515118418,"rep_sat":646.439426450202,"rep_isl":57.448489714057,"rep_launch":2757.527506274717,"rep_ins":415.369850692677,"staff":105.0,"maint":36.0,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":2980.893451551518,"is_best":false}},{"p":{"N":240,"f_den":6,"req":0.995,"c1_sat":12.5,"learning":0.95,"launch_cost":30.0,"discount":0.12,"life_years":7.5},"out":{"n_isl":40.0,"total":9586.327103006235,"npv":4634.604374185121,"annualized":684.737650214731,"annual_ops":543.180680252999,"capex_part":4154.520300476244,"launches_init":48.0,"build_per_year":34.389672310715,"antennas":21.0,"k_per_launch":5.0,"rep_share":0.549846332792,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":106.15,"cost_gbps_yr":6.4506608593,"cost_per_gb":10.151123644246,"pass_req":true,"nre":120.0,"init_sat":2156.592870811337,"init_isl":40.0,"init_launch":1440.0,"ground":102.0,"spectrum_once":5.0,"init_ins":290.927429664907,"rep_sat":2759.865395033708,"rep_isl":57.316120517857,"rep_launch":2063.38033864287,"rep_ins":390.444948335555,"staff":60.0,"maint":40.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":4156.556151983206,"is_best":false}},{"p":{"f_den":1,"learning":1.0},"out":{"n_isl":96.0,"total":4277.06091888116,"npv":2485.555651263434,"annualized":305.504351348654,"annual_ops":282.294091888116,"capex_part":1454.12,"launches_init":20.0,"build_per_year":20.633803386429,"antennas":11.0,"k_per_launch":5.0,"rep_share":0.625228625357,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":42.38,"cost_gbps_yr":7.208691631634,"cost_per_gb":4.529052029522,"pass_req":true,"nre":120.0,"init_sat":768.0,"init_isl":96.0,"init_launch":300.0,"ground":72.0,"spectrum_once":5.0,"init_ins":93.12,"rep_sat":1650.704270914296,"rep_isl":206.338033864287,"rep_launch":619.014101592861,"rep_ins":198.084512509716,"staff":60.0,"maint":28.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":3950.53584230773,"is_best":true}},{"p":{"N":240,"sat_mass_kg":500.0,"launch_cap_kg":500.0},"out":{"n_isl":0.0,"total":15440.453201960278,"npv":8903.986778286191,"annualized":1102.889514425734,"annual_ops":1026.63433091751,"capex_part":5174.109892785174,"launches_init":240.0,"build_per_year":51.584508466072,"antennas":21.0,"k_per_launch":1.0,"rep_share":0.654484889595,"frac_base":1.0,"frac_p05":1.0,"ceiling_gbps":106.15,"cost_gbps_yr":10.389915350219,"cost_per_gb":16.350156623296,"pass_req":true,"nre":120.0,"init_sat":980.65730813442,"init_isl":0.0,"init_launch":3600.0,"ground":102.0,"spectrum_once":5.0,"init_ins":366.452584650754,"rep_sat":1619.308275621739,"rep_isl":0.0,"rep_launch":7737.676269910764,"rep_ins":748.5587636426,"staff":60.0,"maint":40.8,"soft":40.0,"spec":20.0,"n_feasible":8.0,"best_h":1200.0,"best_N":96.0,"best_total":6532.896863557018,"is_best":false}},{"p":{"h":550,"N":48,"req":1.0,"life_years":2.0,"survive_life":0.5,"doa":0.1},"out":{"n_isl":0.0,"total":2751.817612905883,"npv":1521.80721847325,"annualized":196.558400921849,"annual_ops":221.346021144074,"capex_part":538.357401465144,"launches_init":6.0,"build_per_year":36.598171133565,"antennas":3.0,"k_per_launch":9.0,"rep_share":0.753778230691,"frac_base":0.379,"frac_p05":0.0,"ceiling_gbps":10.25,"cost_gbps_yr":19.176429358229,"cost_per_gb":7.688512236259,"pass_req":false,"nre":120.0,"init_sat":248.293890245504,"init_isl":0.0,"init_launch":90.0,"ground":48.0,"spectrum_once":5.0,"init_ins":27.06351121964,"rep_sat":1310.641787996821,"rep_isl":0.0,"rep_launch":609.969518892752,"rep_ins":153.648904551166,"staff":60.0,"maint":19.2,"soft":40.0,"spec":20.0,"n_feasible":6.0,"best_h":1200.0,"best_N":96.0,"best_total":6074.385888238803,"is_best":false}},{"p":{"h":800,"N":144,"req":0.9,"discount":0.0,"sat_mass_kg":50.0,"launch_cap_kg":5000.0},"out":{"n_isl":0.0,"total":2255.368113131419,"npv":2255.368113131418,"annualized":161.09772236653,"annual_ops":134.640829420716,"capex_part":908.959818924263,"launches_init":2.0,"build_per_year":30.950705079643,"antennas":9.0,"k_per_launch":76.0,"rep_share":0.532067597844,"frac_base":0.995,"frac_p05":0.963,"ceiling_gbps":43.83,"cost_gbps_yr":3.675512716553,"cost_per_gb":2.400248622288,"pass_req":true,"nre":120.0,"init_sat":634.777610115058,"init_isl":0.0,"init_launch":30.0,"ground":66.0,"spectrum_once":5.0,"init_ins":53.182208809205,"rep_sat":1050.031873012203,"rep_isl":0.0,"rep_launch":61.086917920348,"rep_ins":88.889503274604,"staff":60.0,"maint":26.4,"soft":40.0,"spec":20.0,"n_feasible":12.0,"best_h":1200.0,"best_N":72.0,"best_total":1421.477400503267,"is_best":false}},{"p":{"h":800,"f_den":6,"req":0.935,"insurance":0.15,"life_years":10.0,"survive_life":0.99},"out":{"n_isl":16.0,"total":1788.95331159719,"npv":1138.089347773372,"annualized":127.782379399799,"annual_ops":83.047249923084,"capex_part":958.480812366349,"launches_init":14.0,"build_per_year":9.841288867749,"antennas":6.0,"k_per_launch":7.0,"rep_share":0.384399355071,"frac_base":0.936,"frac_p05":0.678,"ceiling_gbps":29.0,"cost_gbps_yr":4.406288944821,"cost_per_gb":2.023881271308,"pass_req":true,"nre":120.0,"init_sat":449.200706405521,"init_isl":16.0,"init_launch":210.0,"ground":57.0,"spectrum_once":5.0,"init_ins":101.280105960828,"rep_sat":370.689176723018,"rep_isl":16.402148112914,"rep_launch":210.884761451756,"rep_ins":89.696412943153,"staff":60.0,"maint":22.8,"soft":40.0,"spec":20.0,"n_feasible":11.0,"best_h":1200.0,"best_N":72.0,"best_total":1584.628870196324,"is_best":false}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var C = TW8.C, el = function (id) { return document.getElementById(id); };
+  var LABEL = {
+    c1_sat: "第一顆衛星量產成本", learning: "學習率(越小學得越快)", nre_sat: "衛星研發與鑑定 NRE",
+    isl_premium: "每顆 ISL + 再生式溢價", launch_cost: "每次發射單價", gw_site: "閘道站址(每座)",
+    gw_antenna: "閘道追蹤天線(每具)", ttc_station: "TT&C 站(每座)", noc: "營運與任務控制中心",
+    spectrum_once: "頻譜與執照(一次性)", spectrum_year: "頻譜年費", insurance: "保險費率",
+    staff_fte: "維運人力", staff_cost: "每人年成本", ground_maint: "地面維護(佔地面 CAPEX/年)",
+    software_year: "軟體與資安(每年)", discount: "折現率",
+    life_years: "設計壽命", survive_life: "設計壽命內存活率", doa: "部署即失效機率",
+    sat_mass_kg: "衛星質量", launch_cap_kg: "運載火箭運力(550 km)"
+  };
+  var M = " M USD", PCT = function (v) { return (100 * v).toFixed(0) + " %"; };
+  // [id, min, max, step, 格式]
+  var SL = [
+    ["c1_sat", 2, 20, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["launch_cost", 5, 40, 1, function (v) { return v.toFixed(0) + M; }],
+    ["learning", 0.8, 1, 0.01, function (v) { return v.toFixed(2); }],
+    ["nre_sat", 30, 300, 10, function (v) { return v.toFixed(0) + M; }],
+    ["insurance", 0, 0.15, 0.01, PCT],
+    ["discount", 0, 0.15, 0.01, PCT],
+    ["isl_premium", 0.25, 3, 0.25, function (v) { return v.toFixed(2) + M; }],
+    ["gw_site", 1, 15, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["gw_antenna", 0.5, 6, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["ttc_station", 0.5, 5, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["noc", 5, 50, 1, function (v) { return v.toFixed(0) + M; }],
+    ["spectrum_once", 1, 20, 1, function (v) { return v.toFixed(0) + M; }],
+    ["spectrum_year", 0.5, 6, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["staff_fte", 10, 100, 5, function (v) { return v.toFixed(0) + " 人"; }],
+    ["staff_cost", 0.08, 0.25, 0.01, function (v) { return v.toFixed(2) + " M USD/人年"; }],
+    ["ground_maint", 0.01, 0.08, 0.01, PCT],
+    ["software_year", 1, 10, 0.5, function (v) { return v.toFixed(1) + M; }],
+    ["life_years", 2, 10, 0.5, function (v) { return v.toFixed(1) + " 年"; }],
+    ["survive_life", 0.5, 0.99, 0.01, PCT],
+    ["doa", 0, 0.1, 0.01, PCT],
+    ["sat_mass_kg", 50, 500, 10, function (v) { return v.toFixed(0) + " kg"; }],
+    ["launch_cap_kg", 500, 5000, 100, function (v) { return v.toFixed(0) + " kg"; }]
+  ];
+  var FMT = { req: function (v) { return (100 * v).toFixed(1) + " %"; } };
+  SL.forEach(function (s, i) {
+    var box = el(i < 6 ? "cost-main" : i < 17 ? "cost-more" : "rp"), d = document.createElement("div");
+    var lh = C.PARAMS[s[0]] ? "<small>低 / 基準 / 高:" + C.PARAMS[s[0]].map(s[4]).join(" / ") + "</small>" : "";
+    d.className = "ctl";
+    d.innerHTML = '<label for="' + s[0] + '">' + LABEL[s[0]] + ' <output id="' + s[0] + '-o" for="' + s[0] + '"></output></label>' +
+      '<input type="range" id="' + s[0] + '" min="' + s[1] + '" max="' + s[2] + '" step="' + s[3] + '">' + lh;
+    box.appendChild(d); FMT[s[0]] = s[4];
+  });
+  var IDS = SL.map(function (s) { return s[0]; }).concat(["req"]);
+  var state = { h: TW8.BASELINE.h, N: TW8.BASELINE.N, f_den: TW8.BASELINE.f_den };
+  function group(id, key, vals, fmt) {
+    var g = el(id);
+    vals.forEach(function (v) {
+      var b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = fmt(v);
+      b.addEventListener("click", function () { state[key] = v; update(); });
+      g.appendChild(b);
+    });
+  }
+  group("g-h", "h", [550, 800, 1200], function (v) { return v + " km"; });
+  group("g-N", "N", [48, 72, 96, 144, 192, 240], function (v) { return v + " 顆"; });
+  group("g-f", "f_den", [0, 24, 12, 6, 1], function (v) { return v === 0 ? "無" : v === 1 ? "全部" : "1/" + v; });
+
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = { h: state.h, N: state.N, f_den: state.f_den };
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    return p;
+  }
+  function setBase() {
+    IDS.forEach(function (k) { el(k).value = TW8.BASELINE[k]; });
+    state.h = TW8.BASELINE.h; state.N = TW8.BASELINE.N; state.f_den = TW8.BASELINE.f_den;
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function niceMax(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  function f0(v) { return v.toFixed(0); }
+  var HC = { 550: "--c-550", 800: "--c-800", 1200: "--c-1200" };
+
+  function drawCurve(r, p) {
+    var o = canvas("c-curve"), g = o.g, L = 52, R = o.w - 12, T = 10, B = o.h - 34;
+    var ymax = niceMax(Math.max.apply(null, r.curve) * 1.05);
+    var x = function (n) { return L + (R - L) * (n - 24) / (240 - 24); }, y = function (v) { return B - (B - T) * v / ymax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 5; i++) {
+      var v = ymax * i / 5; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke();
+      g.textAlign = "right"; g.fillText(f0(v), L - 4, y(v));
+    }
+    [48, 72, 96, 144, 192, 240].forEach(function (n) { g.textAlign = "center"; g.fillText(n, x(n), B + 12); });
+    g.fillText("星數 N(TCO 單位 M USD)", (L + R) / 2, B + 27);
+    [550, 800, 1200].forEach(function (h) {
+      var col = css(HC[h]);
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+      C.DESIGNS.forEach(function (d, i) { if (d[0] === h) { if (d[1] === 48) g.moveTo(x(d[1]), y(r.curve[i])); else g.lineTo(x(d[1]), y(r.curve[i])); } });
+      g.stroke(); g.lineWidth = 1.5;
+      C.DESIGNS.forEach(function (d, i) {
+        if (d[0] !== h) return;
+        var cx = x(d[1]), cy = y(r.curve[i]);
+        g.beginPath(); g.arc(cx, cy, 4, 0, 7);
+        if (d[2] >= p.req) { g.fillStyle = col; g.fill(); } else { g.fillStyle = css("--surface-1"); g.fill(); g.strokeStyle = col; g.stroke(); }
+        if (i === r.best) { g.strokeStyle = css("--text-primary"); g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.stroke(); g.lineWidth = 1.5; }
+        if (d[0] === p.h && d[1] === p.N) {
+          g.fillStyle = css("--text-primary"); g.textAlign = "left";
+          g.fillText("所選 " + f0(r.curve[i]), Math.min(cx + 10, R - 70), cy - 12);
+        }
+      });
+    });
+    g.lineWidth = 1;
+  }
+  var GROUPS = [["研發 NRE", "--g-nre", ["nre"]], ["初始部署", "--g-init", ["init_sat", "init_isl", "init_launch", "init_ins"]],
+                ["地面段與頻譜", "--g-ground", ["ground", "spectrum_once"]],
+                ["營運期補網", "--g-rep", ["rep_sat", "rep_isl", "rep_launch", "rep_ins"]],
+                ["營運固定", "--g-ops", ["staff", "maint", "soft", "spec"]]];
+  function drawStack(s) {
+    var o = canvas("c-stack"), g = o.g, L = 4, R = o.w - 4, T = 6, B = o.h - 22, xx = L;
+    GROUPS.forEach(function (gr) {
+      var v = 0; gr[2].forEach(function (k) { v += s[k]; });
+      var w = (R - L) * v / s.total;
+      g.fillStyle = css(gr[1]); g.fillRect(xx, T, Math.max(w - 1, 0), B - T);
+      if (w > 34) { g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(PCT(v / s.total), xx + w / 2, (T + B) / 2); }
+      xx += w;
+    });
+    g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+    g.fillText("0", L, B + 12); g.textAlign = "right"; g.fillText(f0(s.total) + " M USD", R, B + 12);
+  }
+  var ITEM_LABEL = {
+    nre: "衛星研發(NRE)", init_sat: "衛星量產(初始 N 顆)", init_isl: "星間鏈路與再生式溢價(初始)",
+    init_launch: "發射(初始部署)", ground: "地面段", spectrum_once: "頻譜與執照(一次性)", init_ins: "保險(初始部署)",
+    rep_sat: "營運 10 年:補網衛星", rep_isl: "營運 10 年:補網溢價", rep_launch: "營運 10 年:補網發射",
+    rep_ins: "營運 10 年:補網保險", staff: "營運 10 年:人力", maint: "營運 10 年:地面維護",
+    soft: "營運 10 年:軟體與資安", spec: "營運 10 年:頻譜年費"
+  };
+  function table(s) {
+    el("tbl").innerHTML = C.ITEM_KEYS.map(function (k) {
+      return "<tr><td>" + ITEM_LABEL[k] + "</td><td>" + s[k].toFixed(1) + "</td><td>" + (100 * s[k] / s.total).toFixed(1) + "%</td></tr>";
+    }).join("") + "<tr><th>總計</th><th>" + s.total.toFixed(1) + "</th><th>100%</th></tr>";
+  }
+  function drawFlow(r, p) {
+    var o = canvas("c-flow"), g = o.g, L = 44, R = o.w - 8, T = 8, B = o.h - 22, n = r.flows.length;
+    var ymax = niceMax(Math.max.apply(null, r.flows) * 1.08), bw = (R - L) / n;
+    var y = function (v) { return B - (B - T) * v / ymax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 4; i++) {
+      var v = ymax * i / 4; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke();
+      g.textAlign = "right"; g.fillText(f0(v), L - 4, y(v));
+    }
+    r.flows.forEach(function (f, i) {
+      var col = i < 3 ? "--g-ground" : i === 3 ? "--g-init" : "--g-ops";
+      g.fillStyle = css(col); g.fillRect(L + i * bw + bw * 0.15, y(f), bw * 0.7, B - y(f));
+      var pv = f / Math.pow(1 + p.discount, i + 1);
+      g.strokeStyle = css("--text-primary"); g.beginPath(); g.moveTo(L + i * bw + bw * 0.1, y(pv)); g.lineTo(L + i * bw + bw * 0.9, y(pv)); g.stroke();
+      g.fillStyle = css("--text-secondary"); g.textAlign = "center"; g.fillText(i + 1, L + (i + 0.5) * bw, B + 11);
+    });
+    g.textAlign = "right"; g.fillStyle = css("--text-secondary"); g.fillText("橫線 = 折現後", R, T + 6);
+  }
+  function drawTor(r, s) {
+    var o = canvas("c-tor"), g = o.g, rows = r.tor.slice().sort(function (a, b) { return Math.abs(b[2] - b[1]) - Math.abs(a[2] - a[1]); }).slice(0, 10);
+    var narrow = o.w < 480, L = narrow ? 96 : 170, R = o.w - 46, T = 6, B = o.h - 22, bh = (B - T) / rows.length;
+    var lo = s.total, hi = s.total;
+    rows.forEach(function (q) { lo = Math.min(lo, q[1], q[2]); hi = Math.max(hi, q[1], q[2]); });
+    var span = Math.max(hi - lo, 1), x0 = lo - span * 0.05, x1 = hi + span * 0.05, x = function (v) { return L + (R - L) * (v - x0) / (x1 - x0); };
+    rows.forEach(function (q, i) {
+      var yy = T + i * bh + bh * 0.18, hh = bh * 0.64;
+      [[q[1], "--c-550"], [q[2], "--c-1200"]].forEach(function (z) {
+        g.fillStyle = css(z[1]); var a = Math.min(x(z[0]), x(s.total)), w = Math.abs(x(z[0]) - x(s.total));
+        g.fillRect(a, yy, Math.max(w, 1), hh);
+      });
+      g.fillStyle = css("--text-primary"); g.textAlign = "right";
+      var lab = LABEL[q[0]]; if (narrow && lab.length > 7) lab = lab.slice(0, 7) + "…";
+      g.fillText(lab, L - 6, yy + hh / 2);
+      g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+      g.fillText(f0(Math.abs(q[2] - q[1])), R + 4, yy + hh / 2);
+    });
+    g.strokeStyle = css("--text-primary"); g.beginPath(); g.moveTo(x(s.total), T); g.lineTo(x(s.total), B); g.stroke();
+    g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    g.fillText(f0(x0 + 0.05 * span), x(x0 + 0.05 * span), B + 12); g.fillText(f0(x1 - 0.05 * span), x(x1 - 0.05 * span), B + 12);
+    g.fillText("目前 " + f0(s.total), x(s.total), B + 12);
+  }
+  function update() {
+    var p = params(), r = TW8.scenario(p), s = r.out;
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    [["g-h", "h"], ["g-N", "N"], ["g-f", "f_den"]].forEach(function (q) {
+      el(q[0]).querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(parseFloat(b.dataset.v) === p[q[1]])); });
+    });
+    document.querySelectorAll("[data-sc]").forEach(function (b) {
+      var j = +b.dataset.sc;
+      b.setAttribute("aria-pressed", String(C.COST_KEYS.every(function (k) { return Math.abs(p[k] - C.PARAMS[k][j]) < 1e-9; })));
+    });
+    el("k-tco").textContent = f0(s.total) + M;
+    el("k-tco2").textContent = "其中營運期 " + f0(s.total - s.capex_part) + M;
+    el("k-npv").textContent = f0(s.npv) + M;
+    el("k-npv2").textContent = "折現率 " + PCT(p.discount);
+    el("k-ann").textContent = s.annualized.toFixed(1) + M;
+    el("k-ann2").textContent = "每 Gbps-年 " + s.cost_gbps_yr.toFixed(2) + M;
+    el("k-gb").textContent = s.cost_per_gb.toFixed(2) + " USD";
+    el("k-gb2").textContent = "容量上限 " + s.ceiling_gbps.toFixed(1) + " Gbps";
+    el("k-rep").textContent = (100 * s.rep_share).toFixed(1) + " %";
+    el("k-rep2").textContent = "每年補造 " + s.build_per_year.toFixed(1) + " 顆;初始發射 " + s.launches_init + " 次 × " + s.k_per_launch + " 顆";
+    el("k-frac").textContent = s.frac_base.toFixed(3);
+    el("k-frac2").textContent = "最差 5% 時刻 " + s.frac_p05.toFixed(3) + ";天線 " + s.antennas + " 具";
+    var br = el("b-req");
+    br.className = "badge " + (s.pass_req ? "ok" : "no");
+    br.textContent = (s.pass_req ? "PASS" : "FAIL") + " 需求門檻:服務比例 " + s.frac_base.toFixed(3) + (s.pass_req ? " ≥ " : " < ") + p.req.toFixed(3);
+    var bb = el("b-best");
+    bb.className = "badge " + (s.is_best ? "ok" : "warn");
+    bb.textContent = (s.is_best ? "所選即" : "") + "可行設計中 TCO 最低:" + s.best_h + " km、" + s.best_N + " 顆、" + f0(s.best_total) + M +
+      "(" + s.n_feasible + " / 18 個設計達門檻)";
+    var ow = el("b-ow"), owr = C.ONEWEB.filter(function (q) { return q[0] === p.h && q[2] > 100; })[0];
+    ow.hidden = !owr;
+    if (owr) ow.textContent = "注意:" + owr[0] + " km 與 OneWeb 同殼層,24 小時內 50 km 內近距離事件約 " + owr[2] + " 件(" + owr[1] + " 顆,篩選等級);避碰成本未計入 TCO";
+    drawCurve(r, p); drawStack(s); table(s); drawFlow(r, p); drawTor(r, s);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 leo_constellation_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = TW8.scenario(Object.assign({}, TW8.BASELINE, r.p)).out, good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作(tw_cost.tco)一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll("[data-sc]").forEach(function (b) {
+    b.addEventListener("click", function () { C.COST_KEYS.forEach(function (k) { el(k).value = C.PARAMS[k][+b.dataset.sc]; }); update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 1 互動:雙基地雷達的航跡穩定度</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --main: #257de0; --truth: #8a8a86; --tx: #f47230; --rx: #00a888; --sig: #9b6bd6;
+  --shade: rgba(208,59,60,0.12); --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --main: #338ced; --truth: #77777a; --tx: #f5853f; --rx: #00b894; --sig: #b08ae6;
+    --shade: rgba(235,98,99,0.16); --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); text-align: right; }
+.ctl input[type=range] { width: 100%; accent-color: var(--main); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--main); color: var(--main); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-map { height: 320px; } #c-err { height: 220px; } #c-sig { height: 200px; } #c-sw { height: 230px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 1 互動:雙基地雷達的航跡穩定度</h1>
+<p class="sub">量測誤差、航跡連續性與 alpha-beta 濾波用 <code>bistatic_tracking.py</code> 的 <code>measurement_sigma</code>、<code>continuity</code>、<code>alpha_beta</code>;掃描門檻用 <code>bistatic_sweep.py</code> 的 <code>threshold</code>。預設值重現本章數字:Rt 111–216 km、Rr 59–197 km、距離乘積差 12.3 dB、4 m 天線 3 GHz 波束寬 1.75°(150 km 處 1° ≈ 2.6 km)、干擾機 5 W 撐得住、10 W 打穿,雜波係數 0.05 → 0.5 掉下懸崖。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">參數</h2>
+<fieldset>
+<legend>量測(決定每一拍準不準)</legend>
+<div class="ctl"><label for="snr_db">積分後 SNR <output id="snr_db-o" for="snr_db"></output></label>
+  <input type="range" id="snr_db" min="-10" max="40" step="0.5">
+  <small>示範輸入:本章逐拍 SNR 來自 STK,未隨章節保存;干擾與雜波會把它往下拉</small></div>
+<div class="presets" role="group" aria-label="接收天線直徑">
+  <button type="button" data-k="dish_m" data-v="4">4 m(本章)</button>
+  <button type="button" data-k="dish_m" data-v="8">8 m(實驗單 D4)</button>
+</div>
+<div class="ctl"><label for="dish_m">接收天線直徑 <output id="dish_m-o" for="dish_m"></output></label>
+  <input type="range" id="dish_m" min="1" max="12" step="0.5"></div>
+<div class="ctl"><label for="freq_ghz">頻率 <output id="freq_ghz-o" for="freq_ghz"></output></label>
+  <input type="range" id="freq_ghz" min="1" max="10" step="0.1"></div>
+<div class="ctl"><label for="pulse_us">脈寬 <output id="pulse_us-o" for="pulse_us"></output></label>
+  <input type="range" id="pulse_us" min="0.1" max="10" step="0.1"></div>
+</fieldset>
+<fieldset>
+<legend>偵測中斷(示範情境)</legend>
+<div class="presets" role="group" aria-label="中斷情境">
+  <button type="button" data-out="0,1">乾淨</button>
+  <button type="button" data-out="55,1">中斷 55 s</button>
+  <button type="button" data-out="120,0.9">中斷 120 s + 漏偵</button>
+</div>
+<div class="ctl"><label for="out_start_min">中斷起點 <output id="out_start_min-o" for="out_start_min"></output></label>
+  <input type="range" id="out_start_min" min="0" max="22" step="0.5"></div>
+<div class="ctl"><label for="out_len_s">中斷長度 <output id="out_len_s-o" for="out_len_s"></output></label>
+  <input type="range" id="out_len_s" min="0" max="300" step="5">
+  <small>55 s = 本章 20 W 干擾情境的最長中斷</small></div>
+<div class="ctl"><label for="pd">其餘各拍 PDet <output id="pd-o" for="pd"></output></label>
+  <input type="range" id="pd" min="0" max="1" step="0.01"></div>
+<div class="ctl"><label for="pdet_min">偵測判準 PDet ≥ <output id="pdet_min-o" for="pdet_min"></output></label>
+  <input type="range" id="pdet_min" min="0.05" max="1" step="0.05"></div>
+</fieldset>
+<fieldset>
+<legend>alpha-beta 濾波</legend>
+<div class="presets" role="group" aria-label="alpha">
+  <button type="button" data-k="alpha" data-v="0.5">α 0.5(本章)</button>
+  <button type="button" data-k="alpha" data-v="0.2">α 0.2(實驗單 D3)</button>
+</div>
+<div class="ctl"><label for="alpha">α(信量測的程度) <output id="alpha-o" for="alpha"></output></label>
+  <input type="range" id="alpha" min="0.05" max="1" step="0.05"></div>
+<div class="ctl"><label for="beta">β(速度修正) <output id="beta-o" for="beta"></output></label>
+  <input type="range" id="beta" min="0" max="1" step="0.02"></div>
+<div class="ctl"><label for="coast_s">外推上限 <output id="coast_s-o" for="coast_s"></output></label>
+  <input type="range" id="coast_s" min="5" max="120" step="5">
+  <small>連續外推超過就宣告航跡丟失;本章 30 s</small></div>
+</fieldset>
+<fieldset>
+<legend>掃描判讀</legend>
+<div class="ctl"><label for="floor">偵測率門檻 <output id="floor-o" for="floor"></output></label>
+  <input type="range" id="floor" min="0.05" max="1" step="0.01"></div>
+</fieldset>
+<button type="button" id="reset">回到本章基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">3 dB 波束寬</div><div class="v" id="k-bw"></div></div>
+  <div class="kpi"><div class="k">150 km 處 σ橫向 / σ距離</div><div class="v" id="k-sig"></div></div>
+  <div class="kpi"><div class="k">偵測率 / 最長中斷</div><div class="v" id="k-rate"></div></div>
+  <div class="kpi"><div class="k">航跡存活 / 重起</div><div class="v" id="k-alive"></div></div>
+  <div class="kpi"><div class="k">RMS / P95 位置誤差</div><div class="v" id="k-rms"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-held"></span>
+  <span class="badge" id="b-jam"></span>
+</div>
+
+<div class="card chart">
+  <h2>平面圖:真值航跡、兩站與濾波估計</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--truth)"></i>真值航跡(FL300、250 m/s)</span>
+    <span><i class="sw" style="background:var(--main)"></i>濾波估計</span>
+    <span><i class="sw" style="background:var(--bad)"></i>未偵測的拍</span>
+    <span><i class="sw" style="background:var(--sig)"></i>Cassini 卵形線 Rt·Rr = 常數</span>
+  </div>
+  <canvas id="c-map" role="img" aria-label="發射站、接收站、真值航跡與濾波估計的平面圖"></canvas>
+  <p class="note" id="n-geo"></p>
+</div>
+
+<div class="card chart">
+  <h2>位置誤差 vs 真值(對數軸)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--main)"></i>濾波誤差 |估計 − 真值|</span>
+    <span><i class="sw" style="background:var(--sig)"></i>單拍量測 σ(各軸等效)</span>
+    <span><i class="sw" style="background:var(--shade)"></i>中斷區間</span>
+  </div>
+  <canvas id="c-err" role="img" aria-label="濾波位置誤差對時間"></canvas>
+  <p class="note">中斷時濾波器只能外推,超過外推上限就丟失航跡、下一拍重新起始(底部紅色刻度)。航路在 10.5 min 左右轉彎約 29°:把中斷移到轉彎附近並放寬外推上限,外推的直線會偏離真值,誤差衝到數公里,即本章四宮格 D 的現象。</p>
+</div>
+
+<div class="card chart">
+  <h2>量測誤差 vs 接收距離</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--sig)"></i>橫向 σθ·R</span>
+    <span><i class="sw" style="background:var(--tx)"></i>距離 σR</span>
+    <span><i class="sw" style="background:var(--grid)"></i>本航跡的 Rr 範圍</span>
+  </div>
+  <canvas id="c-sig" role="img" aria-label="距離與橫向量測誤差對接收距離"></canvas>
+  <p class="note">σR = c / (2B·√(2·SNR)),σθ = θ3dB / (1.6·√(2·SNR))。橫向誤差隨距離線性增加,遠距離時比距離誤差大一到兩個數量級:雙基地定位精度幾乎由角度決定。</p>
+</div>
+
+<div class="card chart">
+  <h2>STK 掃描:偵測率對干擾功率與雜波係數</h2>
+  <div class="presets" role="group" aria-label="掃描切換">
+    <button type="button" data-sw="jam">干擾機功率(雜波關)</button>
+    <button type="button" data-sw="clut">雜波反射係數(干擾關)</button>
+  </div>
+  <canvas id="c-sw" role="img" aria-label="偵測率掃描曲線"></canvas>
+  <p class="note" id="n-sw"></p>
+</div>
+
+<div class="card chart">
+  <h2>本章 STK 實測:四情境(20 W 干擾、雜波係數 0.05)</h2>
+  <div class="tw"><table aria-label="四情境實測結果">
+    <thead><tr><th>情境</th><th>偵測率</th><th>最長中斷</th><th>命中率</th><th>航跡存活</th><th>重起</th><th>RMS</th><th>P95</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note" id="n-cases"></p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 bistatic_tracking.py(measurement_sigma、continuity、alpha_beta)、bistatic_sweep.py(threshold)同一套公式。
+// 真值航跡:Connect 腳本的三個航點,以接收站為原點的等距平面投影,FL300、250 m/s,每 5 s 一拍。
+// 掃描與四情境表:實驗單 Part C–E、導論 2.5–2.8 節的 STK 實測值(只顯示,不重算)。
+var RB = (function () {
+  var C = {
+    C_LIGHT: 299792458.0, STEP: 5.0, PDET_MIN: 0.8, COAST_MAX: 30.0, SEED: 20240601,
+    R_EARTH: 6371000.0, ALT_M: 9144.0, SPEED: 250.0,
+    TX: [24.90, 120.85], RX: [24.30, 120.45],
+    WAYPOINTS: [[26.00, 119.90], [24.60, 119.70], [23.00, 120.40]],
+    // [功率 W, 偵測率, 最長中斷 s];20 W 取自四情境「只有干擾」(同一組設定)
+    JAM: [[0.1, 1.000, 0], [1, 0.982, 10], [5, 0.939, 30], [10, 0.896, 40], [20, 0.832, 55],
+          [50, 0.614, 160], [200, 0.300, 205], [2000, 0.104, 225]],
+    // [反射係數, 偵測率, 最長中斷 s];係數 50 的中斷本章未列
+    CLUT: [[0.01, 1.000, 0], [0.05, 1.000, 0], [0.5, 0.861, 110], [5, 0.700, 135], [50, 0.425, null], [5000, 0.068, 390]],
+    // [情境, 偵測率, 最長中斷 s, 中斷次數, 命中率, 航跡存活, 重起, RMS m, P95 m]
+    CASES: [["乾淨", 1.000, 0, 0, 1.000, 1.000, 0, 189, 375], ["只有雜波", 1.000, 0, 0, 0.996, 1.000, 0, 196, 398],
+            ["只有干擾", 0.832, 55, 7, 0.861, 0.957, 3, 918, 986], ["干擾+雜波", 0.829, 55, 7, 0.857, 0.957, 3, 920, 996]],
+    TX_POWER_W: 100000.0, JAM_POWER_W: 20.0
+  };
+  var BASELINE = { snr_db: 20, dish_m: 4, freq_ghz: 3, pulse_us: 1, out_start_min: 12, out_len_s: 55, pd: 1,
+                   pdet_min: 0.8, alpha: 0.5, beta: 0.1, coast_s: 30, floor: 0.9 };
+  var D2R = Math.PI / 180;
+  function proj(ll) {
+    var lat0 = C.RX[0] * D2R, lon0 = C.RX[1] * D2R;
+    return [C.R_EARTH * Math.cos(lat0) * (ll[1] * D2R - lon0), C.R_EARTH * (ll[0] * D2R - lat0)];
+  }
+  function geometry() {
+    var W = C.WAYPOINTS.map(proj), tx = proj(C.TX), L = [], tot = 0, i;
+    for (i = 0; i + 1 < W.length; i++) { L.push(Math.hypot(W[i + 1][0] - W[i][0], W[i + 1][1] - W[i][1])); tot += L[i]; }
+    var dur = tot / C.SPEED, H = C.ALT_M, g = { t: [], xyz: [], rr: [], rt: [], beta: [], tx: tx, wp: W, dur: dur };
+    for (var k = 0; k * C.STEP < dur; k++) {
+      var t = k * C.STEP, s = C.SPEED * t, j = 0;
+      while (j < L.length - 1 && s > L[j]) { s -= L[j]; j++; }
+      var f = s / L[j], x = W[j][0] + f * (W[j + 1][0] - W[j][0]), y = W[j][1] + f * (W[j + 1][1] - W[j][1]);
+      var ax = tx[0] - x, ay = tx[1] - y, rt = Math.sqrt(ax * ax + ay * ay + H * H), rr = Math.sqrt(x * x + y * y + H * H);
+      var cb = (ax * -x + ay * -y + H * H) / (rt * rr);
+      g.t.push(t); g.xyz.push([x, y, H]); g.rr.push(rr); g.rt.push(rt);
+      g.beta.push(Math.acos(Math.max(-1, Math.min(1, cb))) / D2R);
+    }
+    return g;
+  }
+  function measurementSigma(snrDb, bw, rng, pw) {          // bistatic_tracking.measurement_sigma
+    var snr = Math.max(Math.pow(10.0, snrDb / 10.0), 1e-3);
+    return [C.C_LIGHT / (2.0 * (1.0 / pw) * Math.sqrt(2.0 * snr)), (bw / (1.6 * Math.sqrt(2.0 * snr))) * rng];
+  }
+  function continuity(pdet, thresh) {                       // bistatic_tracking.continuity
+    var gaps = [], run = 0, nok = 0;
+    for (var i = 0; i < pdet.length; i++) {
+      var ok = isFinite(pdet[i]) && pdet[i] >= thresh;
+      if (ok) { nok++; if (run) gaps.push(run); run = 0; } else run++;
+    }
+    if (run) gaps.push(run);
+    return [pdet.length ? nok / pdet.length : 0, gaps.length ? Math.max.apply(null, gaps) * C.STEP : 0, gaps.length];
+  }
+  function alphaBeta(t, meas, hit, alpha, beta, coastMax) { // bistatic_tracking.alpha_beta
+    var n = t.length, est = [], alive = [], x = null, v = null, coast = 0, restarts = 0, started = false, a;
+    for (var k = 0; k < n; k++) {
+      var dt = k ? t[k] - t[k - 1] : 0;
+      if (x) for (a = 0; a < 3; a++) x[a] = x[a] + v[a] * dt;
+      if (hit[k]) {
+        if (!x) { x = meas[k].slice(); v = [0, 0, 0]; if (started) restarts++; started = true; }
+        else {
+          for (a = 0; a < 3; a++) {
+            var r = meas[k][a] - x[a]; x[a] = x[a] + alpha * r; if (dt > 0) v[a] = v[a] + (beta / dt) * r;
+          }
+        }
+        coast = 0;
+      } else { coast += dt; if (coast > coastMax) { x = null; v = null; } }
+      est.push(x ? x.slice() : null); alive.push(!!x);
+    }
+    return [est, alive, restarts];
+  }
+  function threshold(rows, floor) {                         // bistatic_sweep.threshold
+    var prev = null;
+    for (var i = 0; i < rows.length; i++) { if (rows[i][1] < floor) return [prev, rows[i][0]]; prev = rows[i][0]; }
+    return [prev, null];
+  }
+  function rng(seed) {                                      // xorshift32 + Box-Muller(Python 端有同一份)
+    var s = seed >>> 0;
+    function u() { s = (s ^ (s << 13)) >>> 0; s = (s ^ (s >>> 17)) >>> 0; s = (s ^ (s << 5)) >>> 0; return s / 4294967296; }
+    function gauss() { var u1 = u(), u2 = u(); if (u1 <= 0) u1 = 1e-300; return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2); }
+    return { u: u, gauss: gauss };
+  }
+  function pct(sorted, q) {
+    var pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+  function minmax(a) { return [Math.min.apply(null, a), Math.max.apply(null, a)]; }
+  function scenario(p) {
+    var g = geometry(), n = g.t.length, i, a;
+    var lam = C.C_LIGHT / (p.freq_ghz * 1e9), bwDeg = 70.0 * lam / p.dish_m, bw = bwDeg * D2R, pw = p.pulse_us * 1e-6;
+    var s150 = measurementSigma(p.snr_db, bw, 150e3, pw), sigma = [], sumSig = 0;
+    for (i = 0; i < n; i++) {
+      var sg = measurementSigma(p.snr_db, bw, g.rr[i], pw);
+      sigma.push(Math.sqrt((sg[0] * sg[0] + 2 * sg[1] * sg[1]) / 3.0)); sumSig += sigma[i];
+    }
+    var t0 = p.out_start_min * 60, t1 = t0 + p.out_len_s, pdet = [], out = [];
+    for (i = 0; i < n; i++) { var o = g.t[i] >= t0 && g.t[i] < t1; out.push(o); pdet.push(o ? 0 : p.pd); }
+    var cont = continuity(pdet, p.pdet_min);
+    var R = rng(C.SEED), hit = [], meas = [], nhit = 0;
+    for (i = 0; i < n; i++) { hit.push(R.u() < pdet[i]); nhit += hit[i] ? 1 : 0; }
+    for (i = 0; i < n; i++) { var m = []; for (a = 0; a < 3; a++) m.push(g.xyz[i][a] + R.gauss() * sigma[i]); meas.push(m); }
+    var ab = alphaBeta(g.t, meas, hit, p.alpha, p.beta, p.coast_s), err = [], e = [], nal = 0;
+    for (i = 0; i < n; i++) {
+      nal += ab[1][i] ? 1 : 0;
+      if (!ab[0][i]) { err.push(NaN); continue; }
+      var dx = ab[0][i][0] - g.xyz[i][0], dy = ab[0][i][1] - g.xyz[i][1], dz = ab[0][i][2] - g.xyz[i][2];
+      err.push(Math.sqrt(dx * dx + dy * dy + dz * dz)); e.push(err[i]);
+    }
+    var ss = 0; e.forEach(function (v) { ss += v * v; });
+    var es = e.slice().sort(function (x, y) { return x - y; });
+    var rs = g.rt.map(function (v, k) { return v + g.rr[k]; }), pr = g.rt.map(function (v, k) { return v * g.rr[k]; });
+    var mmR = minmax(g.rr), mmT = minmax(g.rt), mmS = minmax(rs), mmB = minmax(g.beta), mmP = minmax(pr);
+    var tj = threshold(C.JAM, p.floor), tc = threshold(C.CLUT, p.floor);
+    var lost = function (rows) { return rows.filter(function (r) { return r[2] !== null && r[2] > p.coast_s; }).length; };
+    return {
+      n: n, rr_min: mmR[0] / 1e3, rr_max: mmR[1] / 1e3, rt_min: mmT[0] / 1e3, rt_max: mmT[1] / 1e3,
+      rs_min: mmS[0] / 1e3, rs_max: mmS[1] / 1e3, beta_min: mmB[0], beta_max: mmB[1],
+      prod_min: mmP[0] / 1e6, prod_max: mmP[1] / 1e6, prod_db: 20 * Math.log10(mmP[1] / mmP[0]),
+      baseline_km: Math.hypot(g.tx[0], g.tx[1]) / 1e3,
+      beam_deg: bwDeg, m_per_deg150: 150e3 * D2R, sig_r: s150[0], sig_x150: s150[1],
+      sigma150: Math.sqrt((s150[0] * s150[0] + 2 * s150[1] * s150[1]) / 3.0), sigma_mean: sumSig / n,
+      rate: cont[0], longest: cont[1], ngap: cont[2], held: cont[1] <= p.coast_s,
+      hit: nhit / n, alive: nal / n, restarts: ab[2],
+      rms: e.length ? Math.sqrt(ss / e.length) : null, p95: e.length ? pct(es, 0.95) : null,
+      err_max: e.length ? es[es.length - 1] : null,
+      jam_ok: tj[0], jam_bad: tj[1], clut_ok: tc[0], clut_bad: tc[1], jam_lost: lost(C.JAM), clut_lost: lost(C.CLUT),
+      series: { g: g, est: ab[0], alive: ab[1], hit: hit, out: out, err: err, sigma: sigma }
+    };
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, measurementSigma: measurementSigma };
+})();
+if (typeof module !== "undefined") module.exports = RB;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"snr_db":20,"dish_m":4,"freq_ghz":3,"pulse_us":1,"out_start_min":12,"out_len_s":55,"pd":1,"pdet_min":0.8,"alpha":0.5,"beta":0.1,"coast_s":30,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.982078853046595,"restarts":1,"rms":228.71129728925644,"p95":478.5224695540794,"err_max":956.6615476862897,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.5,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.982078853046595,"restarts":1,"rms":228.71129728925644,"p95":478.5224695540794,"err_max":956.6615476862897,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.95,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.7992831541218638,"restarts":1,"rms":496.9826873375629,"p95":1253.1166790957936,"err_max":2393.6403794680573,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.8,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.8207885304659498,"restarts":1,"rms":1612.8842112349928,"p95":4029.943964923438,"err_max":4955.376132277299,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.5,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.9139784946236559,"longest":120.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.953405017921147,"restarts":1,"rms":780.5898268493781,"p95":2267.9319674749013,"err_max":3388.165848919822,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.95,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.910394265232975,"restarts":3,"rms":203.98570960848275,"p95":360.72909232435467,"err_max":682.604131696436,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":20.0,"dish_m":4.0,"freq_ghz":3.0,"pulse_us":1.0,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.8,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.967741935483871,"restarts":1,"rms":183.33899779961752,"p95":313.72416944697585,"err_max":526.0681386460362,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.5,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.982078853046595,"restarts":1,"rms":281.2612162235114,"p95":488.98259109642106,"err_max":1060.4648789359921,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.95,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.7992831541218638,"restarts":1,"rms":532.835643178079,"p95":1227.9389907514565,"err_max":2590.046731690004,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.8,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.8207885304659498,"restarts":1,"rms":1630.687816261613,"p95":4063.883150712626,"err_max":4874.936502597605,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.5,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.9139784946236559,"longest":120.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.953405017921147,"restarts":1,"rms":800.5093537302266,"p95":2278.724484905656,"err_max":3481.303812126492,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.95,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.910394265232975,"restarts":3,"rms":316.8754270954218,"p95":555.186505709685,"err_max":1079.2805447746712,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":10.0,"dish_m":8.0,"freq_ghz":3.0,"pulse_us":0.5,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.8,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.8743946691666667,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":319.9198204534105,"sigma150":261.3925808888743,"sigma_mean":186.1749759469545,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.967741935483871,"restarts":1,"rms":287.53639489088636,"p95":484.1782511017151,"err_max":831.969670376107,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.5,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.982078853046595,"restarts":1,"rms":251.27401057182743,"p95":486.04541785441427,"err_max":970.2401142482296,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.95,"alpha":0.5,"beta":0.1,"coast_s":30.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.7992831541218638,"restarts":1,"rms":511.8401614571135,"p95":1243.486177733943,"err_max":2483.082249837582,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":2.0,"out_len_s":300.0,"pd":0.6,"pdet_min":0.8,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.4910394265232975,"alive":0.8207885304659498,"restarts":1,"rms":1620.5771402838564,"p95":4052.8770660201662,"err_max":4918.44452299621,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.5,"alpha":0.2,"beta":0.05,"coast_s":60.0,"floor":0.5},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.9139784946236559,"longest":120.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.953405017921147,"restarts":1,"rms":789.2282925594402,"p95":2269.7823829468607,"err_max":3430.5191792641476,"jam_ok":50,"jam_bad":200,"clut_ok":5,"clut_bad":50,"jam_lost":3,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":9.0,"out_len_s":120.0,"pd":0.9,"pdet_min":0.95,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.75},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.8172043010752689,"alive":0.910394265232975,"restarts":3,"rms":255.40263145453906,"p95":444.48021855448815,"err_max":864.1463374639211,"jam_ok":20,"jam_bad":50,"clut_ok":0.5,"clut_bad":5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":30.0,"dish_m":2.0,"freq_ghz":1.5,"pulse_us":5.0,"out_start_min":12.0,"out_len_s":55.0,"pd":1.0,"pdet_min":0.8,"alpha":0.8,"beta":0.4,"coast_s":10.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":6.995157353333334,"m_per_deg150":2617.993877991494,"sig_r":16.758907880743763,"sig_x150":255.93585636272846,"sigma150":209.19463515874526,"sigma_mean":149.06776303113477,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.967741935483871,"restarts":1,"rms":230.88540633741968,"p95":387.92892047007257,"err_max":665.6738206338947,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":6,"clut_lost":3}},{"p":{"snr_db":20,"dish_m":4,"freq_ghz":3,"pulse_us":1,"out_start_min":12,"out_len_s":55,"pd":0.0,"pdet_min":0.8,"alpha":0.5,"beta":0.1,"coast_s":30,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.0,"alive":0.0,"restarts":0,"rms":null,"p95":null,"err_max":null,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":-10.0,"dish_m":1.0,"freq_ghz":1.0,"pulse_us":10.0,"out_start_min":12,"out_len_s":55,"pd":1,"pdet_min":0.8,"alpha":0.5,"beta":0.1,"coast_s":30,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":20.98547206,"m_per_deg150":2617.993877991494,"sig_r":3351.7815761487527,"sig_x150":76780.75690881853,"sigma150":62721.08551015461,"sigma_mean":44661.149259701975,"rate":0.9605734767025089,"longest":55.0,"ngap":1,"held":false,"hit":0.9605734767025089,"alive":0.982078853046595,"restarts":1,"rms":49504.25493016488,"p95":86926.46993026741,"err_max":147685.76819219824,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":20,"dish_m":4,"freq_ghz":3,"pulse_us":1,"out_start_min":0.0,"out_len_s":300.0,"pd":1,"pdet_min":0.8,"alpha":0.5,"beta":0.1,"coast_s":120.0,"floor":1.0},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.7849462365591398,"longest":300.0,"ngap":1,"held":false,"hit":0.7849462365591398,"alive":0.7849462365591398,"restarts":0,"rms":201.025626052566,"p95":394.75840072889605,"err_max":1051.9807024921367,"jam_ok":0.1,"jam_bad":1,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":3,"clut_lost":2}},{"p":{"snr_db":20,"dish_m":4,"freq_ghz":3,"pulse_us":1,"out_start_min":12,"out_len_s":55,"pd":0.75,"pdet_min":0.8,"alpha":1.0,"beta":0.0,"coast_s":30,"floor":0.05},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.0,"longest":1395.0,"ngap":1,"held":false,"hit":0.7311827956989247,"alive":0.974910394265233,"restarts":1,"rms":1180.0788616871594,"p95":2542.8443496274103,"err_max":7477.532495000475,"jam_ok":2000,"jam_bad":null,"clut_ok":5000,"clut_bad":null,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":40.0,"dish_m":12.0,"freq_ghz":10.0,"pulse_us":0.1,"out_start_min":12,"out_len_s":0.0,"pd":1,"pdet_min":0.8,"alpha":0.5,"beta":0.1,"coast_s":30,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":0.17487893383333333,"m_per_deg150":2617.993877991494,"sig_r":0.10599264000019162,"sig_x150":2.0233506025297983,"sigma150":1.6531918381572865,"sigma_mean":1.1774739346388792,"rate":1.0,"longest":0.0,"ngap":0,"held":true,"hit":1.0,"alive":1.0,"restarts":0,"rms":134.3810547019896,"p95":264.39758119518785,"err_max":912.8831362184995,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":5,"clut_lost":3}},{"p":{"snr_db":20,"dish_m":4,"freq_ghz":3,"pulse_us":1,"out_start_min":10.0,"out_len_s":150.0,"pd":1,"pdet_min":0.8,"alpha":0.5,"beta":0.3,"coast_s":120.0,"floor":0.9},"out":{"n":279,"rr_min":58.96009047564419,"rr_max":197.28987928254793,"rt_min":111.6377045551421,"rt_max":215.48433166409353,"rs_min":185.9476506914589,"rs_max":359.48353668398096,"beta_min":3.6483109281638493,"beta_max":42.85019407442299,"prod_min":7560.843656111787,"prod_max":31029.572453871217,"prod_db":12.264110677132962,"baseline_km":78.06683313907546,"beam_deg":1.7487893383333335,"m_per_deg150":2617.993877991494,"sig_r":10.599264000019161,"sig_x150":202.33506025297984,"sigma150":165.31918381572868,"sigma_mean":117.74739346388793,"rate":0.8924731182795699,"longest":150.0,"ngap":1,"held":false,"hit":0.8924731182795699,"alive":0.978494623655914,"restarts":1,"rms":1765.1607420037797,"p95":2649.9355840435715,"err_max":11466.906055494024,"jam_ok":5,"jam_bad":10,"clut_ok":0.05,"clut_bad":0.5,"jam_lost":3,"clut_lost":2}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["snr_db", "dish_m", "freq_ghz", "pulse_us", "out_start_min", "out_len_s", "pd", "pdet_min",
+             "alpha", "beta", "coast_s", "floor"];
+  var FMT = {
+    snr_db: function (v) { return v.toFixed(1) + " dB"; }, dish_m: function (v) { return v.toFixed(1) + " m"; },
+    freq_ghz: function (v) { return v.toFixed(1) + " GHz"; }, pulse_us: function (v) { return v.toFixed(1) + " µs"; },
+    out_start_min: function (v) { return v.toFixed(1) + " min"; }, out_len_s: function (v) { return v.toFixed(0) + " s"; },
+    pd: function (v) { return v.toFixed(2); }, pdet_min: function (v) { return v.toFixed(2); },
+    alpha: function (v) { return v.toFixed(2); }, beta: function (v) { return v.toFixed(2); },
+    coast_s: function (v) { return v.toFixed(0) + " s"; }, floor: function (v) { return (100 * v).toFixed(0) + " %"; }
+  };
+  var C = RB.C, sweep = "jam";
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() { IDS.forEach(function (k) { el(k).value = RB.BASELINE[k]; }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle"; g.lineJoin = "round";
+    return { g: g, w: w, h: h };
+  }
+  function fm(v) { return v >= 1000 ? (v / 1000).toFixed(2) + " km" : v.toFixed(0) + " m"; }
+  function gx(v) { return v === null ? "—" : String(v); }
+  function drawMap(s) {
+    var o = canvas("c-map"), g = o.g, G = s.series.g, P = G.xyz, pad = 22;
+    var xs = P.map(function (q) { return q[0]; }).concat([0, G.tx[0]]), ys = P.map(function (q) { return q[1]; }).concat([0, G.tx[1]]);
+    var x0 = Math.min.apply(null, xs) - 40e3, x1 = Math.max.apply(null, xs) + 40e3;
+    var y0 = Math.min.apply(null, ys) - 10e3, y1 = Math.max.apply(null, ys) + 10e3;
+    var sc = Math.min((o.w - 2 * pad) / (x1 - x0), (o.h - 2 * pad) / (y1 - y0));
+    var cx = o.w / 2 - sc * (x0 + x1) / 2, cy = o.h / 2 + sc * (y0 + y1) / 2;
+    var X = function (v) { return cx + sc * v; }, Y = function (v) { return cy - sc * v; };
+    // 50 km 格線
+    g.strokeStyle = css("--grid");
+    for (var gv = Math.ceil(x0 / 50e3) * 50e3; gv < x1; gv += 50e3) { g.beginPath(); g.moveTo(X(gv), 0); g.lineTo(X(gv), o.h); g.stroke(); }
+    for (gv = Math.ceil(y0 / 50e3) * 50e3; gv < y1; gv += 50e3) { g.beginPath(); g.moveTo(0, Y(gv)); g.lineTo(o.w, Y(gv)); g.stroke(); }
+    // Cassini 卵形線(地面投影,忽略高度):焦點 = 兩站,b² = 本航跡 Rt·Rr 的最小與最大值
+    var mx = G.tx[0] / 2, my = G.tx[1] / 2, a = Math.hypot(G.tx[0], G.tx[1]) / 2, rot = Math.atan2(G.tx[1], G.tx[0]);
+    g.strokeStyle = css("--sig"); g.setLineDash([5, 4]); g.fillStyle = css("--sig");
+    [s.prod_min * 1e6, s.prod_max * 1e6].forEach(function (b2, idx) {
+      g.beginPath();
+      for (var j = 0; j <= 360; j++) {
+        var th = j * Math.PI / 180, c2 = Math.cos(2 * th), s2 = Math.sin(2 * th);
+        var r = Math.sqrt(a * a * c2 + Math.sqrt(Math.max(b2 * b2 - Math.pow(a, 4) * s2 * s2, 0)));
+        var px = mx + r * Math.cos(th + rot), py = my + r * Math.sin(th + rot);
+        if (j) g.lineTo(X(px), Y(py)); else g.moveTo(X(px), Y(py));
+      }
+      g.stroke();
+      g.textAlign = "left"; g.fillText((b2 / 1e6).toExponential(1).replace("e+", "e") + " km²", Math.min(X(mx + Math.sqrt(a * a + b2)) + 4 - (idx ? 70 : 0), o.w - 64), Y(my) + (idx ? 12 : -10));
+    });
+    g.setLineDash([]);
+    // 基線與兩站
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(G.tx[0]), Y(G.tx[1])); g.stroke(); g.setLineDash([]);
+    [[G.tx, "--tx", "Tx 發射站"], [[0, 0], "--rx", "Rx 接收站"]].forEach(function (q) {
+      g.fillStyle = css(q[1]); g.beginPath(); g.moveTo(X(q[0][0]), Y(q[0][1]) - 7); g.lineTo(X(q[0][0]) - 6, Y(q[0][1]) + 5);
+      g.lineTo(X(q[0][0]) + 6, Y(q[0][1]) + 5); g.closePath(); g.fill();
+      g.fillStyle = css("--text-primary"); g.textAlign = "left"; g.fillText(q[2], X(q[0][0]) + 9, Y(q[0][1]));
+    });
+    // 真值航跡
+    g.strokeStyle = css("--truth"); g.lineWidth = 3; g.beginPath();
+    P.forEach(function (q, k) { if (k) g.lineTo(X(q[0]), Y(q[1])); else g.moveTo(X(q[0]), Y(q[1])); });
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css("--text-secondary"); g.textAlign = "center"; g.fillText("起點(北)", X(P[0][0]), Y(P[0][1]) - 10);
+    // 濾波估計
+    g.strokeStyle = css("--main"); g.lineWidth = 1.6; g.beginPath(); var pen = false;
+    s.series.est.forEach(function (q) {
+      if (!q) { pen = false; return; }
+      if (pen) g.lineTo(X(q[0]), Y(q[1])); else g.moveTo(X(q[0]), Y(q[1])); pen = true;
+    });
+    g.stroke(); g.lineWidth = 1;
+    // 未偵測的拍
+    g.strokeStyle = css("--bad"); g.lineWidth = 1.6;
+    P.forEach(function (q, k) {
+      if (s.series.hit[k]) return;
+      var u = X(q[0]), v = Y(q[1]); g.beginPath(); g.moveTo(u - 3, v - 3); g.lineTo(u + 3, v + 3); g.moveTo(u + 3, v - 3); g.lineTo(u - 3, v + 3); g.stroke();
+    });
+    g.lineWidth = 1;
+    g.fillStyle = css("--text-secondary"); g.textAlign = "right"; g.fillText("格線 50 km", o.w - 6, o.h - 8);
+  }
+  function drawErr(s) {
+    var o = canvas("c-err"), g = o.g, L = 54, R = o.w - 12, T = 8, B = o.h - 30, t = s.series.g.t;
+    var tmax = t[t.length - 1] / 60, lo = 0, hi = 5;
+    var x = function (m) { return L + (R - L) * m / tmax; };
+    var y = function (v) { var l = Math.log10(Math.max(v, 1)); return B - (B - T) * (Math.min(l, hi) - lo) / (hi - lo); };
+    g.fillStyle = css("--shade");
+    s.series.out.forEach(function (q, k) { if (q) g.fillRect(x(t[k] / 60) - (R - L) * 2.5 / 60 / tmax, T, (R - L) * 5 / 60 / tmax, B - T); });
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    ["1 m", "10 m", "100 m", "1 km", "10 km", "100 km"].forEach(function (lab, i) {
+      g.beginPath(); g.moveTo(L, y(Math.pow(10, i))); g.lineTo(R, y(Math.pow(10, i))); g.stroke();
+      g.textAlign = "right"; g.fillText(lab, L - 4, y(Math.pow(10, i)));
+    });
+    for (var m = 0; m <= tmax; m += 5) {
+      g.beginPath(); g.moveTo(x(m), T); g.lineTo(x(m), B); g.stroke(); g.textAlign = "center"; g.fillText(m, x(m), B + 11);
+    }
+    g.fillText("時間 (min)", (L + R) / 2, B + 24);
+    function line(arr, col, w, dash) {
+      g.strokeStyle = css(col); g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); var pen = false;
+      arr.forEach(function (v, k) {
+        if (!isFinite(v)) { pen = false; return; }
+        if (pen) g.lineTo(x(t[k] / 60), y(v)); else g.moveTo(x(t[k] / 60), y(v)); pen = true;
+      });
+      g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    }
+    line(s.series.sigma, "--sig", 1.4, [5, 3]);
+    line(s.series.err, "--main", 1.6);
+    s.series.alive.forEach(function (al, k) {
+      if (!al) { g.fillStyle = css("--bad"); g.fillRect(x(t[k] / 60) - 1, B - 5, 2, 5); }
+    });
+  }
+  function drawSig(s, p) {
+    var o = canvas("c-sig"), g = o.g, L = 54, R = o.w - 12, T = 8, B = o.h - 30, rmax = 250;
+    var bw = 70 * (C.C_LIGHT / (p.freq_ghz * 1e9)) / p.dish_m * Math.PI / 180, pw = p.pulse_us * 1e-6;
+    var top = RB.measurementSigma(p.snr_db, bw, rmax * 1e3, pw), ymax = Math.max(top[0], top[1]) * 1.1;
+    var e = Math.pow(10, Math.floor(Math.log10(ymax))), k = ymax / e; ymax = (k <= 2 ? 2 : k <= 5 ? 5 : 10) * e;
+    var x = function (r) { return L + (R - L) * r / rmax; }, y = function (v) { return B - (B - T) * Math.min(v, ymax) / ymax; };
+    g.fillStyle = css("--grid"); g.fillRect(x(s.rr_min), T, x(s.rr_max) - x(s.rr_min), B - T);
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 4; i++) {
+      var v = ymax * i / 4; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(fm(v), L - 4, y(v));
+    }
+    for (var r = 0; r <= rmax; r += 50) { g.textAlign = "center"; g.fillText(r, x(r), B + 11); }
+    g.fillText("接收站到目標距離 Rr (km)", (L + R) / 2, B + 24);
+    g.strokeStyle = css("--sig"); g.lineWidth = 2; g.beginPath(); g.moveTo(x(0), y(0)); g.lineTo(x(rmax), y(top[1])); g.stroke();
+    g.strokeStyle = css("--tx"); g.beginPath(); g.moveTo(x(0), y(top[0])); g.lineTo(x(rmax), y(top[0])); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(x(150), y(s.sig_x150), 4, 0, 7); g.fill();
+    g.textAlign = "left"; g.fillText("150 km:" + fm(s.sig_x150), Math.min(x(150) + 7, R - 110), y(s.sig_x150) + 12);
+  }
+  function drawSweep(s, p) {
+    var o = canvas("c-sw"), g = o.g, L = 46, R = o.w - 14, T = 18, B = o.h - 32;
+    var rows = sweep === "jam" ? C.JAM : C.CLUT, ok = sweep === "jam" ? s.jam_ok : s.clut_ok, bad = sweep === "jam" ? s.jam_bad : s.clut_bad;
+    var lo = Math.log10(rows[0][0]) - 0.3, hi = Math.log10(rows[rows.length - 1][0]) + 0.3;
+    var x = function (v) { return L + (R - L) * (Math.log10(v) - lo) / (hi - lo); }, y = function (r) { return B - (B - T) * r; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(L, y(i / 4)); g.lineTo(R, y(i / 4)); g.stroke(); g.textAlign = "right"; g.fillText(25 * i + "%", L - 4, y(i / 4)); }
+    for (var d = Math.ceil(lo); d <= hi; d++) {
+      g.beginPath(); g.moveTo(x(Math.pow(10, d)), T); g.lineTo(x(Math.pow(10, d)), B); g.stroke();
+      g.textAlign = "center"; g.fillText(String(Math.pow(10, d)), x(Math.pow(10, d)), B + 11);
+    }
+    g.fillText(sweep === "jam" ? "干擾機功率 (W,對數軸)" : "雜波反射係數(線性,對數軸)", (L + R) / 2, B + 24);
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([5, 3]); g.beginPath(); g.moveTo(L, y(p.floor)); g.lineTo(R, y(p.floor)); g.stroke(); g.setLineDash([]);
+    if (ok !== null && bad !== null) { g.fillStyle = css("--shade"); g.fillRect(x(ok), T, x(bad) - x(ok), B - T); }
+    g.strokeStyle = css("--main"); g.lineWidth = 2; g.beginPath();
+    rows.forEach(function (r, k) { if (k) g.lineTo(x(r[0]), y(r[1])); else g.moveTo(x(r[0]), y(r[1])); }); g.stroke(); g.lineWidth = 1;
+    rows.forEach(function (r) {
+      var lost = r[2] !== null && r[2] > p.coast_s;
+      g.fillStyle = css(r[1] < p.floor ? "--bad" : "--main"); g.beginPath(); g.arc(x(r[0]), y(r[1]), 4, 0, 7); g.fill();
+      g.fillStyle = css(lost ? "--bad" : "--text-secondary"); g.textAlign = "center";
+      g.fillText(r[2] === null ? "—" : r[2] + " s", x(r[0]), Math.max(y(r[1]) - 11, T - 8));
+    });
+  }
+  function table() {
+    el("tbl").innerHTML = C.CASES.map(function (c) {
+      return "<tr><td>" + c[0] + "</td><td>" + (100 * c[1]).toFixed(1) + "%</td><td>" + c[2] + " s</td><td>" + (100 * c[4]).toFixed(1) +
+        "%</td><td>" + (100 * c[5]).toFixed(1) + "%</td><td>" + c[6] + "</td><td>" + c[7] + " m</td><td>" + c[8] + " m</td></tr>";
+    }).join("");
+    var a = C.CASES[0], j = C.CASES[2];
+    el("n-cases").textContent = "偵測率只掉 " + (100 * (a[1] - j[1])).toFixed(1) + " 個百分點,RMS 誤差卻是 " + (j[7] / a[7]).toFixed(1) +
+      " 倍(" + j[7] + " / " + a[7] + " m);雷達 " + C.TX_POWER_W / 1000 + " kW 對干擾機 " + C.JAM_POWER_W + " W,功率差 " +
+      (C.TX_POWER_W / C.JAM_POWER_W).toFixed(0) + " 倍。這些數字來自 STK 逐拍 SNR 與 PDet,本頁的濾波模擬不重算它們。";
+  }
+  function update() {
+    var p = params(), s = RB.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll("button[data-k]").forEach(function (b) { b.setAttribute("aria-pressed", String(parseFloat(b.dataset.v) === p[b.dataset.k])); });
+    document.querySelectorAll("button[data-out]").forEach(function (b) {
+      var q = b.dataset.out.split(",").map(parseFloat); b.setAttribute("aria-pressed", String(q[0] === p.out_len_s && q[1] === p.pd));
+    });
+    document.querySelectorAll("button[data-sw]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sw === sweep)); });
+    el("k-bw").textContent = s.beam_deg.toFixed(2) + "°";
+    el("k-sig").textContent = fm(s.sig_x150) + " / " + fm(s.sig_r);
+    el("k-rate").textContent = (100 * s.rate).toFixed(1) + "% / " + s.longest.toFixed(0) + " s";
+    el("k-alive").textContent = (100 * s.alive).toFixed(1) + "% / " + s.restarts + " 次";
+    el("k-rms").textContent = s.rms === null ? "無航跡" : fm(s.rms) + " / " + fm(s.p95);
+    var bh = el("b-held");
+    bh.className = "badge " + (s.held ? "ok" : "no");
+    bh.textContent = (s.held ? "PASS" : "FAIL") + " 航跡:最長中斷 " + s.longest.toFixed(0) + " s " + (s.held ? "≤" : ">") + " 外推上限 " + p.coast_s.toFixed(0) + " s";
+    var bj = el("b-jam"), jamOk = s.jam_bad === null || s.jam_bad > C.JAM_POWER_W;
+    bj.className = "badge " + (jamOk ? "ok" : "no");
+    bj.textContent = (jamOk ? "PASS" : "FAIL") + " 本章 20 W 干擾機:" + (s.jam_bad === null ? "掃描範圍內都撐得住" : gx(s.jam_ok) + " W 撐得住、" + s.jam_bad + " W 打穿");
+    el("n-geo").textContent = "平面近似(以接收站為原點):Rt " + s.rt_min.toFixed(1) + "–" + s.rt_max.toFixed(1) + " km、Rr " + s.rr_min.toFixed(1) + "–" +
+      s.rr_max.toFixed(1) + " km、距離和 " + s.rs_min.toFixed(0) + "–" + s.rs_max.toFixed(0) + " km、雙基地角 " + s.beta_min.toFixed(1) + "–" +
+      s.beta_max.toFixed(1) + "°、Rt·Rr 差 " + s.prod_db.toFixed(1) + " dB、基線 " + s.baseline_km.toFixed(0) + " km、" + s.n +
+      " 拍。STK 實測:111–216、59–197、186–360 km、3.3–42.8°、12.3 dB、78 km、280 拍。";
+    el("n-sw").textContent = "資料:實驗單 Part E 與導論 2.5–2.6 節(20 W 點取自四情境表)。陰影 = 偵測率跌破門檻的區間;點上數字 = 最長中斷,紅字表示超過外推上限 " +
+      p.coast_s.toFixed(0) + " s。干擾:" + gx(s.jam_ok) + " W 撐得住、" + gx(s.jam_bad) + " W 打穿;雜波:" + gx(s.clut_ok) + " 撐得住、" + gx(s.clut_bad) +
+      " 開始咬人。超過外推上限的點:干擾 " + s.jam_lost + "/" + C.JAM.length + "、雜波 " + s.clut_lost + "/" + (C.CLUT.length - 1) + "(係數 50 本章未列中斷)。";
+    drawMap(s); drawErr(s); drawSig(s, p); drawSweep(s, p);
+  }
+  function same(a, b) {
+    if (a === null || b === null) return a === b;
+    if (typeof b === "boolean") return a === b;
+    return Math.abs(a - b) <= 1e-6;
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 radar_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = RB.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "number" && typeof s[k] === "number") maxd = Math.max(maxd, Math.abs(s[k] - r.out[k]));
+        good = good && same(s[k], r.out[k]);
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll("button[data-k]").forEach(function (b) { b.addEventListener("click", function () { el(b.dataset.k).value = b.dataset.v; update(); }); });
+  document.querySelectorAll("button[data-out]").forEach(function (b) {
+    b.addEventListener("click", function () { var q = b.dataset.out.split(","); el("out_len_s").value = q[0]; el("pd").value = q[1]; update(); });
+  });
+  document.querySelectorAll("button[data-sw]").forEach(function (b) { b.addEventListener("click", function () { sweep = b.dataset.sw; update(); }); });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); table(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

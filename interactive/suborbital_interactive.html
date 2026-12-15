@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 5 互動:助推滑翔的熄火速度、遠地點與質量比</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-asc: #8a8a86; --c-arc: #257de0; --c-gl: #00a888; --c-bal: #ec4647; --c-ent: #9b6bd6; --c-loss: #f47230;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-asc: #77777a; --c-arc: #338ced; --c-gl: #00b894; --c-bal: #eb6263; --c-ent: #b08ae6; --c-loss: #f5853f;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-arc); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-arc); color: var(--c-arc); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-arc); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-prof { height: 250px; } #c-ld { height: 250px; } #c-dv { height: 170px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+td.src { text-align: left; color: var(--text-secondary); font-size: 0.8rem; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 5 互動:助推滑翔的熄火速度、遠地點與質量比</h1>
+<p class="sub">模型與 <code>spaceport_analysis.py</code> 相同:淺角度熄火 → 二體真空弧(降到平衡滑翔高度為止)→ Eggers 平衡滑翔,三段閉合;動力上升段沿程用工作單同一張查表。預設值 = 章節設計點(旭海 → KEFD 13,099.9 km、L/D 1.48、熄火 7,550 m/s @ 100 km、γ 1°、損失 1,650 m/s、Isp 285/340 s、分配 0.62):遠地點 112 km、總 Δv 8,951 m/s、質量比 7.28 × 2.77 = 20.2 : 1、機翼損益平衡 L/D 1.08、接縫消失 L/D 5.63、純彈道 7,592 m/s / 1,190 km。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>機體</legend>
+<div class="presets" role="group" aria-label="升阻比推導鏈">
+  <button type="button" data-ld="4">4.0 文獻</button>
+  <button type="button" data-ld="3.2">3.2 裸翼</button>
+  <button type="button" data-ld="2.2">2.2 不動點</button>
+  <button type="button" data-ld="1.6">1.60 α18°</button>
+  <button type="button" data-ld="1.48">1.48 設計點</button>
+</div>
+<div class="ctl"><label for="ld">升阻比 L/D <output id="ld-o" for="ld"></output></label>
+  <input type="range" id="ld" min="0.5" max="8" step="0.01">
+  <small>1.48 = 整機 SU2 @ α 25° + 摩擦;4.0 是查文獻的</small></div>
+<div class="ctl"><label for="wl">翼負荷 W/S <output id="wl-o" for="wl"></output></label>
+  <input type="range" id="wl" min="80" max="600" step="5"></div>
+<div class="ctl"><label for="cl"><span>滑翔升力係數 C<sub>L</sub></span> <output id="cl-o" for="cl"></output></label>
+  <input type="range" id="cl" min="0.15" max="1.2" step="0.001">
+  <small>舊值 0.8 是手設;SU2 在 α 25° 只有 0.382</small></div>
+</fieldset>
+<fieldset>
+<legend>熄火狀態</legend>
+<div class="presets" role="group" aria-label="熄火速度來源">
+  <button type="button" id="m-given">設計輸入</button>
+  <button type="button" id="m-solve">由閉合解出</button>
+</div>
+<div class="ctl"><label for="v_bo"><span>熄火速度 v<sub>bo</sub></span> <output id="v_bo-o" for="v_bo"></output></label>
+  <input type="range" id="v_bo" min="3000" max="7800" step="10">
+  <small>章節:Eggers 閉合太樂觀,導引飛不到,改給定 7,550</small></div>
+<div class="ctl"><label for="gamma">熄火角 γ <output id="gamma-o" for="gamma"></output></label>
+  <input type="range" id="gamma" min="0" max="8" step="0.1">
+  <small>章節實測:γ 2° → 遠地點 130 km(L/D 2.0)</small></div>
+<div class="ctl"><label for="range_km">射程 <output id="range_km-o" for="range_km"></output></label>
+  <input type="range" id="range_km" min="2000" max="16000" step="any"></div>
+<div class="presets"><button type="button" id="asc" aria-pressed="true">計入動力上升段沿程</button></div>
+<small style="color:var(--text-secondary);font-size:0.8rem">查表以 γ 1°、熄火 100 km、本航線方位算出(與工作單相同)</small>
+</fieldset>
+<fieldset style="margin-top:8px">
+<legend>推進(Δv 預算)</legend>
+<div class="ctl"><label for="loss">上升損失 <output id="loss-o" for="loss"></output></label>
+  <input type="range" id="loss" min="1000" max="2600" step="10">
+  <small>預算;閉迴路導引解出 1,636</small></div>
+<div class="ctl"><label for="isp1">第一節 Isp <output id="isp1-o" for="isp1"></output></label>
+  <input type="range" id="isp1" min="240" max="340" step="1"></div>
+<div class="ctl"><label for="isp2">第二節 Isp <output id="isp2-o" for="isp2"></output></label>
+  <input type="range" id="isp2" min="280" max="460" step="1"></div>
+<div class="ctl"><label for="split">第一節 Δv 分配 <output id="split-o" for="split"></output></label>
+  <input type="range" id="split" min="0.4" max="0.8" step="0.01"></div>
+</fieldset>
+<button type="button" id="reset">回到章節設計點</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">熄火速度</div><div class="v" id="k-vbo"></div></div>
+  <div class="kpi"><div class="k">遠地點</div><div class="v" id="k-apo"></div></div>
+  <div class="kpi"><div class="k">弧終點(進入滑翔)</div><div class="v" id="k-ent"></div></div>
+  <div class="kpi"><div class="k">總 Δv</div><div class="v" id="k-dv"></div></div>
+  <div class="kpi"><div class="k">總質量比</div><div class="v" id="k-mr"></div></div>
+  <div class="kpi"><div class="k">機腹進入壁溫</div><div class="v" id="k-tb"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-reach"></span>
+  <span class="badge" id="b-wing"></span>
+  <span class="badge" id="b-mr"></span>
+  <span class="badge" id="b-av"></span>
+</div>
+
+<div class="card chart">
+  <h2>軌跡剖面(高度 vs 沿程)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-asc)"></i>動力上升(示意)</span>
+    <span><i class="sw" style="background:var(--c-arc)"></i>真空弧(圓錐曲線)</span>
+    <span><i class="sw" style="background:var(--c-gl)"></i>平衡滑翔高度</span>
+    <span><i class="sw" style="background:var(--c-bal)"></i>純彈道(無翼)</span>
+  </div>
+  <canvas id="c-prof" role="img" aria-label="助推滑翔與純彈道的高度剖面"></canvas>
+  <p class="note" id="prof-note"></p>
+</div>
+
+<div class="card chart">
+  <h2>升阻比決定熄火速度:兩個門檻</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-arc)"></i>閉合解 v<sub>bo</sub></span>
+    <span><i class="sw" style="background:var(--c-ent)"></i>弧終點速度</span>
+    <span><i class="sw" style="background:var(--c-bal)"></i>純彈道 v</span>
+    <span><i class="sw" style="background:var(--text-secondary)"></i>Aviator 求解上限 5,400</span>
+  </div>
+  <canvas id="c-ld" role="img" aria-label="熄火速度對升阻比的曲線"></canvas>
+  <p class="note">損益平衡以「兩側都不含上升段」比(<code>wing_break_even_ld</code> 的 no_ascent);接縫消失看弧終點速度降到 5,400 m/s(<code>ld_for_velocity</code>),依上方開關計入上升段。橫軸對數。</p>
+</div>
+
+<div class="card chart">
+  <h2>Δv 預算與兩節質量比</h2>
+  <canvas id="c-dv" role="img" aria-label="Δv 預算長條圖"></canvas>
+  <p class="note">Δv = v<sub>bo</sub> + 損失 − 自轉助益(465.1·cos 緯度·sin 方位)。固定損失預算給 20.2 : 1;章節用 STKER 轉動地球積分得 17.8 : 1,那一層本頁不重算。</p>
+</div>
+
+<div class="card chart">
+  <h2>與章節數字對照</h2>
+  <div class="tw"><table aria-label="本頁計算與章節數字">
+    <thead><tr><th>量</th><th>本頁</th><th>章節</th><th>說明</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note">「章節」欄取自 <code>web/設計與計算原理.md</code> 第三部分與 <code>程式架構.md</code> 的設計點表。三段長度、交接點與壁溫在章節裡來自 STKER 三自由度導引軌跡,本頁只有解析層(二體弧 + Eggers),所以列出差異,不硬湊。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 spaceport_analysis.py 同一套公式(單位:m、s、kg)。二分法次數、夾限、迭代次數都照抄,才能逐位對上。
+var SUB = (function () {
+  var C = {
+    MU: 3.986004418e14, RE: 6378137.0, G0: 9.80665,
+    LAUNCH_LAT: 22.175060, LAUNCH_LON: 120.886395, LANDING_LAT: 29.6073, LANDING_LON: -95.1588,
+    KARMAN_M: 100000.0, AVIATOR_TAS_LIMIT_MS: 5400.0, V_ROT_EQ: 465.1, MR_LIMIT: 20.0,
+    K_SUTTON_GRAVES: 1.7415e-4, NOSE_RADIUS_M: 0.30, EMISSIVITY: 0.85, SIGMA_SB: 5.670374419e-8,
+    BELLY_FLUX_RATIO: 0.40,
+    // 動力上升段沿程查表(m),與 web/suborbital_workbench.html 的 ASCENT_TBL 相同(由 spaceport_ascent 產生)
+    ASCENT_TBL: [[2400,303993],[2600,346751],[2800,392340],[3000,440072],[3200,489417],[3400,540000],[3600,591574],[3800,643999],[4000,697227],[4200,751204],[4400,805909],[4600,861318],[4800,917403],[5000,974129],[5200,1031454],[5400,1089328],[5600,1147702],[5800,1206522],[6000,1265739],[6200,1325311],[6400,1385210],[6600,1445394],[6800,1505856],[7000,1566592],[7200,1627609],[7400,1688927],[7600,1750574],[7800,1812578]]
+  };
+  var D2R = Math.PI / 180.0, R2D = 180.0 / Math.PI;   // 與 math.radians / math.degrees 同一個乘數
+  function greatCircle(lat1, lon1, lat2, lon2) {
+    var p1 = lat1 * D2R, p2 = lat2 * D2R, dl = (lon2 - lon1) * D2R;
+    var c = Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dl);
+    var ang = Math.acos(Math.max(-1.0, Math.min(1.0, c)));
+    var x = Math.sin(dl) * Math.cos(p2);
+    var y = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return [ang, ang * C.RE, (Math.atan2(x, y) * R2D + 360.0) % 360.0];
+  }
+  var ROUTE = greatCircle(C.LAUNCH_LAT, C.LAUNCH_LON, C.LANDING_LAT, C.LANDING_LON);
+  function vCirc(alt) { return Math.sqrt(C.MU / (C.RE + alt)); }
+  function ballistic(theta) {                       // ballistic_min_energy(theta, RE)
+    var r0 = C.RE, s = Math.sin(theta / 2.0), g = C.MU / Math.pow(r0, 2);
+    var v2 = (2.0 * s / (1.0 + s)) * g * r0, v = Math.sqrt(v2);
+    var gam = (45.0 - theta * R2D / 4.0) * D2R;
+    var eps = v2 / 2.0 - C.MU / r0, a = -C.MU / (2.0 * eps), h = r0 * v * Math.cos(gam);
+    var p = h * h / C.MU, e = Math.sqrt(Math.max(0.0, 1.0 - p / a));
+    var cosnu = e > 1e-9 ? (p / r0 - 1.0) / e : 1.0;
+    var nu1 = Math.acos(Math.max(-1.0, Math.min(1.0, cosnu)));
+    var E1 = 2.0 * Math.atan(Math.sqrt((1 - e) / (1 + e)) * Math.tan(nu1 / 2.0));
+    var M1 = E1 - e * Math.sin(E1), n = Math.sqrt(C.MU / Math.pow(a, 3));
+    return { v: v, gamma_deg: gam * R2D, apogee_m: a * (1.0 + e) - C.RE, tof_s: 2.0 * (Math.PI - M1) / n,
+             a: a, e: e, p: p };
+  }
+  function eggersRange(v, ld) {
+    var x = Math.pow(v / vCirc(0.0), 2);
+    if (x >= 1.0) return Infinity;
+    return ld * (C.RE / 2.0) * Math.log(1.0 / (1.0 - x));
+  }
+  function glideVForRange(range, ld) {
+    return vCirc(0.0) * Math.sqrt(1.0 - Math.exp(-(range / (ld * C.RE / 2.0))));
+  }
+  function orbitFromBurnout(r, v, gdeg) {
+    var g = gdeg * D2R, eps = v * v / 2.0 - C.MU / r, a = -C.MU / (2.0 * eps);
+    var h = r * v * Math.cos(g), p = h * h / C.MU, e = Math.sqrt(Math.max(0.0, 1.0 - p / a));
+    return { a: a, e: e, eps: eps, apogee_m: a * (1.0 + e) - C.RE, perigee_m: a * (1.0 - e) - C.RE };
+  }
+  var LAYERS = [[0.0, 288.15, -0.0065, 101325.0], [11000.0, 216.65, 0.0, 22632.1],
+                [20000.0, 216.65, 0.001, 5474.89], [32000.0, 228.65, 0.0028, 868.019],
+                [47000.0, 270.65, 0.0, 110.906], [51000.0, 270.65, -0.0028, 66.9389],
+                [71000.0, 214.65, -0.002, 3.95642], [84852.0, 186.946, 0.0, 0.373384]];
+  function us76(z) {                                 // 幾何高度 -> 位勢高度,86 km 以上標高 6 km 外插
+    var R = 287.053, RE76 = 6356766.0, h = RE76 * z / (RE76 + z);
+    if (h > 84852.0) return 0.373384 / (R * 186.946) * Math.exp(-(h - 84852.0) / 6000.0);
+    var L = LAYERS[0];
+    for (var i = 0; i < LAYERS.length; i++) { if (h >= LAYERS[i][0]) L = LAYERS[i]; else break; }
+    var t, pr;
+    if (L[2] === 0.0) { t = L[1]; pr = L[3] * Math.exp(-C.G0 * (h - L[0]) / (R * L[1])); }
+    else { t = L[1] + L[2] * (h - L[0]); pr = L[3] * Math.pow(t / L[1], -C.G0 / (L[2] * R)); }
+    return pr / (R * t);
+  }
+  function eqAlt(v, wl, cl) {                        // ½ρv²C_L = (W/S)·g·(1 − v²/v_c²)
+    var eff = Math.max(0.0, 1.0 - Math.pow(v / vCirc(0.0), 2)), lift = wl * C.G0 * eff;
+    if (lift <= 0.0 || v <= 0.0) return Infinity;
+    var rho = 2.0 * lift / (cl * v * v), lo = 0.0, hi = 130000.0;
+    for (var i = 0; i < 80; i++) { var mid = 0.5 * (lo + hi); if (us76(mid) > rho) lo = mid; else hi = mid; }
+    return 0.5 * (lo + hi);
+  }
+  function arcAndEntry(vbo, altBo, gdeg, wl, cl) {   // _arc_and_entry
+    var orb = orbitFromBurnout(C.RE + altBo, vbo, gdeg), a = orb.a, e = orb.e;
+    if (e <= 1e-9 || !isFinite(a)) return [0.0, altBo, vbo, orb];
+    var p = a * (1.0 - e * e), vc = vCirc(0.0);
+    var nuOf = function (r) { return Math.acos(Math.max(-1.0, Math.min(1.0, (p / r - 1.0) / e))); };
+    var galt = function (v) { var x = eqAlt(Math.min(v, 0.98 * vc), wl, cl); return isFinite(x) ? Math.min(x, altBo) : altBo; };
+    var alt = galt(vbo), vEnd = vbo;
+    for (var i = 0; i < 8; i++) { vEnd = Math.sqrt(Math.max(0.0, C.MU * (2.0 / (C.RE + alt) - 1.0 / a))); alt = galt(vEnd); }
+    var arc = Math.max(0.0, (2.0 * Math.PI - nuOf(C.RE + alt)) - nuOf(C.RE + altBo));
+    orb.p = p;
+    return [arc * C.RE, alt, vEnd, orb];
+  }
+  function interp(tbl, v) {                          // embed_ascent_table.interp
+    if (v <= tbl[0][0]) return tbl[0][1] * v / tbl[0][0];
+    if (v >= tbl[tbl.length - 1][0]) return tbl[tbl.length - 1][1];
+    for (var i = 1; i < tbl.length; i++) {
+      if (v <= tbl[i][0]) { var x0 = tbl[i - 1][0], y0 = tbl[i - 1][1]; return y0 + (tbl[i][1] - y0) * (v - x0) / (tbl[i][0] - x0); }
+    }
+    return tbl[tbl.length - 1][1];
+  }
+  function ascentKm(v) { return interp(C.ASCENT_TBL, v); }
+  function boostGlide(target, ld, gdeg, wl, cl, withAscent, vGiven) {   // boost_glide(burnout_alt = 卡門線)
+    var altBo = C.KARMAN_M, vc = vCirc(0.0);
+    var asc = function (v) { return withAscent ? ascentKm(v) : 0.0; };
+    var closure = function (v) {
+      var r = arcAndEntry(v, altBo, gdeg, wl, cl);
+      return asc(v) + Math.min(target * 0.5, r[0]) + eggersRange(r[2], ld) - target;
+    };
+    var lo = 200.0, hi = vc * 0.9999, feasible = closure(hi) >= 0.0, vbo;
+    if (vGiven !== null && vGiven !== undefined) { vbo = vGiven; feasible = true; }
+    else if (feasible) {
+      for (var i = 0; i < 48; i++) { var mid = 0.5 * (lo + hi); if (closure(mid) > 0.0) hi = mid; else lo = mid; }
+      vbo = 0.5 * (lo + hi);
+    } else vbo = hi;
+    var r = arcAndEntry(vbo, altBo, gdeg, wl, cl), arc = Math.min(target * 0.5, r[0]), am = asc(vbo);
+    return { v_bo: vbo, v_entry: r[2], apogee_m: r[3].apogee_m, perigee_m: r[3].perigee_m, orb: r[3],
+             ascent_m: am, arc_m: arc, glide_m: Math.max(0.0, target - arc - am), arc_end_alt_m: r[1],
+             surplus_m: am + arc + eggersRange(r[2], ld) - target, feasible: feasible && isFinite(vbo) };
+  }
+  function arcDuration(vbo, gdeg, endAlt) {          // arc_duration_s
+    var orb = orbitFromBurnout(C.RE + C.KARMAN_M, vbo, gdeg), a = orb.a, e = orb.e;
+    if (!isFinite(a) || e <= 1e-9) return 0.0;
+    var n = Math.sqrt(C.MU / Math.pow(a, 3));
+    var M = function (r) { var E = Math.acos(Math.max(-1.0, Math.min(1.0, (1.0 - r / a) / e))); return E - e * Math.sin(E); };
+    var rap = a * (1.0 + e);
+    return (Math.abs(M(rap) - M(C.RE + C.KARMAN_M)) + Math.abs(M(rap) - M(C.RE + endAlt))) / n;
+  }
+  function belly(v, alt) {                           // belly_temperature(v, alt)
+    var rho = us76(alt);
+    var qs = (rho <= 0 || v <= 0) ? 0.0 : C.K_SUTTON_GRAVES * Math.sqrt(rho / C.NOSE_RADIUS_M) * Math.pow(v, 3);
+    var qb = qs * C.BELLY_FLUX_RATIO;
+    var T = qb <= 0 ? 0.0 : Math.pow(qb / (C.EMISSIVITY * C.SIGMA_SB), 0.25);
+    return { q_belly: qb, T_c: T - 273.15 };
+  }
+  var memo = {};
+  function thresholds(target, gdeg, wl, cl, withAscent) {   // wing_break_even_ld(no_ascent) 與 ld_for_velocity(entry)
+    var key = [target, gdeg, wl, cl, withAscent].join("|");
+    if (memo[key]) return memo[key];
+    var bal = ballistic(target / C.RE).v, a = 0.3, b = 8.0, m, i;
+    for (i = 0; i < 34; i++) { m = 0.5 * (a + b); if (boostGlide(target, m, gdeg, wl, cl, false, null).v_bo > bal) a = m; else b = m; }
+    var be = 0.5 * (a + b);
+    a = 0.5; b = 25.0;
+    for (i = 0; i < 48; i++) { m = 0.5 * (a + b); if (boostGlide(target, m, gdeg, wl, cl, withAscent, null).v_entry > C.AVIATOR_TAS_LIMIT_MS) a = m; else b = m; }
+    var out = { be_ld: be, seam_ld: 0.5 * (a + b) };
+    if (Object.keys(memo).length > 200) memo = {};
+    memo[key] = out;
+    return out;
+  }
+  var BASELINE = { range_km: ROUTE[1] / 1000.0, ld: 1.48, vbo_given: 1, v_bo: 7550, gamma: 1.0, wl: 250, cl: 0.382,
+                   ascent: 1, loss: 1650, isp1: 285, isp2: 340, split: 0.62 };
+  function scenario(p) {
+    var target = p.range_km * 1000.0, wa = !!p.ascent;
+    var bal = ballistic(target / C.RE);
+    var bg = boostGlide(target, p.ld, p.gamma, p.wl, p.cl, wa, p.vbo_given ? p.v_bo : null);
+    var rot = C.V_ROT_EQ * Math.cos(C.LAUNCH_LAT * D2R) * Math.sin(ROUTE[2] * D2R);
+    var dv = bg.v_bo + p.loss - rot, dv1 = dv * p.split, dv2 = dv - dv1;
+    var mr1 = Math.exp(dv1 / (p.isp1 * C.G0)), mr2 = Math.exp(dv2 / (p.isp2 * C.G0));
+    var bt = belly(bg.v_entry, bg.arc_end_alt_m), th = thresholds(target, p.gamma, p.wl, p.cl, wa);
+    var eg = eggersRange(bg.v_entry, p.ld);
+    return {
+      theta_deg: target / C.RE * R2D, bal_v: bal.v, bal_apogee_km: bal.apogee_m / 1000,
+      v_bo: bg.v_bo, v_entry: bg.v_entry, apogee_km: bg.apogee_m / 1000,
+      ascent_km: bg.ascent_m / 1000, arc_km: bg.arc_m / 1000, glide_km: bg.glide_m / 1000,
+      arc_end_alt_km: bg.arc_end_alt_m / 1000, eggers_km: eg / 1000, surplus_km: bg.surplus_m / 1000,
+      pct_200: bg.v_bo / vCirc(200000.0) * 100,
+      eq_alt_bo_km: eqAlt(bg.v_bo, p.wl, p.cl) / 1000, arc_min: arcDuration(bg.v_bo, p.gamma, bg.arc_end_alt_m) / 60,
+      rot: rot, dv_total: dv, dv1: dv1, mr1: mr1, mr2: mr2, mr_total: mr1 * mr2, belly_c: bt.T_c, aviator_gap: Math.max(0.0, bg.v_entry - C.AVIATOR_TAS_LIMIT_MS),
+      be_ld: th.be_ld, be_margin_pct: (p.ld / th.be_ld - 1.0) * 100, seam_ld: th.seam_ld,
+      feasible: bg.feasible, pass_reach: bg.feasible && bg.surplus_m >= -1.0, pass_wing: p.ld > th.be_ld,
+      pass_mr: mr1 * mr2 <= C.MR_LIMIT, pass_aviator: bg.v_entry <= C.AVIATOR_TAS_LIMIT_MS
+    };
+  }
+  return { C: C, ROUTE: ROUTE, BASELINE: BASELINE, scenario: scenario, boostGlide: boostGlide, ballistic: ballistic,
+           eqAlt: eqAlt, glideVForRange: glideVForRange, eggersRange: eggersRange, vCirc: vCirc };
+})();
+if (typeof module !== "undefined") module.exports = SUB;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7550.0,"v_entry":7575.127132592182,"apogee_km":112.25195289574191,"ascent_km":1735.16225,"arc_km":3612.5037641042254,"glide_km":7752.258817027971,"arc_end_alt_km":80.05494351411794,"eggers_km":11815.802184102702,"surplus_km":4063.5433670747316,"pct_200":96.99057205252903,"eq_alt_bo_km":79.55787136904046,"arc_min":8.110917339176602,"rot":248.8156757289819,"dv_total":8951.184324271018,"dv1":5549.734281048031,"mr1":7.283911986267311,"mr2":2.773613838983067,"mr_total":20.202759087045656,"belly_c":1215.1569375057838,"aviator_gap":2175.1271325921816,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7289.249330983802,"v_entry":7320.525333374014,"apogee_km":106.21788513154443,"ascent_km":1654.971952386324,"arc_km":2248.3693833492966,"glide_km":9196.583495396577,"arc_end_alt_km":76.03498825144355,"eggers_km":9196.583495396466,"surplus_km":-1.0989606380462646e-10,"pct_200":93.64085595306403,"eq_alt_bo_km":75.64922441652801,"arc_min":5.2200095362919345,"rot":248.8156757289819,"dv_total":8690.433655254821,"dv1":5388.068866257989,"mr1":6.874541670944515,"mr2":2.6924021803558746,"mr_total":18.50903098379833,"belly_c":1295.0252716299683,"aviator_gap":1920.5253333740138,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":0,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7422.699010749443,"v_entry":7451.077853650103,"apogee_km":108.39143475763407,"ascent_km":0.0,"arc_km":2751.3741634829025,"glide_km":10348.550667649293,"arc_end_alt_km":77.85573166364446,"eggers_km":10348.550667649653,"surplus_km":3.594905138015747e-10,"pct_200":95.35520837434832,"eq_alt_bo_km":77.42597844875094,"arc_min":6.277045507220525,"rot":248.8156757289819,"dv_total":8823.88333502046,"dv1":5470.8076677126855,"mr1":7.081094726877884,"mr2":2.7336639887862537,"mr_total":19.357333656050304,"belly_c":1261.4077677095702,"aviator_gap":2051.077853650103,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":6.165097814741444,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":2.0,"vbo_given":0,"v_bo":7550,"gamma":2.0,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":6911.851040276651,"v_entry":6950.077105873713,"apogee_km":113.6222852462735,"ascent_km":1539.8229239112131,"arc_km":2104.7758130583734,"glide_km":9455.326094162609,"arc_end_alt_km":72.2252788141361,"eggers_km":9455.326094162683,"surplus_km":7.450580596923828e-11,"pct_200":88.79263395209274,"eq_alt_bo_km":71.90052785557869,"arc_min":5.163035267794729,"rot":248.8156757289819,"dv_total":8313.03536454767,"dv1":5154.081926019555,"mr1":6.3224423417849005,"mr2":2.57905322341177,"mr_total":16.305915301415407,"belly_c":1346.489295409715,"aviator_gap":1550.0771058737128,"be_ld":0.7878218698402635,"be_margin_pct":153.86449355683845,"seam_ld":5.573707681826995,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":4.0,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":5940.740590321019,"v_entry":5995.849380865696,"apogee_km":101.32659201750998,"ascent_km":1248.193177685199,"arc_km":929.0798099262763,"glide_km":10922.65184352072,"arc_end_alt_km":65.55562347070136,"eggers_km":10922.651843520525,"surplus_km":-1.9371509552001952e-10,"pct_200":76.31732824780326,"eq_alt_bo_km":65.23107164264867,"arc_min":2.6406287880184296,"rot":248.8156757289819,"dv_total":7341.924914592038,"dv1":4551.9934470470635,"mr1":5.097148342659055,"mr2":2.3088430933566184,"mr_total":11.768515746762493,"belly_c":1353.684385427146,"aviator_gap":595.8493808656958,"be_ld":1.076101561912219,"be_margin_pct":271.71212658515714,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":5.63,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":5333.116514705195,"v_entry":5400.412550636107,"apogee_km":100.84789387452044,"ascent_km":1069.9739258602422,"arc_km":743.5102005628318,"glide_km":11286.440704709123,"arc_end_alt_km":62.1973028024028,"eggers_km":11286.440704709106,"surplus_km":-1.4901161193847657e-11,"pct_200":68.51152603762209,"eq_alt_bo_km":61.8320970367807,"arc_min":2.3527553268708243,"rot":248.8156757289819,"dv_total":6734.3008389762135,"dv1":4175.266520165253,"mr1":4.454390160820189,"mr2":2.1543664752030782,"mr_total":9.596388829945464,"belly_c":1315.3580636826591,"aviator_gap":0.41255063610697107,"be_ld":1.076101561912219,"be_margin_pct":423.1848181686086,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":0.5,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7703.164843512964,"v_entry":7723.009348456342,"apogee_km":125.28067454514094,"ascent_km":1782.557164785889,"arc_km":6393.784393975729,"glide_km":4923.583272370579,"arc_end_alt_km":83.9249632247513,"eggers_km":4923.583272368438,"surplus_km":-2.1420419216156004e-09,"pct_200":98.95819401155663,"eq_alt_bo_km":83.26952735419208,"arc_min":14.112269293262123,"rot":248.8156757289819,"dv_total":9104.349167783983,"dv1":5644.69648402607,"mr1":7.53565002272156,"mr2":2.822454902587138,"mr_total":21.269032350811344,"belly_c":1123.7605397146249,"aviator_gap":2323.009348456342,"be_ld":1.076101561912219,"be_margin_pct":-53.535984176855365,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":false,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":2000.0,"ld":8.0,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":17.96630568239043,"bal_v":4108.598445922546,"bal_apogee_km":458.8378679817831,"v_bo":1639.3421928255766,"v_entry":1951.0836450640159,"apogee_km":100.04505827999488,"ascent_km":207.6452296765106,"arc_km":188.97195213722517,"glide_km":1603.3828181862643,"arc_end_alt_km":41.60969230021152,"eggers_km":1603.3828181863482,"surplus_km":8.405186235904693e-11,"pct_200":21.05970027443709,"eq_alt_bo_km":39.08242305320711,"arc_min":1.9402319227168514,"rot":248.8156757289819,"dv_total":3040.526517096595,"dv1":1885.1264405998888,"mr1":1.96302984912573,"mr2":1.4141428466114925,"mr_total":2.7760046188259886,"belly_c":751.6229422377747,"aviator_gap":0.0,"be_ld":1.4063723933737493,"be_margin_pct":468.8393797896435,"seam_ld":0.5000000000000435,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":true}},{"p":{"range_km":16000.0,"ld":1.0,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":143.73044545912344,"bal_v":7804.04526165938,"bal_apogee_km":834.1974860477774,"v_bo":7655.093561688332,"v_entry":7676.854209135084,"apogee_km":119.11365347562916,"ascent_km":1767.6541059946167,"arc_km":5095.2766909608945,"glide_km":9137.06920304449,"arc_end_alt_km":82.4843688800376,"eggers_km":9137.06920304347,"surplus_km":-1.0188668966293336e-09,"pct_200":98.34064949189182,"eq_alt_bo_km":81.89381976818602,"arc_min":11.301356866148401,"rot":248.8156757289819,"dv_total":9056.27788595935,"dv1":5614.892289294798,"mr1":7.455718328043138,"mr2":2.8070340779599645,"mr_total":20.928455422487776,"belly_c":1158.8888194570036,"aviator_gap":2276.8542091350837,"be_ld":0.6480930673802506,"be_margin_pct":54.29882687099903,"seam_ld":7.078259819009136,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":7550,"gamma":0.0,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7550.0,"v_entry":7575.127132592182,"apogee_km":100.0000000000028,"ascent_km":1735.16225,"arc_km":1784.437012319529,"glide_km":9580.325568812666,"arc_end_alt_km":80.05494351411794,"eggers_km":11815.802184102702,"surplus_km":2235.4766152900365,"pct_200":96.99057205252903,"eq_alt_bo_km":79.55787136904046,"arc_min":3.9926788539735245,"rot":248.8156757289819,"dv_total":8951.184324271018,"dv1":5549.734281048031,"mr1":7.283911986267311,"mr2":2.773613838983067,"mr_total":20.202759087045656,"belly_c":1215.1569375057838,"aviator_gap":2175.1271325921816,"be_ld":1.3352589693531631,"be_margin_pct":10.83992199033521,"seam_ld":5.682451527277425,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":0,"v_bo":7550,"gamma":8.0,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":6810.523556722982,"v_entry":6850.488068992596,"apogee_km":279.52571869341193,"ascent_km":1509.0517937056352,"arc_km":5030.232548757638,"glide_km":6560.640488668922,"arc_end_alt_km":71.38673741126465,"eggers_km":6560.640488668989,"surplus_km":6.705522537231445e-11,"pct_200":87.4909371846075,"eq_alt_bo_km":71.06121076356,"arc_min":13.073613200119299,"rot":248.8156757289819,"dv_total":8211.707880994001,"dv1":5091.258886216281,"mr1":6.1819131840058335,"mr2":2.5494413191345715,"mr_total":15.76042490260723,"belly_c":1353.5315078013787,"aviator_gap":1450.4880689925958,"be_ld":0.7803561489126876,"be_margin_pct":89.65699213905907,"seam_ld":5.149036966344528,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":3000.0,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":3000.0,"v_entry":3156.8041187275567,"apogee_km":100.16902569026686,"ascent_km":440.072,"arc_km":350.28620821159296,"glide_km":12309.566622920602,"arc_end_alt_km":49.57434770477326,"eggers_km":819.8827763402459,"surplus_km":-11489.683846580356,"pct_200":38.53930015332279,"eq_alt_bo_km":48.608071416123174,"arc_min":1.967206530330295,"rot":248.8156757289819,"dv_total":4401.184324271018,"dv1":2728.7342810480313,"mr1":2.6546901017221116,"mr2":1.6513537712904152,"mr_total":4.383832511086145,"belly_c":1012.4180937935065,"aviator_gap":0.0,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":false,"pass_wing":true,"pass_mr":true,"pass_aviator":true}},{"p":{"range_km":13099.924831132195,"ld":3.2,"vbo_given":1,"v_bo":7800.0,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7800.0,"v_entry":7818.506787898041,"apogee_km":161.04508897740953,"ascent_km":1812.578,"arc_km":6549.962415566098,"glide_km":4737.384415566098,"arc_end_alt_km":84.81956723849112,"eggers_km":39017.59820205677,"surplus_km":34280.21378649067,"pct_200":100.20218039863926,"eq_alt_bo_km":87.35323002140599,"arc_min":29.319607693291253,"rot":248.8156757289819,"dv_total":9201.184324271018,"dv1":5704.734281048031,"mr1":7.699276233654705,"mr2":2.8537764164563337,"mr_total":21.97201293938654,"belly_c":1110.955551888395,"aviator_gap":2418.506787898041,"be_ld":1.076101561912219,"be_margin_pct":197.3697012681257,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":7550,"gamma":1,"wl":80.0,"cl":1.2,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7550.0,"v_entry":7557.814204174329,"apogee_km":112.25195289574191,"ascent_km":1735.16225,"arc_km":3063.526256266354,"glide_km":8301.236324865842,"arc_end_alt_km":93.79127474373625,"eggers_km":11579.912500127937,"surplus_km":3278.6761752620955,"pct_200":96.99057205252903,"eq_alt_bo_km":93.64424544767459,"arc_min":6.884707480794485,"rot":248.8156757289819,"dv_total":8951.184324271018,"dv1":5549.734281048031,"mr1":7.283911986267311,"mr2":2.773613838983067,"mr_total":20.202759087045656,"belly_c":851.2292833152288,"aviator_gap":2157.8142041743286,"be_ld":1.1699340546416352,"be_margin_pct":26.502856646338202,"seam_ld":5.700515694627218,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":600.0,"cl":0.15,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7249.464375895758,"v_entry":7298.330253768087,"apogee_km":105.75674579479731,"ascent_km":1642.7742830058805,"arc_km":2429.486950911129,"glide_km":9027.663597215187,"arc_end_alt_km":62.79222070979716,"eggers_km":9027.663597214829,"surplus_km":-3.5762786865234376e-10,"pct_200":93.1297611778225,"eq_alt_bo_km":62.10750643182645,"arc_min":5.664596499672334,"rot":248.8156757289819,"dv_total":8650.648700166776,"dv1":5363.402194103401,"mr1":6.814136554449782,"mr2":2.680221863453567,"mr_total":18.263397773794463,"belly_c":1699.050421784163,"aviator_gap":1898.3302537680865,"be_ld":1.0079515834426274,"be_margin_pct":46.83244952551251,"seam_ld":5.582026243835506,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.6,"vbo_given":1,"v_bo":7450.0,"gamma":1,"wl":250,"cl":0.8,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7450.0,"v_entry":7471.899797694584,"apogee_km":109.01415847566444,"ascent_km":1704.33875,"arc_km":2745.809698608542,"glide_km":8649.776382523654,"arc_end_alt_km":82.84285718925021,"eggers_km":11420.107430518416,"surplus_km":2770.331047994761,"pct_200":95.70592871408493,"eq_alt_bo_km":82.51126470744846,"arc_min":6.2445982085664,"rot":248.8156757289819,"dv_total":8851.184324271018,"dv1":5487.734281048031,"mr1":7.124109804011373,"mr2":2.742182885191499,"mr_total":19.53561197678495,"belly_c":1119.9664449014545,"aviator_gap":2071.899797694584,"be_ld":1.1043081527022873,"be_margin_pct":44.88709479185991,"seam_ld":5.652957568636265,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1000.0,"isp1":340.0,"isp2":460.0,"split":0.4},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7550.0,"v_entry":7575.127132592182,"apogee_km":112.25195289574191,"ascent_km":1735.16225,"arc_km":3612.5037641042254,"glide_km":7752.258817027971,"arc_end_alt_km":80.05494351411794,"eggers_km":11815.802184102702,"surplus_km":4063.5433670747316,"pct_200":96.99057205252903,"eq_alt_bo_km":79.55787136904046,"arc_min":8.110917339176602,"rot":248.8156757289819,"dv_total":8301.184324271018,"dv1":3320.4737297084075,"mr1":2.7070648579504706,"mr2":3.016542059806841,"mr_total":8.165975002632626,"belly_c":1215.1569375057838,"aviator_gap":2175.1271325921816,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.48,"vbo_given":1,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":2600.0,"isp1":240.0,"isp2":280.0,"split":0.8},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7550.0,"v_entry":7575.127132592182,"apogee_km":112.25195289574191,"ascent_km":1735.16225,"arc_km":3612.5037641042254,"glide_km":7752.258817027971,"arc_end_alt_km":80.05494351411794,"eggers_km":11815.802184102702,"surplus_km":4063.5433670747316,"pct_200":96.99057205252903,"eq_alt_bo_km":79.55787136904046,"arc_min":8.110917339176602,"rot":248.8156757289819,"dv_total":9901.184324271018,"dv1":7920.947459416815,"mr1":28.946985217957717,"mr2":2.0568409756205273,"mr_total":59.53934531697713,"belly_c":1215.1569375057838,"aviator_gap":2175.1271325921816,"be_ld":1.076101561912219,"be_margin_pct":37.533486836508125,"seam_ld":5.6313115399792055,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":2000.0,"ld":1.48,"vbo_given":1,"v_bo":7800.0,"gamma":1,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":17.96630568239043,"bal_v":4108.598445922546,"bal_apogee_km":458.8378679817831,"v_bo":7800.0,"v_entry":7818.506787898041,"apogee_km":161.04508897740953,"ascent_km":1812.578,"arc_km":1000.0,"glide_km":0.0,"arc_end_alt_km":84.81956723849112,"eggers_km":18045.63916845125,"surplus_km":18858.21716845125,"pct_200":100.20218039863926,"eq_alt_bo_km":87.35323002140599,"arc_min":29.319607693291253,"rot":248.8156757289819,"dv_total":9201.184324271018,"dv1":5704.734281048031,"mr1":7.699276233654705,"mr2":2.8537764164563337,"mr_total":21.97201293938654,"belly_c":1110.955551888395,"aviator_gap":2418.506787898041,"be_ld":1.4063723933737493,"be_margin_pct":5.235285261084033,"seam_ld":0.5000000000000435,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":13099.924831132195,"ld":1.08,"vbo_given":0,"v_bo":7550,"gamma":1,"wl":250,"cl":0.382,"ascent":0,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":117.67862696622892,"bal_v":7591.830671925672,"bal_apogee_km":1190.031150779279,"v_bo":7590.452760339366,"v_entry":7614.3836372836,"apogee_km":114.25622052469757,"ascent_km":0.0,"arc_km":4050.4302027980466,"glide_km":9049.49462833415,"arc_end_alt_km":80.90187987173937,"eggers_km":9049.494628332623,"surplus_km":-1.5273690223693847e-09,"pct_200":97.51024574344545,"eq_alt_bo_km":80.37452949329055,"arc_min":9.050136371053162,"rot":248.8156757289819,"dv_total":8991.637084610384,"dv1":5574.814992458438,"mr1":7.349570203836104,"mr2":2.786430640727297,"mr_total":20.47906761214529,"belly_c":1196.0543786883932,"aviator_gap":2214.3836372836004,"be_ld":1.076101561912219,"be_margin_pct":0.36227417799241657,"seam_ld":6.165097814741444,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":false,"pass_aviator":false}},{"p":{"range_km":10000.0,"ld":2.3,"vbo_given":0,"v_bo":7550,"gamma":3.0,"wl":400.0,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":89.83152841195215,"bal_v":7192.200364819037,"bal_apogee_km":1320.950549909669,"v_bo":6175.271569735006,"v_entry":6231.576474612982,"apogee_km":114.40256170876138,"ascent_km":1317.9453897612689,"arc_km":1558.426155135664,"glide_km":7123.628455103068,"arc_end_alt_km":63.433632278108064,"eggers_km":7123.628455102997,"surplus_km":-7.078051567077637e-11,"pct_200":79.33021485143273,"eq_alt_bo_km":63.06777787827648,"arc_min":4.28001694089418,"rot":248.8156757289819,"dv_total":7576.455894006024,"dv1":4697.402654283735,"mr1":5.369355838693513,"mr2":2.371388542838196,"mr_total":12.73282891829917,"belly_c":1460.6219103092667,"aviator_gap":831.5764746129817,"be_ld":1.0645768716087334,"be_margin_pct":116.04827808482811,"seam_ld":3.952176530540183,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":false}},{"p":{"range_km":8000.0,"ld":6.5,"vbo_given":1,"v_bo":5200.0,"gamma":0.5,"wl":250,"cl":0.382,"ascent":1,"loss":1650,"isp1":285,"isp2":340,"split":0.62},"out":{"theta_deg":71.86522272956172,"bal_v":6798.744026910246,"bal_apogee_km":1264.5966611297474,"v_bo":5200.0,"v_entry":5270.281808158313,"apogee_km":100.19337396093364,"ascent_km":1031.454,"arc_km":662.9641185498245,"glide_km":6305.581881450175,"arc_end_alt_km":61.49256953670809,"eggers_km":12184.436708062414,"surplus_km":5878.854826612238,"pct_200":66.80145359909284,"eq_alt_bo_km":61.114167608694466,"arc_min":2.150370664820037,"rot":248.8156757289819,"dv_total":6601.184324271018,"dv1":4092.7342810480313,"mr1":4.324776777640714,"mr2":2.121929127549143,"mr_total":9.176869814623956,"belly_c":1304.1296111912975,"aviator_gap":0.0,"be_ld":1.5388860620645572,"be_margin_pct":322.38344736709433,"seam_ld":3.11319726561874,"feasible":true,"pass_reach":true,"pass_wing":true,"pass_mr":true,"pass_aviator":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["ld", "wl", "cl", "v_bo", "gamma", "range_km", "loss", "isp1", "isp2", "split"];
+  var n0 = function (v) { return Math.round(v).toLocaleString("en-US"); };
+  var FMT = {
+    ld: function (v) { return v.toFixed(2); }, wl: function (v) { return v.toFixed(0) + " kg/m²"; },
+    cl: function (v) { return v.toFixed(3); }, v_bo: function (v) { return n0(v) + " m/s"; },
+    gamma: function (v) { return v.toFixed(1) + "°"; }, range_km: function (v) { return n0(v) + " km"; },
+    loss: function (v) { return n0(v) + " m/s"; }, isp1: function (v) { return v.toFixed(0) + " s"; },
+    isp2: function (v) { return v.toFixed(0) + " s"; }, split: function (v) { return v.toFixed(2); }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  var state = { vbo_given: 1, ascent: 1 };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = { vbo_given: state.vbo_given, ascent: state.ascent };
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    return p;
+  }
+  function setBase() {
+    IDS.forEach(function (k) { el(k).value = SUB.BASELINE[k]; });
+    state.vbo_given = SUB.BASELINE.vbo_given; state.ascent = SUB.BASELINE.ascent;
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function line(g, pts, color, width, dash) {
+    g.strokeStyle = color; g.lineWidth = width || 2; g.setLineDash(dash || []); g.beginPath();
+    pts.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
+    g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+  }
+  function drawProfile(s, p) {
+    var o = canvas("c-prof"), g = o.g, L = 46, R = o.w - 12, T = 10, B = o.h - 34, C = SUB.C;
+    var X = p.range_km, Y = 160;
+    var x = function (km) { return L + (R - L) * km / X; }, y = function (km) { return B - (B - T) * Math.min(km, Y) / Y; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var i = 0; i <= 4; i++) {
+      var xv = X * i / 4; g.beginPath(); g.moveTo(x(xv), T); g.lineTo(x(xv), B); g.stroke();
+      g.textAlign = i === 4 ? "right" : "center"; g.fillText(n0(xv), x(xv), B + 12);
+    }
+    [0, 40, 80, 120, 160].forEach(function (v) {
+      g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 4, y(v));
+    });
+    g.textAlign = "center"; g.fillText("沿程 (km)", (L + R) / 2, B + 26);
+    g.save(); g.translate(11, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText("高度 (km)", 0, 0); g.restore();
+    line(g, [[L, y(100)], [R, y(100)]], css("--text-secondary"), 1, [2, 4]);
+    g.textAlign = "right"; g.fillText("卡門線 100 km", R - 4, y(100) - 8);
+    // 純彈道(無翼):地表起落的最小能量橢圓,超出圖框的部分截掉
+    var b = SUB.ballistic(X * 1000 / C.RE), nu1 = Math.acos(Math.max(-1, Math.min(1, (b.p / C.RE - 1) / b.e))), pb = [];
+    for (var j = 0; j <= 160; j++) {
+      var nu = nu1 + (2 * Math.PI - 2 * nu1) * j / 160, r = b.p / (1 + b.e * Math.cos(nu));
+      pb.push([x((nu - nu1) * C.RE / 1000), y((r - C.RE) / 1000)]);
+    }
+    g.save(); g.beginPath(); g.rect(L, T, R - L, B - T); g.clip(); line(g, pb, css("--c-bal"), 1.5, [6, 4]); g.restore();
+    g.fillStyle = css("--c-bal"); g.textAlign = "center";
+    g.fillText("純彈道遠地點 " + n0(s.bal_apogee_km) + " km ↑", x(X / 2), T + 8);
+    // 動力上升(示意:alt = 100·f^1.6)
+    var x0 = s.ascent_km, pa = [];
+    if (x0 > 0) { for (j = 0; j <= 30; j++) { var f = j / 30; pa.push([x(x0 * f), y(100 * Math.pow(f, 1.6))]); } line(g, pa, css("--c-asc"), 2, [4, 3]); }
+    // 真空弧:熄火狀態的圓錐曲線,到平衡滑翔高度為止
+    var bg = SUB.boostGlide(p.range_km * 1000, p.ld, p.gamma, p.wl, p.cl, !!p.ascent, p.vbo_given ? p.v_bo : null);
+    var ob = bg.orb, pc = [];
+    if (ob.p && ob.e > 1e-9) {
+      var nuOf = function (rr) { return Math.acos(Math.max(-1, Math.min(1, (ob.p / rr - 1) / ob.e))); };
+      var nb = nuOf(C.RE + C.KARMAN_M), ne = 2 * Math.PI - nuOf(C.RE + bg.arc_end_alt_m);
+      for (j = 0; j <= 80; j++) {
+        var nv = nb + (ne - nb) * j / 80, rr = ob.p / (1 + ob.e * Math.cos(nv)), d = (nv - nb) * C.RE / 1000;
+        if (d > s.arc_km) break;
+        pc.push([x(x0 + d), y((rr - C.RE) / 1000)]);
+      }
+    }
+    line(g, pc, css("--c-arc"), 2.5);
+    // 平衡滑翔:Eggers 剩餘射程 -> 速度 -> 平衡高度;多出的能量(若有)沿程均勻以傾側消耗
+    var x1 = x0 + s.arc_km, eg = s.eggers_km, pg = [], avx = null;
+    for (j = 0; j <= 120; j++) {             // 速度降到 TAEM 介面 750 m/s 就停,之後虛線示意進場
+      var fr = j / 120, rem = Math.max(0, eg * (1 - fr)), v = SUB.glideVForRange(rem * 1000, p.ld);
+      var h = SUB.eqAlt(Math.min(v, 0.98 * SUB.vCirc(0)), p.wl, p.cl) / 1000;
+      if (v < 750 || !isFinite(h)) break;
+      if (avx === null && v <= C.AVIATOR_TAS_LIMIT_MS) avx = [x1 + s.glide_km * fr, h];
+      pg.push([x(x1 + s.glide_km * fr), y(Math.min(h, s.arc_end_alt_km))]);
+    }
+    line(g, pg, css("--c-gl"), 2.5);
+    if (pg.length) line(g, [pg[pg.length - 1], [x(X), y(0)]], css("--c-gl"), 1.5, [4, 3]);
+    g.fillStyle = css("--text-primary");
+    g.beginPath(); g.arc(x(x0), y(100), 4, 0, 7); g.fill();
+    g.textAlign = "left"; g.fillText("熄火 " + n0(s.v_bo) + " m/s", x(x0) + 6, y(100) + 12);
+    g.beginPath(); g.arc(x(x1), y(s.arc_end_alt_km), 4, 0, 7); g.fill();
+    g.textAlign = x(x1) > (L + R) / 2 ? "right" : "left";
+    g.fillText("弧終點 " + s.arc_end_alt_km.toFixed(1) + " km", x(x1) + (g.textAlign === "left" ? 6 : -6), y(s.arc_end_alt_km) + 14);
+    if (avx) {
+      g.strokeStyle = css("--text-secondary"); g.beginPath(); g.arc(x(avx[0]), y(avx[1]), 5, 0, 7); g.stroke();
+      g.fillStyle = css("--text-secondary"); g.textAlign = "right"; g.fillText("降到 5,400 m/s", x(avx[0]) - 7, y(avx[1]) - 10);
+    }
+    el("prof-note").textContent = "真空弧 " + n0(s.arc_km) + " km、" + s.arc_min.toFixed(1) + " 分鐘;滑翔 " + n0(s.glide_km) +
+      " km,但弧終點速度的 Eggers 射程是 " + n0(s.eggers_km) + " km" +
+      (p.vbo_given ? "(多 " + n0(s.surplus_km) + " km,要靠導引傾側消耗;圖上把多出的能量沿程均勻攤掉,屬示意)。" : "(閉合解,多飛 " + s.surplus_km.toFixed(3) + " km)。") +
+      " 動力上升段畫成示意曲線,長度來自查表。";
+  }
+  var curveCache = { key: null, pts: null };
+  function curves(p) {
+    var key = [p.range_km, p.gamma, p.wl, p.cl, p.ascent].join("|");
+    if (curveCache.key === key) return curveCache.pts;
+    var pts = [];
+    for (var i = 0; i <= 30; i++) {
+      var ld = 0.5 * Math.pow(16, i / 30), a = SUB.boostGlide(p.range_km * 1000, ld, p.gamma, p.wl, p.cl, !!p.ascent, null);
+      var n = p.ascent ? SUB.boostGlide(p.range_km * 1000, ld, p.gamma, p.wl, p.cl, false, null) : a;
+      pts.push([ld, a.v_bo, a.v_entry, n.v_bo]);
+    }
+    curveCache = { key: key, pts: pts };
+    return pts;
+  }
+  function drawLd(s, p) {
+    var o = canvas("c-ld"), g = o.g, L = 50, R = o.w - 12, T = 12, B = o.h - 34, pts = curves(p);
+    var lo = Math.log(0.5), hi = Math.log(8), ymin = 3000, ymax = 8000;
+    var x = function (ld) { return L + (R - L) * (Math.log(ld) - lo) / (hi - lo); };
+    var y = function (v) { return B - (B - T) * (Math.max(ymin, Math.min(ymax, v)) - ymin) / (ymax - ymin); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [0.5, 1, 2, 4, 8].forEach(function (v) {
+      g.beginPath(); g.moveTo(x(v), T); g.lineTo(x(v), B); g.stroke(); g.textAlign = "center"; g.fillText(v, x(v), B + 12);
+    });
+    g.fillText("升阻比 L/D(對數軸)", (L + R) / 2, B + 26);
+    for (var v = ymin; v <= ymax; v += 1000) {
+      g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v / 1000 + "k", L - 4, y(v));
+    }
+    line(g, [[L, y(s.bal_v)], [R, y(s.bal_v)]], css("--c-bal"), 1.5, [6, 4]);
+    line(g, [[L, y(5400)], [R, y(5400)]], css("--text-secondary"), 1.5, [3, 3]);
+    if (p.ascent) line(g, pts.map(function (q) { return [x(q[0]), y(q[3])]; }), css("--c-arc"), 1, [2, 3]);
+    line(g, pts.map(function (q) { return [x(q[0]), y(q[1])]; }), css("--c-arc"), 2.5);
+    line(g, pts.map(function (q) { return [x(q[0]), y(q[2])]; }), css("--c-ent"), 2);
+    var mark = function (ld, txt, row) {
+      if (ld < 0.5 || ld > 8) return;
+      line(g, [[x(ld), T], [x(ld), B]], css("--text-primary"), 1, [2, 2]);
+      g.fillStyle = css("--text-primary"); g.textAlign = x(ld) > R - 90 ? "right" : "left";
+      g.fillText(txt, x(ld) + (g.textAlign === "left" ? 4 : -4), B - 8 - row * 14);
+    };
+    mark(s.be_ld, "損益平衡 " + s.be_ld.toFixed(2), 0);
+    mark(s.seam_ld, "接縫消失 " + s.seam_ld.toFixed(2), 1);
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(x(p.ld), y(s.v_bo), 5, 0, 7); g.fill();
+    g.fillStyle = css("--c-ent"); g.beginPath(); g.arc(x(p.ld), y(s.v_entry), 4, 0, 7); g.fill();
+    g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+    g.fillText(p.vbo_given ? "● 設計輸入 v_bo" : "● 閉合解 v_bo", x(p.ld) + 7, y(s.v_bo) - 9);
+  }
+  function drawDv(s, p) {
+    var o = canvas("c-dv"), g = o.g, L = 84, R = o.w - 14, T = 6, B = o.h - 22;
+    var xmax = Math.ceil(Math.max(s.v_bo + p.loss, s.dv_total) * 1.08 / 2000) * 2000, x = function (v) { return L + (R - L) * v / xmax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    var st = R - L < 320 ? 4000 : 2000; xmax = Math.ceil(xmax / st) * st;
+    for (var xv = 0; xv <= xmax; xv += st) {
+      g.beginPath(); g.moveTo(x(xv), T); g.lineTo(x(xv), B); g.stroke();
+      g.textAlign = xv === xmax ? "right" : "center"; g.fillText(n0(xv), x(xv), B + 12);
+    }
+    var bh = (B - T) / 3, row = function (k) { return T + k * bh + bh * 0.2; }, hh = bh * 0.6;
+    var lab = function (k, t) { g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText(t, L - 6, row(k) + hh / 2); };
+    g.fillStyle = css("--c-arc"); g.fillRect(L, row(0), x(s.v_bo) - L, hh);
+    g.fillStyle = css("--c-loss"); g.fillRect(x(s.v_bo), row(0), x(s.v_bo + p.loss) - x(s.v_bo), hh);
+    g.strokeStyle = css("--good"); g.lineWidth = 2; g.strokeRect(x(s.dv_total), row(0) + 1, x(s.v_bo + p.loss) - x(s.dv_total), hh - 2); g.lineWidth = 1;
+    lab(0, "v_bo+損失");
+    g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+    g.fillText("自轉 −" + n0(s.rot), Math.min(x(s.v_bo + p.loss) + 4, R - 60), row(0) + hh / 2);
+    g.fillStyle = css("--c-gl"); g.fillRect(L, row(1), x(s.dv1) - L, hh);
+    g.fillStyle = css("--c-ent"); g.fillRect(x(s.dv1), row(1), x(s.dv_total) - x(s.dv1), hh);
+    lab(1, "兩節 Δv");
+    g.fillStyle = css("--surface-1"); g.textAlign = "center";
+    if (x(s.dv1) - L > 70) g.fillText("R₁ " + s.mr1.toFixed(2), (L + x(s.dv1)) / 2, row(1) + hh / 2);
+    if (x(s.dv_total) - x(s.dv1) > 60) g.fillText("R₂ " + s.mr2.toFixed(2), (x(s.dv1) + x(s.dv_total)) / 2, row(1) + hh / 2);
+    lab(2, "總計");
+    g.font = "bold 13px system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = css(s.pass_mr ? "--good" : "--bad");
+    g.fillText(n0(s.dv_total) + " m/s → 質量比 " + s.mr_total.toFixed(1) + " : 1(線:20 : 1)", L, row(2) + hh / 2);
+  }
+  function table(s, p) {
+    var base = SUB.BASELINE, atBase = Object.keys(base).every(function (k) { return Math.abs(p[k] - base[k]) < 1e-9; });
+    var rows = [
+      ["中心角 θ", s.theta_deg.toFixed(2) + "°", "117.68°", "射程 / R_E"],
+      ["純彈道 v / 遠地點", n0(s.bal_v) + " / " + n0(s.bal_apogee_km) + " km", "7,592 / 1,190 km", "最小能量彈道,不用機翼"],
+      ["熄火速度", n0(s.v_bo) + " m/s", "7,550", "設計輸入(Eggers 閉合給的較低,導引飛不到)"],
+      ["遠地點", n0(s.apogee_km) + " km", "112 km", "熄火狀態的二體軌道"],
+      ["平衡滑翔高度(熄火速度)", s.eq_alt_bo_km.toFixed(1) + " km", "79.6 km", "W/S 250、C_L 0.382"],
+      ["自轉助益 / 總 Δv", n0(s.rot) + " / " + n0(s.dv_total), "249 / 8,951", "固定損失 1,650"],
+      ["質量比 R₁ / R₂ / 總", s.mr1.toFixed(2) + " / " + s.mr2.toFixed(2) + " / " + s.mr_total.toFixed(1), "7.28 / 2.77 / 20.2", "STKER 積分 17.8 : 1(本頁不算)"],
+      ["損益平衡 L/D(餘裕)", s.be_ld.toFixed(2) + "(" + (s.be_margin_pct >= 0 ? "+" : "") + s.be_margin_pct.toFixed(0) + "%)", "1.08(+38%)", "兩側都不含上升段"],
+      ["接縫消失 L/D", s.seam_ld.toFixed(2), "5.63", "弧終點 ≤ 5,400 m/s,含上升段"],
+      ["上升 / 弧 / 滑翔", n0(s.ascent_km) + " / " + n0(s.arc_km) + " / " + n0(s.glide_km), "1,644 / 3,534 / 7,922", "章節為 STKER 導引軌跡;本頁為查表 + 二體弧"],
+      ["弧終點 高度 / 速度", s.arc_end_alt_km.toFixed(1) + " km / " + n0(s.v_entry), "80.0 km / 7,289", "章節取 STKER 第一次穿越 80 km(含阻力)"],
+      ["Aviator 還差", n0(s.aviator_gap) + " m/s", "1,889", "同上,速度不同所以差值不同"],
+      ["機腹壁溫", n0(s.belly_c) + " °C", "1,176 °C", "章節用 STKER 交接狀態"]
+    ];
+    el("tbl").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + (atBase ? r[2] : "—") + "</td><td class='src'>" + r[3] + "</td></tr>";
+    }).join("");
+  }
+  function badge(id, ok, txt) { var b = el(id); b.className = "badge " + (ok ? "ok" : "no"); b.textContent = (ok ? "PASS " : "FAIL ") + txt; }
+  function update() {
+    var p = params(), s = SUB.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    el("v_bo").disabled = !p.vbo_given;
+    el("m-given").setAttribute("aria-pressed", String(!!p.vbo_given));
+    el("m-solve").setAttribute("aria-pressed", String(!p.vbo_given));
+    el("asc").setAttribute("aria-pressed", String(!!p.ascent));
+    document.querySelectorAll("[data-ld]").forEach(function (b) { b.setAttribute("aria-pressed", String(parseFloat(b.dataset.ld) === p.ld)); });
+    el("k-vbo").textContent = n0(s.v_bo) + " m/s";
+    el("k-apo").textContent = s.apogee_km.toFixed(1) + " km";
+    el("k-ent").textContent = s.arc_end_alt_km.toFixed(1) + " km / " + n0(s.v_entry);
+    el("k-dv").textContent = n0(s.dv_total) + " m/s";
+    el("k-mr").textContent = s.mr_total.toFixed(1) + " : 1";
+    el("k-tb").textContent = n0(s.belly_c) + " °C";
+    badge("b-reach", s.pass_reach, p.vbo_given ? "到得了:Eggers 射程多 " + n0(s.surplus_km) + " km" : (s.feasible ? "閉合有解" : "此 L/D 飛不到這個射程"));
+    badge("b-wing", s.pass_wing, "機翼有利:L/D " + p.ld.toFixed(2) + " vs 損益平衡 " + s.be_ld.toFixed(2));
+    badge("b-mr", s.pass_mr, "質量比 " + s.mr_total.toFixed(1) + " : 1(上限 20 : 1)");
+    badge("b-av", s.pass_aviator, "Aviator 端對端:弧終點 " + n0(s.v_entry) + " m/s(上限 5,400)");
+    drawProfile(s, p); drawLd(s, p); drawDv(s, p); table(s, p);
+  }
+  var timer = null;
+  function schedule() {
+    var p = params(); IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    if (timer) clearTimeout(timer); timer = setTimeout(update, 40);
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 suborbital_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0, i = 0;
+    (function step() {
+      if (i < ref.length) {
+        var r = ref[i++], s = SUB.scenario(r.p), good = true;
+        Object.keys(r.out).forEach(function (k) {
+          if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+          else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+        });
+        ok += good ? 1 : 0;
+        box.textContent = "自我檢查:比對 Python 參考 " + i + "/" + ref.length + "…";
+        setTimeout(step, 0); return;
+      }
+      box.className = ok === ref.length ? "ok" : "no";
+      box.textContent = "自我檢查:與 Python 參考實作(spaceport_analysis)一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+    })();
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", schedule); });
+  document.querySelectorAll("[data-ld]").forEach(function (b) { b.addEventListener("click", function () { el("ld").value = b.dataset.ld; update(); }); });
+  el("m-given").addEventListener("click", function () { state.vbo_given = 1; update(); });
+  el("m-solve").addEventListener("click", function () { state.vbo_given = 0; update(); });
+  el("asc").addEventListener("click", function () { state.ascent = state.ascent ? 0 : 1; update(); });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", schedule);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); setTimeout(selfTest, 50);
+})();
+</script>
+</body>
+</html>

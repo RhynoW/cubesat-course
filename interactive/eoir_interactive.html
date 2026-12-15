@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 2 互動:地面望遠鏡看尾焰 — 波段、大氣與追蹤</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-mwir: #257de0; --c-co2: #ec4647; --c-lwir: #f47230; --c-vis: #00a888;
+  --c-near: #257de0; --c-far: #9b6bd6; --c-plume: #ec4647; --c-body: #f47230; --c-sky: #8a8a86;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919; --band: rgba(37,125,224,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-mwir: #338ced; --c-co2: #eb6263; --c-lwir: #f5853f; --c-vis: #00b894;
+    --c-near: #338ced; --c-far: #b08ae6; --c-plume: #eb6263; --c-body: #f5853f; --c-sky: #77777a;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef; --band: rgba(51,140,237,0.18);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-mwir); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-mwir); color: var(--c-mwir); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-mwir); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-planck { height: 240px; } #c-tau { height: 220px; } #c-rate { height: 200px; } #c-el { height: 190px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 2 互動:地面望遠鏡看尾焰 — 波段、大氣與追蹤</h1>
+<p class="sub">模型與 <code>eoir_detect.py</code> 不靠 STK 的那一層相同:Planck 頻帶積分、一階 Beer–Lambert 大氣、望遠鏡 IFOV/繞射、動力上升剖面與站心視線角速度、兩體彈道。預設值 = 實驗基準(南田、MWIR 3.7–4.1 µm、2000 K 尾焰、0.40 m F/4):L = 9956 W/m²/sr、天頂穿透率 0.782 / 仰角 5° 0.080、IFOV 9.38 µrad、最大角速度 3.80 °/s、凝視拖曳 14.1 px、過視場 0.091 s、首次可見 4.0 s(大漢山 1.60 °/s、9.5 s)、彈道飛行 501.9 s。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>波段與溫度</legend>
+<div class="presets" role="group" aria-label="相機波段">
+  <button type="button" data-band="MWIR">MWIR 3.7–4.1</button>
+  <button type="button" data-band="CO2BND">CO₂ 4.2–4.4</button>
+  <button type="button" data-band="LWIR">LWIR 8–12</button>
+  <button type="button" data-band="VIS">VIS 0.45–0.75</button>
+</div>
+<div class="ctl"><label for="T_plume">尾焰溫度 <output id="T_plume-o" for="T_plume"></output></label>
+  <input type="range" id="T_plume" min="800" max="3000" step="50">
+  <small>EOIR 尾焰是 ε = 0.99 的灰體</small></div>
+<div class="ctl"><label for="T_body">箭體溫度(燒盡後) <output id="T_body-o" for="T_body"></output></label>
+  <input type="range" id="T_body" min="250" max="800" step="10"></div>
+<div class="ctl"><label for="T_sky">天空背景溫度 <output id="T_sky-o" for="T_sky"></output></label>
+  <input type="range" id="T_sky" min="200" max="300" step="5"></div>
+</fieldset>
+<fieldset>
+<legend>大氣(斜路徑)</legend>
+<div class="ctl"><label for="el_deg">視線仰角 <output id="el_deg-o" for="el_deg"></output></label>
+  <input type="range" id="el_deg" min="0" max="90" step="1"></div>
+<div class="ctl"><label for="h_tgt">目標高度 <output id="h_tgt-o" for="h_tgt"></output></label>
+  <input type="range" id="h_tgt" min="1" max="300" step="1">
+  <small>章節的仰角表用 100 km</small></div>
+<div class="ctl"><label for="tau_min">穿透率門檻 <output id="tau_min-o" for="tau_min"></output></label>
+  <input type="range" id="tau_min" min="0.001" max="0.2" step="0.001">
+  <small>教學用門檻,不是章節數字</small></div>
+</fieldset>
+<fieldset>
+<legend>望遠鏡</legend>
+<div class="ctl"><label for="aperture_m">口徑 D <output id="aperture_m-o" for="aperture_m"></output></label>
+  <input type="range" id="aperture_m" min="0.1" max="1" step="0.05"></div>
+<div class="ctl"><label for="focal_m">焦距 f <output id="focal_m-o" for="focal_m"></output></label>
+  <input type="range" id="focal_m" min="0.4" max="4" step="0.05"></div>
+<div class="ctl"><label for="t_int_ms">積分時間 <output id="t_int_ms-o" for="t_int_ms"></output></label>
+  <input type="range" id="t_int_ms" min="0.1" max="20" step="0.1">
+  <small>切換波段時回到該相機的設定值</small></div>
+</fieldset>
+<fieldset>
+<legend>觀測點與飛行</legend>
+<div class="presets" role="group" aria-label="觀測點">
+  <button type="button" data-site="NEAR">南田 45 m</button>
+  <button type="button" data-site="FAR">大漢山 1688 m</button>
+</div>
+<div class="ctl"><label for="gamma">發射路徑角 <output id="gamma-o" for="gamma"></output></label>
+  <input type="range" id="gamma" min="60" max="88" step="1"></div>
+<div class="ctl"><label for="a2">第二節推力加速度 <output id="a2-o" for="a2"></output></label>
+  <input type="range" id="a2" min="40" max="80" step="1">
+  <small>第一節 117 m/s²(0–6 s),第二節 12–43 s</small></div>
+<div class="ctl"><label for="apogee">彈道最高點 <output id="apogee-o" for="apogee"></output></label>
+  <input type="range" id="apogee" min="100" max="450" step="2">
+  <small>探空十號實際 286 km</small></div>
+<div class="ctl"><label for="el_min">仰角下限 <output id="el_min-o" for="el_min"></output></label>
+  <input type="range" id="el_min" min="0" max="30" step="0.5"></div>
+<div class="ctl"><label for="slew">轉台最大角速度 <output id="slew-o" for="slew"></output></label>
+  <input type="range" id="slew" min="0.5" max="10" step="0.1">
+  <small>實驗單 Part E 第 5 題的 2 °/s</small></div>
+</fieldset>
+<button type="button" id="reset">回到實驗基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">尾焰頻帶輻射亮度</div><div class="v" id="k-L"></div></div>
+  <div class="kpi"><div class="k">尾焰 / 天空</div><div class="v" id="k-con"></div></div>
+  <div class="kpi"><div class="k">斜路徑穿透率</div><div class="v" id="k-tau"></div></div>
+  <div class="kpi"><div class="k">燃燒 / 燒盡落差</div><div class="v" id="k-onoff"></div></div>
+  <div class="kpi"><div class="k">IFOV / 繞射</div><div class="v" id="k-ifov"></div></div>
+  <div class="kpi"><div class="k">最大追蹤角速度</div><div class="v" id="k-om"></div></div>
+  <div class="kpi"><div class="k">凝視拖曳</div><div class="v" id="k-smear"></div></div>
+  <div class="kpi"><div class="k">首次可見</div><div class="v" id="k-first"></div></div>
+  <div class="kpi"><div class="k">彈道飛行時間</div><div class="v" id="k-tof"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-tau"></span>
+  <span class="badge" id="b-slew"></span>
+  <span class="badge" id="b-smear"></span>
+</div>
+
+<div class="card chart">
+  <h2>Planck 光譜輻射亮度(W/m²/sr/µm,對數軸)與所選波段</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-plume)"></i>尾焰</span>
+    <span><i class="sw" style="background:var(--c-body)"></i>箭體</span>
+    <span><i class="sw" style="background:var(--c-sky)"></i>天空</span>
+    <span><i class="sw" style="background:var(--band)"></i>所選波段</span>
+  </div>
+  <canvas id="c-planck" role="img" aria-label="三個溫度的 Planck 光譜曲線,標出四個相機波段"></canvas>
+  <div class="tw"><table aria-label="四波段頻帶輻射亮度">
+    <thead><tr><th>波段</th><th>尾焰 L</th><th>箭體 L</th><th>天空 L</th><th>尾焰/天空</th><th>天頂穿透率</th></tr></thead>
+    <tbody id="tbl-band"></tbody>
+  </table></div>
+  <p class="note">頻帶輻射亮度單位 W/m²/sr。CO₂ 4.3 µm 是天基預警的黃金波段,從地面往上看,同一層大氣擋在你和尾焰之間。</p>
+</div>
+
+<div class="card chart">
+  <h2>斜路徑穿透率對仰角</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-mwir)"></i>MWIR</span>
+    <span><i class="sw" style="background:var(--c-co2)"></i>CO₂</span>
+    <span><i class="sw" style="background:var(--c-lwir)"></i>LWIR</span>
+    <span><i class="sw" style="background:var(--c-vis)"></i>VIS</span>
+  </div>
+  <canvas id="c-tau" role="img" aria-label="四波段穿透率對仰角曲線"></canvas>
+  <p class="note">Kasten–Young 空氣質量 × 指數大氣。三個大氣窗參數是先驗值;CO₂ 的 k₀ 用 STK 校準過,只示量級,不算獨立驗證。</p>
+</div>
+
+<div class="card chart">
+  <h2>動力上升段的視線角速度(°/s)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-near)"></i>南田</span>
+    <span><i class="sw" style="background:var(--c-far)"></i>大漢山</span>
+    <span>虛線 = 轉台上限</span>
+  </div>
+  <canvas id="c-rate" role="img" aria-label="兩觀測點的視線角速度對時間"></canvas>
+  <p class="note">用動力上升模型,不用 STK Missile 的解析彈道(後者 t = 0 就有全部速度,角速度尖峰是假象)。STK 的 Facility 沒有轉動速率限制,這個約束只能自己算。</p>
+</div>
+
+<div class="card chart">
+  <h2>仰角對時間與首次可見</h2>
+  <canvas id="c-el" role="img" aria-label="兩觀測點的仰角對時間,標出仰角下限"></canvas>
+  <div class="tw"><table aria-label="焦平面上的目標大小">
+    <thead><tr><th>斜距</th><th>尾焰長 px</th><th>尾焰寬 px</th><th>箭體長 px</th></tr></thead>
+    <tbody id="tbl-px"></tbody>
+  </table></div>
+  <p class="note">地面看到的尾焰是被解析開的延伸目標(30.8 m × 2.5 m),不是點源。</p>
+</div>
+
+<div class="card chart">
+  <h2>STK 實測偵測窗(固定資料,不隨滑桿改變)</h2>
+  <div class="tw"><table aria-label="STK 實測偵測窗">
+    <thead><tr><th>感測器</th><th>偵測拍數</th><th>偵測窗</th><th>SNR 最大(仰角內)</th></tr></thead>
+    <tbody id="tbl-stk"></tbody>
+  </table></div>
+  <p class="note">來源 <code>eoir_detect_stats.json</code>:SNR ≥ 6 且仰角 ≥ 5°,10 s 取樣。LWIR 的窗是 MWIR 的兩倍多,因為熄火後剩 400 K 箭體;CO₂ 為 0。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 eoir_detect.py / eoir_build.py 同一套公式(長度 km、角度 deg;輻射亮度 W/m^2/sr)
+var EO = (function () {
+  var C = {
+    H: 6.62607015e-34, CL: 299792458.0, KB: 1.380649e-23, RE: 6378.137, FLAT: 1.0 / 298.257223563,
+    G0: 9.80665, PLUME_EMISS: 0.99, BODY_LEN: 7.7, BODY_DIA: 0.42, PLUME_RELW: 6.0, PLUME_RELL: 4.0,
+    PAD: [22.174839, 120.892569, 0.010], AZ: 125.0,
+    SITES: { NEAR: [22.26199, 120.89034, 0.045], FAR: [22.40776, 120.75124, 1.688] },
+    BURN_OFF: 43.0, A1: 117.0, T1: 6.0, T2: 12.0, DT: 0.05, NPLANCK: 4000,
+    ATM: { MWIR: [0.10, 2.5], CO2BND: [1.53, 8.0], LWIR: [0.12, 2.0], VIS: [0.13, 1.8] },
+    BANDS: {
+      MWIR:   { lo: 3.7,  hi: 4.1,  nh: 640,  nv: 512,  pitch_um: 15.0, tint_ms: 2.0 },
+      CO2BND: { lo: 4.2,  hi: 4.4,  nh: 640,  nv: 512,  pitch_um: 15.0, tint_ms: 2.0 },
+      LWIR:   { lo: 8.0,  hi: 12.0, nh: 640,  nv: 480,  pitch_um: 17.0, tint_ms: 8.0 },
+      VIS:    { lo: 0.45, hi: 0.75, nh: 2048, nv: 2048, pitch_um: 5.5,  tint_ms: 5.0 }
+    },
+    RANGES: [10, 20, 50, 100, 200, 300]
+  };
+  C.PLUME_LEN = C.BODY_LEN * C.PLUME_RELL; C.PLUME_WID = C.BODY_DIA * C.PLUME_RELW;
+  var BASELINE = { band: "MWIR", site: "NEAR", T_plume: 2000, T_body: 400, T_sky: 280, el_deg: 5, h_tgt: 100,
+                   tau_min: 0.01, aperture_m: 0.40, focal_m: 1.60, t_int_ms: 2, gamma: 80, a2: 57,
+                   apogee: 286, el_min: 5, slew: 2 };
+  var D2R = Math.PI / 180;
+  function planckSpectral(T, lamUm) {        // W/m^2/sr/um(畫圖用,= planck_band_radiance 的被積函數)
+    var lam = lamUm * 1e-6, x = C.H * C.CL / (lam * C.KB * T);
+    return (2.0 * C.H * C.CL * C.CL / Math.pow(lam, 5)) / Math.expm1(x) * 1e-6;
+  }
+  function planckBand(T, lo, hi) {           // planck_band_radiance:linspace + 梯形積分
+    var n = C.NPLANCK, step = (hi - lo) / (n - 1), s = 0, xp = 0, yp = 0;
+    for (var i = 0; i < n; i++) {
+      var lam = (i === n - 1 ? hi : lo + i * step) * 1e-6, x = C.H * C.CL / (lam * C.KB * T);
+      var y = (2.0 * C.H * C.CL * C.CL / Math.pow(lam, 5)) / Math.expm1(x);
+      if (i) s += (lam - xp) * (y + yp) / 2;
+      xp = lam; yp = y;
+    }
+    return s;
+  }
+  function airmass(el) {
+    el = Math.max(el, 0.05);
+    return 1.0 / (Math.sin(el * D2R) + 0.50572 * Math.pow(el + 6.07995, -1.6364));
+  }
+  function atm(band, hObs, hTgt, el) {
+    var k0 = C.ATM[band][0], H = C.ATM[band][1];
+    var tau = k0 * H * (Math.exp(-hObs / H) - Math.exp(-hTgt / H)) * airmass(el);
+    return Math.exp(-Math.max(tau, 0.0));
+  }
+  function ecef(lat, lon, alt) {
+    var la = lat * D2R, lo = lon * D2R, e2 = 2 * C.FLAT - C.FLAT * C.FLAT;
+    var N = C.RE / Math.sqrt(1 - e2 * Math.sin(la) * Math.sin(la));
+    return [(N + alt) * Math.cos(la) * Math.cos(lo), (N + alt) * Math.cos(la) * Math.sin(lo),
+            (N * (1 - e2) + alt) * Math.sin(la)];
+  }
+  function downrangeToLla(dr) {
+    var la0 = C.PAD[0] * D2R, lo0 = C.PAD[1] * D2R, az = C.AZ * D2R, ar = dr / C.RE;
+    var la2 = Math.asin(Math.sin(la0) * Math.cos(ar) + Math.cos(la0) * Math.sin(ar) * Math.cos(az));
+    var lo2 = lo0 + Math.atan2(Math.sin(az) * Math.sin(ar) * Math.cos(la0), Math.cos(ar) - Math.sin(la0) * Math.sin(la2));
+    return [la2 / D2R, ((lo2 / D2R + 540) % 360) - 180];
+  }
+  function poweredAscent(a2, gamma) {
+    var n = Math.ceil((C.BURN_OFF + 1e-9) / C.DT), g = C.G0 * Math.sin(gamma * D2R), t = [], v = [], s = [0];
+    for (var i = 0; i < n; i++) {
+      var ti = i * C.DT; t.push(ti);
+      if (ti <= C.T1) v.push(C.A1 * ti);
+      else if (ti <= C.T2) v.push(C.A1 * C.T1 - g * (ti - C.T1));
+      else v.push(C.A1 * C.T1 - g * (C.T2 - C.T1) + (a2 - g) * (ti - C.T2));
+    }
+    for (i = 1; i < n; i++) s.push(s[i - 1] + 0.5 * (v[i] + v[i - 1]) * (t[i] - t[i - 1]));
+    var alt = [], dr = [];
+    for (i = 0; i < n; i++) { alt.push(s[i] / 1000 * Math.sin(gamma * D2R)); dr.push(s[i] / 1000 * Math.cos(gamma * D2R)); }
+    return { t: t, v: v, alt: alt, dr: dr };
+  }
+  function track(p, siteKey) {               // 動力上升 + 站心視線:仰角、斜距、角速度
+    var pw = poweredAscent(p.a2, p.gamma), site = C.SITES[siteKey], so = ecef(site[0], site[1], site[2]);
+    var la = site[0] * D2R, lo = site[1] * D2R;
+    var up = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)], east = [-Math.sin(lo), Math.cos(lo), 0.0];
+    var north = [up[1] * east[2] - up[2] * east[1], up[2] * east[0] - up[0] * east[2], up[0] * east[1] - up[1] * east[0]];
+    var n = pw.t.length, el = [], az = [], rng = [], u = [], om = [];
+    for (var i = 0; i < n; i++) {
+      var ll = downrangeToLla(pw.dr[i]), q = ecef(ll[0], ll[1], pw.alt[i]);
+      var d = [q[0] - so[0], q[1] - so[1], q[2] - so[2]], r = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+      var de = d[0] * east[0] + d[1] * east[1] + d[2] * east[2], dn = d[0] * north[0] + d[1] * north[1] + d[2] * north[2];
+      var du = d[0] * up[0] + d[1] * up[1] + d[2] * up[2];
+      rng.push(r); az.push((Math.atan2(de, dn) / D2R + 360) % 360); el.push(Math.asin(du / r) / D2R);
+      var a = az[i] * D2R, e = el[i] * D2R;
+      u.push([Math.cos(e) * Math.sin(a), Math.cos(e) * Math.cos(a), Math.sin(e)]);
+      if (i) {
+        var dot = Math.min(1, Math.max(-1, u[i][0] * u[i - 1][0] + u[i][1] * u[i - 1][1] + u[i][2] * u[i - 1][2]));
+        om.push(Math.acos(dot) / D2R / (pw.t[i] - pw.t[i - 1]));
+      }
+    }
+    om.unshift(om[0]);
+    return { t: pw.t, v: pw.v, alt: pw.alt, el: el, rng: rng, om: om };
+  }
+  function ballisticArc(apogee, gamma) {     // ballistic_arc:二分法解發射速度(brentq 區間 1.0–3.2 km/s)
+    var MU = 398600.4418, r0 = C.RE;
+    function arc(v0) {
+      var eps = v0 * v0 / 2 - MU / r0, a = -MU / (2 * eps), h = r0 * v0 * Math.cos(gamma * D2R);
+      var e = Math.sqrt(Math.max(1 + 2 * eps * h * h / (MU * MU), 0.0)), pp = h * h / MU;
+      var nu0 = Math.acos(Math.max(-1.0, Math.min(1.0, (pp / r0 - 1) / e)));
+      var E0 = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu0 / 2), Math.sqrt(1 + e) * Math.cos(nu0 / 2));
+      var M0 = E0 - e * Math.sin(E0), nn = Math.sqrt(MU / (a * a * a));
+      return { apo: a * (1 + e) - C.RE, tof: 2 * (Math.PI - M0) / nn, rng: r0 * 2 * (Math.PI - nu0), v0: v0 };
+    }
+    var lo = 1.0, hi = 3.2, flo = arc(lo).apo - apogee, fhi = arc(hi).apo - apogee;
+    if (!(flo * fhi <= 0)) return null;
+    for (var k = 0; k < 200 && hi - lo > 1e-14; k++) {
+      var mid = 0.5 * (lo + hi), fm = arc(mid).apo - apogee;
+      if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
+    }
+    return arc(0.5 * (lo + hi));
+  }
+  function scenario(p) {
+    var b = C.BANDS[p.band], site = C.SITES[p.site];
+    var Lp = planckBand(p.T_plume, b.lo, b.hi), Lb = planckBand(p.T_body, b.lo, b.hi), Ls = planckBand(p.T_sky, b.lo, b.hi);
+    var pitch = b.pitch_um / 1e6, ifov = pitch / p.focal_m, fov = 2 * (b.nh * pitch / p.focal_m / 2.0) / D2R;
+    var dif = 1.22 * (0.5 * (b.lo + b.hi) * 1e-6) / p.aperture_m;
+    var tr = track(p, p.site), n = tr.t.length, first = null, im = 0;
+    for (var i = 0; i < n; i++) { if (first === null && tr.el[i] >= p.el_min) first = tr.t[i]; if (tr.om[i] > tr.om[im]) im = i; }
+    var om = tr.om[im], arc = ballisticArc(p.apogee, p.gamma);
+    var tauEl = atm(p.band, site[2], p.h_tgt, p.el_deg), smear = om * D2R * p.t_int_ms * 1e-3 / ifov;
+    var aP = C.PLUME_LEN * C.PLUME_WID, aB = C.BODY_LEN * C.BODY_DIA;
+    function px(L, R) { return L / (R * 1000) / ifov; }
+    return {
+      L_plume: Lp, L_body: Lb, L_sky: Ls, con_plume_sky: Lp / Ls, con_body_sky: Lb / Ls,
+      onoff: Lp / Lb * aP / aB, wien_plume_um: 2897.77 / p.T_plume, wien_body_um: 2897.77 / p.T_body,
+      airmass: airmass(p.el_deg), tau_el: tauEl, tau_zen: atm(p.band, site[2], p.h_tgt, 90.0),
+      tau_elmin: atm(p.band, site[2], p.h_tgt, p.el_min),
+      ifov_urad: ifov * 1e6, fov_deg: fov, diff_urad: dif * 1e6, spot_px: dif / ifov, fnum: p.focal_m / p.aperture_m,
+      px_len_10: px(C.PLUME_LEN, 10), px_wid_10: px(C.PLUME_WID, 10), px_body_10: px(C.BODY_LEN, 10),
+      px_len_300: px(C.PLUME_LEN, 300), px_wid_300: px(C.PLUME_WID, 300), px_body_300: px(C.BODY_LEN, 300),
+      burn_alt_km: tr.alt[n - 1], burn_v_ms: tr.v[n - 1], el_burn: tr.el[n - 1], rng_burn_km: tr.rng[n - 1],
+      first_vis_s: first, om_max: om, t_om_max: tr.t[im], smear_px: smear, fov_cross_s: fov / om,
+      v0_ms: arc ? arc.v0 * 1000 : null, tof_s: arc ? arc.tof : null, rng_km: arc ? arc.rng : null,
+      pass_tau: tauEl >= p.tau_min, pass_slew: om <= p.slew, pass_smear: smear <= 1.0
+    };
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, track: track, atm: atm, planckBand: planckBand,
+           planckSpectral: planckSpectral };
+})();
+if (typeof module !== "undefined") module.exports = EO;
+</script>
+
+<script id="stkdata" type="application/json">
+/*STK_START*/{"Nantian-MWIR":{"band":"MWIR","det_count":8,"window_s":80.0,"snr_max_gated":241211.64418169548},"Nantian-CO2":{"band":"CO2BND","det_count":0,"window_s":0.0,"snr_max_gated":null},"Nantian-LWIR":{"band":"LWIR","det_count":19,"window_s":190.0,"snr_max_gated":904133.7610419445},"Nantian-VIS":{"band":"VIS","det_count":4,"window_s":40.0,"snr_max_gated":35335.218540640446},"Dahan-MWIR":{"band":"MWIR","det_count":8,"window_s":80.0,"snr_max_gated":211618.26428353775}}/*STK_END*/
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":14.1348252582,"fov_cross_s":0.0905564785285,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.269401453618,"tau_zen":0.880533771465,"tau_elmin":0.269401453618,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":5.94142197719,"fov_cross_s":0.215436642089,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"NEAR","T_plume":1200.0,"T_body":600.0,"T_sky":250.0,"el_deg":30.0,"h_tgt":48.0,"tau_min":0.05,"aperture_m":0.8,"focal_m":3.2,"t_int_ms":2.0,"gamma":75.0,"a2":45.0,"apogee":200.0,"el_min":10.0,"slew":4.0},"out":{"L_plume":2561.3873287,"L_body":112.761648642,"L_sky":0.021240158323,"con_plume_sky":120591.724871,"con_body_sky":5308.8892713,"onoff":545.16137915,"wien_plume_um":2.41480833333,"wien_body_um":4.82961666667,"airmass":1.99429285253,"tau_el":0.612822968865,"tau_zen":0.782337113929,"tau_elmin":0.253701554462,"ifov_urad":4.6875,"fov_deg":0.171887338539,"diff_urad":5.9475,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":41.7459388717,"burn_v_ms":1746.51762934,"el_burn":65.8266586109,"rng_burn_km":45.6791553397,"first_vis_s":5.7,"om_max":3.69715490236,"t_om_max":6.05,"smear_px":27.5317444277,"fov_cross_s":0.0464917870845,"v0_ms":2013.84073883,"tof_s":415.527188766,"rng_km":207.837428966,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":657.066666667,"px_wid_10":53.76,"px_body_10":164.266666667,"px_len_300":21.9022222222,"px_wid_300":1.792,"px_body_300":5.47555555556}},{"p":{"band":"MWIR","site":"FAR","T_plume":2500.0,"T_body":300.0,"T_sky":300.0,"el_deg":10.0,"h_tgt":250.0,"tau_min":0.001,"aperture_m":0.2,"focal_m":0.8,"t_int_ms":2.0,"gamma":85.0,"a2":70.0,"apogee":350.0,"el_min":2.0,"slew":1.0},"out":{"L_plume":15729.7400987,"L_body":0.244560840568,"L_sky":0.244560840568,"con_plume_sky":64318.3105774,"con_body_sky":1.0,"onoff":1543639.45386,"wien_plume_um":1.159108,"wien_body_um":9.65923333333,"airmass":5.58603587985,"tau_el":0.491202253502,"tau_zen":0.880533771465,"tau_elmin":0.0843191983614,"ifov_urad":18.75,"fov_deg":0.687549354157,"diff_urad":23.79,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":54.8184940007,"burn_v_ms":2510.53468877,"el_burn":57.1160701344,"rng_burn_km":63.1585268786,"first_vis_s":7.05,"om_max":1.87665118496,"t_om_max":24.5,"smear_px":3.4937324895,"fov_cross_s":0.366370351435,"v0_ms":2558.6505977,"tof_s":559.188583095,"rng_km":116.111660754,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":164.266666667,"px_wid_10":13.44,"px_body_10":41.0666666667,"px_len_300":5.47555555556,"px_wid_300":0.448,"px_body_300":1.36888888889}},{"p":{"band":"CO2BND","site":"NEAR","T_plume":3000.0,"T_body":400.0,"T_sky":280.0,"el_deg":90.0,"h_tgt":100.0,"tau_min":0.01,"aperture_m":0.4,"focal_m":2.4,"t_int_ms":2.0,"gamma":80.0,"a2":57.0,"apogee":286.0,"el_min":5.0,"slew":2.0},"out":{"L_plume":7911.83242639,"L_body":3.77429668344,"L_sky":0.104944349869,"con_plume_sky":75390.7422006,"con_body_sky":35.9647440587,"onoff":50309.764748,"wien_plume_um":0.965923333333,"wien_body_um":7.244425,"airmass":0.999711991856,"tau_el":5.19511274541e-06,"tau_zen":5.19511274541e-06,"tau_elmin":3.34453008592e-55,"ifov_urad":6.25,"fov_deg":0.229183118052,"diff_urad":13.115,"spot_px":2.0984,"fnum":6.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":21.2022378873,"fov_cross_s":0.0603709856857,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":false,"pass_slew":false,"pass_smear":false,"px_len_10":492.8,"px_wid_10":40.32,"px_body_10":123.2,"px_len_300":16.4266666667,"px_wid_300":1.344,"px_body_300":4.10666666667}},{"p":{"band":"CO2BND","site":"FAR","T_plume":2000.0,"T_body":600.0,"T_sky":250.0,"el_deg":5.0,"h_tgt":48.0,"tau_min":0.05,"aperture_m":0.8,"focal_m":1.6,"t_int_ms":2.0,"gamma":75.0,"a2":45.0,"apogee":200.0,"el_min":10.0,"slew":4.0},"out":{"L_plume":3747.32262896,"L_body":61.5358135785,"L_sky":0.0250568051804,"con_plume_sky":149553.089549,"con_body_sky":2455.85233774,"onoff":1461.51871349,"wien_plume_um":1.448885,"wien_body_um":4.82961666667,"airmass":10.3057913279,"tau_el":5.94035236063e-45,"tau_zen":5.12677448627e-05,"tau_elmin":1.0669197584e-24,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":6.5575,"spot_px":0.699466666667,"fnum":2.0,"burn_alt_km":41.7459388717,"burn_v_ms":1746.51762934,"el_burn":44.7794463928,"rng_burn_km":56.6901939989,"first_vis_s":14.1,"om_max":1.35083927314,"t_om_max":23.25,"smear_px":5.02967316939,"fov_cross_s":0.254489696824,"v0_ms":2013.84073883,"tof_s":415.527188766,"rng_km":207.837428966,"pass_tau":false,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"LWIR","site":"NEAR","T_plume":1200.0,"T_body":300.0,"T_sky":300.0,"el_deg":30.0,"h_tgt":250.0,"tau_min":0.001,"aperture_m":0.2,"focal_m":3.2,"t_int_ms":8.0,"gamma":85.0,"a2":70.0,"apogee":350.0,"el_min":2.0,"slew":1.0},"out":{"L_plume":2247.43329515,"L_body":38.50042378,"L_sky":38.50042378,"con_plume_sky":58.3742482418,"con_body_sky":1.0,"onoff":1400.9819578,"wien_plume_um":2.41480833333,"wien_body_um":9.65923333333,"airmass":1.99429285253,"tau_el":0.626265201558,"tau_zen":0.790892904557,"tau_elmin":0.0104598509791,"ifov_urad":5.3125,"fov_deg":0.194805650344,"diff_urad":61.0,"spot_px":11.4823529412,"fnum":16.0,"burn_alt_km":54.8184940007,"burn_v_ms":2510.53468877,"el_burn":76.4673804665,"rng_burn_km":56.3236513962,"first_vis_s":2.6,"om_max":3.89071310563,"t_om_max":6.05,"smear_px":102.258076527,"fov_cross_s":0.0500693947499,"v0_ms":2558.6505977,"tof_s":559.188583095,"rng_km":116.111660754,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":579.764705882,"px_wid_10":47.4352941176,"px_body_10":144.941176471,"px_len_300":19.3254901961,"px_wid_300":1.58117647059,"px_body_300":4.83137254902}},{"p":{"band":"LWIR","site":"FAR","T_plume":2500.0,"T_body":400.0,"T_sky":280.0,"el_deg":10.0,"h_tgt":100.0,"tau_min":0.01,"aperture_m":0.4,"focal_m":0.8,"t_int_ms":8.0,"gamma":80.0,"a2":57.0,"apogee":286.0,"el_min":5.0,"slew":2.0},"out":{"L_plume":6865.33657361,"L_body":133.740879468,"L_sky":27.150517191,"con_plume_sky":252.862091919,"con_body_sky":4.92590540824,"onoff":1231.99487264,"wien_plume_um":1.159108,"wien_body_um":7.244425,"airmass":5.58603587985,"tau_el":0.561882992471,"tau_zen":0.901976159706,"tau_elmin":0.345236415764,"ifov_urad":21.25,"fov_deg":0.779222601378,"diff_urad":30.5,"spot_px":1.43529411765,"fnum":2.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":10.4848623127,"fov_cross_s":0.488323055402,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":144.941176471,"px_wid_10":11.8588235294,"px_body_10":36.2352941176,"px_len_300":4.83137254902,"px_wid_300":0.395294117647,"px_body_300":1.20784313725}},{"p":{"band":"VIS","site":"NEAR","T_plume":3000.0,"T_body":600.0,"T_sky":250.0,"el_deg":90.0,"h_tgt":48.0,"tau_min":0.05,"aperture_m":0.8,"focal_m":2.4,"t_int_ms":5.0,"gamma":75.0,"a2":45.0,"apogee":200.0,"el_min":10.0,"slew":4.0},"out":{"L_plume":152688.447808,"L_body":1.68511281389e-07,"L_sky":2.41153239066e-27,"con_plume_sky":6.33159431733e+31,"con_body_sky":6.98772622925e+19,"onoff":21746453514400.0,"wien_plume_um":0.965923333333,"wien_body_um":4.82961666667,"airmass":0.999711991856,"tau_el":0.79599944572,"tau_zen":0.79599944572,"tau_elmin":0.279470319892,"ifov_urad":2.29166666667,"fov_deg":0.268908191848,"diff_urad":0.915,"spot_px":0.399272727273,"fnum":3.0,"burn_alt_km":41.7459388717,"burn_v_ms":1746.51762934,"el_burn":65.8266586109,"rng_burn_km":45.6791553397,"first_vis_s":5.7,"om_max":3.69715490236,"t_om_max":6.05,"smear_px":140.78732946,"fov_cross_s":0.0727338180167,"v0_ms":2013.84073883,"tof_s":415.527188766,"rng_km":207.837428966,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":1344.0,"px_wid_10":109.963636364,"px_body_10":336.0,"px_len_300":44.8,"px_wid_300":3.66545454545,"px_body_300":11.2}},{"p":{"band":"VIS","site":"FAR","T_plume":2000.0,"T_body":300.0,"T_sky":300.0,"el_deg":5.0,"h_tgt":250.0,"tau_min":0.001,"aperture_m":0.2,"focal_m":1.6,"t_int_ms":5.0,"gamma":85.0,"a2":70.0,"apogee":350.0,"el_min":2.0,"slew":1.0},"out":{"L_plume":3685.83951353,"L_body":1.04511414537e-21,"L_sky":1.04511414537e-21,"con_plume_sky":3.52673392647e+24,"con_body_sky":1.0,"onoff":8.46416142353e+25,"wien_plume_um":1.448885,"wien_body_um":9.65923333333,"airmass":10.3057913279,"tau_el":0.389023205481,"tau_zen":0.912484772525,"tau_elmin":0.168590134411,"ifov_urad":3.4375,"fov_deg":0.403362287772,"diff_urad":3.66,"spot_px":1.06472727273,"fnum":8.0,"burn_alt_km":54.8184940007,"burn_v_ms":2510.53468877,"el_burn":57.1160701344,"rng_burn_km":63.1585268786,"first_vis_s":7.05,"om_max":1.87665118496,"t_om_max":24.5,"smear_px":47.641806675,"fov_cross_s":0.214937272842,"v0_ms":2558.6505977,"tof_s":559.188583095,"rng_km":116.111660754,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":896.0,"px_wid_10":73.3090909091,"px_body_10":224.0,"px_len_300":29.8666666667,"px_wid_300":2.44363636364,"px_body_300":7.46666666667}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":0.0,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":0.0,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":37.1841726091,"tau_el":0.000108342685613,"tau_zen":0.782337113032,"tau_elmin":0.000108342685613,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":1.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":14.1348252582,"fov_cross_s":0.0905564785285,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":false,"pass_slew":false,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":1.0,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":1.0,"tau_zen":1.0,"tau_elmin":1.0,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":5.94142197719,"fov_cross_s":0.215436642089,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":60.0,"a2":57,"apogee":450.0,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":43.0026411661,"burn_v_ms":2154.76610304,"el_burn":53.5367079954,"rng_burn_km":53.3166183304,"first_vis_s":4.3,"om_max":3.38481554413,"t_om_max":6.05,"smear_px":12.6029175078,"fov_cross_s":0.101563784672,"v0_ms":null,"tof_s":null,"rng_km":null,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":88.0,"a2":57,"apogee":100.0,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.7302340049,"burn_v_ms":2106.37498601,"el_burn":77.459393166,"rng_burn_km":49.8657454309,"first_vis_s":3.95,"om_max":3.944672757,"t_om_max":6.05,"smear_px":14.6874725383,"fov_cross_s":0.0871490991157,"v0_ms":1389.85159204,"tof_s":289.476239234,"rng_km":13.7526841666,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":60.0,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.269401453618,"tau_zen":0.880533771465,"tau_elmin":0.863413756069,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":null,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":5.94142197719,"fov_cross_s":0.215436642089,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"VIS","site":"NEAR","T_plume":800.0,"T_body":800.0,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":5.0,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":0.000687060322941,"L_body":0.000687060322941,"L_sky":1.0096315798e-23,"con_plume_sky":6.80505975334e+19,"con_body_sky":6.80505975334e+19,"onoff":24.0,"wien_plume_um":3.6222125,"wien_body_um":3.6222125,"airmass":10.3057913279,"tau_el":0.095177314236,"tau_zen":0.795999445719,"tau_elmin":0.095177314236,"ifov_urad":3.4375,"fov_deg":0.403362287772,"diff_urad":1.83,"spot_px":0.532363636364,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":96.3738085787,"fov_cross_s":0.106252934807,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":896.0,"px_wid_10":73.3090909091,"px_body_10":224.0,"px_len_300":29.8666666667,"px_wid_300":2.44363636364,"px_body_300":7.46666666667}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":1.0,"focal_m":4.0,"t_int_ms":0.1,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":3.75,"fov_deg":0.137509870831,"diff_urad":4.758,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":1.76685315728,"fov_cross_s":0.0362225914114,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":821.333333333,"px_wid_10":67.2,"px_body_10":205.333333333,"px_len_300":27.3777777778,"px_wid_300":2.24,"px_body_300":6.84444444444}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":1.0,"focal_m":4.0,"t_int_ms":0.1,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.269401453618,"tau_zen":0.880533771465,"tau_elmin":0.269401453618,"ifov_urad":3.75,"fov_deg":0.137509870831,"diff_urad":4.758,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":0.742677747149,"fov_cross_s":0.0861746568356,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":true,"px_len_10":821.333333333,"px_wid_10":67.2,"px_body_10":205.333333333,"px_len_300":27.3777777778,"px_wid_300":2.24,"px_body_300":6.84444444444}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":0.3,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.269401453618,"tau_zen":0.880533771465,"tau_elmin":0.269401453618,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":0.891213296579,"fov_cross_s":0.215436642089,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":true,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"LWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":45.0,"h_tgt":300.0,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":8.0,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":5042.8513746,"L_body":133.740879468,"L_sky":27.150517191,"con_plume_sky":185.736843947,"con_body_sky":4.92590540824,"onoff":904.947189462,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":1.41259525203,"tau_el":0.864351756954,"tau_zen":0.901976159706,"tau_elmin":0.345236415764,"ifov_urad":10.625,"fov_deg":0.389611300689,"diff_urad":30.5,"spot_px":2.87058823529,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":50.8433912916,"rng_burn_km":59.7306502777,"first_vis_s":9.5,"om_max":1.59571126687,"t_om_max":24.2,"smear_px":20.9697246254,"fov_cross_s":0.244161527701,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":289.882352941,"px_wid_10":23.7176470588,"px_body_10":72.4705882353,"px_len_300":9.66274509804,"px_wid_300":0.790588235294,"px_body_300":2.41568627451}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.1,"focal_m":0.4,"t_int_ms":20.0,"gamma":60.0,"a2":80.0,"apogee":286,"el_min":5,"slew":10.0},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":37.5,"fov_deg":1.37509870831,"diff_urad":47.58,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":52.573520916,"burn_v_ms":2867.76610304,"el_burn":54.6755926975,"rng_burn_km":64.2498977015,"first_vis_s":4.3,"om_max":3.38481554413,"t_om_max":6.05,"smear_px":31.5072937695,"fov_cross_s":0.406255138688,"v0_ms":2637.67621807,"tof_s":508.125575874,"rng_km":632.013669154,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":82.1333333333,"px_wid_10":6.72,"px_body_10":20.5333333333,"px_len_300":2.73777777778,"px_wid_300":0.224,"px_body_300":0.684444444444}},{"p":{"band":"CO2BND","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":90.0,"h_tgt":300.0,"tau_min":0.001,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":2},"out":{"L_plume":3747.32262896,"L_body":3.77429668344,"L_sky":0.104944349869,"con_plume_sky":35707.7120744,"con_body_sky":35.9647440587,"onoff":23828.4773663,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":0.999711991856,"tau_el":5.19487584796e-06,"tau_zen":5.19487584796e-06,"tau_elmin":3.34295822263e-55,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":13.115,"spot_px":1.39893333333,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":14.1348252582,"fov_cross_s":0.0905564785285,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":false,"pass_slew":false,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"LWIR","site":"NEAR","T_plume":2000,"T_body":250.0,"T_sky":200.0,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":8.0,"gamma":80,"a2":57,"apogee":286,"el_min":0.0,"slew":2},"out":{"L_plume":5042.8513746,"L_body":14.5593009082,"L_sky":3.48102061692,"con_plume_sky":1448.67035549,"con_body_sky":4.18248051662,"onoff":8312.79151061,"wien_plume_um":1.448885,"wien_body_um":11.59108,"airmass":10.3057913279,"tau_el":0.0890675638321,"tau_zen":0.790892904557,"tau_elmin":0.000162367384393,"ifov_urad":10.625,"fov_deg":0.389611300689,"diff_urad":30.5,"spot_px":2.87058823529,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":1.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":49.8876185584,"fov_cross_s":0.102630675666,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":false,"pass_smear":false,"px_len_10":289.882352941,"px_wid_10":23.7176470588,"px_body_10":72.4705882353,"px_len_300":9.66274509804,"px_wid_300":0.790588235294,"px_body_300":2.41568627451}},{"p":{"band":"MWIR","site":"NEAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":80,"a2":57,"apogee":286,"el_min":5,"slew":3.8},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.0796202626615,"tau_zen":0.782337113032,"tau_elmin":0.0796202626615,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":48.1155681455,"burn_v_ms":2111.66639681,"el_burn":71.265654537,"rng_burn_km":50.7380268479,"first_vis_s":4.0,"om_max":3.79624608492,"t_om_max":6.05,"smear_px":14.1348252582,"fov_cross_s":0.0905564785285,"v0_ms":2348.7146122,"tof_s":501.906664229,"rng_km":193.057390983,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}},{"p":{"band":"MWIR","site":"FAR","T_plume":2000,"T_body":400,"T_sky":280,"el_deg":5,"h_tgt":100,"tau_min":0.01,"aperture_m":0.4,"focal_m":1.6,"t_int_ms":2,"gamma":70.0,"a2":57,"apogee":286,"el_min":5,"slew":3.8},"out":{"L_plume":9955.63954111,"L_body":5.22489042016,"L_sky":0.102123343421,"con_plume_sky":97486.4238435,"con_body_sky":51.1625476126,"onoff":45730.2124586,"wien_plume_um":1.448885,"wien_body_um":7.244425,"airmass":10.3057913279,"tau_el":0.269401453618,"tau_zen":0.880533771465,"tau_elmin":0.269401453618,"ifov_urad":9.375,"fov_deg":0.343774677078,"diff_urad":11.895,"spot_px":1.2688,"fnum":4.0,"burn_alt_km":46.1959193207,"burn_v_ms":2128.03624433,"el_burn":44.1603510144,"rng_burn_km":63.65310999,"first_vis_s":9.95,"om_max":1.38760341539,"t_om_max":23.15,"smear_px":5.16655963958,"fov_cross_s":0.247747067544,"v0_ms":2451.09099056,"tof_s":504.001789183,"rng_km":398.479975262,"pass_tau":true,"pass_slew":true,"pass_smear":false,"px_len_10":328.533333333,"px_wid_10":26.88,"px_body_10":82.1333333333,"px_len_300":10.9511111111,"px_wid_300":0.896,"px_body_300":2.73777777778}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["T_plume", "T_body", "T_sky", "el_deg", "h_tgt", "tau_min", "aperture_m", "focal_m", "t_int_ms",
+             "gamma", "a2", "apogee", "el_min", "slew"];
+  var FMT = {
+    T_plume: function (v) { return v.toFixed(0) + " K"; }, T_body: function (v) { return v.toFixed(0) + " K"; },
+    T_sky: function (v) { return v.toFixed(0) + " K"; }, el_deg: function (v) { return v.toFixed(0) + "°"; },
+    h_tgt: function (v) { return v.toFixed(0) + " km"; }, tau_min: function (v) { return (100 * v).toFixed(1) + " %"; },
+    aperture_m: function (v) { return v.toFixed(2) + " m"; }, focal_m: function (v) { return v.toFixed(2) + " m"; },
+    t_int_ms: function (v) { return v.toFixed(1) + " ms"; }, gamma: function (v) { return v.toFixed(0) + "°"; },
+    a2: function (v) { return v.toFixed(0) + " m/s²"; }, apogee: function (v) { return v.toFixed(0) + " km"; },
+    el_min: function (v) { return v.toFixed(1) + "°"; }, slew: function (v) { return v.toFixed(1) + " °/s"; }
+  };
+  var BANDS = ["MWIR", "CO2BND", "LWIR", "VIS"], BNAME = { MWIR: "MWIR", CO2BND: "CO₂", LWIR: "LWIR", VIS: "VIS" };
+  var BCOL = { MWIR: "--c-mwir", CO2BND: "--c-co2", LWIR: "--c-lwir", VIS: "--c-vis" };
+  var state = { band: EO.BASELINE.band, site: EO.BASELINE.site };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function sci(v, d) {
+    if (v === null || !isFinite(v)) return "—";
+    var a = Math.abs(v); d = d || 3;
+    return (a !== 0 && (a >= 1e5 || a < 1e-2)) ? v.toExponential(d - 1).replace("e+", "e") : v.toPrecision(d);
+  }
+  function params() {
+    var p = { band: state.band, site: state.site };
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p;
+  }
+  function setBase() {
+    state.band = EO.BASELINE.band; state.site = EO.BASELINE.site;
+    IDS.forEach(function (k) { el(k).value = EO.BASELINE[k]; });
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function line(g, xs, ys, X, Y) {
+    var on = false; g.beginPath();
+    for (var i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) { on = false; continue; }
+      if (on) g.lineTo(X(xs[i]), Y(ys[i])); else { g.moveTo(X(xs[i]), Y(ys[i])); on = true; }
+    }
+    g.stroke();
+  }
+  function hline(g, y, L, R, col) {
+    g.strokeStyle = col; g.setLineDash([5, 3]); g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+  }
+  function drawPlanck(p) {
+    var o = canvas("c-planck"), g = o.g, L = 50, R = o.w - 12, T = 10, B = o.h - 34;
+    var lx0 = Math.log10(0.3), lx1 = Math.log10(15), ly0 = -4, ly1 = 5;
+    var X = function (l) { return L + (R - L) * (Math.log10(l) - lx0) / (lx1 - lx0); };
+    var Y = function (v) { return B - (B - T) * (Math.log10(Math.max(v, 1e-30)) - ly0) / (ly1 - ly0); };
+    BANDS.forEach(function (k) {
+      var b = EO.C.BANDS[k];
+      g.fillStyle = k === p.band ? css("--band") : "transparent"; g.fillRect(X(b.lo), T, X(b.hi) - X(b.lo), B - T);
+      g.strokeStyle = css(BCOL[k]); g.globalAlpha = k === p.band ? 1 : 0.45;
+      g.strokeRect(X(b.lo), T, X(b.hi) - X(b.lo), B - T); g.globalAlpha = 1;
+      g.fillStyle = css(BCOL[k]); g.textAlign = "center"; g.fillText(BNAME[k], (X(b.lo) + X(b.hi)) / 2, T + (k === "CO2BND" ? 22 : 8));
+    });
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [0.5, 1, 2, 4, 8, 12].forEach(function (v) {
+      g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), B); g.stroke(); g.textAlign = "center"; g.fillText(v, X(v), B + 12);
+    });
+    g.fillText("波長 (µm,對數軸)", (L + R) / 2, B + 26);
+    for (var e = ly0; e <= ly1; e += 3) {
+      g.beginPath(); g.moveTo(L, Y(Math.pow(10, e))); g.lineTo(R, Y(Math.pow(10, e))); g.stroke();
+      g.textAlign = "right"; g.fillText("1e" + e, L - 4, Y(Math.pow(10, e)));
+    }
+    g.save(); g.beginPath(); g.rect(L, T, R - L, B - T); g.clip();
+    [[p.T_plume, "--c-plume"], [p.T_body, "--c-body"], [p.T_sky, "--c-sky"]].forEach(function (q) {
+      var xs = [], ys = [];
+      for (var i = 0; i <= 240; i++) { var l = Math.pow(10, lx0 + (lx1 - lx0) * i / 240); xs.push(l); ys.push(EO.planckSpectral(q[0], l)); }
+      g.strokeStyle = css(q[1]); g.lineWidth = 2; line(g, xs, ys, X, Y); g.lineWidth = 1;
+      var lp = 2897.77 / q[0];
+      if (lp > 0.3 && lp < 15) { g.fillStyle = css(q[1]); g.beginPath(); g.arc(X(lp), Y(EO.planckSpectral(q[0], lp)), 3, 0, 7); g.fill(); }
+    });
+    g.restore();
+  }
+  function drawTau(p) {
+    var o = canvas("c-tau"), g = o.g, L = 44, R = o.w - 12, T = 10, B = o.h - 34, h0 = EO.C.SITES[p.site][2];
+    var X = function (e) { return L + (R - L) * e / 90; }, Y = function (v) { return B - (B - T) * v; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [0, 15, 30, 45, 60, 75, 90].forEach(function (v) {
+      g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), B); g.stroke(); g.textAlign = "center"; g.fillText(v + "°", X(v), B + 12);
+    });
+    g.fillText("仰角", (L + R) / 2, B + 26);
+    for (var i = 0; i <= 4; i++) {
+      g.beginPath(); g.moveTo(L, Y(i / 4)); g.lineTo(R, Y(i / 4)); g.stroke(); g.textAlign = "right"; g.fillText((i / 4).toFixed(2), L - 4, Y(i / 4));
+    }
+    BANDS.forEach(function (k) {
+      var xs = [], ys = [];
+      for (var e = 0; e <= 90; e += 0.5) { xs.push(e); ys.push(EO.atm(k, h0, p.h_tgt, e)); }
+      g.strokeStyle = css(BCOL[k]); g.lineWidth = k === p.band ? 3 : 1.5; line(g, xs, ys, X, Y); g.lineWidth = 1;
+    });
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([5, 3]);
+    g.beginPath(); g.moveTo(X(p.el_min), T); g.lineTo(X(p.el_min), B); g.stroke(); g.setLineDash([]);
+    g.textAlign = "left"; g.fillText("下限 " + p.el_min.toFixed(1) + "°", X(p.el_min) + 4, T + 8);
+    var t = EO.atm(p.band, h0, p.h_tgt, p.el_deg);
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(X(p.el_deg), Y(t), 5, 0, 7); g.fill();
+    g.fillText(t.toFixed(3), Math.min(X(p.el_deg) + 7, R - 40), Y(t) - 10);
+  }
+  function drawTrack(trs, p, id, key, ymaxFix, lim, unit) {
+    var o = canvas(id), g = o.g, L = 44, R = o.w - 12, T = 10, B = o.h - 30;
+    var ymax = ymaxFix || 1;
+    trs.forEach(function (q) { q.tr[key].forEach(function (v) { if (v > ymax) ymax = v; }); });
+    if (lim !== null) ymax = Math.max(ymax, lim * 1.15);
+    ymax = Math.ceil(ymax / 5) * 5;
+    var X = function (t) { return L + (R - L) * t / EO.C.BURN_OFF; }, Y = function (v) { return B - (B - T) * Math.max(v, 0) / ymax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [0, 6, 12, 20, 30, 43].forEach(function (v) {
+      g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), B); g.stroke(); g.textAlign = "center"; g.fillText(v + " s", X(v), B + 12);
+    });
+    for (var i = 0; i <= 5; i++) {
+      var v = ymax * i / 5; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke();
+      g.textAlign = "right"; g.fillText(v.toFixed(0) + unit, L - 4, Y(v));
+    }
+    if (lim !== null) hline(g, Y(lim), L, R, css("--limit"));
+    trs.forEach(function (q) {
+      g.strokeStyle = css(q.col); g.lineWidth = q.site === p.site ? 2.5 : 1.3;
+      line(g, q.tr.t, q.tr[key], X, Y); g.lineWidth = 1;
+      if (key === "el") {
+        for (var j = 0; j < q.tr.t.length; j++) if (q.tr.el[j] >= p.el_min) {
+          g.fillStyle = css(q.col); g.beginPath(); g.arc(X(q.tr.t[j]), Y(q.tr.el[j]), 4, 0, 7); g.fill();
+          g.textAlign = "left"; g.fillText(q.tr.t[j].toFixed(1) + " s", X(q.tr.t[j]) + 6, Y(q.tr.el[j]) + (q.site === "NEAR" ? -10 : 10)); break;
+        }
+      } else {
+        var im = 0; q.tr.om.forEach(function (v, k) { if (v > q.tr.om[im]) im = k; });
+        g.fillStyle = css(q.col); g.beginPath(); g.arc(X(q.tr.t[im]), Y(q.tr.om[im]), 4, 0, 7); g.fill();
+        g.textAlign = "left"; g.fillText(q.tr.om[im].toFixed(2) + " °/s", Math.min(X(q.tr.t[im]) + 6, R - 60), Y(q.tr.om[im]) - 10);
+      }
+    });
+  }
+  function tables(s, p) {
+    var h0 = EO.C.SITES[p.site][2];
+    el("tbl-band").innerHTML = BANDS.map(function (k) {
+      var b = EO.C.BANDS[k], lp = EO.planckBand(p.T_plume, b.lo, b.hi), lb = EO.planckBand(p.T_body, b.lo, b.hi),
+          ls = EO.planckBand(p.T_sky, b.lo, b.hi), t = k === p.band ? "th" : "td";
+      return "<tr><" + t + ">" + BNAME[k] + "</" + t + "><td>" + sci(lp, 4) + "</td><td>" + sci(lb) +
+        "</td><td>" + sci(ls) + "</td><td>" + sci(lp / ls) + "</td><td>" + sci(EO.atm(k, h0, p.h_tgt, 90)) + "</td></tr>";
+    }).join("");
+    var ifov = s.ifov_urad * 1e-6;
+    el("tbl-px").innerHTML = EO.C.RANGES.map(function (R) {
+      var f = function (Lm) { return (Lm / (R * 1000) / ifov).toFixed(1); };
+      return "<tr><td>" + R + " km</td><td>" + f(EO.C.PLUME_LEN) + "</td><td>" + f(EO.C.PLUME_WID) + "</td><td>" + f(EO.C.BODY_LEN) + "</td></tr>";
+    }).join("");
+  }
+  function stkTable() {
+    var txt = el("stkdata").textContent.replace(/\/\*STK_[A-Z]+\*\//g, "").trim();
+    if (!txt) { el("tbl-stk").innerHTML = "<tr><td colspan=4>(先執行 eoir_interactive_check.py)</td></tr>"; return; }
+    var d = JSON.parse(txt);
+    el("tbl-stk").innerHTML = Object.keys(d).map(function (k) {
+      var r = d[k];
+      return "<tr><td>" + k + "</td><td>" + r.det_count + "</td><td>" + r.window_s.toFixed(0) + " s</td><td>" +
+        (r.snr_max_gated === null ? "—" : sci(r.snr_max_gated)) + "</td></tr>";
+    }).join("");
+  }
+  function update() {
+    var p = params(), s = EO.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll("[data-band]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.band === p.band)); });
+    document.querySelectorAll("[data-site]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.site === p.site)); });
+    el("k-L").textContent = sci(s.L_plume, 4) + " W/m²/sr";
+    el("k-con").textContent = sci(s.con_plume_sky) + " 倍";
+    el("k-tau").textContent = sci(s.tau_el) + "(天頂 " + sci(s.tau_zen) + ")";
+    el("k-onoff").textContent = sci(s.onoff) + " 倍";
+    el("k-ifov").textContent = s.ifov_urad.toFixed(2) + " / " + s.diff_urad.toFixed(2) + " µrad";
+    el("k-om").textContent = s.om_max.toFixed(2) + " °/s @" + s.t_om_max.toFixed(1) + " s";
+    el("k-smear").textContent = s.smear_px.toFixed(1) + " px(過視場 " + s.fov_cross_s.toFixed(3) + " s)";
+    el("k-first").textContent = s.first_vis_s === null ? "燒盡前看不到" : s.first_vis_s.toFixed(1) + " s";
+    el("k-tof").textContent = s.tof_s === null ? "超出求解範圍" : s.tof_s.toFixed(1) + " s(" + s.v0_ms.toFixed(0) + " m/s)";
+    var bt = el("b-tau"), bs = el("b-slew"), bm = el("b-smear");
+    bt.className = "badge " + (s.pass_tau ? "ok" : "no");
+    bt.textContent = (s.pass_tau ? "PASS" : "FAIL") + " 穿透率:" + sci(s.tau_el) + " / 門檻 " + sci(p.tau_min) + "(仰角 " + p.el_deg + "°)";
+    bs.className = "badge " + (s.pass_slew ? "ok" : "no");
+    bs.textContent = (s.pass_slew ? "PASS" : "FAIL") + " 轉台:" + s.om_max.toFixed(2) + " / " + p.slew.toFixed(1) + " °/s";
+    bm.className = "badge " + (s.pass_smear ? "ok" : "no");
+    bm.textContent = (s.pass_smear ? "PASS" : "FAIL") + " 不追蹤凝視拖曳 ≤ 1 px:" + s.smear_px.toFixed(1) + " px";
+    var trs = [{ site: "NEAR", col: "--c-near", tr: EO.track(p, "NEAR") }, { site: "FAR", col: "--c-far", tr: EO.track(p, "FAR") }];
+    drawPlanck(p); drawTau(p);
+    drawTrack(trs, p, "c-rate", "om", 1, p.slew, "");
+    drawTrack(trs, p, "c-el", "el", 10, p.el_min, "°");
+    tables(s, p);
+  }
+  function same(a, c) {
+    if (a === null || c === null) return a === c;
+    if (typeof a === "boolean") return a === c;
+    return Math.abs(a - c) <= 1e-6 * Math.max(1, Math.abs(a));
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 eoir_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = EO.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        var a = r.out[k], c = s[k];
+        if (typeof a === "number" && typeof c === "number") maxd = Math.max(maxd, Math.abs(a - c) / Math.max(1, Math.abs(a)));
+        good = good && same(a, c);
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大差 " + maxd.toExponential(1) + ",|Δ| ≤ 1e-6·max(1,|值|))";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll("[data-band]").forEach(function (b) {
+    b.addEventListener("click", function () { state.band = b.dataset.band; el("t_int_ms").value = EO.C.BANDS[state.band].tint_ms; update(); });
+  });
+  document.querySelectorAll("[data-site]").forEach(function (b) {
+    b.addEventListener("click", function () { state.site = b.dataset.site; update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); stkTable(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

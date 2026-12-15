@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 6 互動:相位迴圈與地月轉移 delta-V</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-burn: #257de0; --c-burn2: #7fb2ee; --c-loi: #f47230; --c-moon: #8a8a86; --c-soi: #9b6bd6; --c-earth: #00a888;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919; --imp: rgba(208,59,60,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-burn: #338ced; --c-burn2: #1f5a99; --c-loi: #f5853f; --c-moon: #9a9a9d; --c-soi: #b08ae6; --c-earth: #00b894;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef; --imp: rgba(235,98,99,0.14);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-burn); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-burn); color: var(--c-burn); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-burn); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+.chart .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+canvas { width: 100%; display: block; }
+#c-traj { height: 270px; } #c-burns { height: 200px; } #c-stack { height: 130px; } #c-sens { height: 240px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 6 互動:相位迴圈與地月轉移 delta-V</h1>
+<p class="sub">模型與 <code>moon_transfer_analysis.py</code> 相同:兩體活力公式、同一近地點分次抬高遠地點(幾何級數)、拼接圓錐的 LOI。預設值 = 章節基準(200 km 停泊、4 次點火、100 km 繞月):直接 TLI 3.1313 km/s、4.98 天;相位迴圈 1.6497 + 0.9183 + 0.4048 + 0.1585 = 3.1313 km/s、8.0 天(差 0);LOI 0.8217 km/s;合計 3.9531 km/s;影響球 66,183 km。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>相位迴圈</legend>
+<div class="presets" role="group" aria-label="點火次數預設">
+  <button type="button" data-burns="1">直接 1 次</button>
+  <button type="button" data-burns="4">基準 4 次</button>
+  <button type="button" data-burns="8">8 次</button>
+</div>
+<div class="ctl"><label for="burns">近地點點火次數 <output id="burns-o" for="burns"></output></label>
+  <input type="range" id="burns" min="1" max="12" step="1">
+  <small>程式的 <code>N_LOOPS = 3</code> 表示 3 圈迴圈 + 最後一次 TLI,共 4 次</small></div>
+<div class="ctl"><label for="park_alt">停泊軌道高度 <output id="park_alt-o" for="park_alt"></output></label>
+  <input type="range" id="park_alt" min="150" max="2000" step="10"></div>
+<div class="ctl"><label for="llo_alt">繞月圓軌道高度 <output id="llo_alt-o" for="llo_alt"></output></label>
+  <input type="range" id="llo_alt" min="15" max="500" step="5"></div>
+</fieldset>
+<fieldset>
+<legend>門檻(教學用,可自行調整)</legend>
+<div class="ctl"><label for="burn_limit">單次點火上限 <output id="burn_limit-o" for="burn_limit"></output></label>
+  <input type="range" id="burn_limit" min="0.2" max="3.5" step="0.05">
+  <small>小推力探測船燒不出 3.13 km/s 的單次脈衝</small></div>
+<div class="ctl"><label for="days_limit">地月段歷時上限 <output id="days_limit-o" for="days_limit"></output></label>
+  <input type="range" id="days_limit" min="3" max="30" step="0.5"></div>
+</fieldset>
+<fieldset>
+<legend>到達敏感度(STK 資料表)</legend>
+<div class="presets" role="group" aria-label="TLI 偏差預設">
+  <button type="button" data-dtli="-5">−5 m/s</button>
+  <button type="button" data-dtli="0">0</button>
+  <button type="button" data-dtli="1.5">+1.5</button>
+  <button type="button" data-dtli="3">+3</button>
+</div>
+<div class="ctl"><label for="dtli_ms">TLI delta-V 偏差 <output id="dtli_ms-o" for="dtli_ms"></output></label>
+  <input type="range" id="dtli_ms" min="-5" max="5" step="0.25">
+  <small>查表:STK 13 Astrogator 2028 情境,±5 m/s、每 0.25 m/s(<code>mt28/mt28_sens.json</code>),不隨上面的滑桿變</small></div>
+</fieldset>
+<button type="button" id="reset">回到章節基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">TLI(相位迴圈合計)</div><div class="v" id="k-tli"></div></div>
+  <div class="kpi"><div class="k">LOI 繞月進入</div><div class="v" id="k-loi"></div></div>
+  <div class="kpi"><div class="k">本章合計</div><div class="v" id="k-tot"></div></div>
+  <div class="kpi"><div class="k">地月段歷時</div><div class="v" id="k-days"></div></div>
+  <div class="kpi"><div class="k">最大單次點火</div><div class="v" id="k-max"></div></div>
+  <div class="kpi"><div class="k">月球影響球</div><div class="v" id="k-soi"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-id"></span>
+  <span class="badge" id="b-burn"></span>
+  <span class="badge" id="b-days"></span>
+</div>
+
+<div class="card chart">
+  <div class="head"><h2>軌跡(同一近地點,真實比例)</h2>
+    <div class="presets" role="group" aria-label="縮放" style="margin:0">
+      <button type="button" data-zoom="0">全景</button><button type="button" data-zoom="1">放大內圈</button>
+    </div></div>
+  <canvas id="c-traj" role="img" aria-label="相位迴圈各圈橢圓、月球軌道與影響球"></canvas>
+  <p class="note">每一圈都在右邊同一個近地點點火;最後一次點火後走半個橢圓到月球距離。紫圈是月球影響球(拼接圓錐的分界)。</p>
+</div>
+
+<div class="card chart">
+  <h2>每次點火 delta-V(km/s)</h2>
+  <canvas id="c-burns" role="img" aria-label="各次點火 delta-V 長條圖與單次上限"></canvas>
+  <div class="tw"><table aria-label="各次點火">
+    <thead><tr><th>點火</th><th>遠地點高度 (km)</th><th>週期 (天)</th><th>delta-V (km/s)</th><th>累計歷時 (天)</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note">遠地點按幾何級數排:每圈週期成比例成長,真實任務用它對月球相位。</p>
+</div>
+
+<div class="card chart">
+  <h2>一次燒完 vs 分次燒:總帳相同</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-burn)"></i>TLI 點火(分次時深淺交替)</span>
+    <span><i class="sw" style="background:var(--c-loi)"></i>LOI</span>
+  </div>
+  <canvas id="c-stack" role="img" aria-label="直接 TLI 與相位迴圈的 delta-V 堆疊比較"></canvas>
+  <p class="note" id="n-id"></p>
+</div>
+
+<div class="card chart">
+  <h2>到達對 TLI 的敏感度(STK Astrogator 2028 情境)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--imp);border:1px solid var(--bad)"></i>撞月區(月心距離 &lt; 1737.4 km)</span>
+    <span><i class="sw" style="background:var(--c-burn)"></i>最接近月心距離</span>
+  </div>
+  <canvas id="c-sens" role="img" aria-label="最接近月心距離對 TLI delta-V 偏差,對數軸"></canvas>
+  <p class="note" id="n-sens"></p>
+</div>
+
+<div class="card chart">
+  <h2>三條路對照(基準情境)</h2>
+  <div class="tw"><table aria-label="解析與 Astrogator 對照">
+    <thead><tr><th>段</th><th>解析 (km/s)</th><th>Astrogator (km/s)</th><th>差 (m/s)</th></tr></thead>
+    <tbody id="tbl-stk"></tbody>
+  </table></div>
+  <p class="note">Astrogator 取自 <code>mt28/mt28_astrogator.json</code>(STK 13、真實月球星曆、停泊軌道放在月球公轉面)。前 3 圈瞄準解析遠地點,所以相同;TLI 與 LOI 的差來自真實幾何。章節另記:自寫數值積分的 LOI 0.8132 km/s,拼接圓錐差 1.0%。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 moon_transfer_analysis.py 同一套公式(單位:km、s;delta-V 輸出 km/s)
+var MT = (function () {
+  var C = { MU_EARTH: 398600.4418, MU_MOON: 4902.800066, RE: 6378.137, R_MOON: 1737.4, A_MOON: 384400.0 };
+  C.M_RATIO = C.MU_MOON / C.MU_EARTH;
+  var BASELINE = { park_alt: 200, llo_alt: 100, burns: 4, burn_limit: 2.0, days_limit: 10, dtli_ms: 0 };
+  // mt28/mt28_sens.json:[TLI 偏差 m/s, 最接近月心距離 km, 時刻 s(自 2028-07-01 起), 撞月 1/0]
+  var SENS = { x0_ms: 162.751552637441, step: 0.25, rows: [[-5.0,18897.81216486108,663957.81,0],[-4.75,17889.322540515674,663406.53,0],[-4.5,16890.40904101007,662827.996,0],[-4.25,15901.600747801314,662222.062,0],[-4.0,14923.489252111596,661588.577,0],[-3.75,13956.741328375476,660927.393,0],[-3.5,13002.114374789086,660238.371,0],[-3.25,12060.47531904461,659521.398,0],[-3.0,11132.823893957931,658776.407,0],[-2.75,10220.32305549211,658003.411,0],[-2.5,9324.332724233223,657202.542,0],[-2.25,8446.452782456987,656374.116,0],[-2.0,7588.581079752525,655518.722,0],[-1.75,6752.975999096378,654637.344,0],[-1.5,5942.338048235007,653731.523,0],[-1.25,5159.906942958866,652803.59,0],[-1.0,4409.570841758933,651856.961,0],[-0.75,3695.98996944653,650896.52,0],[-0.5,3024.7218812901515,649929.091,0],[-0.25,2402.3237498508897,648963.953,0],[0.0,1836.4035504002263,648013.344,0],[0.25,1335.5495912702008,647092.77,1],[0.5,909.0695802040802,646220.845,1],[0.75,566.4531779241994,645418.344,1],[1.0,316.52114448666276,644706.153,1],[1.25,166.32879970926578,644102.21,1],[1.5,120.04107072392685,643618.05,1],[1.75,178.11439813443494,643256.16,1],[2.0,337.0945739893422,643009.267,1],[2.25,590.107062226712,642861.935,1],[2.5,927.8758972478819,642793.75,1],[2.75,1339.9107460453258,642782.841,1],[3.0,1815.5615649018116,642808.668,0],[3.25,2344.7680583185474,642853.654,0],[3.5,2918.484451451657,642903.771,0],[3.75,3528.8454385561263,642948.43,0],[4.0,4169.16231289483,642980.007,0],[4.25,4833.826126034349,642993.266,0],[4.5,5518.171480308083,642984.801,0],[4.75,6218.3331065291095,642952.564,0],[5.0,6931.111931227064,642895.491,0]] };
+  // mt28/mt28_astrogator.json:差分修正器解出的各段 delta-V(km/s)
+  var STK = { loops: [1.6497015747458716, 0.9183288271030392, 0.4047716110324479],
+              tli: 0.16275155263744098, loi: -0.8043551147606829, arrive_s: 648013.344, tli_s: 254080.351 };
+  function vCirc(r, mu) { return Math.sqrt((mu === undefined ? C.MU_EARTH : mu) / r); }
+  function visViva(r, a) { return Math.sqrt(C.MU_EARTH * (2.0 / r - 1.0 / a)); }
+  function period(a) { return 2.0 * Math.PI * Math.sqrt(Math.pow(a, 3) / C.MU_EARTH); }
+  function soiRadius() { return C.A_MOON * Math.pow(C.M_RATIO, 0.4); }
+  function tliDirect(parkAlt) {                       // tli_direct()
+    var rp = C.RE + parkAlt, a = 0.5 * (rp + C.A_MOON), vPark = vCirc(rp), vp = visViva(rp, a);
+    return { a: a, v_park: vPark, v_perigee: vp, dv: vp - vPark, tof_days: period(a) / 2.0 / 86400.0 };
+  }
+  function phasing(parkAlt, n) {                      // phasing_loops()
+    var rp = C.RE + parkAlt, v0 = vCirc(rp), vPrev = v0, legs = [], tot = 0, el = 0;
+    for (var i = 0; i <= n; i++) {
+      var ra = rp * Math.pow(C.A_MOON / rp, (i + 1) / (n + 1)), a = 0.5 * (rp + ra), vh = visViva(rp, a);
+      legs.push({ r_apo: ra, alt_apo: ra - C.RE, a: a, period_days: period(a) / 86400.0, v_perigee: vh, dv: vh - vPrev });
+      vPrev = vh;
+    }
+    for (i = 0; i < legs.length; i++) tot += legs[i].dv;
+    for (i = 0; i < legs.length - 1; i++) el += legs[i].period_days;
+    return { r_p: rp, v_park: v0, legs: legs, dv_total: tot, elapsed_days: el + legs[legs.length - 1].period_days / 2.0 };
+  }
+  function arrival(parkAlt) {                         // arrival_v_inf()
+    var rp = C.RE + parkAlt, a = 0.5 * (rp + C.A_MOON), vSc = visViva(C.A_MOON, a), vMoon = vCirc(C.A_MOON);
+    return [Math.abs(vMoon - vSc), vSc, vMoon];
+  }
+  function loiDv(vInf, lloAlt) {                      // loi_dv()
+    var rp = C.R_MOON + lloAlt, vh = Math.sqrt(vInf * vInf + 2.0 * C.MU_MOON / rp), vl = vCirc(rp, C.MU_MOON);
+    return { v_hyp: vh, v_llo: vl, dv: vh - vl };
+  }
+  function sensRow(d) {
+    var i = Math.round((d - SENS.rows[0][0]) / SENS.step);
+    return SENS.rows[Math.max(0, Math.min(SENS.rows.length - 1, i))];
+  }
+  function scenario(p) {
+    var n = Math.round(p.burns) - 1, d = tliDirect(p.park_alt), ph = phasing(p.park_alt, n);
+    var ar = arrival(p.park_alt), loi = loiDv(ar[0], p.llo_alt), mx = -Infinity, sr = sensRow(p.dtli_ms);
+    var pick = function (k) { return ph.legs.map(function (l) { return l[k]; }); };
+    ph.legs.forEach(function (l) { mx = Math.max(mx, l.dv); });
+    var diff = ph.dv_total - d.dv;
+    return { dv_direct: d.dv, tof_direct_days: d.tof_days, a_direct: d.a, v_park: d.v_park, v_perigee: d.v_perigee,
+             dv_phasing: ph.dv_total, dv_diff: diff, elapsed_days: ph.elapsed_days,
+             extra_days: ph.elapsed_days - d.tof_days, max_burn: mx, soi: soiRadius(),
+             v_inf: ar[0], v_sc: ar[1], v_moon: ar[2], loi: loi.dv, v_hyp: loi.v_hyp, v_llo: loi.v_llo,
+             total: ph.dv_total + loi.dv,
+             leg_dv: pick("dv"), leg_alt_apo: pick("alt_apo"), leg_period_days: pick("period_days"),
+             sens_dist_km: sr[1], sens_alt_km: sr[1] - C.R_MOON, sens_t_days: sr[2] / 86400.0, sens_impact: sr[3] === 1,
+             pass_identity: Math.abs(diff) < 1e-9, pass_burn: mx <= p.burn_limit, pass_days: ph.elapsed_days <= p.days_limit };
+  }
+  return { C: C, BASELINE: BASELINE, SENS: SENS, STK: STK, scenario: scenario, phasing: phasing };
+})();
+if (typeof module !== "undefined") module.exports = MT;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"park_alt":200,"llo_alt":100,"burns":4,"burn_limit":2,"days_limit":10,"dtli_ms":0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":7.951638404263,"extra_days":2.973683497735,"max_burn":1.649701574746,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.8217099468171,"v_hyp":2.455214072205,"v_llo":1.633504125388,"total":3.953054960535,"leg_dv":[1.649701574746,0.9183288302146,0.4047773440804,0.1585372646769],"leg_alt_apo":[11809.36400493,43907.40627836,132653.3804203,378021.863],"leg_period_days":[0.1587181254063,0.5522105389763,2.262754833352,9.955909813055],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":200.0,"llo_alt":100.0,"burns":1.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":-5.0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":4.977954906528,"extra_days":0.0,"max_burn":3.131345013718,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.8217099468171,"v_hyp":2.455214072205,"v_llo":1.633504125388,"total":3.953054960535,"leg_dv":[3.131345013718],"leg_alt_apo":[378021.863],"leg_period_days":[9.955909813055],"sens_dist_km":18897.81216486,"sens_alt_km":17160.41216486,"sens_t_days":7.684696875,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":true}},{"p":{"park_alt":160.0,"llo_alt":15.0,"burns":1.0,"burn_limit":0.5,"days_limit":3.0,"dtli_ms":-4.75},"out":{"dv_direct":3.141469237803,"tof_direct_days":4.977191002803,"a_direct":195469.0685,"v_park":7.8080373045,"v_perigee":10.9495065423,"dv_phasing":3.141469237803,"dv_diff":0.0,"elapsed_days":4.977191002803,"extra_days":0.0,"max_burn":3.141469237803,"soi":66182.92268705,"v_inf":0.832066746076,"v_sc":0.1862366645577,"v_moon":1.018303410634,"loi":0.8349093035273,"v_hyp":2.507560822958,"v_llo":1.672651519431,"total":3.97637854133,"leg_dv":[3.141469237803],"leg_alt_apo":[378021.863],"leg_period_days":[9.954382005606],"sens_dist_km":17889.32254052,"sens_alt_km":16151.92254052,"sens_t_days":7.678316319444,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":400.0,"llo_alt":300.0,"burns":2.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":0.0},"out":{"dv_direct":3.082052063776,"tof_direct_days":4.981775011273,"a_direct":195589.0685,"v_park":7.668558175407,"v_perigee":10.75061023918,"dv_phasing":3.082052063776,"dv_diff":0.0,"elapsed_days":5.54800949355,"extra_days":0.5662344822765,"max_burn":2.520971110892,"soi":66182.92268705,"v_inf":0.8287375702727,"v_sc":0.189565840361,"v_moon":1.018303410634,"loi":0.7938663505767,"v_hyp":2.34512401664,"v_llo":1.551257666063,"total":3.875918414352,"leg_dv":[2.520971110892,0.5610809528838],"leg_alt_apo":[44666.11696457,378021.863],"leg_period_days":[0.5662344822765,9.963550022546],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":1000.0,"llo_alt":500.0,"burns":2.0,"burn_limit":1.0,"days_limit":8.0,"dtli_ms":0.25},"out":{"dv_direct":2.946183449654,"tof_direct_days":4.993241184644,"a_direct":195889.0685,"v_park":7.350138629613,"v_perigee":10.29632207927,"dv_phasing":2.946183449654,"dv_diff":0.0,"elapsed_days":5.601268987592,"extra_days":0.6080278029481,"max_burn":2.39158909232,"soi":66182.92268705,"v_inf":0.8206767849912,"v_sc":0.1976266256425,"v_moon":1.018303410634,"loi":0.7682749187641,"v_hyp":2.24857674445,"v_llo":1.480301825686,"total":3.714458368418,"leg_dv":[2.39158909232,0.5545943573347],"leg_alt_apo":[46877.43419025,378021.863],"leg_period_days":[0.6080278029481,9.986482369288],"sens_dist_km":1335.54959127,"sens_alt_km":-401.8504087298,"sens_t_days":7.489499652778,"sens_impact":true,"pass_identity":true,"pass_burn":false,"pass_days":true}},{"p":{"park_alt":2000.0,"llo_alt":50.0,"burns":3.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":1.5},"out":{"dv_direct":2.752464763626,"tof_direct_days":5.012370989093,"a_direct":196389.0685,"v_park":6.897554791186,"v_perigee":9.650019554811,"dv_phasing":2.752464763626,"dv_diff":0.0,"elapsed_days":6.92228564576,"extra_days":1.909914656667,"max_burn":1.726637917526,"soi":66182.92268705,"v_inf":0.8079777449654,"v_sc":0.2103256656683,"v_moon":1.018303410634,"loi":0.8214632034408,"v_hyp":2.477657233469,"v_llo":1.656194030028,"total":3.573927967066,"leg_dv":[1.726637917526,0.770777709832,0.2550491362675],"leg_alt_apo":[23615.29053601,100997.249122,378021.863],"leg_period_days":[0.3061022383105,1.603812418356,10.02474197819],"sens_dist_km":120.0410707239,"sens_alt_km":-1617.358929276,"sens_t_days":7.449282986111,"sens_impact":true,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":150.0,"llo_alt":100.0,"burns":3.0,"burn_limit":0.5,"days_limit":3.0,"dtli_ms":2.75},"out":{"dv_direct":3.144014567753,"tof_direct_days":4.977000032978,"a_direct":195464.0685,"v_park":7.814015311276,"v_perigee":10.95802987903,"dv_phasing":3.144014567753,"dv_diff":0.0,"elapsed_days":6.601527308481,"extra_days":1.624527275502,"max_burn":2.042299793899,"soi":66182.92268705,"v_inf":0.8322068437752,"v_sc":0.1860965668585,"v_moon":1.018303410634,"loi":0.8219468894248,"v_hyp":2.455451014812,"v_llo":1.633504125388,"total":3.965961457178,"leg_dv":[2.042299793899,0.8464601675128,0.2552546063412],"leg_alt_apo":[19019.148418,92428.32288335,378021.863],"leg_period_days":[0.2323042862055,1.392222989297,9.954000065956],"sens_dist_km":1339.910746045,"sens_alt_km":-397.4892539547,"sens_t_days":7.439616215278,"sens_impact":true,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":200.0,"llo_alt":15.0,"burns":4.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":3.0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":7.951638404263,"extra_days":2.973683497735,"max_burn":1.649701574746,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.8347237807475,"v_hyp":2.507375300179,"v_llo":1.672651519431,"total":3.966068794465,"leg_dv":[1.649701574746,0.9183288302146,0.4047773440804,0.1585372646769],"leg_alt_apo":[11809.36400493,43907.40627836,132653.3804203,378021.863],"leg_period_days":[0.1587181254063,0.5522105389763,2.262754833352,9.955909813055],"sens_dist_km":1815.561564902,"sens_alt_km":78.16156490181,"sens_t_days":7.439915138889,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":160.0,"llo_alt":300.0,"burns":4.0,"burn_limit":1.0,"days_limit":8.0,"dtli_ms":5.0},"out":{"dv_direct":3.141469237803,"tof_direct_days":4.977191002803,"a_direct":195469.0685,"v_park":7.8080373045,"v_perigee":10.9495065423,"dv_phasing":3.141469237803,"dv_diff":0.0,"elapsed_days":7.941014988745,"extra_days":2.963823985942,"max_burn":1.656655694796,"soi":66182.92268705,"v_inf":0.832066746076,"v_sc":0.1862366645577,"v_moon":1.018303410634,"loi":0.7950449067022,"v_hyp":2.346302572765,"v_llo":1.551257666063,"total":3.936514144505,"leg_dv":[1.656655694796,0.9210476474646,0.4052968308204,0.1584690647221],"leg_alt_apo":[11726.35557707,43754.28626878,132441.5428171,378021.863],"leg_period_days":[0.1575370895727,0.5493998087937,2.256887087576,9.954382005606],"sens_dist_km":6931.111931227,"sens_alt_km":5193.711931227,"sens_t_days":7.440920034722,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":true}},{"p":{"park_alt":400.0,"llo_alt":500.0,"burns":5.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":-1.0},"out":{"dv_direct":3.082052063776,"tof_direct_days":4.981775011273,"a_direct":195589.0685,"v_park":7.668558175407,"v_perigee":10.75061023918,"dv_phasing":3.082052063776,"dv_diff":0.0,"elapsed_days":9.491790563923,"extra_days":4.51001555265,"max_burn":1.35037730914,"soi":66182.92268705,"v_inf":0.8287375702727,"v_sc":0.189565840361,"v_moon":1.018303410634,"loi":0.7712294200753,"v_hyp":2.251531245761,"v_llo":1.480301825686,"total":3.853281483851,"leg_dv":[1.35037730914,0.8858679268474,0.4891267357033,0.2427876771566,0.1138924149288],"leg_alt_apo":[8821.910665954,27708.13907369,70060.71648952,165036.8427461,378021.863],"leg_period_days":[0.1326905431096,0.3364109651402,0.9776203945472,3.063293649853,9.963550022546],"sens_dist_km":4409.570841759,"sens_alt_km":2672.170841759,"sens_t_days":7.544640752315,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":1000.0,"llo_alt":50.0,"burns":5.0,"burn_limit":0.5,"days_limit":3.0,"dtli_ms":-5.0},"out":{"dv_direct":2.946183449654,"tof_direct_days":4.993241184644,"a_direct":195889.0685,"v_park":7.350138629613,"v_perigee":10.29632207927,"dv_phasing":2.946183449654,"dv_diff":0.0,"elapsed_days":9.697598624624,"extra_days":4.70435743998,"max_burn":1.271590430569,"soi":66182.92268705,"v_inf":0.8206767849912,"v_sc":0.1976266256425,"v_moon":1.018303410634,"loi":0.8256334651103,"v_hyp":2.481827495138,"v_llo":1.656194030028,"total":3.771816914765,"leg_dv":[1.271590430569,0.8447450081768,0.4747567182444,0.2402347819484,0.1148565107153],"leg_alt_apo":[9889.109508909,29487.73388063,72698.59508994,167969.4922221,378021.863],"leg_period_days":[0.1480716064001,0.3662192351319,1.035229003244,3.154837595204,9.986482369288],"sens_dist_km":18897.81216486,"sens_alt_km":17160.41216486,"sens_t_days":7.684696875,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":2000.0,"llo_alt":100.0,"burns":6.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":-4.75},"out":{"dv_direct":2.752464763626,"tof_direct_days":5.012370989093,"a_direct":196389.0685,"v_park":6.897554791186,"v_perigee":9.650019554811,"dv_phasing":2.752464763626,"dv_diff":0.0,"elapsed_days":11.71502037011,"extra_days":6.702649381017,"max_burn":0.9924037850018,"soi":66182.92268705,"v_inf":0.8079777449654,"v_sc":0.2103256656683,"v_moon":1.018303410634,"loi":0.8138412715019,"v_hyp":2.44734539689,"v_llo":1.633504125388,"total":3.566306035127,"leg_dv":[0.9924037850018,0.7342341325243,0.4814107524481,0.289366957384,0.1645264933767,0.09052264289076],"leg_alt_apo":[9473.962072244,23615.29053601,50371.80452244,100997.249122,196784.6017719,378021.863],"leg_period_days":[0.1535991147414,0.3061022383105,0.6768690285057,1.603812418356,3.962266581103,10.02474197819],"sens_dist_km":17889.32254052,"sens_alt_km":16151.92254052,"sens_t_days":7.678316319444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":150.0,"llo_alt":15.0,"burns":6.0,"burn_limit":1.0,"days_limit":8.0,"dtli_ms":0.0},"out":{"dv_direct":3.144014567753,"tof_direct_days":4.977000032978,"a_direct":195464.0685,"v_park":7.814015311276,"v_perigee":10.95802987903,"dv_phasing":3.144014567753,"dv_diff":0.0,"elapsed_days":10.94152895349,"extra_days":5.964528920514,"max_burn":1.187876799571,"soi":66182.92268705,"v_inf":0.8322068437752,"v_sc":0.1860965668585,"v_moon":1.018303410634,"loi":0.8349557946707,"v_hyp":2.507607314102,"v_llo":1.672651519431,"total":3.978970362424,"leg_dv":[1.187876799571,0.8544229943282,0.5378358148533,0.3086243526595,0.1673528237861,0.08790178255505],"leg_alt_apo":[6498.079782768,19019.148418,43715.93313609,92428.32288335,188509.5311044,378021.863],"leg_period_days":[0.110078124308,0.2323042862055,0.5486968105963,1.392222989297,3.681226710107,9.954000065956],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":200.0,"llo_alt":300.0,"burns":7.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":0.25},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":12.54697420544,"extra_days":7.569019298909,"max_burn":1.031758207772,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.7948466321459,"v_hyp":2.346104298209,"v_llo":1.551257666063,"total":3.926191645864,"leg_dv":[1.031758207772,0.7920692647349,0.548020985608,0.3505587418996,0.2126060479044,0.1246783675303,0.07165339826797],"leg_alt_apo":[5383.989277722,14653.29098228,31227.39048117,60862.93185793,113853.1599395,208603.0494875,378021.863],"leg_period_days":[0.1011487670104,0.1868278389898,0.3782203071563,0.8167822620757,1.83899094321,4.247049180466,9.955909813055],"sens_dist_km":1335.54959127,"sens_alt_km":-401.8504087298,"sens_t_days":7.489499652778,"sens_impact":true,"pass_identity":true,"pass_burn":true,"pass_days":false}},{"p":{"park_alt":160.0,"llo_alt":500.0,"burns":7.0,"burn_limit":0.5,"days_limit":3.0,"dtli_ms":1.5},"out":{"dv_direct":3.141469237803,"tof_direct_days":4.977191002803,"a_direct":195469.0685,"v_park":7.8080373045,"v_perigee":10.9495065423,"dv_phasing":3.141469237803,"dv_diff":0.0,"elapsed_days":12.52632118891,"extra_days":7.549130186111,"max_burn":1.036291046358,"soi":66182.92268705,"v_inf":0.832066746076,"v_sc":0.1862366645577,"v_moon":1.018303410634,"loi":0.7724569408453,"v_hyp":2.252758766531,"v_llo":1.480301825686,"total":3.913926178648,"leg_dv":[1.036291046358,0.7951065683586,0.5496754844327,0.3512832850742,0.2128338348818,0.1246887092333,0.07159030946425],"leg_alt_apo":[5322.657556406,14561.86368387,31096.55128092,60687.39384471,113643.8200545,208415.8114523,378021.863],"leg_period_days":[0.1003116409582,0.1854954184646,0.3760288064358,0.8132076017626,1.833569718186,4.240517000304,9.954382005606],"sens_dist_km":120.0410707239,"sens_alt_km":-1617.358929276,"sens_t_days":7.449282986111,"sens_impact":true,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":400.0,"llo_alt":50.0,"burns":8.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":2.75},"out":{"dv_direct":3.082052063776,"tof_direct_days":4.981775011273,"a_direct":195589.0685,"v_park":7.668558175407,"v_perigee":10.75061023918,"dv_phasing":3.082052063776,"dv_diff":0.0,"elapsed_days":14.27686525853,"extra_days":9.295090247258,"max_burn":0.8953667963165,"soi":66182.92268705,"v_inf":0.8287375702727,"v_sc":0.189565840361,"v_moon":1.018303410634,"loi":0.8283106068327,"v_hyp":2.484504636861,"v_llo":1.656194030028,"total":3.910362670608,"leg_dv":[0.8953667963165,0.7205512579627,0.5342084531491,0.3708446034635,0.2452866702445,0.1569291185264,0.0982289862677,0.0606361778451],"leg_alt_apo":[4850.304279075,12222.53359099,24435.12886972,44666.11696457,78180.11378121,133698.3107847,225667.9500785,378021.863],"leg_period_days":[0.09840089182543,0.1646489874499,0.296814453065,0.5662344822765,1.124133764229,2.291835852537,4.753021815875,9.963550022546],"sens_dist_km":1339.910746045,"sens_alt_km":-397.4892539547,"sens_t_days":7.439616215278,"sens_impact":true,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":1000.0,"llo_alt":100.0,"burns":8.0,"burn_limit":1.0,"days_limit":8.0,"dtli_ms":3.0},"out":{"dv_direct":2.946183449654,"tof_direct_days":4.993241184644,"a_direct":195889.0685,"v_park":7.350138629613,"v_perigee":10.29632207927,"dv_phasing":2.946183449654,"dv_diff":0.0,"elapsed_days":14.62675846424,"extra_days":9.633517279594,"max_burn":0.8417712443757,"soi":66182.92268705,"v_inf":0.8206767849912,"v_sc":0.1976266256425,"v_moon":1.018303410634,"loi":0.8180630959507,"v_hyp":2.451567221338,"v_llo":1.633504125388,"total":3.764246545605,"leg_dv":[0.8417712443757,0.6816903492649,0.5100845007004,0.3580429979787,0.2396630770671,0.1552028765204,0.0983201988168,0.06140820493042],"leg_alt_apo":[5715.343205498,13444.24681868,26112.66743165,46877.43419025,80912.89541398,136700.3084959,228141.274667,378021.863],"leg_period_days":[0.1106509837018,0.1826913874647,0.3241934989396,0.6080278029481,1.186219597587,2.376670819126,4.845063189827,9.986482369288],"sens_dist_km":1815.561564902,"sens_alt_km":78.16156490181,"sens_t_days":7.439915138889,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":false}},{"p":{"park_alt":2000.0,"llo_alt":15.0,"burns":9.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":5.0},"out":{"dv_direct":2.752464763626,"tof_direct_days":5.012370989093,"a_direct":196389.0685,"v_park":6.897554791186,"v_perigee":9.650019554811,"dv_phasing":2.752464763626,"dv_diff":0.0,"elapsed_days":16.95968772165,"extra_days":11.94731673255,"max_burn":0.6879191769539,"soi":66182.92268705,"v_inf":0.8079777449654,"v_sc":0.2103256656683,"v_moon":1.018303410634,"loi":0.827019308352,"v_hyp":2.499670827783,"v_llo":1.672651519431,"total":3.579484071978,"leg_dv":[0.6879191769539,0.5794158120099,0.4593029285623,0.3457909929644,0.2498847668756,0.175101949992,0.1200050887353,0.08097806164993,0.05406598588221],"leg_alt_apo":[6438.487812464,13228.35446504,23615.29053601,39504.91642451,63812.39354302,100997.249122,157881.5352898,244901.4245011,378021.863],"leg_period_days":[0.1256594212029,0.1906476966598,0.3061022383105,0.5147379880048,0.8968634519148,1.603812418356,2.921165205369,5.388328312736,10.02474197819],"sens_dist_km":6931.111931227,"sens_alt_km":5193.711931227,"sens_t_days":7.440920034722,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":false}},{"p":{"park_alt":150.0,"llo_alt":300.0,"burns":9.0,"burn_limit":0.5,"days_limit":3.0,"dtli_ms":-1.0},"out":{"dv_direct":3.144014567753,"tof_direct_days":4.977000032978,"a_direct":195464.0685,"v_park":7.814015311276,"v_perigee":10.95802987903,"dv_phasing":3.144014567753,"dv_diff":0.0,"elapsed_days":15.75375533794,"extra_days":10.77675530496,"max_burn":0.8261397634371,"soi":66182.92268705,"v_inf":0.8322068437752,"v_sc":0.1860965668585,"v_moon":1.018303410634,"loi":0.7950945930544,"v_hyp":2.346352259118,"v_llo":1.551257666063,"total":3.939109160807,"leg_dv":[0.8261397634371,0.6851802308078,0.5309797996541,0.3888469878745,0.2725633436088,0.1850498360296,0.1228654577187,0.08035656470295,0.05203258391954],"leg_alt_apo":[3889.13986358,9769.957654479,19019.148418,33566.02485966,56444.95768945,92428.32288335,149021.9839737,238030.959603,378021.863],"leg_period_days":[0.08864174754695,0.1390620322895,0.2323042862055,0.407984326453,0.7437611893799,1.392222989297,2.653604592656,5.119174141131,9.954000065956],"sens_dist_km":4409.570841759,"sens_alt_km":2672.170841759,"sens_t_days":7.544640752315,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":200.0,"llo_alt":500.0,"burns":10.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":-5.0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":17.43047617153,"extra_days":12.452521265,"max_burn":0.7452341629907,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.7722504323745,"v_hyp":2.25255225806,"v_llo":1.480301825686,"total":3.903595446092,"leg_dv":[0.7452341629907,0.6339604744616,0.5099122993797,0.3908236931925,0.2880997749358,0.206123130893,0.1442625776839,0.09939244875041,0.06773007147067,0.04580637995936],"leg_alt_apo":[3502.18186282,8462.037479643,15911.70826147,27101.06517932,43907.40627836,69150.42097627,107065.2643847,164013.1118542,249548.4072652,378021.863],"leg_period_days":[0.08598760944868,0.1276527248615,0.1997454471753,0.3264941402478,0.5522105389763,0.9581204303724,1.693327759874,3.031792401241,5.477190212804,9.955909813055],"sens_dist_km":18897.81216486,"sens_alt_km":17160.41216486,"sens_t_days":7.684696875,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":160.0,"llo_alt":50.0,"burns":10.0,"burn_limit":1.0,"days_limit":8.0,"dtli_ms":-4.75},"out":{"dv_direct":3.141469237803,"tof_direct_days":4.977191002803,"a_direct":195469.0685,"v_park":7.8080373045,"v_perigee":10.9495065423,"dv_phasing":3.141469237803,"dv_diff":0.0,"elapsed_days":17.40013160318,"extra_days":12.42294060038,"max_burn":0.7485530400384,"soi":66182.92268705,"v_inf":0.832066746076,"v_sc":0.1862366645577,"v_moon":1.018303410634,"loi":0.8294230764722,"v_hyp":2.4856171065,"v_llo":1.656194030028,"total":3.970892314275,"leg_dv":[0.7485530400384,0.6365753187317,0.5117701166709,0.3920161641263,0.288788702693,0.2064733884127,0.1444067326587,0.09942276504621,0.06770452555895,0.04575848386597],"leg_alt_apo":[3448.093621046,8389.801973743,15816.74422588,26978.76903183,43754.28626878,68966.37667888,106857.87617,163805.3846998,249392.3572745,378021.863],"leg_period_days":[0.08525131474147,0.1266506582962,0.1983463061999,0.3245119180002,0.5493998087937,0.95420147622,1.688095031661,3.025428636112,5.471055450353,9.954382005606],"sens_dist_km":17889.32254052,"sens_alt_km":16151.92254052,"sens_t_days":7.678316319444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":false}},{"p":{"park_alt":400.0,"llo_alt":100.0,"burns":11.0,"burn_limit":2.0,"days_limit":10.0,"dtli_ms":0.0},"out":{"dv_direct":3.082052063776,"tof_direct_days":4.981775011273,"a_direct":195589.0685,"v_park":7.668558175407,"v_perigee":10.75061023918,"dv_phasing":3.082052063776,"dv_diff":0.0,"elapsed_days":19.2496200924,"extra_days":14.26784508113,"max_burn":0.6669595743404,"soi":66182.92268705,"v_inf":0.8287375702727,"v_sc":0.189565840361,"v_moon":1.018303410634,"loi":0.8207732459986,"v_hyp":2.454277371386,"v_llo":1.633504125388,"total":3.902825309774,"leg_dv":[0.6669595743404,0.5793025439992,0.480321822057,0.3822395442168,0.2939155685858,0.2198789921979,0.1610482918667,0.1161046845698,0.08273796501636,0.05846934139033,0.04107373553541],"leg_alt_apo":[3406.284743241,7745.93704123,14010.34100689,23053.17539781,36106.74829477,54949.92931634,82150.56425472,121415.4070752,178095.2561013,259914.131585,378021.863],"leg_period_days":[0.08680473027313,0.1230667089936,0.1823499030615,0.2805983584332,0.4452806501098,0.7238227855591,1.198224893693,2.010401321326,3.4061174724,5.811178257278,9.963550022546],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":false}},{"p":{"park_alt":150.0,"llo_alt":15.0,"burns":1.0,"burn_limit":0.2,"days_limit":3.0,"dtli_ms":-5.0},"out":{"dv_direct":3.144014567753,"tof_direct_days":4.977000032978,"a_direct":195464.0685,"v_park":7.814015311276,"v_perigee":10.95802987903,"dv_phasing":3.144014567753,"dv_diff":0.0,"elapsed_days":4.977000032978,"extra_days":0.0,"max_burn":3.144014567753,"soi":66182.92268705,"v_inf":0.8322068437752,"v_sc":0.1860965668585,"v_moon":1.018303410634,"loi":0.8349557946707,"v_hyp":2.507607314102,"v_llo":1.672651519431,"total":3.978970362424,"leg_dv":[3.144014567753],"leg_alt_apo":[378021.863],"leg_period_days":[9.954000065956],"sens_dist_km":18897.81216486,"sens_alt_km":17160.41216486,"sens_t_days":7.684696875,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":false}},{"p":{"park_alt":2000.0,"llo_alt":500.0,"burns":12.0,"burn_limit":3.5,"days_limit":30.0,"dtli_ms":5.0},"out":{"dv_direct":2.752464763626,"tof_direct_days":5.012370989093,"a_direct":196389.0685,"v_park":6.897554791186,"v_perigee":9.650019554811,"dv_phasing":2.752464763626,"dv_diff":0.0,"elapsed_days":22.32803023253,"extra_days":17.31565924344,"max_burn":0.525195401279,"soi":66182.92268705,"v_inf":0.8079777449654,"v_sc":0.2103256656683,"v_moon":1.018303410634,"loi":0.7636712192986,"v_hyp":2.243973044984,"v_llo":1.480301825686,"total":3.516135982924,"leg_dv":[0.525195401279,0.4672083837228,0.4010251562587,0.3332089762656,0.269133194386,0.2122775580621,0.1642324769983,0.1251344803856,0.09422093816952,0.07030555520719,0.05210400714184,0.03841863574892],"leg_alt_apo":[5146.230998499,9473.962072244,15426.88042299,23615.29053601,34878.68375398,50371.80452244,71683.0369815,100997.249122,141319.7895976,196784.6017719,273078.043436,378021.863],"leg_period_days":[0.1143441254069,0.1535991147414,0.213549806878,0.3061022383105,0.4503329549329,0.6768690285057,1.034949571663,1.603812418356,2.511057740801,3.962266581103,6.288775662739,10.02474197819],"sens_dist_km":6931.111931227,"sens_alt_km":5193.711931227,"sens_t_days":7.440920034722,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}},{"p":{"park_alt":200,"llo_alt":100,"burns":3.0,"burn_limit":2.0,"days_limit":10,"dtli_ms":0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":6.610428345052,"extra_days":1.632473438525,"max_burn":2.031967858518,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.8217099468171,"v_hyp":2.455214072205,"v_llo":1.633504125388,"total":3.953054960535,"leg_dv":[2.031967858518,0.8441080579854,0.2552690972141],"leg_alt_apo":[19148.66456738,92679.93951324,378021.863],"leg_period_days":[0.2342664030344,1.39820703549,9.955909813055],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":false,"pass_days":true}},{"p":{"park_alt":200,"llo_alt":100,"burns":5.0,"burn_limit":2,"days_limit":9.5,"dtli_ms":0},"out":{"dv_direct":3.131345013718,"tof_direct_days":4.977954906528,"a_direct":195489.0685,"v_park":7.784261748566,"v_perigee":10.91560676228,"dv_phasing":3.131345013718,"dv_diff":0.0,"elapsed_days":9.42201460325,"extra_days":4.444059696722,"max_burn":1.379194637452,"soi":66182.92268705,"v_inf":0.831507477438,"v_sc":0.1867959331957,"v_moon":1.018303410634,"loi":0.8217099468171,"v_hyp":2.455214072205,"v_llo":1.633504125388,"total":3.953054960535,"leg_dv":[1.379194637452,0.9007359925722,0.4942229058288,0.2436550264343,0.11353645143],"leg_alt_apo":[8462.037479643,27101.06517932,69150.42097627,164013.1118542,378021.863],"leg_period_days":[0.1276527248615,0.3264941402478,0.9581204303724,3.031792401241,9.955909813055],"sens_dist_km":1836.4035504,"sens_alt_km":99.00355040023,"sens_t_days":7.500154444444,"sens_impact":false,"pass_identity":true,"pass_burn":true,"pass_days":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["burns", "park_alt", "llo_alt", "burn_limit", "days_limit", "dtli_ms"];
+  var FMT = {
+    burns: function (v) { return v.toFixed(0) + " 次"; }, park_alt: function (v) { return v.toFixed(0) + " km"; },
+    llo_alt: function (v) { return v.toFixed(0) + " km"; }, burn_limit: function (v) { return v.toFixed(2) + " km/s"; },
+    days_limit: function (v) { return v.toFixed(1) + " 天"; },
+    dtli_ms: function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + " m/s"; }
+  };
+  var zoom = 0, el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() { IDS.forEach(function (k) { el(k).value = MT.BASELINE[k]; }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function nice(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  function fmtKm(v) { return v >= 1e4 ? Math.round(v).toLocaleString("en-US") : v.toFixed(0); }
+  function drawTraj(s) {
+    var o = canvas("c-traj"), g = o.g, C = MT.C, legs = MT.phasing(params().park_alt, s.leg_dv.length - 1);
+    var rp = legs.r_p, L = legs.legs, ext = C.A_MOON * 1.06;
+    if (zoom && L.length > 1) ext = L[L.length - 2].r_apo * 1.15;
+    var xmin = -ext, xmax = Math.max(0.28 * ext, rp * 1.8), sc = Math.min((o.w - 16) / (xmax - xmin), (o.h - 16) / (0.9 * ext));
+    if (zoom && L.length > 1) sc = Math.min((o.w - 16) / (xmax - xmin), (o.h - 16) / (2.4 * Math.sqrt(rp * L[L.length - 2].r_apo)));
+    var cx = 8 + (-xmin) * sc + ((o.w - 16) - (xmax - xmin) * sc) / 2, cy = o.h / 2;
+    var X = function (x) { return cx + x * sc; };
+    g.save(); g.beginPath(); g.rect(0, 0, o.w, o.h); g.clip();
+    g.strokeStyle = css("--c-moon"); g.setLineDash([4, 4]);
+    g.beginPath(); g.arc(cx, cy, C.A_MOON * sc, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);
+    L.forEach(function (l, i) {
+      var last = i === L.length - 1, ecx = X((rp - l.r_apo) / 2), b = Math.sqrt(rp * l.r_apo) * sc;
+      g.strokeStyle = css(last ? "--c-burn" : "--c-burn2"); g.lineWidth = last ? 2 : 1.4;
+      g.beginPath(); g.ellipse(ecx, cy, l.a * sc, b, 0, 0, last ? Math.PI : 2 * Math.PI); g.stroke();
+    });
+    g.lineWidth = 1;
+    var mx = X(-C.A_MOON);
+    g.strokeStyle = css("--c-soi"); g.beginPath(); g.arc(mx, cy, s.soi * sc, 0, 2 * Math.PI); g.stroke();
+    g.fillStyle = css("--c-moon"); g.beginPath(); g.arc(mx, cy, Math.max(3, C.R_MOON * sc), 0, 2 * Math.PI); g.fill();
+    g.fillStyle = css("--c-earth"); g.beginPath(); g.arc(cx, cy, Math.max(3, C.RE * sc), 0, 2 * Math.PI); g.fill();
+    g.fillStyle = css("--text-primary"); g.beginPath(); g.arc(X(rp), cy, 2.5, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+    g.fillText("地球", cx + 6, cy + 12);
+    if (mx > 0) { g.fillText("月球(抵達時)", mx + 6, cy - 12); g.fillText("影響球 " + fmtKm(s.soi) + " km", mx + 6, cy + 14 + Math.min(s.soi * sc, 60)); }
+    g.textAlign = "right"; g.fillText(zoom ? "放大:前 " + (L.length - 1) + " 圈" : "月球軌道 384,400 km", o.w - 8, 12);
+    g.restore();
+  }
+  function drawBurns(s, p) {
+    var o = canvas("c-burns"), g = o.g, L = 44, R = o.w - 10, T = 12, B = o.h - 22, n = s.leg_dv.length;
+    var ymax = nice(Math.max(s.max_burn, p.burn_limit) * 1.1), y = function (v) { return B - (B - T) * v / ymax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "right";
+    for (var i = 0; i <= 5; i++) {
+      var v = ymax * i / 5; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.fillText(v.toFixed(2), L - 4, y(v));
+    }
+    var bw = (R - L) / n;
+    s.leg_dv.forEach(function (d, i) {
+      var x0 = L + i * bw + bw * 0.15, w = bw * 0.7;
+      g.fillStyle = css(d > p.burn_limit ? "--bad" : "--c-burn"); g.fillRect(x0, y(d), w, B - y(d));
+      g.fillStyle = css("--text-secondary"); g.textAlign = "center"; g.fillText(String(i + 1), x0 + w / 2, B + 11);
+      if (bw > 34) { g.fillStyle = css("--text-primary"); g.fillText(d.toFixed(n > 6 ? 3 : 4), x0 + w / 2, y(d) - 7); }
+    });
+    g.strokeStyle = css("--limit"); g.lineWidth = 1.5; g.setLineDash([5, 3]);
+    g.beginPath(); g.moveTo(L, y(p.burn_limit)); g.lineTo(R, y(p.burn_limit)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    g.fillStyle = css("--text-secondary"); g.textAlign = "right"; g.fillText("上限 " + p.burn_limit.toFixed(2), R, y(p.burn_limit) - 8);
+  }
+  function drawStack(s) {
+    var o = canvas("c-stack"), g = o.g, L = 92, R = o.w - 70, T = 6, B = o.h - 20;
+    var xmax = Math.ceil(s.total * 1.05 * 2) / 2, x = function (v) { return L + (R - L) * v / xmax; };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "center";
+    for (var v = 0; v <= xmax + 1e-9; v += 0.5) {
+      g.beginPath(); g.moveTo(x(v), T); g.lineTo(x(v), B); g.stroke(); if (v % 1 === 0) g.fillText(v.toFixed(0), x(v), B + 11);
+    }
+    var bh = (B - T) / 2;
+    function row(i, label, segs) {
+      var y = T + i * bh + bh * 0.2, hh = bh * 0.6, acc = 0;
+      segs.forEach(function (sg) {
+        g.fillStyle = css(sg[1]); g.fillRect(x(acc), y, Math.max(x(acc + sg[0]) - x(acc), 1), hh);
+        g.strokeStyle = css("--surface-1"); g.strokeRect(x(acc), y, x(acc + sg[0]) - x(acc), hh); acc += sg[0];
+      });
+      g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText(label, L - 6, y + hh / 2);
+      g.textAlign = "left"; g.fillText(acc.toFixed(4), x(acc) + 4, y + hh / 2);
+    }
+    row(0, "直接 TLI", [[s.dv_direct, "--c-burn"], [s.loi, "--c-loi"]]);
+    row(1, "分 " + s.leg_dv.length + " 次", s.leg_dv.map(function (d, i) { return [d, i % 2 ? "--c-burn2" : "--c-burn"]; })
+      .concat([[s.loi, "--c-loi"]]));
+  }
+  function drawSens(s, p) {
+    var o = canvas("c-sens"), g = o.g, L = 54, R = o.w - 10, T = 10, B = o.h - 34, rows = MT.SENS.rows;
+    var lo = Math.log10(100), hi = Math.log10(30000);
+    var x = function (d) { return L + (R - L) * (d + 5) / 10; };
+    var y = function (r) { return B - (B - T) * (Math.log10(r) - lo) / (hi - lo); };
+    g.fillStyle = css("--imp"); g.fillRect(L, y(MT.C.R_MOON), R - L, B - y(MT.C.R_MOON));
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [100, 300, 1000, 3000, 10000, 30000].forEach(function (v) {
+      g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.textAlign = "right"; g.fillText(fmtKm(v), L - 4, y(v));
+    });
+    for (var d = -5; d <= 5; d++) {
+      g.beginPath(); g.moveTo(x(d), T); g.lineTo(x(d), B); g.stroke(); g.textAlign = "center"; g.fillText(String(d), x(d), B + 11);
+    }
+    g.fillText(o.w < 480 ? "TLI 偏差 (m/s)" : "TLI delta-V 偏差 (m/s);縱軸:最接近月心距離 (km,對數)", (L + R) / 2, B + 26);
+    var tgt = MT.C.R_MOON + 100;
+    g.strokeStyle = css("--good"); g.setLineDash([5, 3]); g.beginPath(); g.moveTo(L, y(tgt)); g.lineTo(R, y(tgt)); g.stroke(); g.setLineDash([]);
+    g.textAlign = "left"; g.fillStyle = css("--good"); g.fillText("近月點 100 km", L + 4, y(tgt) - 8);
+    g.strokeStyle = css("--c-burn"); g.lineWidth = 2; g.beginPath();
+    rows.forEach(function (r, i) { if (i) g.lineTo(x(r[0]), y(r[1])); else g.moveTo(x(r[0]), y(r[1])); }); g.stroke(); g.lineWidth = 1;
+    rows.forEach(function (r) {
+      g.fillStyle = css(r[3] ? "--bad" : "--c-burn"); g.beginPath(); g.arc(x(r[0]), y(r[1]), 2.5, 0, 7); g.fill();
+    });
+    g.strokeStyle = css("--text-primary"); g.lineWidth = 2; g.beginPath(); g.arc(x(p.dtli_ms), y(s.sens_dist_km), 6, 0, 7); g.stroke(); g.lineWidth = 1;
+  }
+  function tables(s) {
+    var cum = 0;
+    el("tbl").innerHTML = s.leg_dv.map(function (d, i) {
+      cum += i < s.leg_dv.length - 1 ? s.leg_period_days[i] : s.leg_period_days[i] / 2;
+      return "<tr><td>" + (i + 1) + (i === s.leg_dv.length - 1 ? "(TLI)" : "") + "</td><td>" + fmtKm(s.leg_alt_apo[i]) +
+        "</td><td>" + s.leg_period_days[i].toFixed(3) + "</td><td>" + d.toFixed(4) + "</td><td>" + cum.toFixed(2) + "</td></tr>";
+    }).join("") + "<tr><th>合計</th><td></td><td></td><th>" + s.dv_phasing.toFixed(4) + "</th><th>" + s.elapsed_days.toFixed(2) + "</th></tr>";
+  }
+  function stkTable() {
+    var b = MT.scenario(MT.BASELINE), K = MT.STK, rows = [
+      ["迴圈 1", b.leg_dv[0], K.loops[0]], ["迴圈 2", b.leg_dv[1], K.loops[1]], ["迴圈 3", b.leg_dv[2], K.loops[2]],
+      ["TLI(第 4 次)", b.leg_dv[3], K.tli], ["LOI", b.loi, Math.abs(K.loi)],
+      ["合計", b.total, K.loops[0] + K.loops[1] + K.loops[2] + K.tli + Math.abs(K.loi)]];
+    el("tbl-stk").innerHTML = rows.map(function (r, i) {
+      var t = i === 5 ? "th" : "td";
+      return "<tr><" + t + ">" + r[0] + "</" + t + "><td>" + r[1].toFixed(4) + "</td><td>" + r[2].toFixed(4) +
+        "</td><td>" + (Math.abs(r[2] - r[1]) < 5e-5 ? "0.0" : (1000 * (r[2] - r[1])).toFixed(1)) + "</td></tr>";
+    }).join("");
+  }
+  function update() {
+    var p = params(), s = MT.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll("[data-burns]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.burns === p.burns)); });
+    document.querySelectorAll("[data-dtli]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.dtli === p.dtli_ms)); });
+    document.querySelectorAll("[data-zoom]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.zoom === zoom)); });
+    el("k-tli").textContent = s.dv_phasing.toFixed(4) + " km/s";
+    el("k-loi").textContent = s.loi.toFixed(4) + " km/s";
+    el("k-tot").textContent = s.total.toFixed(4) + " km/s";
+    el("k-days").textContent = s.elapsed_days.toFixed(2) + " 天";
+    el("k-max").textContent = s.max_burn.toFixed(4) + " km/s";
+    el("k-soi").textContent = fmtKm(s.soi) + " km";
+    var bi = el("b-id"), bb = el("b-burn"), bd = el("b-days");
+    bi.className = "badge " + (s.pass_identity ? "ok" : "no");
+    bi.textContent = (s.pass_identity ? "PASS" : "FAIL") + " 恆等式:分次 − 直接 = " + s.dv_diff.toExponential(1) + " km/s";
+    bb.className = "badge " + (s.pass_burn ? "ok" : "no");
+    bb.textContent = (s.pass_burn ? "PASS" : "FAIL") + " 單次點火:" + s.max_burn.toFixed(3) + " / " + p.burn_limit.toFixed(2) + " km/s";
+    bd.className = "badge " + (s.pass_days ? "ok" : "no");
+    bd.textContent = (s.pass_days ? "PASS" : "FAIL") + " 歷時:" + s.elapsed_days.toFixed(2) + " / " + p.days_limit.toFixed(1) + " 天";
+    el("n-id").textContent = "兩條一樣長:所有點火都在同一個近地點,速度在同一點線性相加。分 " + s.leg_dv.length +
+      " 次的代價是時間(" + s.tof_direct_days.toFixed(2) + " → " + s.elapsed_days.toFixed(2) + " 天,多 " + s.extra_days.toFixed(2) +
+      " 天)與有限推力損失;v_inf " + s.v_inf.toFixed(4) + " km/s(共線近似)。";
+    el("n-sens").textContent = "目前 " + FMT.dtli_ms(p.dtli_ms) + ":最接近月心 " + fmtKm(s.sens_dist_km) + " km(" +
+      (s.sens_impact ? "撞月" : "近月點高度 " + fmtKm(s.sens_alt_km) + " km") + "),第 " + s.sens_t_days.toFixed(2) +
+      " 天(自 2028-07-01)。基準 TLI " + (MT.SENS.x0_ms).toFixed(2) + " m/s;+0.25 到 +2.75 m/s 撞月,+3 m/s 落到另一側的解。";
+    drawTraj(s); drawBurns(s, p); drawStack(s); drawSens(s, p); tables(s);
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 moon_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    function cmp(a, b) {
+      if (typeof a === "boolean") return a === b;
+      if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every(function (v, i) { return cmp(v, b[i]); });
+      var d = Math.abs(a - b); maxd = Math.max(maxd, d); return d <= 1e-6;
+    }
+    ref.forEach(function (r) {
+      var s = MT.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) { good = cmp(r.out[k], s[k]) && good; });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll("[data-burns]").forEach(function (b) { b.addEventListener("click", function () { el("burns").value = b.dataset.burns; update(); }); });
+  document.querySelectorAll("[data-dtli]").forEach(function (b) { b.addEventListener("click", function () { el("dtli_ms").value = b.dataset.dtli; update(); }); });
+  document.querySelectorAll("[data-zoom]").forEach(function (b) { b.addEventListener("click", function () { zoom = +b.dataset.zoom; update(); }); });
+  el("reset").addEventListener("click", function () { setBase(); zoom = 0; update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); stkTable(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

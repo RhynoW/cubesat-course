@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 3 互動:入軌敏感度與交會取樣</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-hp: #257de0; --c-ha: #f47230; --c-rng: #9b6bd6; --c-smp: #ec4647; --c-ev: #00a888; --c-band: rgba(37,125,224,0.14);
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08); --limit: #191919;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-hp: #338ced; --c-ha: #f5853f; --c-rng: #b08ae6; --c-smp: #eb6263; --c-ev: #00b894; --c-band: rgba(51,140,237,0.20);
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09); --limit: #efefef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-hp); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-hp); color: var(--c-hp); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-hp); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--text-secondary); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-orbit { height: 240px; } #c-range { height: 240px; } #c-shell { height: 200px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+.tw { overflow-x: auto; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 3 互動:入軌敏感度與交會取樣</h1>
+<p class="sub">Part A:燒盡狀態向量經 <code>lc_build.elements_from_state()</code> 解出根數;Part C:直線相對運動下,固定網格取樣看得到多近的接近。預設值 = 章節實測基準(燒盡 7.65 km/s、700 km:a = 7018.616 km、e = 0.007533、i = 108.243°、近/遠地點 587.61 / 693.35 km;最近事件 SSC 43005 最小距離 1.830 km、相對速度 14.35 km/s、30 s 粗掃一步 430 km、共 8621 點)。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">參數</h2>
+<fieldset>
+<legend>入軌(Part A)</legend>
+<div class="presets" role="group" aria-label="燒盡速度預設">
+  <button type="button" data-k="v_bo" data-v="7.55">7.55</button>
+  <button type="button" data-k="v_bo" data-v="7.65">7.65</button>
+  <button type="button" data-k="v_bo" data-v="7.75">7.75</button>
+  <button type="button" data-k="v_bo" data-v="7.85">7.85 km/s</button>
+</div>
+<div class="ctl"><label for="v_bo">燒盡速度(地固) <output id="v_bo-o" for="v_bo"></output></label>
+  <input type="range" id="v_bo" min="7.2" max="8.1" step="0.01">
+  <small>Simple Ascent 的輸入;沿基準方向加減,慣性速度再加上地球自轉</small></div>
+<div class="ctl"><label for="gamma">飛行路徑角 γ <output id="gamma-o" for="gamma"></output></label>
+  <input type="range" id="gamma" min="-2" max="2" step="0.1">
+  <small>基準燒盡點恰為遠地點,γ = 0</small></div>
+<div class="ctl"><label for="h_bo">燒盡點高度 <output id="h_bo-o" for="h_bo"></output></label>
+  <input type="range" id="h_bo" min="400" max="1000" step="10"></div>
+<div class="ctl"><label for="hp_min">有效入軌門檻(近地點) <output id="hp_min-o" for="hp_min"></output></label>
+  <input type="range" id="hp_min" min="100" max="400" step="10"></div>
+</fieldset>
+<fieldset>
+<legend>交會取樣(Part C)</legend>
+<div class="presets" role="group" aria-label="取樣步長預設">
+  <button type="button" data-k="step" data-v="30">粗掃 30 s</button>
+  <button type="button" data-k="step" data-v="0.05">細掃 0.05 s</button>
+</div>
+<div class="ctl"><label for="step_i">取樣步長 <output id="step_i-o" for="step_i"></output></label>
+  <input type="range" id="step_i" min="0" max="15" step="1">
+  <small>網格從酬載分離 t = 600 s 起算,與 Part C 粗掃相同</small></div>
+<div class="ctl"><label for="vrel">相對速度 <output id="vrel-o" for="vrel"></output></label>
+  <input type="range" id="vrel" min="1" max="16" step="0.05">
+  <small>典型 10–15 km/s</small></div>
+<div class="ctl"><label for="dmin">真實最小距離 <output id="dmin-o" for="dmin"></output></label>
+  <input type="range" id="dmin" min="0.1" max="20" step="0.01"></div>
+<div class="ctl"><label for="thr">篩選門檻 <output id="thr-o" for="thr"></output></label>
+  <input type="range" id="thr" min="5" max="50" step="1">
+  <small>AdvCAT Threshold 25 km</small></div>
+<div class="ctl"><label for="tol_pct">距離容許誤差 <output id="tol_pct-o" for="tol_pct"></output></label>
+  <input type="range" id="tol_pct" min="1" max="20" step="1">
+  <small>lc_verify:自算與 AdvCAT 差 &lt; 5%</small></div>
+</fieldset>
+<button type="button" id="reset">回到章節基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">近地點 / 遠地點高度</div><div class="v" id="k-hpha"></div><div class="s" id="k-ae"></div></div>
+  <div class="kpi"><div class="k">傾角 / RAAN</div><div class="v" id="k-inc"></div><div class="s" id="k-per"></div></div>
+  <div class="kpi"><div class="k">一個步長的相對位移</div><div class="v" id="k-stepkm"></div><div class="s" id="k-n"></div></div>
+  <div class="kpi"><div class="k">網格看到的最小距離</div><div class="v" id="k-grid"></div><div class="s" id="k-delta"></div></div>
+  <div class="kpi"><div class="k">保證進門檻的最大步長</div><div class="v" id="k-det"></div><div class="s" id="k-res"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-orbit"></span>
+  <span class="badge" id="b-detect"></span>
+  <span class="badge" id="b-resolve"></span>
+</div>
+
+<div class="card chart">
+  <h2>A. 燒盡速度 → 近地點 / 遠地點高度</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-hp)"></i>近地點</span>
+    <span><i class="sw" style="background:var(--c-ha)"></i>遠地點</span>
+    <span>○ 章節實測(Primer 2.2 表,γ = 0、700 km)</span>
+  </div>
+  <canvas id="c-orbit" role="img" aria-label="近地點與遠地點高度對燒盡速度的曲線"></canvas>
+  <p class="note">速度低於當地圓軌道速度時燒盡點是遠地點,高於時變成近地點,曲線在此轉折。差 0.1 km/s(1.3%),近地點差 358 km:運載火箭需要閉迴路導引。</p>
+</div>
+
+<div class="card chart">
+  <h2>C. 最接近時刻附近的距離與取樣點</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-rng)"></i>距離 d(t)(對數軸)</span>
+    <span><i class="sw" style="background:var(--c-smp)"></i>網格取樣點</span>
+    <span>虛線:篩選門檻、真實最小距離</span>
+  </div>
+  <canvas id="c-range" role="img" aria-label="最接近時刻前後的距離曲線與固定步長取樣點"></canvas>
+  <p class="note">d(t) = √(d<sub>min</sub>² + (v<sub>rel</sub>·Δt)²),最接近前後幾秒內相對運動近似直線。門檻內停留時間 = 2√(門檻² − d<sub>min</sub>²) / v<sub>rel</sub>;步長大於它,這次接近可能整個落在兩個取樣點之間。</p>
+</div>
+
+<div class="card chart">
+  <h2>D. 入軌高度掃描(章節實測,3 天、門檻 25 km)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-ev)"></i>門檻內事件數</span>
+    <span><i class="sw" style="background:var(--c-smp)"></i>5 km 內</span>
+    <span><i class="sw" style="background:var(--c-band)"></i>目前軌道的近地點–遠地點區間</span>
+  </div>
+  <canvas id="c-shell" role="img" aria-label="各入軌高度的交會事件數長條圖"></canvas>
+  <div class="tw"><table aria-label="入軌高度掃描結果">
+    <thead><tr><th>入軌高度</th><th>事件數</th><th>最小距離 (km)</th><th>5 km 內</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table></div>
+  <p class="note">這張表是 STK AdvCAT 的實測輸出(圓軌道、i 與 RAAN 固定),頁面不重算,只標出目前軌道穿過哪些高度。700 km 事件只有 21 筆,最小距離卻最近(0.349 km):事件少不等於安全。</p>
+</div>
+<p class="note" style="color:var(--text-secondary);font-size:0.82rem">基準燒盡狀態由章節實測根數反推(燒盡點在遠地點、大地緯度 34°N),|r| = 7071.49 km、|v| = 7.4795 km/s,與實驗單一致;燒盡速度 7.55 / 7.75 / 7.85 km/s 三列重現 Primer 2.2 表到表上的位數(7.75 的 e 算得 0.01915,表列 0.0192)。碰撞機率需要共變異數,TLE 沒有,本頁不計算。</p>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// Part A:燒盡狀態 -> 根數,與 lc_build.elements_from_state() 同一套公式(km、s、deg)
+// Part C:最接近時刻附近的直線相對運動,固定網格取樣
+var LC = (function () {
+  var C = {
+    MU: 398600.4418, RE: 6378.137, OMEGA: 7.292115e-5, F: 1 / 298.257223563,
+    EL0: { a: 7018.616, e: 0.007533, i: 108.243, raan: 107.067 },     // lc_verify.BASE、實驗單 Part A
+    LAT_BO: 34.0, H_BO: 700.0, V_BO: 7.65,                            // Connect 腳本的燒盡點與燒盡速度
+    T0: 600.0, T_END: 259200.0, TCA: 101694.879                      // 分離時刻、3 天終點、AdvCAT TMS
+  };
+  // Primer 2.2 表:[燒盡速度, a, e, 近地點, 遠地點]
+  var TABLE = [[7.55, 6839.9, 0.0339, 230, 693], [7.65, 7018.6, 0.0075, 588, 693],
+               [7.75, 7209.5, 0.0192, 693, 969], [7.85, 7413.9, 0.0462, 693, 1378]];
+  // Primer 2.7 / 實驗單 Part D:[入軌高度, 事件數, 最小距離, 5 km 內]
+  var SCAN = [[500, 644, 1.744, 8], [600, 124, 1.527, 2], [700, 21, 0.349, 2], [800, 11, 5.117, 0], [900, 11, 7.347, 0]];
+  var STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
+  var BASELINE = { v_bo: 7.65, gamma: 0, h_bo: 700, hp_min: 200, step: 30, vrel: 14.35, dmin: 1.83, thr: 25, tol_pct: 5 };
+
+  var D2R = Math.PI / 180;
+  function norm(x) { return Math.sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); }
+  function dir(u, W, inc) {
+    var cu = Math.cos(u), su = Math.sin(u), cW = Math.cos(W), sW = Math.sin(W), ci = Math.cos(inc), si = Math.sin(inc);
+    return [cW * cu - sW * su * ci, sW * cu + cW * su * ci, su * si];
+  }
+  // 基準燒盡狀態:章節根數、燒盡點在遠地點,大地緯度 34° 換成地心緯度
+  var B0 = (function () {
+    var phi = Math.atan((1 - C.F) * (1 - C.F) * Math.tan(C.LAT_BO * D2R));
+    var inc = C.EL0.i * D2R, W = C.EL0.raan * D2R, u = Math.asin(Math.sin(phi) / Math.sin(inc));
+    var r0 = C.EL0.a * (1 + C.EL0.e), va = Math.sqrt(C.MU * (2 / r0 - 1 / C.EL0.a));
+    var rh = dir(u, W, inc), th = dir(u + Math.PI / 2, W, inc);
+    var w = [-C.OMEGA * r0 * rh[1], C.OMEGA * r0 * rh[0], 0];
+    var vf = [va * th[0] - w[0], va * th[1] - w[1], va * th[2] - w[2]], vfn = norm(vf);
+    return { r0: r0, va: va, rh: rh, uf: [vf[0] / vfn, vf[1] / vfn, vf[2] / vfn], vfn: vfn };
+  })();
+
+  function burnoutState(p) {
+    var r = B0.r0 + (p.h_bo - C.H_BO), R = [B0.rh[0] * r, B0.rh[1] * r, B0.rh[2] * r];
+    var s = B0.vfn + (p.v_bo - C.V_BO), g = p.gamma * D2R, cg = Math.cos(g), sg = Math.sin(g);
+    var w = [-C.OMEGA * R[1], C.OMEGA * R[0], 0], V = [0, 0, 0];
+    for (var k = 0; k < 3; k++) V[k] = s * (cg * B0.uf[k] + sg * B0.rh[k]) + w[k];
+    return [R, V];
+  }
+  function clamp1(x) { return Math.max(-1, Math.min(1, x)); }
+  function elementsFromState(r, v) {                 // lc_build.elements_from_state
+    var mu = C.MU, rn = norm(r), vn = norm(v);
+    var h = [r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2], r[0] * v[1] - r[1] * v[0]], hn = norm(h);
+    var energy = vn * vn / 2 - mu / rn, a = -mu / (2 * energy);
+    var rv = r[0] * v[0] + r[1] * v[1] + r[2] * v[2], ev = [0, 0, 0];
+    for (var i = 0; i < 3; i++) ev[i] = ((vn * vn - mu / rn) * r[i] - rv * v[i]) / mu;
+    var e = norm(ev), inc = Math.acos(clamp1(h[2] / hn)) / D2R;
+    var n = [-h[1], h[0], 0], nn = Math.sqrt(n[0] * n[0] + n[1] * n[1]);
+    var raan = nn > 1e-9 ? (((Math.atan2(n[1], n[0]) / D2R) % 360) + 360) % 360 : 0;
+    return { a: a, e: e, i: inc, raan: raan, hp: a * (1 - e) - C.RE, ha: a * (1 + e) - C.RE };
+  }
+  function conj(p) {
+    var x = C.TCA - C.T0, k = Math.floor(x / p.step + 0.5), delta = Math.abs(x - k * p.step);
+    var dGrid = Math.sqrt(p.dmin * p.dmin + Math.pow(p.vrel * delta, 2));
+    var dWorst = Math.sqrt(p.dmin * p.dmin + Math.pow(p.vrel * p.step / 2, 2));
+    var dtDetect = 2 * Math.sqrt(Math.max(p.thr * p.thr - p.dmin * p.dmin, 0)) / p.vrel;
+    var q = 1 + p.tol_pct / 100, dtResolve = 2 * p.dmin * Math.sqrt(q * q - 1) / p.vrel;
+    var span = C.T_END - C.T0;
+    return { step_km: p.vrel * p.step, delta_s: delta, d_grid: dGrid, d_worst: dWorst,
+             err_grid_pct: 100 * (dGrid - p.dmin) / p.dmin, dt_detect: dtDetect, dt_resolve: dtResolve,
+             n_samples: Math.floor(span / p.step + 1e-9) + 1, n_resolve: Math.floor(span / dtResolve + 1e-9) + 1,
+             pass_detect: dWorst <= p.thr, pass_grid: dGrid <= p.thr, pass_resolve: dWorst <= q * p.dmin };
+  }
+  function scenario(p) {
+    var st = burnoutState(p), el = elementsFromState(st[0], st[1]), c = conj(p), n = 0;
+    SCAN.forEach(function (s) { if (s[0] >= el.hp && s[0] <= el.ha) n++; });
+    var out = { a: el.a, e: el.e, inc: el.i, raan: el.raan, hp: el.hp, ha: el.ha,
+                r_bo: norm(st[0]), v_in: norm(st[1]),
+                period_min: 2 * Math.PI * Math.sqrt(el.a * el.a * el.a / C.MU) / 60,
+                pass_orbit: el.hp > p.hp_min, n_shells: n };
+    for (var k in c) out[k] = c[k];
+    return out;
+  }
+  return { C: C, TABLE: TABLE, SCAN: SCAN, STEPS: STEPS, BASELINE: BASELINE, B0: B0, scenario: scenario };
+})();
+if (typeof module !== "undefined") module.exports = LC;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.55,"gamma":0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":6839.900095824362,"e":0.033858263316596936,"inc":108.21037145272625,"raan":107.04215634331416,"hp":230.1759573207246,"ha":693.3502343280006,"r_bo":7071.487234328,"v_in":7.379618805157523,"period_min":93.82841234133268,"pass_orbit":true,"n_shells":2.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.75,"gamma":0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7209.528649963983,"e":0.01914707914180671,"inc":108.2747656423095,"raan":107.09119793964243,"hp":693.3502343280006,"ha":969.4330655999665,"r_bo":7071.487234328,"v_in":7.579349592536788,"period_min":101.5359971267694,"pass_orbit":true,"n_shells":3.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.85,"gamma":0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7413.874599110176,"e":0.0461819741088242,"inc":108.30570212836976,"raan":107.11477500543974,"hp":693.3502343280006,"ha":1378.1249638923528,"r_bo":7071.487234328,"v_in":7.679220241281929,"period_min":105.88332823235932,"pass_orbit":true,"n_shells":3.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":0.05,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":0.7175,"delta_s":0.021000000007916242,"d_grid":1.8546460100430124,"d_worst":1.8648328510888048,"err_grid_pct":1.346776505082643,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":5172001.0,"n_resolve":3166923.0,"pass_detect":true,"pass_grid":true,"pass_resolve":true}},{"p":{"v_bo":7.2,"gamma":-2.0,"h_bo":400.0,"hp_min":100.0,"step":0.02,"vrel":1.0,"dmin":0.1,"thr":5.0,"tol_pct":1.0},"out":{"a":5843.807902031256,"e":0.16261462350166095,"inc":108.19855971789482,"raan":107.03316568247847,"hp":-1484.6177197735879,"ha":415.95952383610074,"r_bo":6771.487234328,"v_in":7.037047885515092,"period_min":74.0975122343542,"pass_orbit":false,"n_shells":0.0,"step_km":0.02,"delta_s":0.0010000000038417056,"d_grid":0.10000499987504467,"d_worst":0.1004987562112089,"err_grid_pct":0.004999875044667257,"dt_detect":9.99799979995999,"dt_resolve":0.028354893757515653,"n_samples":12930001.0,"n_resolve":9120119.0,"pass_detect":true,"pass_grid":true,"pass_resolve":true}},{"p":{"v_bo":7.2,"gamma":0.0,"h_bo":550.0,"hp_min":400.0,"step":2,"vrel":16.0,"dmin":5.0,"thr":50.0,"tol_pct":1.0},"out":{"a":6066.315805929644,"e":0.14097047627531237,"inc":108.14449776452075,"raan":106.99203529573798,"hp":-1166.9926224687133,"ha":543.3502343280015,"r_bo":6921.487234328,"v_in":7.033528018782438,"period_min":78.36953200381703,"pass_orbit":false,"n_shells":1.0,"step_km":32.0,"delta_s":0.8790000000008149,"d_grid":14.926355750831037,"d_worst":16.76305461424021,"err_grid_pct":198.52711501662074,"dt_detect":6.218671481916375,"dt_resolve":0.08860904299223642,"n_samples":129301.0,"n_resolve":2918439.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.5,"gamma":-2.0,"h_bo":400.0,"hp_min":250.0,"step":30,"vrel":1.0,"dmin":12.5,"thr":25.0,"tol_pct":5.0},"out":{"a":6237.616524321624,"e":0.09267878710931896,"inc":108.29882955736281,"raan":107.10953641927527,"hp":-718.6152096055503,"ha":437.5742582487974,"r_bo":6771.487234328,"v_in":7.336646625728965,"period_min":81.71235695320118,"pass_orbit":false,"n_shells":0.0,"step_km":30.0,"delta_s":5.120999999999185,"d_grid":13.50831747480017,"d_worst":19.525624189766635,"err_grid_pct":8.066539798401365,"dt_detect":43.30127018922193,"dt_resolve":8.003905296791062,"n_samples":8621.0,"n_resolve":32310.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.5,"gamma":0.0,"h_bo":550.0,"hp_min":100.0,"step":0.1,"vrel":16.0,"dmin":20.0,"thr":5.0,"tol_pct":20.0},"out":{"a":6491.524899595319,"e":0.06623441200379356,"inc":108.24703754617742,"raan":107.0700750400917,"hp":-316.57443513736143,"ha":543.3502343280006,"r_bo":6921.487234328,"v_in":7.333108472144274,"period_min":86.75206494040455,"pass_orbit":false,"n_shells":1.0,"step_km":1.6,"delta_s":0.021000000007916242,"d_grid":20.00282220088168,"d_worst":20.015993605114886,"err_grid_pct":0.014111004408405847,"dt_detect":0.0,"dt_resolve":1.6583123951777,"n_samples":2586001.0,"n_resolve":155942.0,"pass_detect":false,"pass_grid":false,"pass_resolve":true}},{"p":{"v_bo":7.9,"gamma":-2.0,"h_bo":400.0,"hp_min":400.0,"step":5,"vrel":1.0,"dmin":0.1,"thr":50.0,"tol_pct":20.0},"out":{"a":6886.562970703038,"e":0.0393620907619663,"inc":108.4203998648121,"raan":107.20228049579094,"hp":237.35645401222973,"ha":779.4954873938477,"r_bo":6771.487234328,"v_in":7.736159990667457,"period_min":94.7902163816499,"pass_orbit":false,"n_shells":3.0,"step_km":5.0,"delta_s":0.12099999999918509,"d_grid":0.15697452022478933,"d_worst":2.5019992006393608,"err_grid_pct":56.97452022478932,"dt_detect":99.99979999979999,"dt_resolve":0.132664991614216,"n_samples":51721.0,"n_resolve":1949271.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.9,"gamma":0.0,"h_bo":550.0,"hp_min":250.0,"step":60,"vrel":16.0,"dmin":5.0,"thr":25.0,"tol_pct":1.0},"out":{"a":7196.955952506303,"e":0.038275726570533276,"inc":108.37135456630074,"raan":107.16484476466336,"hp":543.3502343280006,"ha":1094.2876706846073,"r_bo":6921.487234328,"v_in":7.732599681125972,"period_min":101.27051000921173,"pass_orbit":true,"n_shells":4.0,"step_km":960.0,"delta_s":5.120999999999185,"d_grid":82.08841633262189,"d_worst":480.02604096027954,"err_grid_pct":1541.7683266524377,"dt_detect":3.0618621784789726,"dt_resolve":0.08860904299223642,"n_samples":4311.0,"n_resolve":2918439.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":8.1,"gamma":-2.0,"h_bo":400.0,"hp_min":100.0,"step":0.5,"vrel":1.0,"dmin":12.5,"thr":5.0,"tol_pct":5.0},"out":{"a":7280.372950393329,"e":0.0784143160947543,"inc":108.47657940809671,"raan":107.24519484569699,"hp":331.35048457348785,"ha":1473.121416213171,"r_bo":6771.487234328,"v_in":7.935935058100951,"period_min":103.0362801432084,"pass_orbit":true,"n_shells":5.0,"step_km":0.5,"delta_s":0.12099999999918509,"d_grid":12.500585626281667,"d_worst":12.502499750049987,"err_grid_pct":0.004685010253339783,"dt_detect":0.0,"dt_resolve":8.003905296791062,"n_samples":517201.0,"n_resolve":32310.0,"pass_detect":false,"pass_grid":false,"pass_resolve":true}},{"p":{"v_bo":8.1,"gamma":0.0,"h_bo":550.0,"hp_min":400.0,"step":15,"vrel":16.0,"dmin":20.0,"thr":50.0,"tol_pct":5.0},"out":{"a":7627.945878095988,"e":0.09261453280582618,"inc":108.42880137108428,"raan":107.20869597363445,"hp":543.3502343280006,"ha":1956.2675218639752,"r_bo":6921.487234328,"v_in":7.932364515748578,"period_min":110.50225344480803,"pass_orbit":true,"n_shells":4.0,"step_km":240.0,"delta_s":5.120999999999185,"d_grid":84.3416154457446,"d_worst":121.6552506059644,"err_grid_pct":321.70807722872297,"dt_detect":5.7282196186948,"dt_resolve":0.8003905296791063,"n_samples":17241.0,"n_resolve":323093.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":20.0,"thr":5.0,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":76.1593305926515,"d_worst":216.1771553610603,"err_grid_pct":280.79665296325754,"dt_detect":0.0,"dt_resolve":0.8924214965063206,"n_samples":8621.0,"n_resolve":289774.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":0.01,"vrel":14.35,"dmin":0.1,"thr":25,"tol_pct":1.0},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":0.1435,"delta_s":0.0010000000038417056,"d_grid":0.10102436588062402,"d_worst":0.12307746544351651,"err_grid_pct":1.0243658806240175,"dt_detect":3.48429268281533,"dt_resolve":0.0019759507844958643,"n_samples":25860001.0,"n_resolve":130873705.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":60,"vrel":1.0,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":60.0,"delta_s":5.120999999999185,"d_grid":5.438156029390077,"d_worst":30.05576317447288,"err_grid_pct":197.16699614153427,"dt_detect":49.86586407553769,"dt_resolve":1.1717717354502115,"n_samples":4311.0,"n_resolve":220692.0,"pass_detect":false,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.3,"gamma":-2.0,"h_bo":700,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":6439.804177229034,"e":0.10433876625415194,"inc":108.12320918723239,"raan":106.97584773246177,"hp":-610.2540455413764,"ha":733.5883999994458,"r_bo":7071.487234328,"v_in":7.130089945471268,"period_min":85.7173472704108,"pass_orbit":false,"n_shells":3.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.47,"gamma":0.0,"h_bo":700,"hp_min":400.0,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":6704.973238122467,"e":0.054663006575722754,"inc":108.18362346347806,"raan":107.02179895211336,"hp":-39.67775808306669,"ha":693.3502343280006,"r_bo":7071.487234328,"v_in":7.299730617964839,"period_min":91.06579918370652,"pass_orbit":false,"n_shells":2.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":3.0,"vrel":14.35,"dmin":1.83,"thr":25.0,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":43.05,"delta_s":0.8790000000008149,"d_grid":12.745707760763818,"d_worst":21.602650879000937,"err_grid_pct":596.4867628832686,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":86201.0,"n_resolve":3166923.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":8.1,"gamma":2.0,"h_bo":1000.0,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":8782.434549676129,"e":0.16447189403787882,"inc":108.2796355550423,"raan":107.0949086543229,"hp":959.8339050271907,"ha":3848.7611943250677,"r_bo":7371.487234328,"v_in":7.922149158329858,"period_min":136.51554681917884,"pass_orbit":true,"n_shells":0.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":400.0,"hp_min":200,"step":30,"vrel":14.35,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":6462.012637436245,"e":0.047891363613076623,"inc":108.34737886602676,"raan":107.14655415826928,"hp":-225.59895945551034,"ha":393.35023432800153,"r_bo":6771.487234328,"v_in":7.486349669636329,"period_min":86.16113963070636,"pass_orbit":false,"n_shells":0.0,"step_km":430.5,"delta_s":5.120999999999185,"d_grid":73.50913233279782,"d_worst":215.25777895351425,"err_grid_pct":3916.8924772020664,"dt_detect":3.4749731063092466,"dt_resolve":0.08165656693032833,"n_samples":8621.0,"n_resolve":3166923.0,"pass_detect":false,"pass_grid":false,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":1.0,"h_bo":700,"hp_min":200,"step":5.0,"vrel":10.0,"dmin":1.83,"thr":25,"tol_pct":5},"out":{"a":7018.668361422463,"e":0.01937383984795561,"inc":108.24262481089536,"raan":107.06671426095555,"hp":504.5528046423515,"ha":776.509918202576,"r_bo":7071.487234328,"v_in":7.479510723475308,"period_min":97.53080599271392,"pass_orbit":true,"n_shells":2.0,"step_km":50.0,"delta_s":0.12099999999918509,"d_grid":2.1938550544601343,"d_worst":25.066888518521797,"err_grid_pct":19.88278986120952,"dt_detect":4.9865864075537685,"dt_resolve":0.11717717354502115,"n_samples":51721.0,"n_resolve":2206915.0,"pass_detect":false,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":1.0,"vrel":14.35,"dmin":0.349,"thr":25,"tol_pct":5},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":14.35,"delta_s":0.12099999999918509,"d_grid":1.7710765998283051,"d_worst":7.183482860006001,"err_grid_pct":407.4718051083969,"dt_detect":3.4839810259657935,"dt_resolve":0.015572755114035294,"n_samples":258601.0,"n_resolve":16605925.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}},{"p":{"v_bo":7.65,"gamma":0,"h_bo":700,"hp_min":200,"step":0.5,"vrel":14.35,"dmin":1.83,"thr":50.0,"tol_pct":20.0},"out":{"a":7018.615999999996,"e":0.007533000000000546,"inc":108.24300000000001,"raan":107.067,"hp":587.6077656719926,"ha":693.3502343279997,"r_bo":7071.487234328,"v_in":7.479482400384471,"period_min":97.5297145800808,"pass_orbit":true,"n_shells":1.0,"step_km":7.175,"delta_s":0.12099999999918509,"d_grid":2.5226595732399946,"d_worst":4.02728894543215,"err_grid_pct":37.85024990382483,"dt_detect":6.963972094404297,"dt_resolve":0.16918253285994095,"n_samples":517201.0,"n_resolve":1528527.0,"pass_detect":true,"pass_grid":true,"pass_resolve":false}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["v_bo", "gamma", "h_bo", "hp_min", "step_i", "vrel", "dmin", "thr", "tol_pct"];
+  function fmtStep(s) { return (s < 1 ? s.toFixed(2) : s.toFixed(0)) + " s"; }
+  var FMT = {
+    v_bo: function (v) { return v.toFixed(2) + " km/s"; }, gamma: function (v) { return v.toFixed(1) + "°"; },
+    h_bo: function (v) { return v.toFixed(0) + " km"; }, hp_min: function (v) { return v.toFixed(0) + " km"; },
+    step_i: function (v) { return fmtStep(LC.STEPS[v]); }, vrel: function (v) { return v.toFixed(2) + " km/s"; },
+    dmin: function (v) { return v.toFixed(2) + " km"; }, thr: function (v) { return v.toFixed(0) + " km"; },
+    tol_pct: function (v) { return v.toFixed(0) + " %"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() {
+    var p = {};
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    p.step = LC.STEPS[p.step_i]; delete p.step_i;
+    return p;
+  }
+  function setVal(k, v) {
+    if (k === "step") el("step_i").value = LC.STEPS.indexOf(v);
+    else el(k).value = v;
+  }
+  function setBase() { Object.keys(LC.BASELINE).forEach(function (k) { setVal(k, LC.BASELINE[k]); }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function fmtKm(d) { return d < 10 ? d.toFixed(3) : d < 100 ? d.toFixed(1) : d.toFixed(0); }
+  function fmtN(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + " 百萬" : n.toLocaleString("zh-TW"); }
+  function hline(g, L, R, y, color, dash) {
+    g.strokeStyle = color; g.setLineDash(dash || []); g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.setLineDash([]);
+  }
+
+  function drawOrbit(s, p) {
+    var o = canvas("c-orbit"), g = o.g, L = 52, R = o.w - 12, T = 10, B = o.h - 34;
+    var v0 = 7.2, v1 = 8.1, N = 90, pts = [];
+    for (var j = 0; j <= N; j++) {
+      var v = v0 + (v1 - v0) * j / N, q = {}; for (var k in p) q[k] = p[k]; q.v_bo = v;
+      var r = LC.scenario(q); pts.push([v, r.hp, r.ha]);
+    }
+    var ymin = -400, ymax = 2000;
+    var x = function (v) { return L + (R - L) * (v - v0) / (v1 - v0); };
+    var y = function (h) { return B - (B - T) * (Math.max(ymin, Math.min(ymax, h)) - ymin) / (ymax - ymin); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    for (var t = ymin; t <= ymax; t += 400) {
+      hline(g, L, R, y(t), css("--grid")); g.textAlign = "right"; g.fillText(t, L - 4, y(t));
+    }
+    for (var vv = 7.2; vv <= 8.101; vv += 0.1) {
+      g.beginPath(); g.moveTo(x(vv), T); g.lineTo(x(vv), B); g.stroke();
+      g.textAlign = "center"; g.fillText(vv.toFixed(1), x(vv), B + 12);
+    }
+    g.fillText("燒盡速度 (km/s)", (L + R) / 2, B + 27);
+    g.save(); g.translate(12, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText("高度 (km)", 0, 0); g.restore();
+    hline(g, L, R, y(p.hp_min), css("--bad"), [5, 3]);
+    g.fillStyle = css("--bad"); g.textAlign = "left"; g.fillText("有效入軌門檻 " + p.hp_min + " km", L + 4, y(p.hp_min) + 9);
+    hline(g, L, R, y(0), css("--text-secondary"), [2, 3]);
+    [["--c-hp", 1], ["--c-ha", 2]].forEach(function (c) {
+      g.strokeStyle = css(c[0]); g.lineWidth = 2; g.beginPath();
+      pts.forEach(function (q, j) { if (j) g.lineTo(x(q[0]), y(q[c[1]])); else g.moveTo(x(q[0]), y(q[c[1]])); });
+      g.stroke(); g.lineWidth = 1;
+    });
+    g.lineWidth = 1.5;
+    LC.TABLE.forEach(function (t) {
+      [[t[3], "--c-hp"], [t[4], "--c-ha"]].forEach(function (q) {
+        g.strokeStyle = css(q[1]); g.beginPath(); g.arc(x(t[0]), y(q[0]), 5, 0, 7); g.stroke();
+      });
+    });
+    g.lineWidth = 1;
+    [[s.hp, "--c-hp"], [s.ha, "--c-ha"]].forEach(function (q) {
+      g.fillStyle = css(q[1]); g.beginPath(); g.arc(x(p.v_bo), y(q[0]), 4.5, 0, 7); g.fill();
+    });
+  }
+
+  function drawRange(s, p) {
+    var o = canvas("c-range"), g = o.g, L = 52, R = o.w - 12, T = 10, B = o.h - 34;
+    var W = Math.max(1.6 * p.step, 3 * s.dt_detect, 0.5);
+    var lo = Math.log10(Math.max(0.05, p.dmin / 3)), hi = Math.log10(Math.max(p.vrel * W * 1.05, p.thr * 2));
+    var x = function (t) { return L + (R - L) * (t + W) / (2 * W); };
+    var y = function (d) { return B - (B - T) * (Math.log10(d) - lo) / (hi - lo); };
+    g.fillStyle = css("--text-secondary"); g.strokeStyle = css("--grid");
+    for (var e = Math.ceil(lo); e <= Math.floor(hi); e++) {
+      hline(g, L, R, y(Math.pow(10, e)), css("--grid")); g.textAlign = "right";
+      g.fillText(Math.pow(10, e) >= 1 ? Math.pow(10, e).toFixed(0) : Math.pow(10, e).toString(), L - 4, y(Math.pow(10, e)));
+    }
+    for (var i = -4; i <= 4; i++) {
+      var tv = W * i / 4; g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(x(tv), T); g.lineTo(x(tv), B); g.stroke();
+      g.textAlign = "center"; g.fillText(Math.abs(tv) < 1e-9 ? "0" : (W < 2 ? tv.toFixed(2) : tv.toFixed(W < 20 ? 1 : 0)), x(tv), B + 12);
+    }
+    g.fillText("相對最接近時刻的時間 (s)", (L + R) / 2, B + 27);
+    g.save(); g.translate(12, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText("距離 (km)", 0, 0); g.restore();
+    hline(g, L, R, y(p.thr), css("--limit"), [5, 3]);
+    hline(g, L, R, y(p.dmin), css("--text-secondary"), [2, 3]);
+    g.textAlign = "right"; g.fillStyle = css("--text-primary"); g.fillText("門檻 " + p.thr + " km", R - 2, y(p.thr) - 8);
+    g.fillStyle = css("--text-secondary"); g.fillText("最小 " + p.dmin.toFixed(2) + " km", R - 2, y(p.dmin) + 9);
+    g.strokeStyle = css("--c-rng"); g.lineWidth = 2; g.beginPath();
+    for (var j = 0; j <= 300; j++) {
+      var t = -W + 2 * W * j / 300, d = Math.sqrt(p.dmin * p.dmin + Math.pow(p.vrel * t, 2));
+      if (j) g.lineTo(x(t), y(d)); else g.moveTo(x(t), y(d));
+    }
+    g.stroke(); g.lineWidth = 1;
+    // 網格:t0 + kΔt;最近一點在 TCA 的 ±δ
+    var x0 = LC.C.TCA - LC.C.T0, k0 = Math.floor(x0 / p.step + 0.5), off = k0 * p.step - x0;
+    var kmin = Math.ceil((-W - off) / p.step), kmax = Math.floor((W - off) / p.step);
+    if (kmax - kmin <= 400) {
+      for (var kk = kmin; kk <= kmax; kk++) {
+        var ts = off + kk * p.step, ds = Math.sqrt(p.dmin * p.dmin + Math.pow(p.vrel * ts, 2));
+        g.fillStyle = css("--c-smp"); g.beginPath(); g.arc(x(ts), y(ds), kk === 0 ? 5 : 3.5, 0, 7); g.fill();
+      }
+    }
+    g.fillStyle = css("--c-smp"); g.textAlign = x(off) > (L + R) / 2 ? "right" : "left";
+    g.fillText("最近取樣 " + fmtKm(s.d_grid) + " km", x(off) + (x(off) > (L + R) / 2 ? -8 : 8), Math.max(T + 8, y(s.d_grid) - 10));
+  }
+
+  function drawShell(s, p) {
+    var o = canvas("c-shell"), g = o.g, L = 44, R = o.w - 10, T = 14, B = o.h - 30;
+    var a0 = 450, a1 = 950, ymax = 700;
+    var x = function (a) { return L + (R - L) * (a - a0) / (a1 - a0); };
+    var y = function (v) { return B - (B - T) * v / ymax; };
+    var b0 = Math.max(a0, Math.min(a1, s.hp)), b1 = Math.max(a0, Math.min(a1, s.ha));
+    if (b1 > b0) { g.fillStyle = css("--c-band"); g.fillRect(x(b0), T, x(b1) - x(b0), B - T); }
+    g.fillStyle = css("--text-secondary");
+    for (var v = 0; v <= ymax; v += 100) { hline(g, L, R, y(v), css("--grid")); g.textAlign = "right"; g.fillText(v, L - 4, y(v)); }
+    var bw = Math.min(30, (R - L) / 14);
+    LC.SCAN.forEach(function (r) {
+      var inBand = r[0] >= s.hp && r[0] <= s.ha;
+      g.fillStyle = css("--c-ev"); g.fillRect(x(r[0]) - bw, y(r[1]), bw, B - y(r[1]));
+      g.fillStyle = css("--c-smp"); g.fillRect(x(r[0]), y(r[3]), bw, B - y(r[3]));
+      g.fillStyle = css("--text-primary"); g.textAlign = "center";
+      g.font = (inBand ? "bold " : "") + "12px system-ui, sans-serif";
+      g.fillText(r[1], x(r[0]) - bw / 2, y(r[1]) - 7);
+      g.fillText(r[0] + " km", x(r[0]), B + 12);
+      g.font = "12px system-ui, sans-serif";
+    });
+    g.fillStyle = css("--text-secondary"); g.textAlign = "right";
+    g.fillText("近地點 " + s.hp.toFixed(0) + " – 遠地點 " + s.ha.toFixed(0) + " km", R - 2, T + 4);
+  }
+
+  function table(s) {
+    el("tbl").innerHTML = LC.SCAN.map(function (r) {
+      var b = r[0] >= s.hp && r[0] <= s.ha, t = b ? "th" : "td";
+      return "<tr><" + t + ">" + r[0] + " km" + (b ? " ◀" : "") + "</" + t + "><td>" + r[1] + "</td><td>" +
+        r[2].toFixed(3) + "</td><td>" + r[3] + "</td></tr>";
+    }).join("");
+  }
+
+  function update() {
+    var p = params(), s = LC.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](parseFloat(el(k).value)); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.dataset.v) === p[b.dataset.k]));
+    });
+    el("k-hpha").textContent = s.hp.toFixed(2) + " / " + s.ha.toFixed(2) + " km";
+    el("k-ae").textContent = "a = " + s.a.toFixed(3) + " km,e = " + s.e.toFixed(6);
+    el("k-inc").textContent = s.inc.toFixed(3) + "° / " + s.raan.toFixed(3) + "°";
+    el("k-per").textContent = "週期 " + s.period_min.toFixed(1) + " min,|v| = " + s.v_in.toFixed(4) + " km/s";
+    el("k-stepkm").textContent = s.step_km.toFixed(s.step_km < 10 ? 2 : 1) + " km";
+    el("k-n").textContent = "3 天共 " + fmtN(s.n_samples) + " 個取樣點";
+    el("k-grid").textContent = fmtKm(s.d_grid) + " km";
+    el("k-delta").textContent = "最近取樣離 TCA " + s.delta_s.toFixed(3) + " s;最壞 " + fmtKm(s.d_worst) + " km";
+    el("k-det").textContent = s.dt_detect > 0 ? s.dt_detect.toFixed(2) + " s" : "—";
+    el("k-res").textContent = "誤差 < " + p.tol_pct + "%:" + s.dt_resolve.toFixed(3) + " s(" + fmtN(s.n_resolve) + " 點)";
+    var bo = el("b-orbit"), bd = el("b-detect"), br = el("b-resolve");
+    bo.className = "badge " + (s.pass_orbit ? "ok" : "no");
+    bo.textContent = (s.pass_orbit ? "PASS 有效入軌" : "FAIL 未入軌") + ":近地點 " + s.hp.toFixed(0) + " km " +
+      (s.pass_orbit ? ">" : "≤") + " " + p.hp_min + " km";
+    bd.className = "badge " + (s.pass_detect ? "ok" : "no");
+    bd.textContent = (s.pass_detect ? "PASS" : "FAIL") + " 網格保證抓到:最壞 " + fmtKm(s.d_worst) + " km " +
+      (s.pass_detect ? "≤" : ">") + " 門檻 " + p.thr + " km";
+    br.className = "badge " + (s.pass_resolve ? "ok" : "no");
+    br.textContent = (s.pass_resolve ? "PASS" : "FAIL") + " 解析度:最壞誤差 " +
+      (100 * (s.d_worst - p.dmin) / p.dmin).toFixed(s.d_worst / p.dmin < 1.1 ? 2 : 0) + "%(容許 " + p.tol_pct + "%)";
+    drawOrbit(s, p); drawRange(s, p); drawShell(s, p); table(s);
+  }
+
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 conjunction_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = LC.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作(lc_build.elements_from_state)一致 " + ok + "/" + ref.length +
+      "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { setVal(b.dataset.k, parseFloat(b.dataset.v)); update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

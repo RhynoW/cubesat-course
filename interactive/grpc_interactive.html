@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 7 互動:gRPC 通聯預算(即時注入、訊息上限、逾時判讀、量化界)</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-one: #f47230; --c-batch: #257de0; --c-closed: #9b6bd6; --c-meas: #191919;
+  --good: #008a17; --bad: #d03b3c; --warnzone: rgba(208,59,60,0.10); --grayzone: rgba(0,0,0,0.05);
+  --grid: rgba(0,0,0,0.08); --limit: #d03b3c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-one: #f5853f; --c-batch: #338ced; --c-closed: #b08ae6; --c-meas: #efefef;
+    --good: #0aac23; --bad: #eb6263; --warnzone: rgba(235,98,99,0.14); --grayzone: rgba(255,255,255,0.06);
+    --grid: rgba(255,255,255,0.09); --limit: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-batch); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-batch); color: var(--c-batch); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-batch); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-frame { height: 250px; } #c-pay { height: 230px; } #c-tcp { height: 230px; } #c-quant { height: 150px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+.tw { overflow-x: auto; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 7 互動:gRPC 通聯預算</h1>
+<p class="sub">模型取自本章 Python:<code>grpc_link_realtime.frame_budget</code>、<code>grpc_link_probe._timeout_cause</code>、<code>grpc_link_ardupilot.quantization_bound_m</code>、<code>grpc_link_integration.csv_bound_m</code>,實測常數取自 <code>grpc_link_plot.FALLBACK</code> 與導論 §2.2、§4、§5.2。預設值 = 本章實測基準:逐點 1.06 ms/點 → 10 Hz 約 <b>94 架</b>吃完 100 ms;60 架成批約 3 ms(快約 21 倍);一週、步長 1 s 取 <b>604,801 列 / 4.8 MB</b> 撞上 4 MiB;被拒約 2 s 才回報,timeout 10 s 可分辨;MAVLink 量化界 <b>1.50 cm</b>、CSV(%.9f)0.150 mm。不連 STK,全部在瀏覽器算。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">參數</h2>
+<fieldset>
+<legend>即時迴路(外部模擬 → STK)</legend>
+<div class="ctl"><label for="hz">迴路頻率 <output id="hz-o" for="hz"></output></label>
+  <input type="range" id="hz" min="1" max="50" step="1"></div>
+<div class="ctl"><label for="n_veh">同時注入的載具數 <output id="n_veh-o" for="n_veh"></output></label>
+  <input type="range" id="n_veh" min="1" max="200" step="1"></div>
+<div class="presets" role="group" aria-label="逐點每點成本預設">
+  <button type="button" data-k="ms_point" data-v="0.65">攢批 0.65</button>
+  <button type="button" data-k="ms_point" data-v="1.06">實測 1.06</button>
+  <button type="button" data-k="ms_point" data-v="1.5">導論表 1.5</button>
+</div>
+<div class="ctl"><label for="ms_point">逐點 add_position 每點成本 <output id="ms_point-o" for="ms_point"></output></label>
+  <input type="range" id="ms_point" min="0.05" max="5" step="0.01">
+  <small>實測 1.06–1.57 ms/點;ArduPilot 攢 20 點 0.65 ms/點</small></div>
+<div class="ctl"><label for="batch_ms">成批 add_position_batch 每幀成本 <output id="batch_ms-o" for="batch_ms"></output></label>
+  <input type="range" id="batch_ms" min="0.5" max="20" step="0.1">
+  <small>實測 60 點約 3 ms(一次往返)</small></div>
+<div class="presets" role="group" aria-label="閉迴路每架成本預設">
+  <button type="button" data-k="closed_ms" data-v="1.64">4 架 1.64</button>
+  <button type="button" data-k="closed_ms" data-v="2.16">1 架 2.16</button>
+  <button type="button" data-k="closed_ms" data-v="13">closedloop 13</button>
+</div>
+<div class="ctl"><label for="closed_ms">閉迴路每架每步成本 <output id="closed_ms-o" for="closed_ms"></output></label>
+  <input type="range" id="closed_ms" min="0.5" max="20" step="0.01">
+  <small>閉迴路不能攢批:下一步要等這一步的答案</small></div>
+</fieldset>
+<fieldset>
+<legend>DataProvider 取回</legend>
+<div class="ctl"><label for="days">分析期間 <output id="days-o" for="days"></output></label>
+  <input type="range" id="days" min="1" max="30" step="1"></div>
+<div class="ctl"><label for="step_s">步長 <output id="step_s-o" for="step_s"></output></label>
+  <input type="range" id="step_s" min="0.1" max="60" step="0.1">
+  <small>每列一個 float64(8 bytes),同 <code>grpc_link_bench.py</code></small></div>
+<div class="presets" role="group" aria-label="訊息上限預設">
+  <button type="button" data-k="max_mib" data-v="4">預設 4 MiB</button>
+  <button type="button" data-k="max_mib" data-v="64">開到 64 MiB</button>
+</div>
+<div class="ctl"><label for="max_mib">gRPC 單一訊息上限 <output id="max_mib-o" for="max_mib"></output></label>
+  <input type="range" id="max_mib" min="1" max="64" step="1"></div>
+</fieldset>
+<fieldset>
+<legend>第 1 層 TCP 判讀</legend>
+<div class="ctl"><label for="timeout_s">TCP timeout <output id="timeout_s-o" for="timeout_s"></output></label>
+  <input type="range" id="timeout_s" min="0.5" max="20" step="0.05"></div>
+<div class="ctl"><label for="refuse_s">OS 回報「被拒」所需時間 <output id="refuse_s-o" for="refuse_s"></output></label>
+  <input type="range" id="refuse_s" min="0.005" max="5" step="0.005">
+  <small>Windows 11 回文迴路約 2.04 s(SYN 重送);Linux 常為毫秒級</small></div>
+</fieldset>
+<fieldset>
+<legend>座標量化</legend>
+<div class="ctl"><label for="lat_deg">緯度 <output id="lat_deg-o" for="lat_deg"></output></label>
+  <input type="range" id="lat_deg" min="0" max="89" step="0.1"></div>
+<div class="ctl"><label for="csv_dec">CSV 經緯度小數位數 <output id="csv_dec-o" for="csv_dec"></output></label>
+  <input type="range" id="csv_dec" min="5" max="12" step="1"></div>
+</fieldset>
+<fieldset>
+<legend>細粒度存取</legend>
+<div class="ctl"><label for="n_calls">屬性存取次數 <output id="n_calls-o" for="n_calls"></output></label>
+  <input type="range" id="n_calls" min="100" max="100000" step="100"></div>
+</fieldset>
+<button type="button" id="reset">回到本章基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">每幀預算</div><div class="v" id="k-budget"></div></div>
+  <div class="kpi"><div class="k">逐點每幀成本</div><div class="v" id="k-one"></div></div>
+  <div class="kpi"><div class="k">逐點塞得下</div><div class="v" id="k-cap"></div></div>
+  <div class="kpi"><div class="k">成批快幾倍</div><div class="v" id="k-speed"></div></div>
+  <div class="kpi"><div class="k">單次取回</div><div class="v" id="k-pay"></div></div>
+  <div class="kpi"><div class="k">MAVLink 量化界</div><div class="v" id="k-quant"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-one"></span>
+  <span class="badge" id="b-batch"></span>
+  <span class="badge" id="b-closed"></span>
+  <span class="badge" id="b-msg"></span>
+  <span class="badge" id="b-tcp"></span>
+</div>
+
+<div class="card chart">
+  <h2>即時迴路:一幀塞得下幾架</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-one)"></i>逐點(每架一次往返)</span>
+    <span><i class="sw" style="background:var(--c-batch)"></i>成批(每幀一次往返)</span>
+    <span><i class="sw" style="background:var(--c-closed)"></i>閉迴路(不能攢批)</span>
+    <span><i class="sw" style="background:var(--limit)"></i>每幀預算</span>
+  </div>
+  <canvas id="c-frame" role="img" aria-label="每幀注入成本對載具數,對數縱軸"></canvas>
+  <p class="note">成批視為每幀一次往返、與架數無關,這是導論 §5.2 的假設(實測為單架 60 點)。閉迴路成本在多機實測中為 1.6–2.2 ms/架,<code>grpc_link_closedloop.py</code> 量到約 13 ms(隨已累積星曆成長)。</p>
+</div>
+
+<div class="card chart">
+  <h2>DataProvider 單次取回 vs 訊息上限</h2>
+  <canvas id="c-pay" role="img" aria-label="酬載大小對步長,對數軸,含訊息上限"></canvas>
+  <div class="tw"><table aria-label="取回量與分段">
+    <thead><tr><th>項目</th><th>值</th></tr></thead>
+    <tbody id="tbl-pay"></tbody>
+  </table></div>
+  <p class="note">空心點 = 導論 §4.3 實測(一週、Classical Elements)。0.1 s 實測 6,048,002 列,本模型算 6,048,001(端點取法差 1 列)。把上限開大雖然過得去,實測取 48 MB 時伺服器工作集約 2.5 GB、等近兩分鐘:建議分段取。</p>
+</div>
+
+<div class="card chart">
+  <h2>第 1 層:關閉的埠與丟包,各要多久才回來</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-one)"></i>關閉的埠(被拒)</span>
+    <span><i class="sw" style="background:var(--c-batch)"></i>不可路由(逾時)</span>
+    <span><i class="sw" style="background:var(--warnzone);border:1px solid var(--bad)"></i>誤判區(被拒也表現成逾時)</span>
+    <span><i class="sw" style="background:var(--grayzone);border:1px solid var(--border)"></i>餘裕不足(probe 回報分不出來)</span>
+  </div>
+  <canvas id="c-tcp" role="img" aria-label="實際回來時間對 timeout,對數軸"></canvas>
+  <p class="note">判準是例外型別,不是耗時。<code>_timeout_cause</code> 在 timeout 小於「被拒時間 × 1.5」時寧可回報「分不出來」。黑點 = 導論 §2.2 實測。</p>
+</div>
+
+<div class="card chart">
+  <h2>三條路進 STK 的預期差(每一條不同,要事先算)</h2>
+  <canvas id="c-quant" role="img" aria-label="二進位 UDP、CSV、MAVLink 三條路的位置量化界,對數橫軸"></canvas>
+  <p class="note">MAVLink <code>GLOBAL_POSITION_INT</code> 經緯度為 1e-7 度整數;CSV 以小數位數量化;二進位 UDP(float64)無損,差應為 0。MAVLink 差剛好為 0 一樣可疑:表示沒有走 MAVLink 編碼。</p>
+</div>
+
+<div class="card chart">
+  <h2>細粒度存取:gRPC 換到的是位置自由,不是速度</h2>
+  <div class="tw"><table aria-label="COM 與 gRPC 存取成本">
+    <thead><tr><th>操作</th><th>行程內 COM</th><th>跨行程 gRPC</th><th>gRPC / COM</th></tr></thead>
+    <tbody id="tbl-rpc"></tbody>
+  </table></div>
+  <p class="note">每次成本為導論 §4.1 實測。迴圈裡的 <code>root.CurrentScenario</code> 每圈都是一次往返:把它提到迴圈外。</p>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 grpc_link_realtime / grpc_link_probe / grpc_link_ardupilot / grpc_link_integration / grpc_link_bench 同一套公式
+// 單位:時間 ms(timeout、refuse 為 s)、位元組、公尺
+var GL7 = (function () {
+  var C = {
+    DEG_E7: 1e-7, M_PER_DEG_LAT: 111320.0,            // grpc_link_ardupilot.py
+    REFUSE_MARGIN: 1.5,                                // grpc_link_probe.py
+    GRPC_DEFAULT_MAX_MESSAGE: 4 * 1024 * 1024,         // grpc_link_bench.py
+    BYTES_PER_ROW: 8,                                  // grpc_link_bench.bench_payload: len(vals) * 8
+    COM_PROP_MS: 0.0469, GRPC_PROP_MS: 1.7005,         // grpc_link_plot.FALLBACK["transport"]
+    COM_CMD_MS: 16.3047, GRPC_CMD_MS: 14.0071
+  };
+  var BASELINE = { hz: 10, n_veh: 60, ms_point: 1.06, batch_ms: 3.0, closed_ms: 2.16,
+                   days: 7, step_s: 1.0, max_mib: 4, timeout_s: 10.0, refuse_s: 2.05,
+                   lat_deg: 24.8, csv_dec: 9, n_calls: 10000 };
+  // 實測點(導論 §2.2、§4.3),只用於畫圖
+  var MEAS = {
+    payload: [[10, 60481, true], [2, 302401, true], [1, 604801, false], [0.1, 6048002, false]],
+    tcp: [[1.0, 1011.1, 1006.0], [3.0, 2051.7, 3003.3], [6.0, 2040.0, 6012.5], [10.0, 2040.2, 10000.0], [20.0, 2039.6, 20000.0]]
+  };
+  function frameBudget(msPerPoint, hz) {          // grpc_link_realtime.frame_budget
+    var budget = 1000.0 / hz;
+    return [budget, msPerPoint > 0 ? Math.floor(budget / msPerPoint) : 0];
+  }
+  function timeoutCause(timeout, refuse) {        // grpc_link_probe._timeout_cause(成因部分)
+    return timeout < refuse * C.REFUSE_MARGIN ? "timeout_too_short" : "filtered";
+  }
+  function quantBound(lat, q) {                   // quantization_bound_m / csv_bound_m
+    var dlat = q * C.M_PER_DEG_LAT, dlon = q * C.M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180);
+    return Math.hypot(dlat, dlon);
+  }
+  function rowsFor(days, step) { return Math.floor(days * 86400.0 / step + 1e-9) + 1; }
+  function scenario(p) {
+    var fb = frameBudget(p.ms_point, p.hz), fc = frameBudget(p.closed_ms, p.hz), budget = fb[0];
+    var one = p.n_veh * p.ms_point, closed = p.n_veh * p.closed_ms;
+    var rows = rowsFor(p.days, p.step_s), bytes = rows * C.BYTES_PER_ROW, limit = p.max_mib * 1048576;
+    var rowsMax = Math.floor(limit / C.BYTES_PER_ROW);
+    var refused = p.timeout_s > p.refuse_s;
+    var fcause = timeoutCause(p.timeout_s, p.refuse_s);
+    return {
+      budget_ms: budget, one_ms: one, batch_frame_ms: p.batch_ms, closed_frame_ms: closed,
+      cap_one: fb[1], cap_closed: fc[1], util_one: one / budget, speedup: one / p.batch_ms,
+      pass_one: one <= budget, pass_batch: p.batch_ms <= budget, pass_closed: closed <= budget,
+      rows: rows, bytes: bytes, mb: bytes / 1e6, limit_bytes: limit, pass_msg: bytes <= limit,
+      segments: Math.ceil(bytes / limit), rows_max: rowsMax, min_step_s: p.days * 86400.0 / (rowsMax - 1),
+      closed_refused: refused, closed_port_ms: Math.min(p.timeout_s, p.refuse_s) * 1000.0,
+      filtered_ms: p.timeout_s * 1000.0, closed_cause: refused ? "refused" : fcause, filtered_cause: fcause,
+      naive_misdiag: !refused, pass_tcp: refused && fcause === "filtered",
+      mav_bound_m: quantBound(p.lat_deg, C.DEG_E7), csv_bound_m: quantBound(p.lat_deg, Math.pow(10, -p.csv_dec)),
+      com_prop_s: p.n_calls * C.COM_PROP_MS / 1000, grpc_prop_s: p.n_calls * C.GRPC_PROP_MS / 1000,
+      ratio_prop: C.GRPC_PROP_MS / C.COM_PROP_MS, ratio_cmd: C.GRPC_CMD_MS / C.COM_CMD_MS
+    };
+  }
+  return { C: C, BASELINE: BASELINE, MEAS: MEAS, scenario: scenario, quantBound: quantBound, rowsFor: rowsFor };
+})();
+if (typeof module !== "undefined") module.exports = GL7;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"hz":10,"n_veh":60,"ms_point":1.06,"batch_ms":3,"closed_ms":2.16,"days":7,"step_s":1,"max_mib":4,"timeout_s":10,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":21.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":604801.0,"bytes":4838408.0,"mb":4.838408,"limit_bytes":4194304.0,"pass_msg":false,"segments":2.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":10000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":60.0,"ms_point":0.65,"batch_ms":0.5,"closed_ms":1.64,"days":1.0,"step_s":2.0,"max_mib":64.0,"timeout_s":3.0,"refuse_s":0.005,"lat_deg":0.0,"csv_dec":6.0,"n_calls":100.0},"out":{"budget_ms":100.0,"one_ms":39.0,"batch_frame_ms":0.5,"closed_frame_ms":98.39999999999999,"cap_one":153.0,"cap_closed":60.0,"util_one":0.39,"speedup":78.0,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":43201.0,"bytes":345608.0,"mb":0.345608,"limit_bytes":67108864.0,"pass_msg":true,"segments":1.0,"rows_max":8388608.0,"min_step_s":0.010299683845005493,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":3000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015743025376337292,"csv_bound_m":0.1574302537633729,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":60.0,"ms_point":1.06,"batch_ms":12.0,"closed_ms":2.16,"days":30.0,"step_s":0.1,"max_mib":1.0,"timeout_s":2.5,"refuse_s":5.0,"lat_deg":60.0,"csv_dec":12.0,"n_calls":100000.0},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":12.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":5.3,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":25920001.0,"bytes":207360008.0,"mb":207.360008,"limit_bytes":1048576.0,"pass_msg":false,"segments":198.0,"rows_max":131072.0,"min_step_s":19.775541500408174,"closed_refused":false,"closed_port_ms":2500.0,"filtered_ms":2500.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.01244595436276383,"csv_bound_m":1.2445954362763829e-07,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":60.0,"ms_point":1.5,"batch_ms":20.0,"closed_ms":13.0,"days":7.0,"step_s":1.2,"max_mib":16.0,"timeout_s":20.0,"refuse_s":2.05,"lat_deg":89.0,"csv_dec":5.0,"n_calls":10000.0},"out":{"budget_ms":100.0,"one_ms":90.0,"batch_frame_ms":20.0,"closed_frame_ms":780.0,"cap_one":66.0,"cap_closed":7.0,"util_one":0.9,"speedup":4.5,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":504001.0,"bytes":4032008.0,"mb":4.032008,"limit_bytes":16777216.0,"pass_msg":true,"segments":1.0,"rows_max":2097152.0,"min_step_s":0.28839125079691447,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":20000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.01113369519933198,"csv_bound_m":1.1133695199331983,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":60.0,"ms_point":0.05,"batch_ms":3.0,"closed_ms":0.5,"days":1.0,"step_s":60.0,"max_mib":4.0,"timeout_s":0.5,"refuse_s":0.005,"lat_deg":24.8,"csv_dec":9.0,"n_calls":100.0},"out":{"budget_ms":100.0,"one_ms":3.0,"batch_frame_ms":3.0,"closed_frame_ms":30.0,"cap_one":2000.0,"cap_closed":200.0,"util_one":0.03,"speedup":1.0,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":1441.0,"bytes":11528.0,"mb":0.011528,"limit_bytes":4194304.0,"pass_msg":true,"segments":1.0,"rows_max":524288.0,"min_step_s":0.16479523619696845,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":500.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":94.0,"ms_point":0.65,"batch_ms":0.5,"closed_ms":1.64,"days":30.0,"step_s":10.0,"max_mib":64.0,"timeout_s":6.0,"refuse_s":5.0,"lat_deg":0.0,"csv_dec":6.0,"n_calls":100000.0},"out":{"budget_ms":100.0,"one_ms":61.1,"batch_frame_ms":0.5,"closed_frame_ms":154.16,"cap_one":153.0,"cap_closed":60.0,"util_one":0.611,"speedup":122.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":259201.0,"bytes":2073608.0,"mb":2.073608,"limit_bytes":67108864.0,"pass_msg":true,"segments":1.0,"rows_max":8388608.0,"min_step_s":0.3089905153501648,"closed_refused":true,"closed_port_ms":5000.0,"filtered_ms":6000.0,"closed_cause":"refused","filtered_cause":"timeout_too_short","naive_misdiag":false,"pass_tcp":false,"mav_bound_m":0.015743025376337292,"csv_bound_m":0.1574302537633729,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":94.0,"ms_point":1.06,"batch_ms":12.0,"closed_ms":2.16,"days":7.0,"step_s":2.0,"max_mib":1.0,"timeout_s":1.0,"refuse_s":2.05,"lat_deg":60.0,"csv_dec":12.0,"n_calls":10000.0},"out":{"budget_ms":100.0,"one_ms":99.64,"batch_frame_ms":12.0,"closed_frame_ms":203.04000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.9964,"speedup":8.303333333333333,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":302401.0,"bytes":2419208.0,"mb":2.419208,"limit_bytes":1048576.0,"pass_msg":false,"segments":3.0,"rows_max":131072.0,"min_step_s":4.614293016761907,"closed_refused":false,"closed_port_ms":1000.0,"filtered_ms":1000.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.01244595436276383,"csv_bound_m":1.2445954362763829e-07,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":94.0,"ms_point":1.5,"batch_ms":20.0,"closed_ms":13.0,"days":1.0,"step_s":0.1,"max_mib":16.0,"timeout_s":3.0,"refuse_s":0.005,"lat_deg":89.0,"csv_dec":5.0,"n_calls":100.0},"out":{"budget_ms":100.0,"one_ms":141.0,"batch_frame_ms":20.0,"closed_frame_ms":1222.0,"cap_one":66.0,"cap_closed":7.0,"util_one":1.41,"speedup":7.05,"pass_one":false,"pass_batch":true,"pass_closed":false,"rows":864001.0,"bytes":6912008.0,"mb":6.912008,"limit_bytes":16777216.0,"pass_msg":true,"segments":1.0,"rows_max":2097152.0,"min_step_s":0.041198750113844926,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":3000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.01113369519933198,"csv_bound_m":1.1133695199331983,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10.0,"n_veh":94.0,"ms_point":0.05,"batch_ms":3.0,"closed_ms":0.5,"days":30.0,"step_s":1.2,"max_mib":4.0,"timeout_s":2.5,"refuse_s":5.0,"lat_deg":24.8,"csv_dec":9.0,"n_calls":100000.0},"out":{"budget_ms":100.0,"one_ms":4.7,"batch_frame_ms":3.0,"closed_frame_ms":47.0,"cap_one":2000.0,"cap_closed":200.0,"util_one":0.047,"speedup":1.5666666666666667,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":2160001.0,"bytes":17280008.0,"mb":17.280008,"limit_bytes":4194304.0,"pass_msg":false,"segments":5.0,"rows_max":524288.0,"min_step_s":4.943857085909054,"closed_refused":false,"closed_port_ms":2500.0,"filtered_ms":2500.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":1.0,"n_veh":200.0,"ms_point":0.65,"batch_ms":0.5,"closed_ms":1.64,"days":7.0,"step_s":60.0,"max_mib":64.0,"timeout_s":20.0,"refuse_s":2.05,"lat_deg":0.0,"csv_dec":6.0,"n_calls":10000.0},"out":{"budget_ms":1000.0,"one_ms":130.0,"batch_frame_ms":0.5,"closed_frame_ms":328.0,"cap_one":1538.0,"cap_closed":609.0,"util_one":0.13,"speedup":260.0,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":10081.0,"bytes":80648.0,"mb":0.080648,"limit_bytes":67108864.0,"pass_msg":true,"segments":1.0,"rows_max":8388608.0,"min_step_s":0.07209778691503846,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":20000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015743025376337292,"csv_bound_m":0.1574302537633729,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":1.0,"n_veh":200.0,"ms_point":1.06,"batch_ms":12.0,"closed_ms":2.16,"days":1.0,"step_s":10.0,"max_mib":1.0,"timeout_s":0.5,"refuse_s":0.005,"lat_deg":60.0,"csv_dec":12.0,"n_calls":100.0},"out":{"budget_ms":1000.0,"one_ms":212.0,"batch_frame_ms":12.0,"closed_frame_ms":432.0,"cap_one":943.0,"cap_closed":462.0,"util_one":0.212,"speedup":17.666666666666668,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":8641.0,"bytes":69128.0,"mb":0.069128,"limit_bytes":1048576.0,"pass_msg":true,"segments":1.0,"rows_max":131072.0,"min_step_s":0.6591847166802726,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":500.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.01244595436276383,"csv_bound_m":1.2445954362763829e-07,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":1.0,"n_veh":200.0,"ms_point":1.5,"batch_ms":20.0,"closed_ms":13.0,"days":30.0,"step_s":2.0,"max_mib":16.0,"timeout_s":6.0,"refuse_s":5.0,"lat_deg":89.0,"csv_dec":5.0,"n_calls":100000.0},"out":{"budget_ms":1000.0,"one_ms":300.0,"batch_frame_ms":20.0,"closed_frame_ms":2600.0,"cap_one":666.0,"cap_closed":76.0,"util_one":0.3,"speedup":15.0,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":1296001.0,"bytes":10368008.0,"mb":10.368008,"limit_bytes":16777216.0,"pass_msg":true,"segments":1.0,"rows_max":2097152.0,"min_step_s":1.2359625034153479,"closed_refused":true,"closed_port_ms":5000.0,"filtered_ms":6000.0,"closed_cause":"refused","filtered_cause":"timeout_too_short","naive_misdiag":false,"pass_tcp":false,"mav_bound_m":0.01113369519933198,"csv_bound_m":1.1133695199331983,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":1.0,"n_veh":200.0,"ms_point":0.05,"batch_ms":3.0,"closed_ms":0.5,"days":7.0,"step_s":0.1,"max_mib":4.0,"timeout_s":1.0,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9.0,"n_calls":10000.0},"out":{"budget_ms":1000.0,"one_ms":10.0,"batch_frame_ms":3.0,"closed_frame_ms":100.0,"cap_one":20000.0,"cap_closed":2000.0,"util_one":0.01,"speedup":3.3333333333333335,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":6048001.0,"bytes":48384008.0,"mb":48.384008,"limit_bytes":4194304.0,"pass_msg":false,"segments":12.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":false,"closed_port_ms":1000.0,"filtered_ms":1000.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":50.0,"n_veh":5.0,"ms_point":0.65,"batch_ms":0.5,"closed_ms":1.64,"days":1.0,"step_s":1.2,"max_mib":64.0,"timeout_s":3.0,"refuse_s":0.005,"lat_deg":0.0,"csv_dec":6.0,"n_calls":100.0},"out":{"budget_ms":20.0,"one_ms":3.25,"batch_frame_ms":0.5,"closed_frame_ms":8.2,"cap_one":30.0,"cap_closed":12.0,"util_one":0.1625,"speedup":6.5,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":72001.0,"bytes":576008.0,"mb":0.576008,"limit_bytes":67108864.0,"pass_msg":true,"segments":1.0,"rows_max":8388608.0,"min_step_s":0.010299683845005493,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":3000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015743025376337292,"csv_bound_m":0.1574302537633729,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":50.0,"n_veh":5.0,"ms_point":1.06,"batch_ms":12.0,"closed_ms":2.16,"days":30.0,"step_s":60.0,"max_mib":1.0,"timeout_s":2.5,"refuse_s":5.0,"lat_deg":60.0,"csv_dec":12.0,"n_calls":100000.0},"out":{"budget_ms":20.0,"one_ms":5.300000000000001,"batch_frame_ms":12.0,"closed_frame_ms":10.8,"cap_one":18.0,"cap_closed":9.0,"util_one":0.265,"speedup":0.4416666666666667,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":43201.0,"bytes":345608.0,"mb":0.345608,"limit_bytes":1048576.0,"pass_msg":true,"segments":1.0,"rows_max":131072.0,"min_step_s":19.775541500408174,"closed_refused":false,"closed_port_ms":2500.0,"filtered_ms":2500.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.01244595436276383,"csv_bound_m":1.2445954362763829e-07,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":50.0,"n_veh":5.0,"ms_point":1.5,"batch_ms":20.0,"closed_ms":13.0,"days":7.0,"step_s":10.0,"max_mib":16.0,"timeout_s":20.0,"refuse_s":2.05,"lat_deg":89.0,"csv_dec":5.0,"n_calls":10000.0},"out":{"budget_ms":20.0,"one_ms":7.5,"batch_frame_ms":20.0,"closed_frame_ms":65.0,"cap_one":13.0,"cap_closed":1.0,"util_one":0.375,"speedup":0.375,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":60481.0,"bytes":483848.0,"mb":0.483848,"limit_bytes":16777216.0,"pass_msg":true,"segments":1.0,"rows_max":2097152.0,"min_step_s":0.28839125079691447,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":20000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.01113369519933198,"csv_bound_m":1.1133695199331983,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":50.0,"n_veh":5.0,"ms_point":0.05,"batch_ms":3.0,"closed_ms":0.5,"days":1.0,"step_s":2.0,"max_mib":4.0,"timeout_s":0.5,"refuse_s":0.005,"lat_deg":24.8,"csv_dec":9.0,"n_calls":100.0},"out":{"budget_ms":20.0,"one_ms":0.25,"batch_frame_ms":3.0,"closed_frame_ms":2.5,"cap_one":400.0,"cap_closed":40.0,"util_one":0.0125,"speedup":0.08333333333333333,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":43201.0,"bytes":345608.0,"mb":0.345608,"limit_bytes":4194304.0,"pass_msg":true,"segments":1.0,"rows_max":524288.0,"min_step_s":0.16479523619696845,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":500.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":20.0,"n_veh":30.0,"ms_point":0.65,"batch_ms":0.5,"closed_ms":1.64,"days":30.0,"step_s":0.1,"max_mib":64.0,"timeout_s":6.0,"refuse_s":5.0,"lat_deg":0.0,"csv_dec":6.0,"n_calls":100000.0},"out":{"budget_ms":50.0,"one_ms":19.5,"batch_frame_ms":0.5,"closed_frame_ms":49.199999999999996,"cap_one":76.0,"cap_closed":30.0,"util_one":0.39,"speedup":39.0,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":25920001.0,"bytes":207360008.0,"mb":207.360008,"limit_bytes":67108864.0,"pass_msg":false,"segments":4.0,"rows_max":8388608.0,"min_step_s":0.3089905153501648,"closed_refused":true,"closed_port_ms":5000.0,"filtered_ms":6000.0,"closed_cause":"refused","filtered_cause":"timeout_too_short","naive_misdiag":false,"pass_tcp":false,"mav_bound_m":0.015743025376337292,"csv_bound_m":0.1574302537633729,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":20.0,"n_veh":30.0,"ms_point":1.06,"batch_ms":12.0,"closed_ms":2.16,"days":7.0,"step_s":1.2,"max_mib":1.0,"timeout_s":1.0,"refuse_s":2.05,"lat_deg":60.0,"csv_dec":12.0,"n_calls":10000.0},"out":{"budget_ms":50.0,"one_ms":31.8,"batch_frame_ms":12.0,"closed_frame_ms":64.80000000000001,"cap_one":47.0,"cap_closed":23.0,"util_one":0.636,"speedup":2.65,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":504001.0,"bytes":4032008.0,"mb":4.032008,"limit_bytes":1048576.0,"pass_msg":false,"segments":4.0,"rows_max":131072.0,"min_step_s":4.614293016761907,"closed_refused":false,"closed_port_ms":1000.0,"filtered_ms":1000.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.01244595436276383,"csv_bound_m":1.2445954362763829e-07,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":20.0,"n_veh":30.0,"ms_point":1.5,"batch_ms":20.0,"closed_ms":13.0,"days":1.0,"step_s":60.0,"max_mib":16.0,"timeout_s":3.0,"refuse_s":0.005,"lat_deg":89.0,"csv_dec":5.0,"n_calls":100.0},"out":{"budget_ms":50.0,"one_ms":45.0,"batch_frame_ms":20.0,"closed_frame_ms":390.0,"cap_one":33.0,"cap_closed":3.0,"util_one":0.9,"speedup":2.25,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":1441.0,"bytes":11528.0,"mb":0.011528,"limit_bytes":16777216.0,"pass_msg":true,"segments":1.0,"rows_max":2097152.0,"min_step_s":0.041198750113844926,"closed_refused":true,"closed_port_ms":5.0,"filtered_ms":3000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.01113369519933198,"csv_bound_m":1.1133695199331983,"com_prop_s":0.00469,"grpc_prop_s":0.17004999999999998,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":20.0,"n_veh":30.0,"ms_point":0.05,"batch_ms":3.0,"closed_ms":0.5,"days":30.0,"step_s":10.0,"max_mib":4.0,"timeout_s":2.5,"refuse_s":5.0,"lat_deg":24.8,"csv_dec":9.0,"n_calls":100000.0},"out":{"budget_ms":50.0,"one_ms":1.5,"batch_frame_ms":3.0,"closed_frame_ms":15.0,"cap_one":1000.0,"cap_closed":100.0,"util_one":0.03,"speedup":0.5,"pass_one":true,"pass_batch":true,"pass_closed":true,"rows":259201.0,"bytes":2073608.0,"mb":2.073608,"limit_bytes":4194304.0,"pass_msg":true,"segments":1.0,"rows_max":524288.0,"min_step_s":4.943857085909054,"closed_refused":false,"closed_port_ms":2500.0,"filtered_ms":2500.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":4.69,"grpc_prop_s":170.05,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10,"n_veh":60,"ms_point":1.06,"batch_ms":3,"closed_ms":2.16,"days":7,"step_s":1,"max_mib":4,"timeout_s":2.05,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":21.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":604801.0,"bytes":4838408.0,"mb":4.838408,"limit_bytes":4194304.0,"pass_msg":false,"segments":2.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":false,"closed_port_ms":2050.0,"filtered_ms":2050.0,"closed_cause":"timeout_too_short","filtered_cause":"timeout_too_short","naive_misdiag":true,"pass_tcp":false,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10,"n_veh":60,"ms_point":1.06,"batch_ms":3,"closed_ms":2.16,"days":7,"step_s":1,"max_mib":4,"timeout_s":3.075,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":21.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":604801.0,"bytes":4838408.0,"mb":4.838408,"limit_bytes":4194304.0,"pass_msg":false,"segments":2.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":3075.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10,"n_veh":60,"ms_point":1.5,"batch_ms":3,"closed_ms":2.16,"days":7,"step_s":1,"max_mib":4,"timeout_s":10,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":90.0,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":66.0,"cap_closed":46.0,"util_one":0.9,"speedup":30.0,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":604801.0,"bytes":4838408.0,"mb":4.838408,"limit_bytes":4194304.0,"pass_msg":false,"segments":2.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":10000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10,"n_veh":60,"ms_point":1.06,"batch_ms":3,"closed_ms":2.16,"days":7,"step_s":2.0,"max_mib":4,"timeout_s":10,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":21.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":302401.0,"bytes":2419208.0,"mb":2.419208,"limit_bytes":4194304.0,"pass_msg":true,"segments":1.0,"rows_max":524288.0,"min_step_s":1.1535666533787792,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":10000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}},{"p":{"hz":10,"n_veh":60,"ms_point":1.06,"batch_ms":3,"closed_ms":2.16,"days":7.0,"step_s":0.1,"max_mib":64.0,"timeout_s":10,"refuse_s":2.05,"lat_deg":24.8,"csv_dec":9,"n_calls":10000},"out":{"budget_ms":100.0,"one_ms":63.6,"batch_frame_ms":3.0,"closed_frame_ms":129.60000000000002,"cap_one":94.0,"cap_closed":46.0,"util_one":0.636,"speedup":21.2,"pass_one":true,"pass_batch":true,"pass_closed":false,"rows":6048001.0,"bytes":48384008.0,"mb":48.384008,"limit_bytes":67108864.0,"pass_msg":true,"segments":1.0,"rows_max":8388608.0,"min_step_s":0.07209778691503846,"closed_refused":true,"closed_port_ms":2050.0,"filtered_ms":10000.0,"closed_cause":"refused","filtered_cause":"filtered","naive_misdiag":false,"pass_tcp":true,"mav_bound_m":0.015034630242584656,"csv_bound_m":0.00015034630242584659,"com_prop_s":0.469,"grpc_prop_s":17.005,"ratio_prop":36.25799573560768,"ratio_cmd":0.8590835771280673}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["hz", "n_veh", "ms_point", "batch_ms", "closed_ms", "days", "step_s", "max_mib", "timeout_s", "refuse_s",
+             "lat_deg", "csv_dec", "n_calls"];
+  var FMT = {
+    hz: function (v) { return v.toFixed(0) + " Hz"; }, n_veh: function (v) { return v.toFixed(0) + " 架"; },
+    ms_point: function (v) { return v.toFixed(2) + " ms/點"; }, batch_ms: function (v) { return v.toFixed(1) + " ms"; },
+    closed_ms: function (v) { return v.toFixed(2) + " ms/架"; }, days: function (v) { return v.toFixed(0) + " 天"; },
+    step_s: function (v) { return v.toFixed(1) + " s"; }, max_mib: function (v) { return v.toFixed(0) + " MiB"; },
+    timeout_s: function (v) { return v.toFixed(2) + " s"; }, refuse_s: function (v) { return (v * 1000).toFixed(0) + " ms"; },
+    lat_deg: function (v) { return v.toFixed(1) + "°"; }, csv_dec: function (v) { return "%." + v.toFixed(0) + "f"; },
+    n_calls: function (v) { return v.toLocaleString("zh-TW") + " 次"; }
+  };
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function params() { var p = {}; IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); }); return p; }
+  function setBase() { IDS.forEach(function (k) { el(k).value = GL7.BASELINE[k]; }); }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function lg(v) { return Math.log10(v); }
+  function tick(v) {
+    if (v >= 1000) return Math.round(v).toLocaleString("en-US");
+    if (v >= 1) return String(+v.toPrecision(3));
+    return String(+v.toPrecision(2));
+  }
+  // 對數座標軸:lo/hi 為 10 的指數
+  function logAxis(g, o, L, R, T, B, xs, ys, xlab, ylab) {
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.lineWidth = 1;
+    xs.v.forEach(function (v) {
+      var X = xs.f(v); g.beginPath(); g.moveTo(X, T); g.lineTo(X, B); g.stroke();
+      g.textAlign = "center"; g.fillText(tick(v), X, B + 11);
+    });
+    ys.v.forEach(function (v) {
+      var Y = ys.f(v); g.beginPath(); g.moveTo(L, Y); g.lineTo(R, Y); g.stroke();
+      g.textAlign = "right"; g.fillText(tick(v), L - 4, Y);
+    });
+    g.textAlign = "center"; g.fillText(xlab, (L + R) / 2, B + 26);
+    g.save(); g.translate(11, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText(ylab, 0, 0); g.restore();
+  }
+  function line(g, pts, col, w, dash) {
+    g.strokeStyle = col; g.lineWidth = w || 2; g.setLineDash(dash || []); g.beginPath();
+    pts.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
+    g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+  }
+  function dot(g, X, Y, r, col, hollow) {
+    g.beginPath(); g.arc(X, Y, r, 0, 7);
+    if (hollow) { g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.lineWidth = 1; } else { g.fillStyle = col; g.fill(); }
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function drawFrame(s, p) {
+    var o = canvas("c-frame"), g = o.g, L = 48, R = o.w - 12, T = 10, B = o.h - 34;
+    var nmax = 200, ylo = -2, yhi = 4;
+    var X = function (n) { return L + (R - L) * (n - 1) / (nmax - 1); };
+    var Y = function (ms) { return B - (B - T) * (clamp(lg(ms), ylo, yhi) - ylo) / (yhi - ylo); };
+    logAxis(g, o, L, R, T, B, { v: [1, 50, 100, 150, 200], f: X }, { v: [0.01, 0.1, 1, 10, 100, 1000, 10000], f: Y },
+            "同時注入的載具數", "每幀成本 ms(對數)");
+    var one = [], cl = [];
+    for (var n = 1; n <= nmax; n++) { one.push([X(n), Y(n * p.ms_point)]); cl.push([X(n), Y(n * p.closed_ms)]); }
+    line(g, [[L, Y(s.budget_ms)], [R, Y(s.budget_ms)]], css("--limit"), 1.5, [6, 4]);
+    g.fillStyle = css("--limit"); g.textAlign = "left"; g.fillText(p.hz.toFixed(0) + " Hz 預算 " + tick(s.budget_ms) + " ms", L + 6, Y(s.budget_ms) - 9);
+    line(g, cl, css("--c-closed"), 2);
+    line(g, one, css("--c-one"), 2);
+    line(g, [[L, Y(p.batch_ms)], [R, Y(p.batch_ms)]], css("--c-batch"), 2);
+    [[s.cap_one, p.ms_point, "--c-one"], [s.cap_closed, p.closed_ms, "--c-closed"]].forEach(function (c) {
+      if (c[0] >= 1 && c[0] <= nmax) {
+        dot(g, X(c[0]), Y(c[0] * c[1]), 4, css(c[2]));
+        g.fillStyle = css(c[2]); g.textAlign = c[0] > nmax * 0.7 ? "right" : "left";
+        g.fillText("約 " + c[0] + " 架", X(c[0]) + (c[0] > nmax * 0.7 ? -6 : 6), Y(c[0] * c[1]) + 12);
+      }
+    });
+    var xn = X(p.n_veh);
+    line(g, [[xn, T], [xn, B]], css("--text-secondary"), 1, [2, 3]);
+    dot(g, xn, Y(s.one_ms), 5, css("--c-one")); dot(g, xn, Y(s.closed_frame_ms), 5, css("--c-closed"));
+    dot(g, xn, Y(p.batch_ms), 5, css("--c-batch"));
+  }
+  function drawPay(s, p) {
+    var o = canvas("c-pay"), g = o.g, L = 48, R = o.w - 12, T = 10, B = o.h - 34;
+    var xlo = -1, xhi = lg(60), ylo = -2, yhi = 3;
+    var X = function (st) { return L + (R - L) * (lg(st) - xlo) / (xhi - xlo); };
+    var Y = function (mb) { return B - (B - T) * (clamp(lg(mb), ylo, yhi) - ylo) / (yhi - ylo); };
+    logAxis(g, o, L, R, T, B, { v: [0.1, 0.3, 1, 3, 10, 30, 60], f: X }, { v: [0.01, 0.1, 1, 10, 100, 1000], f: Y },
+            "步長 s(對數)", "酬載 MB(對數)");
+    var lim = s.limit_bytes / 1e6;
+    if (s.limit_bytes) {
+      g.fillStyle = css("--warnzone"); g.fillRect(L, T, R - L, Y(lim) - T);
+      line(g, [[L, Y(lim)], [R, Y(lim)]], css("--limit"), 1.5, [6, 4]);
+      g.fillStyle = css("--limit"); g.textAlign = "right";
+      g.fillText("上限 " + p.max_mib.toFixed(0) + " MiB = " + lim.toFixed(2) + " MB", R, Y(lim) + 10);
+    }
+    var pts = [];
+    for (var i = 0; i <= 120; i++) {
+      var st = Math.pow(10, xlo + (xhi - xlo) * i / 120);
+      pts.push([X(st), Y(GL7.rowsFor(p.days, st) * GL7.C.BYTES_PER_ROW / 1e6)]);
+    }
+    line(g, pts, css("--c-batch"), 2);
+    GL7.MEAS.payload.forEach(function (m) {
+      dot(g, X(m[0]), Y(m[1] * 8 / 1e6), 5, css(m[2] ? "--good" : "--bad"), true);
+    });
+    dot(g, X(p.step_s), Y(s.mb), 5, css(s.pass_msg ? "--c-batch" : "--bad"));
+    g.fillStyle = css("--text-primary"); g.textAlign = p.step_s > 10 ? "right" : "left";
+    g.fillText(s.rows.toLocaleString("en-US") + " 列 / " + s.mb.toFixed(2) + " MB", X(p.step_s) + (p.step_s > 10 ? -8 : 8), Y(s.mb) - 10);
+  }
+  function drawTcp(s, p) {
+    var o = canvas("c-tcp"), g = o.g, L = 52, R = o.w - 12, T = 10, B = o.h - 34;
+    var xlo = lg(0.5), xhi = lg(20), ylo = lg(1), yhi = lg(30000);
+    var X = function (t) { return L + (R - L) * (clamp(lg(t), xlo, xhi) - xlo) / (xhi - xlo); };
+    var Y = function (ms) { return B - (B - T) * (clamp(lg(ms), ylo, yhi) - ylo) / (yhi - ylo); };
+    g.fillStyle = css("--warnzone"); g.fillRect(L, T, X(p.refuse_s) - L, B - T);
+    g.fillStyle = css("--grayzone"); g.fillRect(X(p.refuse_s), T, X(p.refuse_s * GL7.C.REFUSE_MARGIN) - X(p.refuse_s), B - T);
+    logAxis(g, o, L, R, T, B, { v: [0.5, 1, 2, 5, 10, 20], f: X }, { v: [1, 10, 100, 1000, 10000], f: Y },
+            "設定的 timeout s(對數)", "回來時間 ms(對數)");
+    var a = [], b = [];
+    for (var i = 0; i <= 100; i++) {
+      var t = Math.pow(10, xlo + (xhi - xlo) * i / 100);
+      a.push([X(t), Y(Math.min(t, p.refuse_s) * 1000)]); b.push([X(t), Y(t * 1000)]);
+    }
+    line(g, b, css("--c-batch"), 2); line(g, a, css("--c-one"), 2, [7, 3]);
+    GL7.MEAS.tcp.forEach(function (m) {
+      dot(g, X(m[0]), Y(m[1]), 3.5, css("--c-meas")); dot(g, X(m[0]), Y(m[2]), 3.5, css("--c-meas"));
+    });
+    var xt = X(p.timeout_s);
+    line(g, [[xt, T], [xt, B]], css("--text-secondary"), 1, [2, 3]);
+    dot(g, xt, Y(s.closed_port_ms), 5, css("--c-one")); dot(g, xt, Y(s.filtered_ms), 5, css("--c-batch"));
+    if (X(p.refuse_s) - L > 40) {
+      g.fillStyle = css("--bad"); g.textAlign = "left"; g.fillText("誤判區", L + 4, T + 10);
+    }
+  }
+  function drawQuant(s, p) {
+    var o = canvas("c-quant"), g = o.g, L = 112, R = o.w - 16, T = 8, B = o.h - 34;
+    var xlo = -8, xhi = 0, X = function (m) { return L + (R - L) * (clamp(lg(m), xlo, xhi) - xlo) / (xhi - xlo); };
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary");
+    [[1e-8, "10 nm"], [1e-6, "1 µm"], [1e-4, "0.1 mm"], [1e-2, "1 cm"], [1, "1 m"]].forEach(function (v) {
+      g.beginPath(); g.moveTo(X(v[0]), T); g.lineTo(X(v[0]), B); g.stroke(); g.textAlign = "center"; g.fillText(v[1], X(v[0]), B + 11);
+    });
+    g.textAlign = "center"; g.fillText("最大水平位置差(對數)", (L + R) / 2, B + 26);
+    var rows = [["二進位 UDP", 0, "--c-batch", "0(無損)"],
+                ["CSV %." + p.csv_dec + "f", s.csv_bound_m, "--c-closed", (s.csv_bound_m * 1000).toPrecision(3) + " mm"],
+                ["MAVLink degE7", s.mav_bound_m, "--c-one", (s.mav_bound_m * 100).toFixed(2) + " cm"]];
+    var bh = (B - T) / rows.length;
+    rows.forEach(function (r, i) {
+      var y = T + bh * (i + 0.5);
+      g.fillStyle = css("--text-primary"); g.textAlign = "right"; g.fillText(r[0], L - 8, y);
+      if (r[1] > 0) {
+        line(g, [[L, y], [X(r[1]), y]], css("--grid"), 3);
+        dot(g, X(r[1]), y, 6, css(r[2]));
+        g.fillStyle = css(r[2]); g.textAlign = X(r[1]) > R - 70 ? "right" : "left";
+        g.fillText(r[3], X(r[1]) + (X(r[1]) > R - 70 ? -10 : 10), y);
+      } else { g.fillStyle = css(r[2]); g.textAlign = "left"; g.fillText(r[3], L + 4, y); }
+    });
+  }
+  function tables(s, p) {
+    var segTxt = s.pass_msg ? "不必分段" : "至少切成 " + s.segments + " 段";
+    el("tbl-pay").innerHTML = [
+      ["列數(" + p.days + " 天 / " + p.step_s.toFixed(1) + " s)", s.rows.toLocaleString("en-US")],
+      ["酬載", s.mb.toFixed(2) + " MB(" + s.bytes.toLocaleString("en-US") + " bytes)"],
+      ["上限", (s.limit_bytes / 1e6).toFixed(2) + " MB → 一次最多 " + s.rows_max.toLocaleString("en-US") + " 列"],
+      ["不分段的最小步長", s.min_step_s.toFixed(3) + " s"],
+      ["處置", segTxt]
+    ].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+    var C = GL7.C;
+    el("tbl-rpc").innerHTML = [
+      ["讀一個屬性", C.COM_PROP_MS.toFixed(4) + " ms", C.GRPC_PROP_MS.toFixed(4) + " ms", s.ratio_prop.toFixed(1) + "×"],
+      ["送一條 Connect 指令", C.COM_CMD_MS.toFixed(1) + " ms", C.GRPC_CMD_MS.toFixed(1) + " ms", s.ratio_cmd.toFixed(2) + "×"],
+      ["屬性存取 × " + p.n_calls.toLocaleString("en-US"), s.com_prop_s.toFixed(2) + " s", s.grpc_prop_s.toFixed(1) + " s", s.ratio_prop.toFixed(1) + "×"]
+    ].map(function (r) { return "<tr><td>" + r.join("</td><td>") + "</td></tr>"; }).join("");
+  }
+  function badge(id, ok, txt) { var b = el(id); b.className = "badge " + (ok ? "ok" : "no"); b.textContent = (ok ? "PASS " : "FAIL ") + txt; }
+  var CAUSE = { refused: "被拒(去開伺服器)", filtered: "逾時(查防火牆)", timeout_too_short: "分不出來(timeout 太短)" };
+  function update() {
+    var p = params(), s = GL7.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    document.querySelectorAll(".presets button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Math.abs(parseFloat(b.dataset.v) - p[b.dataset.k]) < 1e-9));
+    });
+    el("k-budget").textContent = tick(s.budget_ms) + " ms";
+    el("k-one").textContent = s.one_ms.toFixed(1) + " ms";
+    el("k-cap").textContent = "約 " + s.cap_one + " 架";
+    el("k-speed").textContent = s.speedup.toFixed(1) + "×";
+    el("k-pay").textContent = s.mb.toFixed(2) + " MB";
+    el("k-quant").textContent = (s.mav_bound_m * 100).toFixed(2) + " cm";
+    badge("b-one", s.pass_one, "逐點 " + p.n_veh + " 架:" + s.one_ms.toFixed(1) + " / " + tick(s.budget_ms) + " ms");
+    badge("b-batch", s.pass_batch, "成批:" + p.batch_ms.toFixed(1) + " ms");
+    badge("b-closed", s.pass_closed, "閉迴路 " + p.n_veh + " 架:" + s.closed_frame_ms.toFixed(1) + " ms(上限約 " + s.cap_closed + " 架)");
+    badge("b-msg", s.pass_msg, "訊息上限:" + s.mb.toFixed(2) + " / " + (s.limit_bytes / 1e6).toFixed(2) + " MB");
+    badge("b-tcp", s.pass_tcp, "TCP 判讀:關閉的埠 → " + CAUSE[s.closed_cause] + ";丟包 → " + CAUSE[s.filtered_cause]);
+    drawFrame(s, p); drawPay(s, p); drawTcp(s, p); drawQuant(s, p); tables(s, p);
+  }
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 grpc_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = GL7.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] !== "number") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  document.querySelectorAll(".presets button").forEach(function (b) {
+    b.addEventListener("click", function () { el(b.dataset.k).value = b.dataset.v; update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 4 互動:刀鋒繞射 — TIREM 的獨立量級檢核</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-ke: #257de0; --c-tirem: #f47230; --c-los: #00a888; --c-terr: #8a7a66; --c-fz: #9b6bd6; --c-trk: #8a8a86;
+  --good: #008a17; --bad: #d03b3c; --info: #555555; --grid: rgba(0,0,0,0.08); --shade: rgba(208,59,60,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-ke: #338ced; --c-tirem: #f5853f; --c-los: #00b894; --c-terr: #a8977f; --c-fz: #b08ae6; --c-trk: #77777a;
+    --good: #0aac23; --bad: #eb6263; --info: #b0b0b0; --grid: rgba(255,255,255,0.09); --shade: rgba(235,98,99,0.12);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-ke); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-ke); color: var(--c-ke); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-ke); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); } .badge.info { color: var(--info); font-weight: 500; }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+canvas { width: 100%; display: block; }
+#c-prof { height: 250px; } #c-freq { height: 220px; } #c-hobs { height: 210px; } #c-jv { height: 190px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+ul.pit { margin: 4px 0 0; padding-left: 1.2em; font-size: 0.86rem; }
+ul.pit li { margin: 2px 0; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 4 互動:刀鋒繞射 — TIREM 的獨立量級檢核</h1>
+<p class="sub">TIREM 在 STK 裡是黑盒子;本頁重算本章那條<strong>不經過 STK</strong> 的驗證路徑:<code>tirem_analysis.py</code> 的 <code>clearance_h</code>(4/3 等效地球)、<code>fresnel_v</code>、<code>knife_edge_loss_db</code>(ITU-R P.526-15 式 31)。預設值 = Part D 中 TIREM 衰減最大的取樣點:山脊 2079 m、距雷達 16.8 km,目標距 42.0 km、9.4 GHz → 遮擋高度 h 2019 m、v 159.3、刀鋒理論 57.0 dB;同一點 TIREM 5.50 實測 73.3 dB,比值 1.29。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">輸入</h2>
+<fieldset>
+<legend>情境</legend>
+<div class="presets" role="group" aria-label="情境預設">
+  <button type="button" data-case="base">本章基準點</button>
+  <button type="button" data-case="track">錯誤剖面:航路下方地形</button>
+  <button type="button" data-case="graze">擦過山脊 v≈0</button>
+</div>
+</fieldset>
+<fieldset>
+<legend>頻率</legend>
+<div class="presets" role="group" aria-label="頻率預設">
+  <button type="button" data-f="100">100 MHz(VHF)</button>
+  <button type="button" data-f="9400">9.4 GHz(本章)</button>
+  <button type="button" data-f="40000">40 GHz 上限</button>
+  <button type="button" data-f="45000">45 GHz 超出</button>
+</div>
+<div class="ctl"><label for="lf">雷達頻率 <output id="lf-o" for="lf"></output></label>
+  <input type="range" id="lf" min="0" max="4.699" step="0.001">
+  <small>對數滑桿,1 MHz – 50 GHz;TIREM 適用 1 MHz – 40 GHz</small></div>
+</fieldset>
+<fieldset>
+<legend>雷達→目標之間的剖面</legend>
+<div class="ctl"><label for="h_obs">山脊高度 h_obs <output id="h_obs-o" for="h_obs"></output></label>
+  <input type="range" id="h_obs" min="0" max="3055" step="1">
+  <small>Haleakalā 頂 3055 m;本章最高點 2079 m(側翼)</small></div>
+<div class="ctl"><label for="d1_km">山脊距雷達 d1 <output id="d1_km-o" for="d1_km"></output></label>
+  <input type="range" id="d1_km" min="0.5" max="41.5" step="0.1"></div>
+<div class="ctl"><label for="d_km">目標距雷達 d <output id="d_km-o" for="d_km"></output></label>
+  <input type="range" id="d_km" min="5" max="120" step="0.1">
+  <small>本章航路最遠約 113 km(西岸那組錯誤場景)</small></div>
+</fieldset>
+<fieldset>
+<legend>收發高度</legend>
+<div class="ctl"><label for="h_tx">雷達天線高 <output id="h_tx-o" for="h_tx"></output></label>
+  <input type="range" id="h_tx" min="5" max="300" step="1"></div>
+<div class="ctl"><label for="tgt_agl">目標離海面高 <output id="tgt_agl-o" for="tgt_agl"></output></label>
+  <input type="range" id="tgt_agl" min="10" max="1000" step="1"></div>
+<div class="ctl"><label for="sea_m">海面的地形讀值 <output id="sea_m-o" for="sea_m"></output></label>
+  <input type="range" id="sea_m" min="0" max="30" step="0.1">
+  <small><code>.pdtt</code> 在開闊海面回 14.4 – 16.1 m(大地基準面偏移,不是陸地)</small></div>
+<div class="ctl"><label>等效地球係數 k <output id="k-o"></output></label>
+  <div class="presets" role="group" aria-label="等效地球係數">
+    <button type="button" data-k="0.6666666666666666">2/3</button>
+    <button type="button" data-k="1">1</button>
+    <button type="button" data-k="1.3333333333333333">4/3 標準</button>
+    <button type="button" data-k="2">2</button>
+  </div></div>
+</fieldset>
+<fieldset>
+<legend>拿來比的 TIREM 讀值</legend>
+<div class="ctl"><label for="tirem_db">TIREM 衰減 <output id="tirem_db-o" for="tirem_db"></output></label>
+  <input type="range" id="tirem_db" min="0" max="150" step="0.1">
+  <small>73.3 dB 是 STK 在基準點的實測值;改了幾何它不會跟著變</small></div>
+</fieldset>
+<button type="button" id="reset">回到本章基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">刀鋒理論衰減 J(v)</div><div class="v" id="k-j"></div></div>
+  <div class="kpi"><div class="k">繞射參數 v</div><div class="v" id="k-v"></div></div>
+  <div class="kpi"><div class="k">遮擋高度 h</div><div class="v" id="k-h"></div></div>
+  <div class="kpi"><div class="k">TIREM / 理論</div><div class="v" id="k-r"></div></div>
+  <div class="kpi"><div class="k">第一菲涅耳半徑</div><div class="v" id="k-f1"></div></div>
+  <div class="kpi"><div class="k">雷達地平線</div><div class="v" id="k-hor"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-band"></span>
+  <span class="badge" id="b-mag"></span>
+  <span class="badge info" id="b-trk"></span>
+  <span class="badge info" id="b-hor"></span>
+</div>
+
+<div class="card chart">
+  <h2>雷達→目標剖面(4/3 等效地球,高度相對海面弦線)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-terr)"></i>地球凸起 + 刀鋒</span>
+    <span><i class="sw" style="background:var(--c-los)"></i>收發直線</span>
+    <span><i class="sw" style="background:var(--c-fz)"></i>第一菲涅耳區</span>
+    <span><i class="sw" style="background:var(--c-ke)"></i>遮擋高度 h</span>
+  </div>
+  <canvas id="c-prof" role="img" aria-label="雷達到目標的地形剖面、視線與菲涅耳區"></canvas>
+  <p class="note">刀鋒模型只看<strong>一個</strong>理想化障礙物;TIREM 走整條地形剖面,還加上表面波與對流層散射,兩者本來就不會一致。</p>
+</div>
+
+<div class="two">
+<div class="card chart">
+  <h2>同一幾何,換頻率</h2>
+  <canvas id="c-freq" role="img" aria-label="刀鋒衰減對頻率的曲線"></canvas>
+  <p class="note">每十倍頻 +10 dB(深遮蔽時 J ≈ 20·log v,v ∝ √f)。紅底 = 超出 TIREM 頻段:STK 回五個乾淨的 0 dB,不是哨兵值。</p>
+</div>
+<div class="card chart">
+  <h2>同一幾何,換山脊高度</h2>
+  <canvas id="c-hobs" role="img" aria-label="刀鋒衰減對山脊高度的曲線"></canvas>
+  <p class="note">拿航路下方的 16 m 當障礙物,理論值是 0 dB,而「都是幾十 dB 的量級」那句話照樣讀得通。驗證路徑取錯輸入不會報錯。</p>
+</div>
+</div>
+
+<div class="two">
+<div class="card chart">
+  <h2>J(v) 曲線與自我檢核</h2>
+  <canvas id="c-jv" role="img" aria-label="ITU-R P.526 刀鋒繞射損耗對繞射參數"></canvas>
+  <p class="note" id="jv-note"></p>
+</div>
+<div class="card chart">
+  <h2>本章實測 vs 本頁</h2>
+  <table aria-label="本章數字與目前輸入的比較">
+    <thead><tr><th>量</th><th>本章</th><th>本頁</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  <p class="note">本章欄是 Primer §2.4 的表(STK 剖面取樣,輸入已四捨五入);海面讀值取實測上限 16.1 m 才把 h 對到 2019 m。</p>
+</div>
+</div>
+
+<div class="card chart">
+  <h2>這個檢核抓得到什麼、抓不到什麼</h2>
+  <ul class="pit">
+    <li><strong>抓得到量級錯誤</strong>:TIREM 給 2 dB 或 5000 dB,比值會遠離 1,該回頭查設定。本頁的量級門檻取 0.5–2。</li>
+    <li><strong>輸入取錯不會報錯</strong>:障礙物在雷達與目標<em>之間</em>,不在目標腳下;航路下方一律約 16 m。</li>
+    <li><strong>頻段外是 0 dB</strong>:45 GHz 時 STK 回的是「沒有地形損耗」的樣子,只檢查哨兵值會放行。</li>
+    <li><strong>抓不到型態 D</strong>:地表電性在 9.4 GHz 與 100 MHz 四組極差都是 0.000000000 dB(中位數 56.32 / 35.23 dB,沿航路)。刀鋒模型本來就不含地表電性,不能拿來判別。</li>
+    <li><strong>抓不到雜波</strong>:TIREM 開著時雜波欄全是 −9999.99;雜波要另跑一趟 ITU-R P676-13。</li>
+  </ul>
+</div>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與 tirem_analysis.py 的 clearance_h / fresnel_v / knife_edge_loss_db 同一套公式(單位:m、Hz;衰減 dB)
+var TC = (function () {
+  var C = { RE: 6371000.0, C0: 2.99792458e8, V_MIN: -0.78, F_MIN_MHZ: 1.0, F_MAX_MHZ: 40000.0,
+            MAG_LO: 0.5, MAG_HI: 2.0 };
+  // 本章 Part D 衰減最大點(Primer §2.4);sea_m 取 .pdtt 海面實測上限 16.1 m
+  var BASELINE = { f_mhz: 9400, h_obs: 2079, d1_km: 16.8, d_km: 42.0, h_tx: 30, tgt_agl: 150,
+                   sea_m: 16.1, k: 4.0 / 3.0, tirem_db: 73.3 };
+  function knife(v) {                       // ITU-R P.526-15 式 (31);v <= -0.78 視為無遮蔽
+    if (v <= C.V_MIN) return 0.0;
+    return 6.9 + 20.0 * Math.log10(Math.sqrt((v - 0.1) * (v - 0.1) + 1.0) + v - 0.1);
+  }
+  function fresnelV(h, d1, d2, fHz) {
+    var lam = C.C0 / fHz;
+    return h * Math.sqrt(2.0 * (d1 + d2) / (lam * d1 * d2));
+  }
+  function clearance(hObs, hTx, hRx, d1, d2, k) {
+    var re = C.RE * k, bulge = d1 * d2 / (2.0 * re), los = hTx + (hRx - hTx) * d1 / (d1 + d2);
+    return (hObs + bulge) - los;
+  }
+  function scenario(p) {
+    var f = p.f_mhz * 1e6, lam = C.C0 / f, d = p.d_km * 1000.0, d1 = p.d1_km * 1000.0;
+    var d2 = Math.max(d - d1, 1.0), hRx = p.tgt_agl + p.sea_m;
+    var bulge = d1 * d2 / (2.0 * C.RE * p.k), los = p.h_tx + (hRx - p.h_tx) * d1 / (d1 + d2);
+    var h = clearance(p.h_obs, p.h_tx, hRx, d1, d2, p.k), v = fresnelV(h, d1, d2, f), J = knife(v);
+    var hT = clearance(p.sea_m, p.h_tx, hRx, d1, d2, p.k), vT = fresnelV(hT, d1, d2, f);
+    var F1 = Math.sqrt(lam * d1 * d2 / (d1 + d2));
+    var hor = Math.sqrt(2.0 * p.k * C.RE) * (Math.sqrt(p.h_tx) + Math.sqrt(p.tgt_agl)) / 1000.0;
+    var ratio = (J > 1.0 && p.tirem_db > 1.0) ? p.tirem_db / J : 0.0;
+    return { lam: lam, d2_km: d2 / 1000.0, h_rx: hRx, bulge: bulge, los: los, h: h, v: v, J: J,
+             F1: F1, h_over_F1: h / F1, h_trk: hT, v_trk: vT, J_trk: knife(vT), horizon_km: hor,
+             ratio: ratio, diff_db: p.tirem_db - J,
+             blocked: v > C.V_MIN, in_band: p.f_mhz >= C.F_MIN_MHZ && p.f_mhz <= C.F_MAX_MHZ,
+             beyond_horizon: p.d_km > hor, mag_ok: ratio >= C.MAG_LO && ratio <= C.MAG_HI };
+  }
+  return { C: C, BASELINE: BASELINE, scenario: scenario, knife: knife };
+})();
+if (typeof module !== "undefined") module.exports = TC;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":159.28602847556738,"J":56.95878455851036,"F1":17.929851421107166,"h_over_F1":112.6322308833472,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.2868954379583588,"diff_db":16.341215441489638,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":1.0,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":299.792458,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":1.6429099400188334,"J":17.4822979747616,"F1":1738.363591611375,"h_over_F1":1.1617127594661014,"h_trk":-43.420835033746656,"v_trk":-0.035324217609371794,"J_trk":5.728147016634524,"horizon_km":73.0577733957461,"ratio":4.192812644299958,"diff_db":55.8177020252384,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":100.0,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":2.99792458,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":16.42909940018834,"J":37.18797698975141,"F1":173.83635916113752,"h_over_F1":11.617127594661012,"h_trk":-43.420835033746656,"v_trk":-0.35324217609371805,"J_trk":3.08685550811853,"horizon_km":73.0577733957461,"ratio":1.9710671548549321,"diff_db":36.112023010248585,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":40000.0,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.00749481145,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":328.58198800376675,"J":63.25085124649943,"F1":8.691817958056875,"h_over_F1":232.34255189322027,"h_trk":-43.420835033746656,"v_trk":-7.06484352187436,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.15887768394353,"diff_db":10.049148753500567,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":45000.0,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.006662054622222222,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":348.5138278398304,"J":63.762525460234734,"F1":8.19472455864137,"h_over_F1":246.43649100282502,"h_trk":-43.420835033746656,"v_trk":-7.493398143508816,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.149578054992713,"diff_db":9.537474539765263,"blocked":true,"in_band":false,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":50000.0,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.00599584916,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":367.3658306792214,"J":64.22022650717818,"F1":7.774198320907437,"h_over_F1":259.76687004950645,"h_trk":-43.420835033746656,"v_trk":-7.898735182655045,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.1413849496748028,"diff_db":9.079773492821815,"blocked":true,"in_band":false,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":16.0,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":-43.520835033746664,"v":-3.4326974443342095,"J":0.0,"F1":17.929851421107166,"h_over_F1":-2.427283640650451,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":0.0,"diff_db":73.3,"blocked":false,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":59.520835033746664,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":0.0,"v":0.0,"J":6.032852208563606,"F1":17.929851421107166,"h_over_F1":0.0,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":12.150140176805754,"diff_db":67.26714779143639,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":0.0,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":-59.520835033746664,"v":-4.694694349190451,"J":0.0,"F1":17.929851421107166,"h_over_F1":-3.3196502099107335,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":0.0,"diff_db":73.3,"blocked":false,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":3055.0,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":150.0},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2995.4791649662534,"v":236.2678396717981,"J":60.385053984270286,"F1":17.929851421107166,"h_over_F1":167.06659160822443,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":2.4840583903274065,"diff_db":89.61494601572971,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":0.5,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":41.5,"h_rx":166.1,"bulge":1.2213545754198714,"los":31.620238095238093,"h":2048.6011164801816,"v":729.863378165977,"J":70.18424529684135,"F1":3.969454516404164,"h_over_F1":516.0913440408839,"h_trk":-14.298883519818222,"v_trk":-5.094320873800668,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.0443939332820449,"diff_db":3.1157547031586432,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":41.5,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":0.5,"h_rx":166.1,"bulge":1.2213545754198714,"los":164.47976190476192,"h":1915.7415926706578,"v":682.5289800300671,"J":69.60175380202004,"F1":3.9694545164041646,"h_over_F1":482.6208701355981,"h_trk":-147.15840732934205,"v_trk":-52.4287190097104,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.053134382338978,"diff_db":3.6982461979799552,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":42.0,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":0.001,"h_rx":166.1,"bulge":0.0024721393815727516,"los":166.0967596009619,"h":1912.9057125384197,"v":15148.41894183243,"J":96.52788873159642,"F1":0.17858346884916299,"h_over_F1":10711.549758024456,"h_trk":-149.9942874615803,"v_trk":-1187.8140623745073,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":0.7593660336218122,"diff_db":-23.227888731596423,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":0.6666666666666666,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":49.838329932506674,"los":84.44,"h":2044.3983299325068,"v":161.25152279175575,"J":57.065371801475195,"F1":17.929851421107166,"h_over_F1":114.02204524270762,"h_trk":-18.501670067493322,"v_trk":-1.459315647490496,"J_trk":0.0,"horizon_km":51.659646986522205,"ratio":1.284491762447522,"diff_db":16.234628198524803,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.0,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":33.22555328833778,"los":84.44,"h":2027.7855532883377,"v":159.94119324763017,"J":56.99445916365151,"F1":17.929851421107166,"h_over_F1":113.09550233646733,"h_trk":-35.11444671166222,"v_trk":-2.7696451916160707,"J_trk":0.0,"horizon_km":63.269887704643025,"ratio":1.286089930067227,"diff_db":16.305540836348484,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":2.0,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":16.61277664416889,"los":84.44,"h":2011.1727766441686,"v":158.6308637035046,"J":56.922962829391835,"F1":17.929851421107166,"h_over_F1":112.16895943022705,"h_trk":-51.72722335583111,"v_trk":-4.079974735741645,"J_trk":0.0,"horizon_km":89.47713328172891,"ratio":1.2877052837128846,"diff_db":16.377037170608162,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":2.0},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":159.28602847556738,"J":56.95878455851036,"F1":17.929851421107166,"h_over_F1":112.6322308833472,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":0.03511310881196068,"diff_db":-54.95878455851036,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":2079,"d1_km":16.8,"d_km":42,"h_tx":30,"tgt_agl":150,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":0.0},"out":{"lam":0.03189281468085106,"d2_km":25.2,"h_rx":166.1,"bulge":24.919164966253337,"los":84.44,"h":2019.4791649662534,"v":159.28602847556738,"J":56.95878455851036,"F1":17.929851421107166,"h_over_F1":112.6322308833472,"h_trk":-43.420835033746656,"v_trk":-3.4248099636788574,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":0.0,"diff_db":-56.95878455851036,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":9400,"h_obs":16.0,"d1_km":60.0,"d_km":113.0,"h_tx":30,"tgt_agl":150,"sea_m":14.4,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.03189281468085106,"d2_km":53.0,"h_rx":164.4,"bulge":187.1762674619369,"los":101.36283185840708,"h":101.81343560352983,"v":4.806172204844773,"J":26.47038009732252,"F1":29.958548159628826,"h_over_F1":3.3984769575960403,"h_trk":100.21343560352983,"v_trk":4.730643120867128,"J_trk":26.332967538325256,"horizon_km":73.0577733957461,"ratio":2.769132884775398,"diff_db":46.82961990267748,"blocked":true,"in_band":true,"beyond_horizon":true,"mag_ok":false}},{"p":{"f_mhz":300.0,"h_obs":500.0,"d1_km":10.0,"d_km":30.0,"h_tx":5.0,"tgt_agl":10.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.9993081933333333,"d2_km":20.0,"h_rx":26.1,"bulge":11.77209229320358,"los":12.033333333333333,"h":499.7387589598702,"v":8.658724810257041,"J":31.598274508418484,"F1":81.62141031752773,"h_over_F1":6.122643029760956,"h_trk":15.838758959870246,"v_trk":0.27443029525056784,"J_trk":8.407502656040876,"horizon_km":22.250965285954972,"ratio":2.3197469210058053,"diff_db":41.70172549158151,"blocked":true,"in_band":true,"beyond_horizon":true,"mag_ok":false}},{"p":{"f_mhz":3000.0,"h_obs":500.0,"d1_km":10.0,"d_km":30.0,"h_tx":100.0,"tgt_agl":1000.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.09993081933333334,"d2_km":20.0,"h_rx":1016.1,"bulge":11.77209229320358,"los":405.3666666666667,"h":106.4054256265369,"v":5.830082179421509,"J":28.149209306826215,"F1":25.81095624385548,"h_over_F1":4.122490643943795,"h_trk":-377.4945743734631,"v_trk":-20.683385061655745,"J_trk":0.0,"horizon_km":171.5612558793432,"ratio":2.6039807797451937,"diff_db":45.15079069317378,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":false}},{"p":{"f_mhz":20000.0,"h_obs":500.0,"d1_km":10.0,"d_km":30.0,"h_tx":30.0,"tgt_agl":150.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.0149896229,"d2_km":20.0,"h_rx":166.1,"bulge":11.77209229320358,"los":75.36666666666667,"h":436.4054256265369,"v":61.73840637673657,"J":48.718199438770405,"F1":9.996540368214061,"h_over_F1":43.65564580864122,"h_trk":-47.494574373463095,"v_trk":-6.719071673202176,"J_trk":0.0,"horizon_km":73.0577733957461,"ratio":1.5045712042811492,"diff_db":24.581800561229592,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":300.0,"h_obs":1200.0,"d1_km":25.0,"d_km":80.0,"h_tx":5.0,"tgt_agl":10.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.9993081933333333,"d2_km":55.0,"h_rx":26.1,"bulge":80.93313451577461,"los":11.59375,"h":1269.3393845157746,"v":13.69735379541277,"J":35.6014089161417,"F1":131.05574986591267,"h_over_F1":9.685491753047662,"h_trk":85.4393845157746,"v_trk":0.921970508479352,"J_trk":13.412094255687844,"horizon_km":22.250965285954972,"ratio":2.058907280120752,"diff_db":37.6985910838583,"blocked":true,"in_band":true,"beyond_horizon":true,"mag_ok":false}},{"p":{"f_mhz":3000.0,"h_obs":1200.0,"d1_km":25.0,"d_km":80.0,"h_tx":100.0,"tgt_agl":1000.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.09993081933333334,"d2_km":55.0,"h_rx":1016.1,"bulge":80.93313451577461,"los":386.28125,"h":894.6518845157746,"v":30.529029546927042,"J":42.588706192670585,"F1":41.44346700375907,"h_over_F1":21.58728381567658,"h_trk":-289.2481154842254,"v_trk":-9.870279621430992,"J_trk":0.0,"horizon_km":171.5612558793432,"ratio":1.7211135663147887,"diff_db":30.71129380732941,"blocked":true,"in_band":true,"beyond_horizon":false,"mag_ok":true}},{"p":{"f_mhz":20000.0,"h_obs":1200.0,"d1_km":25.0,"d_km":80.0,"h_tx":30.0,"tgt_agl":150.0,"sea_m":16.1,"k":1.3333333333333333,"tirem_db":73.3},"out":{"lam":0.0149896229,"d2_km":55.0,"h_rx":166.1,"bulge":80.93313451577461,"los":72.53125,"h":1208.4018845157746,"v":106.46936956650025,"J":53.45712353248017,"F1":16.050985751465547,"h_over_F1":75.28521320912895,"h_trk":24.501884515774606,"v_trk":2.1588018282767436,"J_trk":19.66502123474787,"horizon_km":73.0577733957461,"ratio":1.3711923716857575,"diff_db":19.84287646751983,"blocked":true,"in_band":true,"beyond_horizon":true,"mag_ok":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var IDS = ["h_obs", "d1_km", "d_km", "h_tx", "tgt_agl", "sea_m", "tirem_db"];
+  var FMT = {
+    h_obs: function (v) { return v.toFixed(0) + " m"; }, d1_km: function (v) { return v.toFixed(1) + " km"; },
+    d_km: function (v) { return v.toFixed(1) + " km"; }, h_tx: function (v) { return v.toFixed(0) + " m"; },
+    tgt_agl: function (v) { return v.toFixed(0) + " m"; }, sea_m: function (v) { return v.toFixed(1) + " m"; },
+    tirem_db: function (v) { return v.toFixed(1) + " dB"; }
+  };
+  var K_LABEL = { "0.6666666666666666": "2/3", "1": "1", "1.3333333333333333": "4/3", "2": "2" };
+  var kVal = TC.BASELINE.k;
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function sig3(x) { return Number(x.toPrecision(3)); }
+  function fmtF(m) { return m < 1000 ? sig3(m) + " MHz" : sig3(m / 1000) + " GHz"; }
+  function params() {
+    var p = { f_mhz: sig3(Math.pow(10, parseFloat(el("lf").value))), k: kVal };
+    IDS.forEach(function (k) { p[k] = parseFloat(el(k).value); });
+    return p;
+  }
+  function setF(m) { el("lf").value = Math.log10(m); }
+  function clampD1() {
+    var d = parseFloat(el("d_km").value), mx = Math.round((d - 0.5) * 10) / 10;
+    el("d1_km").max = mx;
+    if (parseFloat(el("d1_km").value) > mx) el("d1_km").value = mx;
+  }
+  function setBase() {
+    var b = TC.BASELINE; setF(b.f_mhz); kVal = b.k;
+    el("d_km").value = b.d_km; clampD1();
+    IDS.forEach(function (k) { el(k).value = b[k]; });
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function niceMax(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  function yGrid(g, L, R, y, ymax, n, unit) {
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.textAlign = "right";
+    for (var i = 0; i <= n; i++) {
+      var v = ymax * i / n; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke();
+      g.fillText(v.toFixed(0) + unit, L - 4, y(v));
+    }
+  }
+  function line(g, pts, color, w, dash) {
+    g.strokeStyle = color; g.lineWidth = w || 2; g.setLineDash(dash || []); g.beginPath();
+    pts.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
+    g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+  }
+  function dot(g, x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+
+  function drawProfile(s, p) {
+    var o = canvas("c-prof"), g = o.g, L = 52, R = o.w - 14, T = 12, B = o.h - 36;
+    var d = p.d_km, re = TC.C.RE * p.k, d1 = p.d1_km;
+    var bul = function (xk) { return xk * 1000 * (d - xk) * 1000 / (2 * re); };
+    var los = function (xk) { return p.h_tx + (s.h_rx - p.h_tx) * xk / d; };
+    var fz = function (xk) { return xk <= 0 || xk >= d ? 0 : Math.sqrt(s.lam * xk * 1000 * (d - xk) * 1000 / (d * 1000)); };
+    var top = Math.max(p.h_obs + s.bulge, s.h_rx, p.h_tx, bul(d / 2), los(d1) + fz(d1));
+    var ymax = niceMax(top * 1.12 + 1);
+    var x = function (xk) { return L + (R - L) * xk / d; };
+    var y = function (m) { return B - (B - T) * Math.max(0, m) / ymax; };
+    yGrid(g, L, R, y, ymax, 4, " m");
+    g.textAlign = "center";
+    for (var i = 0; i <= 4; i++) g.fillText((d * i / 4).toFixed(1), x(d * i / 4), B + 12);
+    g.fillText("距雷達 (km)", (L + R) / 2, B + 28);
+    // 地球凸起(海面)
+    var sea = [], N = 120;
+    for (var j = 0; j <= N; j++) { var xk = d * j / N; sea.push([x(xk), y(bul(xk))]); }
+    g.fillStyle = css("--c-terr"); g.globalAlpha = 0.25; g.beginPath(); g.moveTo(x(0), B);
+    sea.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.lineTo(x(d), B); g.closePath(); g.fill(); g.globalAlpha = 1;
+    line(g, sea, css("--c-terr"), 1.5);
+    // 刀鋒(示意三角形)
+    var hw = Math.min(d1, d - d1, d * 0.12);
+    g.fillStyle = css("--c-terr"); g.beginPath();
+    g.moveTo(x(d1 - hw), y(bul(d1 - hw))); g.lineTo(x(d1), y(p.h_obs + s.bulge)); g.lineTo(x(d1 + hw), y(bul(d1 + hw)));
+    g.closePath(); g.fill();
+    // 菲涅耳區
+    var up = [], dn = [];
+    for (j = 0; j <= N; j++) { xk = d * j / N; up.push([x(xk), y(los(xk) + fz(xk))]); dn.push([x(xk), y(los(xk) - fz(xk))]); }
+    line(g, up, css("--c-fz"), 1, [4, 3]); line(g, dn, css("--c-fz"), 1, [4, 3]);
+    // 收發直線
+    line(g, [[x(0), y(p.h_tx)], [x(d), y(s.h_rx)]], css("--c-los"), 2);
+    dot(g, x(0), y(p.h_tx), 4, css("--text-primary")); dot(g, x(d), y(s.h_rx), 4, css("--c-tirem"));
+    // 遮擋高度 h
+    var ya = y(los(d1)), yb = y(p.h_obs + s.bulge);
+    line(g, [[x(d1) + 6, ya], [x(d1) + 6, yb]], css("--c-ke"), 2);
+    g.fillStyle = css("--c-ke"); g.textAlign = x(d1) > (L + R) / 2 ? "right" : "left";
+    var tx = x(d1) + (g.textAlign === "left" ? 12 : -6);
+    g.fillText("h = " + s.h.toFixed(0) + " m", tx, Math.max(T + 8, Math.min(B - 8, (ya + yb) / 2)));
+    g.fillStyle = css("--text-secondary"); g.textAlign = "left";
+    g.fillText("雷達 " + p.h_tx.toFixed(0) + " m", x(0) + 6, Math.max(T + 6, y(p.h_tx) - 10));
+    g.textAlign = "right"; g.fillText("目標 " + s.h_rx.toFixed(1) + " m", x(d) - 6, Math.max(T + 6, y(s.h_rx) - 10));
+  }
+
+  function drawFreq(s, p) {
+    var o = canvas("c-freq"), g = o.g, L = 46, R = o.w - 12, T = 12, B = o.h - 34;
+    var lo = 0, hi = Math.log10(50000);
+    var x = function (m) { return L + (R - L) * (Math.log10(m) - lo) / (hi - lo); };
+    var pts = [], jmax = 10;
+    for (var j = 0; j <= 160; j++) {
+      var m = Math.pow(10, lo + (hi - lo) * j / 160), q = Object.assign({}, p, { f_mhz: m });
+      var J = TC.scenario(q).J; pts.push([m, J]); jmax = Math.max(jmax, J);
+    }
+    var ymax = niceMax(Math.max(jmax, p.tirem_db) * 1.1);
+    var y = function (v) { return B - (B - T) * Math.min(v, ymax) / ymax; };
+    g.fillStyle = css("--shade"); g.fillRect(x(40000), T, R - x(40000), B - T);
+    yGrid(g, L, R, y, ymax, 4, "");
+    g.textAlign = "center"; g.fillStyle = css("--text-secondary");
+    [[1, "1M"], [10, "10M"], [100, "100M"], [1000, "1G"], [10000, "10G"]].forEach(function (t) {
+      g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(x(t[0]), T); g.lineTo(x(t[0]), B); g.stroke();
+      g.fillText(t[1], x(t[0]), B + 12);
+    });
+    g.fillText("頻率 (Hz,對數軸);縱軸 dB", (L + R) / 2, B + 26);
+    line(g, pts.map(function (q) { return [x(q[0]), y(q[1])]; }), css("--c-ke"), 2);
+    line(g, [[L, y(p.tirem_db)], [R, y(p.tirem_db)]], css("--c-tirem"), 1.5, [5, 3]);
+    g.fillStyle = css("--c-tirem"); g.textAlign = "left"; g.fillText("TIREM " + p.tirem_db.toFixed(1), L + 4, y(p.tirem_db) - 8);
+    [100, 9400].forEach(function (m) {
+      var J = TC.scenario(Object.assign({}, p, { f_mhz: m })).J;
+      dot(g, x(m), y(J), 3, css("--text-secondary"));
+    });
+    dot(g, x(p.f_mhz), y(s.J), 5, css("--text-primary"));
+    g.fillStyle = css("--text-primary"); g.textAlign = x(p.f_mhz) > (L + R) / 2 ? "right" : "left";
+    g.fillText(s.J.toFixed(1) + " dB", x(p.f_mhz) + (g.textAlign === "left" ? 8 : -8), y(s.J) + 12);
+  }
+
+  function drawHobs(s, p) {
+    var o = canvas("c-hobs"), g = o.g, L = 46, R = o.w - 12, T = 12, B = o.h - 34;
+    var x = function (m) { return L + (R - L) * m / 3055; };
+    var pts = [], jmax = 10;
+    for (var j = 0; j <= 160; j++) {
+      var m = 3055 * j / 160, J = TC.scenario(Object.assign({}, p, { h_obs: m })).J;
+      pts.push([m, J]); jmax = Math.max(jmax, J);
+    }
+    var ymax = niceMax(Math.max(jmax, p.tirem_db) * 1.1);
+    var y = function (v) { return B - (B - T) * Math.min(v, ymax) / ymax; };
+    yGrid(g, L, R, y, ymax, 4, "");
+    g.textAlign = "center"; g.fillStyle = css("--text-secondary");
+    [0, 500, 1000, 1500, 2000, 2500, 3000].forEach(function (m) {
+      g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(x(m), T); g.lineTo(x(m), B); g.stroke();
+      g.fillText(m, x(m), B + 12);
+    });
+    g.fillText("山脊高度 h_obs (m);縱軸 dB", (L + R) / 2, B + 26);
+    line(g, pts.map(function (q) { return [x(q[0]), y(q[1])]; }), css("--c-ke"), 2);
+    line(g, [[L, y(p.tirem_db)], [R, y(p.tirem_db)]], css("--c-tirem"), 1.5, [5, 3]);
+    dot(g, x(p.sea_m), y(s.J_trk), 4, css("--c-trk"));
+    g.fillStyle = css("--c-trk"); g.textAlign = "left";
+    g.fillText("航路地形 " + p.sea_m.toFixed(0) + " m → " + s.J_trk.toFixed(1) + " dB", x(p.sea_m) + 6, y(s.J_trk) - 10);
+    dot(g, x(p.h_obs), y(s.J), 5, css("--text-primary"));
+    g.fillStyle = css("--text-primary"); g.textAlign = x(p.h_obs) > (L + R) / 2 ? "right" : "left";
+    g.fillText(s.J.toFixed(1) + " dB", x(p.h_obs) + (g.textAlign === "left" ? 8 : -8), y(s.J) + 12);
+  }
+
+  function drawJv(s) {
+    var o = canvas("c-jv"), g = o.g, L = 40, R = o.w - 12, T = 12, B = o.h - 36, vlo = -3, vhi = 10;
+    var x = function (v) { return L + (R - L) * (v - vlo) / (vhi - vlo); };
+    var ymax = 30, y = function (v) { return B - (B - T) * Math.min(v, ymax) / ymax; };
+    yGrid(g, L, R, y, ymax, 3, "");
+    g.textAlign = "center"; g.fillStyle = css("--text-secondary");
+    for (var v = vlo; v <= vhi; v += 1) if (v % 2 === 0 || v === -3) g.fillText(v, x(v), B + 12);
+    g.fillText("v;縱軸 dB", (L + R) / 2, B + 28);
+    var pts = [];
+    for (var j = 0; j <= 200; j++) { v = vlo + (vhi - vlo) * j / 200; pts.push([x(v), y(TC.knife(v))]); }
+    line(g, pts, css("--c-ke"), 2);
+    line(g, [[x(-0.78), T], [x(-0.78), B]], css("--text-secondary"), 1, [3, 3]);
+    var j0 = TC.knife(0);
+    dot(g, x(0), y(j0), 4, css("--c-tirem"));
+    g.fillStyle = css("--c-tirem"); g.textAlign = "left"; g.fillText("v=0:" + j0.toFixed(2) + " dB", x(0) + 6, y(j0) - 10);
+    if (s.v >= vlo && s.v <= vhi) dot(g, x(s.v), y(s.J), 5, css("--text-primary"));
+    else {
+      g.fillStyle = css("--text-primary"); g.textAlign = s.v > vhi ? "right" : "left";
+      g.fillText((s.v > vhi ? "目前 v = " + s.v.toFixed(1) + " →" : "← 目前 v = " + s.v.toFixed(1)),
+                 s.v > vhi ? R : L + 4, T + 8);
+    }
+    el("jv-note").textContent = "理論上 v = 0(剛好擦過刀鋒)是 6.02 dB,式 31 的近似給 " + j0.toFixed(2) +
+      " dB;v ≤ −0.78 視為無遮蔽(虛線),回 0 dB。";
+  }
+
+  function table(s, p) {
+    var rows = [
+      ["遮擋高度 h", "2019 m", s.h.toFixed(0) + " m"], ["繞射參數 v", "159.3", s.v.toFixed(1)],
+      ["刀鋒理論值", "57.0 dB", s.J.toFixed(1) + " dB"], ["TIREM 5.50(STK)", "73.3 dB", p.tirem_db.toFixed(1) + " dB"],
+      ["TIREM / 理論", "1.29", s.ratio > 0 ? s.ratio.toFixed(2) : "—"],
+      ["拿航路地形當障礙", "0 dB", s.J_trk.toFixed(1) + " dB"]];
+    el("tbl").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+    }).join("");
+  }
+
+  function badge(id, cls, text) { var b = el(id); b.className = "badge " + cls; b.textContent = text; }
+
+  function update() {
+    clampD1();
+    var p = params(), s = TC.scenario(p);
+    IDS.forEach(function (k) { el(k + "-o").textContent = FMT[k](p[k]); });
+    el("lf-o").textContent = fmtF(p.f_mhz) + "(λ " + (s.lam * 100).toFixed(s.lam < 1 ? 2 : 0) + " cm)";
+    el("k-o").textContent = K_LABEL[String(kVal)] || kVal.toFixed(3);
+    document.querySelectorAll("[data-f]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.dataset.f) === p.f_mhz));
+    });
+    document.querySelectorAll("[data-k]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.dataset.k) === kVal));
+    });
+    el("k-j").textContent = s.J.toFixed(1) + " dB";
+    el("k-v").textContent = s.v.toFixed(1);
+    el("k-h").textContent = s.h.toFixed(0) + " m";
+    el("k-r").textContent = s.ratio > 0 ? s.ratio.toFixed(2) : "—";
+    el("k-f1").textContent = s.F1.toFixed(1) + " m";
+    el("k-f1").title = "h / F1 = " + s.h_over_F1.toFixed(1);
+    el("k-hor").textContent = s.horizon_km.toFixed(1) + " km";
+    badge("b-band", s.in_band ? "ok" : "no", s.in_band
+      ? "PASS 頻率在 TIREM 適用範圍(1 MHz – 40 GHz)"
+      : "FAIL 頻率超出 TIREM 範圍:STK 回乾淨的 0 dB,不是哨兵值");
+    badge("b-mag", s.mag_ok ? "ok" : "no", s.ratio > 0
+      ? (s.mag_ok ? "PASS" : "FAIL") + " 量級檢核:TIREM " + p.tirem_db.toFixed(1) + " / 理論 " + s.J.toFixed(1) +
+        " = " + s.ratio.toFixed(2) + "(門檻 0.5–2)"
+      : "FAIL 量級檢核:理論或 TIREM ≤ 1 dB,比值不成立 —— 兩個模型算的不是同一件事");
+    badge("b-trk", "info", "航路地形代用:v " + s.v_trk.toFixed(1) + " → " + s.J_trk.toFixed(1) + " dB" +
+      (s.J_trk === 0 ? "(假的「無遮蔽」)" : ""));
+    badge("b-hor", "info", (s.beyond_horizon ? "目標在雷達地平線外" : "目標在雷達地平線內") +
+      "(" + p.d_km.toFixed(1) + " / " + s.horizon_km.toFixed(1) + " km)" + (s.blocked ? ";剖面被遮擋" : ";剖面未遮擋"));
+    drawProfile(s, p); drawFreq(s, p); drawHobs(s, p); drawJv(s); table(s, p);
+  }
+
+  function selfTest() {
+    var box = el("selftest"), txt = el("reference").textContent;
+    var ref = JSON.parse(txt.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 tirem_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    ref.forEach(function (r) {
+      var s = TC.scenario(r.p), good = true;
+      Object.keys(r.out).forEach(function (k) {
+        if (typeof r.out[k] === "boolean") good = good && (s[k] === r.out[k]);
+        else { var d = Math.abs(s[k] - r.out[k]); maxd = Math.max(maxd, d); good = good && d <= 1e-6; }
+      });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作(tirem_analysis.py)一致 " + ok + "/" + ref.length +
+      "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+
+  IDS.forEach(function (k) { el(k).addEventListener("input", update); });
+  el("lf").addEventListener("input", update);
+  document.querySelectorAll("[data-f]").forEach(function (b) {
+    b.addEventListener("click", function () { setF(parseFloat(b.dataset.f)); update(); });
+  });
+  document.querySelectorAll("[data-k]").forEach(function (b) {
+    b.addEventListener("click", function () { kVal = parseFloat(b.dataset.k); update(); });
+  });
+  document.querySelectorAll("[data-case]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setBase();
+      if (b.dataset.case === "track") el("h_obs").value = Math.round(TC.BASELINE.sea_m);
+      if (b.dataset.case === "graze") {
+        var s = TC.scenario(params());
+        el("h_obs").value = Math.round(s.los - s.bulge);
+      }
+      update();
+    });
+  });
+  el("reset").addEventListener("click", function () { setBase(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); update(); selfTest();
+})();
+</script>
+</body>
+</html>
