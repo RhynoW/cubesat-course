@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立章節 14 互動:燒穿距離、防區外干擾幾何與紅方反制</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #dcdcd8;
+  --text-primary: #191919; --text-secondary: #666666;
+  --c-s: #257de0; --c-j: #191919; --c-thr: #d03b3c; --c-thr2: #f47230; --c-win: rgba(37,125,224,0.14);
+  --c-hor: rgba(0,0,0,0.07); --c-esc: #9b6bd6; --c-zone: rgba(0,168,136,0.10); --c-df: #d03b3c; --c-ship: #00a888;
+  --good: #008a17; --bad: #d03b3c; --grid: rgba(0,0,0,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --c-s: #338ced; --c-j: #efefef; --c-thr: #eb6263; --c-thr2: #f5853f; --c-win: rgba(51,140,237,0.20);
+    --c-hor: rgba(255,255,255,0.08); --c-esc: #b08ae6; --c-zone: rgba(0,184,148,0.14); --c-df: #eb6263; --c-ship: #00b894;
+    --good: #0aac23; --bad: #eb6263; --grid: rgba(255,255,255,0.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+       background: var(--surface-0); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+.layout > * { min-width: 0; }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+legend { font-weight: 600; margin-bottom: 4px; }
+.ctl { margin: 6px 0 10px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.ctl input[type=range] { width: 100%; accent-color: var(--c-s); }
+.ctl small { color: var(--text-secondary); font-size: 0.8rem; }
+.chk { display: flex; gap: 6px; align-items: center; font-size: 0.92rem; margin: 4px 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+button { font: inherit; font-size: 0.88rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--c-s); color: var(--c-s); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-s); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.kpi .k { color: var(--text-secondary); font-size: 0.8rem; }
+.kpi .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+         border: 1.5px solid currentColor; font-size: 0.9rem; font-weight: 600; white-space: normal; }
+.badge.ok { color: var(--good); } .badge.no { color: var(--bad); }
+.chart { margin-bottom: 12px; }
+.chart h2 { font-size: 0.98rem; margin: 0 0 4px; }
+.chart p.note, p.note { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.82rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+canvas { width: 100%; display: block; }
+#c-js { height: 260px; } #c-win { height: 230px; } #c-esc { height: 230px; } #c-plan { height: 260px; } #c-drms { height: 260px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary); margin: 2px 0 4px; }
+.sw { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+tr.hl td { background: var(--c-win); }
+details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+#selftest { font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+#selftest.ok { color: var(--good); } #selftest.no { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+<h1>獨立章節 14 互動:燒穿距離、防區外干擾幾何與紅方反制</h1>
+<p class="sub">公式與章節追蹤檔相同:同距離燒穿 <code>aea_a0_verify.bt_analytic</code>、防區外 <code>aea_b_verify.bt_geom</code> 與雷達視距 <code>horizon_km</code>、伴護的圓形口徑場型 <code>aea_c_verify.pattern / theta3 / first_burn</code>、反制參數取自 <code>aea_e2.py</code>,測向資料取自 STK 的 <code>e2_results.json</code>。預設值 = 想定 B 的 SOJ-1(L 波段搜索雷達 1.3 GHz、85 kW、37/41 dB,σ 10 m²,EIRP 10 kW、旁波瓣 −30 dB,R<sub>J</sub> 250 km、高 9 km,16 脈衝):同距離模型 11.64 km(論文 11.4);SOJ 單脈衝 54.0 km、16 脈衝 107.9 km(STK 54.0 / 108.0);目標進入視距 354.6 km、壓制窗口 300.6 km;450 km 外的干擾機要 14.8 km 高、700 km 外要 36.7 km 高;L 波束寬 1.94°、間距 2 km 在 118.1 km 離開主波束(X 火控 0.69°、332.9 km);兩站測向 σ 1°:伴護干擾機中位數 3.7 km、858–1698 s 優於 5 km,SOJ 中位數 25 km(夾角 6–20°)。</p>
+
+<div class="layout">
+<section class="card" aria-labelledby="ctl-title">
+<h2 id="ctl-title" style="font-size:1rem;margin:0 0 6px">設計變數</h2>
+<fieldset>
+<legend>預設:論文 7 案例(同距離、單脈衝)</legend>
+<div class="presets" role="group" aria-label="論文案例">
+  <button type="button" data-pre="SOJ-1">SOJ-1</button><button type="button" data-pre="SOJ-2">SOJ-2</button>
+  <button type="button" data-pre="EJ-1">EJ-1</button><button type="button" data-pre="EJ-2">EJ-2</button>
+  <button type="button" data-pre="SFJ">SFJ</button><button type="button" data-pre="SIJ-1">SIJ-1</button>
+  <button type="button" data-pre="SIJ-2">SIJ-2</button>
+</div>
+<legend>預設:想定 B(SOJ)與 C(伴護)</legend>
+<div class="presets" role="group" aria-label="想定預設">
+  <button type="button" data-pre="B250">SOJ-1 250 km/9 km</button><button type="button" data-pre="B450">SOJ-1 450 km/16 km</button>
+  <button type="button" data-pre="B450L">450 km/13 km</button><button type="button" data-pre="B2">SOJ-2 450 km/16 km</button>
+  <button type="button" data-pre="CL">L 伴護 500 W</button><button type="button" data-pre="CX">X 伴護 500 W</button>
+  <button type="button" data-pre="CXM">X 伴護 1 MW</button>
+</div>
+</fieldset>
+<fieldset>
+<legend>雷達</legend>
+<div class="ctl"><label for="f_ghz">頻率 <output id="f_ghz-o"></output></label><input type="range" id="f_ghz" min="0.5" max="18" step="0.1">
+  <small>J/S 與 λ 無關;頻率只影響 S、J 的絕對值與伴護的天線口徑</small></div>
+<div class="ctl"><label for="pt_kw"><span>發射功率 P<sub>t</sub></span> <output id="pt_kw-o"></output></label><input type="range" id="pt_kw" min="1" max="200" step="1"></div>
+<div class="ctl"><label for="gt_db"><span>發射增益 G<sub>t</sub></span> <output id="gt_db-o"></output></label><input type="range" id="gt_db" min="20" max="50" step="0.5"></div>
+<div class="ctl"><label for="gr_db"><span>接收增益 G<sub>r</sub></span> <output id="gr_db-o"></output></label><input type="range" id="gr_db" min="20" max="50" step="0.5"></div>
+<div class="ctl"><label for="npulse">積分脈衝數 N <output id="npulse-o"></output></label><input type="range" id="npulse" min="0" max="8" step="1">
+  <small>只對雜波干擾有效(+10·log<sub>10</sub>N dB);DRFM 同調干擾請看單脈衝</small></div>
+</fieldset>
+<fieldset>
+<legend>目標與干擾機</legend>
+<div class="ctl"><label for="rcs_m2">目標 RCS σ <output id="rcs_m2-o"></output></label><input type="range" id="rcs_m2" min="-2" max="2" step="any"></div>
+<div class="ctl"><label for="eirp_w">干擾 EIRP <output id="eirp_w-o"></output></label><input type="range" id="eirp_w" min="0" max="7" step="any"></div>
+<div class="ctl"><label for="sl_db">干擾機方向的旁波瓣 <output id="sl_db-o"></output></label><input type="range" id="sl_db" min="0" max="70" step="1">
+  <small>0 = 干擾機在主波束(自衛、伴護)</small></div>
+<div class="ctl"><label for="rj_km"><span>干擾機距離 R<sub>J</sub></span> <output id="rj_km-o"></output></label><input type="range" id="rj_km" min="0" max="800" step="5">
+  <small>0 = 與目標同距離(論文式 13);&gt; 0 = 防區外,R<sub>BT</sub> ∝ R<sub>J</sub><sup>½</sup></small></div>
+</fieldset>
+<fieldset>
+<legend>雷達視距(幾何、球半徑 6371 km)</legend>
+<div class="ctl"><label for="h_jam_km">干擾機高度 <output id="h_jam_km-o"></output></label><input type="range" id="h_jam_km" min="0.5" max="40" step="0.5"></div>
+<div class="ctl"><label for="h_tgt_km">打擊機高度 <output id="h_tgt_km-o"></output></label><input type="range" id="h_tgt_km" min="0.1" max="20" step="0.1"></div>
+<div class="ctl"><label for="mast_m">雷達天線高度 <output id="mast_m-o"></output></label><input type="range" id="mast_m" min="2" max="100" step="1"></div>
+</fieldset>
+<fieldset>
+<legend>伴護編隊(想定 C)</legend>
+<div class="ctl"><label for="esc_d_km">橫向間距 d <output id="esc_d_km-o"></output></label><input type="range" id="esc_d_km" min="-1.30103" max="1" step="any"></div>
+<div class="ctl"><label for="null_db">零點填平地板 <output id="null_db-o"></output></label><input type="range" id="null_db" min="20" max="50" step="1">
+  <small>章節解析對照取 −35 dB(STK 拋物面的零點無限深)</small></div>
+</fieldset>
+<fieldset>
+<legend>紅方反干擾 ECCM(想定 E2)</legend>
+<div class="ctl"><label for="eccm_sl_db">低旁波瓣:再降 <output id="eccm_sl_db-o"></output></label><input type="range" id="eccm_sl_db" min="0" max="30" step="1">
+  <small>只對旁波瓣干擾有效;STK 錐化實測降 25–29 dB</small></div>
+<label class="chk"><input type="checkbox" id="agile"> 頻率捷變:干擾頻寬 30 MHz → L 130、S 300、X 1000 MHz</label>
+<label class="chk"><input type="checkbox" id="dwell"> 燒穿駐留:脈衝數 ×8</label>
+</fieldset>
+<fieldset>
+<legend>兩站測向(STK 想定 E2 資料)</legend>
+<div class="presets" role="group" aria-label="測向對象">
+  <button type="button" data-df="0">伴護干擾機 E1</button><button type="button" data-df="1">防區外 SOJ</button>
+</div>
+<div class="ctl"><label for="df_sigma_deg">測向誤差 σ <output id="df_sigma_deg-o"></output></label><input type="range" id="df_sigma_deg" min="0.2" max="3" step="0.1"></div>
+<div class="ctl"><label for="df_limit_km">定位門檻 <output id="df_limit_km-o"></output></label><input type="range" id="df_limit_km" min="1" max="40" step="0.5"></div>
+<div class="ctl"><label for="df_t">時刻 <output id="df_t-o"></output></label><input type="range" id="df_t" min="652" max="1916" step="8"></div>
+</fieldset>
+<button type="button" id="reset">回到章節基準</button>
+</section>
+
+<section aria-label="結果">
+<div class="kpis" aria-live="polite">
+  <div class="kpi"><div class="k">燒穿距離(單脈衝)</div><div class="v" id="k-bt1"></div></div>
+  <div class="kpi"><div class="k" id="k-btn-k">燒穿距離(N 脈衝)</div><div class="v" id="k-btn"></div></div>
+  <div class="kpi"><div class="k">論文同距離模型</div><div class="v" id="k-same"></div></div>
+  <div class="kpi"><div class="k">目標進入雷達視距</div><div class="v" id="k-hor"></div></div>
+  <div class="kpi"><div class="k">壓制窗口(單脈衝)</div><div class="v" id="k-win"></div></div>
+  <div class="kpi"><div class="k">干擾機最低高度</div><div class="v" id="k-need"></div></div>
+  <div class="kpi"><div class="k">伴護:離開主波束</div><div class="v" id="k-exit"></div></div>
+  <div class="kpi"><div class="k">伴護:首次燒穿</div><div class="v" id="k-ebt"></div></div>
+  <div class="kpi"><div class="k">測向定位中位數</div><div class="v" id="k-df"></div></div>
+</div>
+<div class="status" aria-live="polite">
+  <span class="badge" id="b-los"></span><span class="badge" id="b-win"></span>
+  <span class="badge" id="b-esc"></span><span class="badge" id="b-df"></span>
+</div>
+
+<div class="card chart">
+  <h2>回波 S 與干擾 J 對距離(論文圖廿一至廿七的格式)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-s)"></i>目標回波 S ∝ R<sup>−4</sup></span>
+    <span><i class="sw" style="background:var(--c-j)"></i>干擾 J(同距離 ∝ R<sup>−2</sup>;防區外為常數)</span>
+    <span><i class="sw" style="background:var(--c-thr)"></i>J − 6.02 dB(單脈衝門檻)</span>
+    <span><i class="sw" style="background:var(--c-thr2)"></i>J − 6.02 − 10·log N dB</span>
+  </div>
+  <canvas id="c-js" role="img" aria-label="雷達接收功率對距離,對數軸,回波與干擾曲線及燒穿點"></canvas>
+  <p class="note" id="n-js"></p>
+</div>
+
+<div class="card chart">
+  <h2>壓制窗口:J/S 對打擊機距離與雷達視距</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-hor);border:1px solid var(--border)"></i>目標在雷達視距外</span>
+    <span><i class="sw" style="background:var(--c-win);border:1px solid var(--c-s)"></i>壓制窗口(在視距內、被干擾遮住)</span>
+  </div>
+  <canvas id="c-win" role="img" aria-label="單脈衝 J/S 對目標距離,燒穿門檻與視距"></canvas>
+  <p class="note" id="n-win"></p>
+</div>
+
+<div class="card chart">
+  <h2>伴護編隊:干擾機離開主波束後的 J/S(圓形口徑 G<sub>0</sub>(2J<sub>1</sub>(u)/u)²,效率 0.55)</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--c-esc)"></i>單脈衝 J/S(含頻率捷變)</span>
+    <span><i class="sw" style="background:var(--c-zone)"></i>伴護區 80–150 km/改良型伴護區 150–250 km</span>
+  </div>
+  <canvas id="c-esc" role="img" aria-label="伴護干擾 J/S 對打擊機距離"></canvas>
+  <p class="note" id="n-esc"></p>
+</div>
+
+<div class="card chart">
+  <h2>兩站測向:雷達站 + 防空艦 ESM(STK 想定 E2 的方位與距離)</h2>
+  <div class="two">
+    <canvas id="c-plan" role="img" aria-label="俯視圖:雷達站、防空艦、干擾機航跡與測向線"></canvas>
+    <canvas id="c-drms" role="img" aria-label="定位誤差 DRMS 對時間"></canvas>
+  </div>
+  <p class="note" id="n-df"></p>
+</div>
+
+<div class="card chart">
+  <h2>想定 A0:論文 7 案例與勘誤(同距離、J/S = +6 dB)</h2>
+  <div class="tw"><table aria-label="A0 七案例">
+    <thead><tr><th>案例</th><th>論文 (km)</th><th>依文中參數 (km)</th><th>STK (km)</th><th>本頁 (km)</th></tr></thead>
+    <tbody id="t-a0"></tbody></table></div>
+  <p class="note">STK 與「依文中參數」取自 <code>a0_verify.json</code>。EJ-2、SFJ 的差異是論文圖的參數和正文不同(干擾 1 kW 而非 500 W、RCS 10 m² 而非 5 m²);SOJ-1/2、EJ-1 差 2–5% 來自 L 波段回波曲線偏低 0.39 dB。</p>
+</div>
+
+<div class="card chart">
+  <h2>想定 B:SOJ 真實幾何(STK 13.1)</h2>
+  <div class="tw"><table aria-label="B SOJ">
+    <thead><tr><th>干擾</th><th>R<sub>J</sub> (km)</th><th>高度 (km)</th><th>視距</th><th>STK 單脈衝</th><th>STK 16 脈衝</th><th>本頁單脈衝</th><th>本頁 16 脈衝</th></tr></thead>
+    <tbody id="t-b"></tbody></table></div>
+  <p class="note">STK 值取自 <code>b_verify.json</code>;STK 的 R<sub>J</sub> 是待命航線的斜距(250.1–250.5 km、450.7–451.1 km),本頁用整數 R<sub>J</sub>,差 &lt; 0.2%。</p>
+</div>
+
+<div class="card chart">
+  <h2>想定 E:三種干擾串接,首次 PDet ≥ 0.5 的距離(STK)</h2>
+  <div class="tw"><table aria-label="E 偵測距離">
+    <thead><tr><th>雷達(目標)</th><th>無干擾</th><th>SOJ</th><th>SOJ+EJ</th><th>SOJ+EJ+SIJ</th></tr></thead>
+    <tbody id="t-e"></tbody></table></div>
+  <p class="note">由 <code>e_results.json</code> 的 <code>S/T Integrated PDet</code>(有/無干擾)首次 ≥ 0.5 的時刻換算目標距離。STK 的偵測機率模型(Pfa 1e-6、Bessel 包絡天線)不在本頁重算。</p>
+</div>
+
+<div class="card chart">
+  <details><summary>想定 C:STK 24 組伴護結果</summary>
+  <div class="tw"><table aria-label="C 伴護">
+    <thead><tr><th>雷達</th><th>EIRP</th><th>間距 (km)</th><th>離開主波束</th><th>STK 首次燒穿</th><th>零點填平(解析)</th><th>80–150 km 掩護</th></tr></thead>
+    <tbody id="t-c"></tbody></table></div>
+  <p class="note">取自 <code>c_verify.json</code>。STK 拋物面的零點無限深,干擾機落在零點附近時 STK 會提早燒穿(例如 X 500 W、5 km:STK 196.5 km,填平後 138.2 km)。STK 航線最近到 13.6 km;本頁曲線到 10 km、平面幾何。</p>
+  </details>
+</div>
+<p class="note">限制(章節第 10 節):雜波干擾模型、自由空間、RCS 固定、紅方資產為假想想定。本頁只做教科書層級的雷達與干擾方程式。</p>
+<p id="selftest" aria-live="polite">自我檢查:等待計算…</p>
+</section>
+</div>
+</main>
+
+<script id="model">
+// 與章節追蹤檔同一套公式(單位:km、W、dB)
+//   同距離燒穿 aea_a0_verify.bt_analytic;防區外 aea_b_verify.bt_geom;視距 aea_b_verify.horizon_km
+//   伴護場型 aea_c_verify.pattern / theta3 / first_burn(口徑 D 由 aea_c.py 的 G0 = η(πD/λ)² 反推)
+//   頻率捷變頻寬、燒穿駐留倍數:aea_e2.py 的 JAM_BW0、AGILE_BW、PULSE_X
+var AEA = (function () {
+  var C = { C: 299792458.0, RE: 6371.0088, EFF: 0.55, JS_BT_DB: 10 * Math.log10(4.0), U3DB: 1.6163,
+            JAM_BW0: 30e6, AGILE_BW: { L: 130e6, S: 300e6, X: 1000e6 }, DWELL: 8, TGT_V: 0.25, DDG_AZ_OFF: 180,
+            ESC_R0: 260, ESC_R1: 10, ESC_N: 501, ZONE: [80, 150], SHIP: { d: 150, brg: 75 } };
+  var BASELINE = { f_ghz: 1.3, pt_kw: 85, gt_db: 37, gr_db: 41, rcs_m2: 10, eirp_w: 10000, sl_db: 30, rj_km: 250, npulse: 16,
+                   h_jam_km: 9, h_tgt_km: 9, mast_m: 20, esc_d_km: 2, null_db: 35, eccm_sl_db: 0, agile: 0, dwell: 0,
+                   df_target: 0, df_sigma_deg: 1, df_limit_km: 5, df_t: 1308 };
+  // a0_verify.json:[案例, 論文 km, 依文中參數 km, STK km]
+  // b_verify.json:[案例, R_J 標稱 km, 干擾機高 km, 視距 1/0, STK 單脈衝 km, STK 16 脈衝 km]
+  // c_verify.json:[雷達, EIRP W, 間距 km, 離開主波束 km, STK 首次燒穿 km, 零點填平 km, 80–150 km 掩護比例]
+  // e_results.json:[雷達, 目標, 無干擾, SOJ, SOJ+EJ, SOJ+EJ+SIJ](首次 Integrated PDet ≥ 0.5 的目標距離 km)
+  // e2_results.json geo:Site>X、DDG>X 的 [t s, 雷達站方位°, 距離 km, 防空艦方位°, 距離 km](線性內插)
+  // 防空艦方位是 STK 船體座標(章節第 9 節陷阱:船朝南航行差 180°);DRMS 只用 |sin(Δ方位)| 不受影響,畫圖時 +180° 換真方位
+  var A0 = [["SOJ-1",11.4,11.6449,11.6007],["SOJ-2",62.4,65.4839,65.3748],["EJ-1",1.61,1.64683,1.64682],["EJ-2",2.33,3.28197,3.28179],["SFJ",1.26,0.892062,0.892013],["SIJ-1",0.446,0.446031,0.446007],["SIJ-2",0.399,0.398942,0.398921]];
+  var B = [["SOJ-1",250.0,9.0,1,53.9713,107.985],["SOJ-1",450.0,9.0,0,null,null],["SOJ-1",450.0,13.0,0,null,null],["SOJ-1",450.0,16.0,1,72.4468,144.937],["SOJ-2",250.0,9.0,1,128.064,255.965],["SOJ-2",450.0,9.0,0,null,null],["SOJ-2",450.0,13.0,0,null,null],["SOJ-2",450.0,16.0,1,171.842,343.7]];
+  var CE = [["L",500.0,0.1,5.9052,null,null,1.0],["L",500.0,0.5,29.526,14.1635,14.1635,1.0],["L",500.0,2.0,118.104,51.6287,51.6286,1.0],["L",500.0,5.0,295.26,126.221,70.3897,0.94306],["L",10000.0,0.1,5.9052,null,null,1.0],["L",10000.0,0.5,29.526,null,null,1.0],["L",10000.0,2.0,118.104,50.1522,19.3234,1.0],["L",10000.0,5.0,295.26,124.692,21.2016,0.985765],["L",1000000.0,0.1,5.9052,null,null,1.0],["L",1000000.0,0.5,29.526,null,null,1.0],["L",1000000.0,2.0,118.104,27.0799,null,1.0],["L",1000000.0,5.0,295.26,124.266,null,0.996441],["X",500.0,0.1,16.6452,null,null,1.0],["X",500.0,0.5,83.226,38.6109,38.6113,1.0],["X",500.0,2.0,332.904,143.996,143.996,0.86121],["X",500.0,5.0,832.26,196.523,138.222,0.395018],["X",10000.0,0.1,16.6452,null,null,1.0],["X",10000.0,0.5,83.226,35.8988,35.8988,1.0],["X",10000.0,2.0,332.904,140.985,41.2848,0.97153],["X",10000.0,5.0,832.26,192.461,41.4861,0.864769],["X",1000000.0,0.1,16.6452,null,null,1.0],["X",1000000.0,0.5,83.226,34.9411,null,1.0],["X",1000000.0,2.0,332.904,76.72,null,1.0],["X",1000000.0,5.0,832.26,191.38,null,0.982206]];
+  var E = [["L","S1",243.7,null,null,null],["X1","S1",174.8,174.3,null,null],["X2","D1",24.1,23.7,8.1,null]];
+  var DF = {"E1":{"t0":652,"dt":16,"rows":[[652,89.878,238.18,293.261,101.03],[668,89.876,234.18,294.131,97.33],[684,89.873,230.19,295.07,93.67],[700,89.871,226.2,296.086,90.03],[716,89.869,222.2,297.188,86.43],[732,89.867,218.21,298.386,82.86],[748,89.864,214.22,299.693,79.33],[764,89.862,210.22,301.123,75.84],[780,89.859,206.23,302.691,72.42],[796,89.857,202.24,304.417,69.05],[812,89.854,198.24,306.32,65.75],[828,89.851,194.25,308.426,62.54],[844,89.848,190.26,310.762,59.42],[860,89.845,186.27,313.358,56.41],[876,89.841,182.28,316.247,53.53],[892,89.838,178.28,319.466,50.8],[908,89.834,174.29,323.05,48.25],[924,89.83,170.3,327.031,45.91],[940,89.826,166.31,331.433,43.81],[956,89.822,162.32,336.268,41.98],[972,89.818,158.33,341.523,40.47],[988,89.813,154.34,347.157,39.31],[1004,89.808,150.35,353.091,38.53],[1020,89.803,146.36,359.215,38.16],[1036,89.798,142.37,5.397,38.2],[1052,89.792,138.38,11.493,38.66],[1068,89.786,134.39,17.373,39.52],[1084,89.779,130.4,22.933,40.75],[1100,89.772,126.42,28.104,42.33],[1116,89.765,122.43,32.851,44.22],[1132,89.757,118.44,37.165,46.37],[1148,89.749,114.46,41.062,48.76],[1164,89.74,110.48,44.568,51.35],[1180,89.73,106.49,47.716,54.11],[1196,89.719,102.51,50.543,57.02],[1212,89.708,98.53,53.082,60.05],[1228,89.696,94.55,55.368,63.19],[1244,89.682,90.57,57.43,66.42],[1260,89.668,86.59,59.295,69.73],[1276,89.652,82.62,60.987,73.12],[1292,89.652,82.72,61.003,72.99],[1308,89.668,86.69,59.424,69.53],[1324,89.683,90.67,57.678,66.13],[1340,89.696,94.65,55.74,62.79],[1356,89.708,98.63,53.584,59.54],[1372,89.72,102.61,51.176,56.39],[1388,89.73,106.59,48.481,53.35],[1404,89.74,110.58,45.458,50.44],[1420,89.749,114.56,42.063,47.69],[1436,89.757,118.54,38.252,45.13],[1452,89.765,122.53,33.984,42.79],[1468,89.772,126.52,29.229,40.71],[1484,89.779,130.5,23.974,38.93],[1500,89.786,134.49,18.239,37.49],[1516,89.792,138.48,12.084,36.43],[1532,89.798,142.47,5.618,35.79],[1548,89.803,146.46,358.988,35.6],[1564,89.808,150.45,352.369,35.85],[1580,89.813,154.44,345.933,36.53],[1596,89.818,158.43,339.822,37.64],[1612,89.822,162.42,334.141,39.12],[1628,89.826,166.41,328.944,40.94],[1644,89.83,170.4,324.247,43.05],[1660,89.834,174.39,320.034,45.42],[1676,89.838,178.38,316.274,48.01],[1692,89.841,182.37,312.925,50.77],[1708,89.845,186.37,309.942,53.7],[1724,89.848,190.36,307.283,56.75],[1740,89.851,194.35,304.906,59.92],[1756,89.854,198.34,302.777,63.18],[1772,89.857,202.34,300.863,66.52],[1788,89.859,206.33,299.138,69.93],[1804,89.862,210.32,297.577,73.4],[1820,89.864,214.32,296.16,76.92],[1836,89.867,218.31,294.869,80.48],[1852,89.869,222.3,293.69,84.09],[1868,89.871,226.3,292.609,87.72],[1884,89.874,230.29,291.615,91.39],[1900,89.876,234.28,290.699,95.09],[1916,89.878,238.28,289.853,98.8]]},"SOJ":{"t0":0,"dt":40,"rows":[[0,52.518,300.36,214.13,168.43],[40,54.044,300.37,216.697,166.09],[80,55.57,300.4,219.313,163.9],[120,57.096,300.44,221.978,161.86],[160,58.621,300.5,224.689,159.99],[200,60.147,300.56,227.444,158.28],[240,61.672,300.58,230.236,156.69],[280,63.197,300.6,233.068,155.27],[320,64.722,300.63,235.934,154.04],[360,66.246,300.68,238.832,153.0],[400,67.734,300.74,241.684,152.17],[440,66.21,300.68,238.632,153.23],[480,64.685,300.63,235.617,154.52],[520,63.16,300.6,232.645,156.03],[560,61.635,300.57,229.72,157.75],[600,60.11,300.56,226.847,159.68],[640,58.585,300.5,224.023,161.75],[680,57.059,300.44,221.256,164.0],[720,55.533,300.4,218.549,166.44],[760,54.007,300.37,215.903,169.04],[800,52.554,300.35,213.439,171.68],[840,54.081,300.38,215.947,169.25],[880,55.607,300.4,218.504,166.95],[920,57.132,300.44,221.109,164.8],[960,58.658,300.5,223.761,162.8],[1000,60.183,300.56,226.458,160.96],[1040,61.708,300.58,229.194,159.23],[1080,63.233,300.6,231.97,157.66],[1120,64.758,300.63,234.784,156.27],[1160,66.283,300.68,237.633,155.07],[1200,67.698,300.73,240.299,154.12],[1240,66.173,300.68,237.298,155.38],[1280,64.649,300.63,234.337,156.84],[1320,63.124,300.6,231.423,158.52],[1360,61.599,300.57,228.559,160.4],[1400,60.074,300.56,225.748,162.48],[1440,58.548,300.5,222.988,164.7],[1480,57.023,300.44,220.286,167.08],[1520,55.497,300.4,217.643,169.64],[1560,53.971,300.37,215.06,172.35],[1600,52.591,300.35,212.774,174.96],[1640,54.117,300.38,215.225,172.44],[1680,55.643,300.41,217.724,170.04],[1720,57.169,300.44,220.271,167.77],[1760,58.694,300.5,222.865,165.65],[1800,60.22,300.56,225.505,163.68],[1840,61.745,300.58,228.185,161.82],[1880,63.27,300.6,230.906,160.11],[1920,64.795,300.63,233.668,158.57],[1960,66.319,300.68,236.466,157.2]]}};
+  function lin(x) { return Math.pow(10, x / 10); }
+  function db(x) { return 10 * Math.log10(x); }
+  function besselJ1(x) {
+    var ax = Math.abs(x), s = 0, k;
+    if (ax < 4) {                                   // 冪級數
+      var t = x / 2, term = t;
+      for (k = 0; k < 30; k++) { s += term; term *= -t * t / ((k + 1) * (k + 2)); }
+      return s;
+    }
+    var n = 2 * Math.ceil(ax) + 64;                 // J1(x) = (1/2π)∮cos(τ − x sinτ)dτ,週期梯形法(指數收斂)
+    for (k = 0; k < n; k++) { var tau = 2 * Math.PI * k / n; s += Math.cos(tau - x * Math.sin(tau)); }
+    return s / n;
+  }
+  function band(f) { return f < 2 ? "L" : f < 6 ? "S" : "X"; }
+  function eccm(p) {
+    var agile_db = p.agile ? db(C.AGILE_BW[band(p.f_ghz)] / C.JAM_BW0) : 0;
+    return { agile_db: agile_db, sl_eff: p.sl_db + (p.sl_db > 0 ? p.eccm_sl_db : 0),
+             n_eff: p.npulse * (p.dwell ? C.DWELL : 1), eirp_eff: p.eirp_w / lin(agile_db) };
+  }
+  function recv(p, r_km) {                          // aea_a0_verify.analytic():S 式 (12)、J 式 (11)
+    var e = eccm(p), lam = C.C / (p.f_ghz * 1e9), rj = p.rj_km > 0 ? p.rj_km : r_km;
+    return { S: p.pt_kw * 1e3 * lin(p.gt_db) * lin(p.gr_db) * lam * lam * p.rcs_m2 / (Math.pow(4 * Math.PI, 3) * Math.pow(r_km * 1e3, 4)),
+             J: e.eirp_eff * lin(p.gr_db - e.sl_eff) * lam * lam / Math.pow(4 * Math.PI * rj * 1e3, 2) };
+  }
+  function escort(p, e) {
+    var lam = C.C / (p.f_ghz * 1e9), D = lam / Math.PI * Math.sqrt(lin(p.gt_db) / C.EFF);
+    var th3 = 2 * Math.asin(C.U3DB * lam / (Math.PI * D)), d = p.esc_d_km, floor = lin(-p.null_db);
+    var rs = [], js = [], N = C.ESC_N, i, bt = null, nz = 0, ns = 0, jmin = Infinity, j80 = NaN, j150 = NaN;
+    for (i = 0; i < N; i++) {
+      var r = C.ESC_R0 + (C.ESC_R1 - C.ESC_R0) * i / (N - 1), rj = Math.hypot(r, d), th = Math.atan2(d, r);
+      var u = Math.PI * D / lam * Math.sin(th); if (Math.abs(u) < 1e-12) u = 1e-12;
+      var rel = Math.max(Math.pow(2 * besselJ1(u) / u, 2), floor);
+      var J = e.eirp_eff * lin(p.gr_db) * rel * lam * lam / Math.pow(4 * Math.PI * rj * 1e3, 2);
+      var S = p.pt_kw * 1e3 * lin(p.gt_db) * lin(p.gr_db) * lam * lam * p.rcs_m2 / (Math.pow(4 * Math.PI, 3) * Math.pow(r * 1e3, 4));
+      rs.push(r); js.push(db(J / S));
+    }
+    for (i = 0; i < N; i++) {                       // first_burn():沿接近方向第一次 J/S < +6 dB
+      if (js[i] < C.JS_BT_DB) {
+        bt = i === 0 ? rs[0] : rs[i] + (C.JS_BT_DB - js[i]) * (rs[i - 1] - rs[i]) / (js[i - 1] - js[i]);
+        break;
+      }
+    }
+    for (i = 0; i < N; i++) {
+      if (rs[i] >= C.ZONE[0] && rs[i] <= C.ZONE[1]) { nz++; if (js[i] >= C.JS_BT_DB) ns++; jmin = Math.min(jmin, js[i]); }
+      if (rs[i] === 80) j80 = js[i];
+      if (rs[i] === 150) j150 = js[i];
+    }
+    return { diam: D, theta3_deg: th3 * 180 / Math.PI, rexit: d / Math.tan(th3 / 2), bt: bt, screen: ns / nz,
+             js_min: jmin, js80: j80, js150: j150, rs: rs, js: js };
+  }
+  function dfStats(p) {
+    var T = p.df_target ? DF.SOJ : DF.E1, rows = T.rows, s = p.df_sigma_deg * Math.PI / 180, d = [], g = [];
+    rows.forEach(function (r) {
+      var sg = Math.abs(Math.sin((r[1] - r[3]) * Math.PI / 180));
+      d.push(s * Math.sqrt(r[2] * r[2] + r[4] * r[4]) / sg); g.push(Math.asin(sg) * 180 / Math.PI);
+    });
+    var srt = d.slice().sort(function (a, b) { return a - b; }), n = srt.length;
+    var med = n % 2 ? srt[(n - 1) / 2] : 0.5 * (srt[n / 2 - 1] + srt[n / 2]);
+    var cnt = 0, t0 = null, t1 = null;
+    d.forEach(function (v, i) { if (v <= p.df_limit_km) { cnt++; if (t0 === null) t0 = rows[i][0]; t1 = rows[i][0]; } });
+    var k = Math.min(Math.max(Math.floor((p.df_t - T.t0) / T.dt + 0.5), 0), n - 1), r = rows[k], a = r[1] * Math.PI / 180;
+    var b = (r[3] + C.DDG_AZ_OFF) * Math.PI / 180, x = r[2] * Math.sin(a), y = r[2] * Math.cos(a);
+    return { n: n, median: med, gmin: Math.min.apply(null, g), gmax: Math.max.apply(null, g), frac: cnt / n, t0: t0, t1: t1,
+             now_t: r[0], now_drms: d[k], now_gam: g[k], now_x: x, now_y: y,
+             ship_x: x - r[4] * Math.sin(b), ship_y: y - r[4] * Math.cos(b), drms: d, gam: g, k: k };
+  }
+  function scenario(p) {
+    var e = eccm(p), pt = p.pt_kw * 1e3, js1 = C.JS_BT_DB, jsN = js1 + db(e.n_eff);
+    var base = pt * lin(p.gt_db) * p.rcs_m2 * lin(e.sl_eff) / (4 * Math.PI * e.eirp_eff);
+    var bt = function (js) {
+      return p.rj_km > 0 ? Math.pow(base * Math.pow(p.rj_km * 1e3, 2) * lin(js), 0.25) / 1e3 : Math.sqrt(base * lin(js)) / 1e3;
+    };
+    var bt1 = bt(js1), btN = bt(jsN);
+    var same = Math.sqrt(pt * lin(p.gt_db) * p.rcs_m2 * lin(js1) * lin(p.sl_db) / (4 * Math.PI * p.eirp_w)) / 1e3;
+    var hm = Math.sqrt(2 * C.RE * p.mast_m / 1000), horT = hm + Math.sqrt(2 * C.RE * p.h_tgt_km), horJ = hm + Math.sqrt(2 * C.RE * p.h_jam_km);
+    var los = p.rj_km <= 0 || horJ >= p.rj_km, need = p.rj_km > hm ? Math.pow(p.rj_km - hm, 2) / (2 * C.RE) : 0;
+    var win1 = los ? Math.max(horT - bt1, 0) : 0, winN = los ? Math.max(horT - btN, 0) : 0;
+    var es = escort(p, e), df = dfStats(p);
+    return { band: band(p.f_ghz), agile_db: e.agile_db, sl_eff: e.sl_eff, n_eff: e.n_eff, jsN_db: jsN,
+             eq_km: bt(0), bt1_km: bt1, btN_km: btN, same_km: same,
+             hor_tgt_km: horT, hor_jam_km: horJ, los: los, h_need_km: need,
+             win1_km: win1, winN_km: winN, win1_s: win1 / C.TGT_V,
+             esc_diam_m: es.diam, esc_theta3_deg: es.theta3_deg, esc_rexit_km: es.rexit, esc_bt_km: es.bt,
+             esc_screen: es.screen, esc_js_min: es.js_min, esc_js80: es.js80, esc_js150: es.js150, esc_rs: es.rs, esc_js: es.js,
+             df_n: df.n, df_median_km: df.median, df_gmin_deg: df.gmin, df_gmax_deg: df.gmax, df_frac: df.frac,
+             df_t0_le: df.t0, df_t1_le: df.t1, df_now_t: df.now_t, df_now_drms: df.now_drms, df_now_gam: df.now_gam,
+             df_now_x: df.now_x, df_now_y: df.now_y, df_ship_x: df.ship_x, df_ship_y: df.ship_y, df_drms: df.drms, df_k: df.k,
+             pass_los: los, pass_win: win1 > 0, pass_esc: es.screen === 1, pass_df: df.median <= p.df_limit_km };
+  }
+  return { C: C, BASELINE: BASELINE, A0: A0, B: B, CE: CE, E: E, DF: DF, scenario: scenario, recv: recv, besselJ1: besselJ1 };
+})();
+if (typeof module !== "undefined") module.exports = AEA;
+</script>
+
+<script id="reference" type="application/json">
+/*REFERENCE_START*/[{"p":{},"out":{"eq_km":38.152435759,"bt1_km":53.955692088,"btN_km":107.91138418,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":300.64966491,"winN_km":246.69397282,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":0.0,"npulse":1.0},"out":{"eq_km":5.8224334174,"bt1_km":11.644866835,"btN_km":11.644866835,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":342.96049017,"winN_km":342.96049017,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":1000000.0,"sl_db":65.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":32.741949238,"bt1_km":65.483898475,"btN_km":65.483898475,"same_km":65.483898475,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":289.12145852,"winN_km":289.12145852,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":65.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":0.82341643049,"bt1_km":1.646832861,"btN_km":1.646832861,"same_km":1.646832861,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":352.95852414,"winN_km":352.95852414,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":51.742497214,"esc_screen":1.0,"esc_js_min":32.588284917,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"gt_db":46.0,"gr_db":46.0,"rcs_m2":5.0,"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":1.6409846962,"bt1_km":3.2819693924,"btN_km":3.2819693924,"same_km":3.2819693924,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":351.32338761,"winN_km":351.32338761,"esc_theta3_deg":0.68842805134,"esc_rexit_km":332.90386754,"esc_bt_km":144.33905737,"esc_screen":0.85815602837,"esc_js_min":2.1313222862,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":false,"pass_df":true}},{"p":{"f_ghz":10.0,"pt_kw":25.0,"gt_db":40.0,"gr_db":40.0,"rcs_m2":5.0,"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":0.44603102904,"bt1_km":0.89206205808,"btN_km":0.89206205808,"same_km":0.89206205808,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":353.71329494,"winN_km":353.71329494,"esc_theta3_deg":1.3736191805,"esc_rexit_km":166.83819218,"esc_bt_km":39.828101546,"esc_screen":1.0,"esc_js_min":26.194105403,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"pt_kw":25.0,"gt_db":40.0,"gr_db":40.0,"rcs_m2":0.1,"eirp_w":40.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":0.22301551452,"bt1_km":0.44603102904,"btN_km":0.44603102904,"same_km":0.44603102904,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":354.15932597,"winN_km":354.15932597,"esc_theta3_deg":1.3736191805,"esc_rexit_km":166.83819218,"esc_bt_km":21.205031281,"esc_screen":1.0,"esc_js_min":32.214705317,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"pt_kw":25.0,"gt_db":40.0,"gr_db":40.0,"rcs_m2":0.01,"eirp_w":5.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":0.1994711402,"bt1_km":0.3989422804,"btN_km":0.3989422804,"same_km":0.3989422804,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":354.20641472,"winN_km":354.20641472,"esc_theta3_deg":1.3736191805,"esc_rexit_km":166.83819218,"esc_bt_km":21.073768154,"esc_screen":1.0,"esc_js_min":33.183805447,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":450.0},"out":{"eq_km":51.186863919,"bt1_km":72.389157169,"btN_km":144.77831434,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":false,"h_need_km":14.7847459,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":450.0,"h_jam_km":13.0},"out":{"eq_km":51.186863919,"bt1_km":72.389157169,"btN_km":144.77831434,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":false,"h_need_km":14.7847459,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":450.0,"h_jam_km":16.0},"out":{"eq_km":51.186863919,"bt1_km":72.389157169,"btN_km":144.77831434,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":14.7847459,"win1_km":282.21619983,"winN_km":209.82704266,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":1000000.0,"sl_db":65.0,"rj_km":450.0},"out":{"eq_km":121.38318317,"bt1_km":171.66174389,"btN_km":343.32348777,"same_km":65.483898475,"hor_tgt_km":354.605357,"los":false,"h_need_km":14.7847459,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":65.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":1000000.0,"sl_db":65.0,"rj_km":450.0,"h_jam_km":13.0},"out":{"eq_km":121.38318317,"bt1_km":171.66174389,"btN_km":343.32348777,"same_km":65.483898475,"hor_tgt_km":354.605357,"los":false,"h_need_km":14.7847459,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":65.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":1000000.0,"sl_db":65.0,"rj_km":450.0,"h_jam_km":16.0},"out":{"eq_km":121.38318317,"bt1_km":171.66174389,"btN_km":343.32348777,"same_km":65.483898475,"hor_tgt_km":354.605357,"los":true,"h_need_km":14.7847459,"win1_km":182.94361311,"winN_km":11.281869229,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":65.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"sl_db":65.0},"out":{"eq_km":286.10290648,"bt1_km":404.61061057,"btN_km":809.22122114,"same_km":654.83898475,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"gt_db":46.0,"gr_db":46.0,"rcs_m2":5.0,"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":1.6409846962,"bt1_km":3.2819693924,"btN_km":3.2819693924,"same_km":3.2819693924,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":351.32338761,"winN_km":351.32338761,"esc_theta3_deg":0.68842805134,"esc_rexit_km":332.90386754,"esc_bt_km":144.33905737,"esc_screen":0.85815602837,"esc_js_min":2.1313222862,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":false,"pass_df":true}},{"p":{"f_ghz":10.0,"gt_db":46.0,"gr_db":46.0,"rcs_m2":5.0,"eirp_w":1000000.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0},"out":{"eq_km":0.036693533307,"bt1_km":0.073387066615,"btN_km":0.073387066615,"same_km":0.073387066615,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":354.53196993,"winN_km":354.53196993,"esc_theta3_deg":0.68842805134,"esc_rexit_km":332.90386754,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":35.141622243,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"gt_db":46.0,"gr_db":46.0,"rcs_m2":5.0,"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0,"esc_d_km":5.0,"null_db":25.0},"out":{"eq_km":1.6409846962,"bt1_km":3.2819693924,"btN_km":3.2819693924,"same_km":3.2819693924,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":351.32338761,"winN_km":351.32338761,"esc_theta3_deg":0.68842805134,"esc_rexit_km":832.25966886,"esc_bt_km":58.575104181,"esc_screen":1.0,"esc_js_min":8.7427775427,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":500.0,"sl_db":0.0,"rj_km":0.0,"npulse":1.0,"esc_d_km":0.1},"out":{"eq_km":0.82341643049,"bt1_km":1.646832861,"btN_km":1.646832861,"same_km":1.646832861,"hor_tgt_km":354.605357,"los":true,"h_need_km":0.0,"win1_km":352.95852414,"winN_km":352.95852414,"esc_theta3_deg":1.9403349167,"esc_rexit_km":5.9051974059,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":39.733938807,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"eirp_w":1000000.0,"eccm_sl_db":25.0,"agile":1,"dwell":1},"out":{"eq_km":73.405363592,"bt1_km":103.81086074,"btN_km":349.17672265,"same_km":1.1644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":250.79449626,"winN_km":5.4286343493,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":59.230363898,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":10.0,"gt_db":46.0,"gr_db":46.0,"eirp_w":1000000.0,"sl_db":40.0,"rj_km":300.0,"h_jam_km":12.0,"esc_d_km":0.5,"eccm_sl_db":29.0,"agile":1},"out":{"eq_km":503.30654628,"bt1_km":711.78294378,"btN_km":1423.5658876,"same_km":10.378498491,"hor_tgt_km":354.605357,"los":true,"h_need_km":6.3315411236,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":0.68842805134,"esc_rexit_km":83.225966886,"esc_bt_km":20.136917508,"esc_screen":1.0,"esc_js_min":45.255308413,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"df_target":1,"df_t":2500.0},"out":{"eq_km":38.152435759,"bt1_km":53.955692088,"btN_km":107.91138418,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":300.64966491,"winN_km":246.69397282,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":24.879247989,"df_gmin_deg":6.05,"df_frac":0.0,"df_t0_le":null,"df_t1_le":null,"df_now_drms":34.605899252,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":false}},{"p":{"df_sigma_deg":2.0,"df_t":-100.0},"out":{"eq_km":38.152435759,"bt1_km":53.955692088,"btN_km":107.91138418,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":300.64966491,"winN_km":246.69397282,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":7.3690089406,"df_gmin_deg":19.975,"df_frac":0.0,"df_t0_le":null,"df_t1_le":null,"df_now_drms":22.75544766,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":false}},{"p":{"df_target":1,"df_sigma_deg":0.2,"df_limit_km":10.0,"df_t":970.0},"out":{"eq_km":38.152435759,"bt1_km":53.955692088,"btN_km":107.91138418,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":4.2986112669,"win1_km":300.64966491,"winN_km":246.69397282,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":4.9758495979,"df_gmin_deg":6.05,"df_frac":0.98,"df_t0_le":0,"df_t1_le":1960,"df_now_drms":4.6404958824,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":700.0,"h_jam_km":37.0},"out":{"eq_km":63.841235829,"bt1_km":90.285141548,"btN_km":180.5702831,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":true,"h_need_km":36.721471216,"win1_km":264.32021545,"winN_km":174.0350739,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":true,"pass_win":true,"pass_esc":true,"pass_df":true}},{"p":{"rj_km":700.0,"h_jam_km":36.5},"out":{"eq_km":63.841235829,"bt1_km":90.285141548,"btN_km":180.5702831,"same_km":11.644866835,"hor_tgt_km":354.605357,"los":false,"h_need_km":36.721471216,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":1.9403349167,"esc_rexit_km":118.10394812,"esc_bt_km":19.190271729,"esc_screen":1.0,"esc_js_min":45.598584874,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":0.6625,"df_t0_le":860,"df_t1_le":1692,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}},{"p":{"f_ghz":18.0,"pt_kw":1.0,"gt_db":20.0,"gr_db":50.0,"rcs_m2":0.01,"eirp_w":1.0,"sl_db":70.0,"rj_km":5.0,"npulse":256.0,"h_jam_km":0.5,"h_tgt_km":0.1,"mast_m":100.0,"esc_d_km":10.0,"null_db":50.0,"eccm_sl_db":30.0,"agile":1,"dwell":1,"df_sigma_deg":3.0,"df_limit_km":1.0,"df_t":5000.0},"out":{"eq_km":160.47309266,"bt1_km":226.94322404,"btN_km":1526.6859485,"same_km":56.418958355,"hor_tgt_km":71.391925594,"los":true,"h_need_km":0.0,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":13.768970961,"esc_rexit_km":82.823581138,"esc_bt_km":16.753762592,"esc_screen":1.0,"esc_js_min":60.519737701,"df_median_km":11.053513411,"df_gmin_deg":19.975,"df_frac":0.0,"df_t0_le":null,"df_t1_le":null,"df_now_drms":39.537154174,"pass_los":true,"pass_win":false,"pass_esc":true,"pass_df":false}},{"p":{"f_ghz":0.5,"pt_kw":200.0,"gt_db":50.0,"gr_db":20.0,"rcs_m2":100.0,"eirp_w":10000000.0,"sl_db":0.0,"rj_km":800.0,"h_jam_km":40.0,"h_tgt_km":20.0,"mast_m":2.0,"esc_d_km":0.05,"null_db":20.0,"agile":1,"df_limit_km":40.0},"out":{"eq_km":14.49457717,"bt1_km":20.498427614,"btN_km":40.996855229,"same_km":0.2523132522,"hor_tgt_km":509.86531856,"los":false,"h_need_km":49.595631518,"win1_km":0.0,"winN_km":0.0,"esc_theta3_deg":0.43436716246,"esc_rexit_km":13.190570109,"esc_bt_km":null,"esc_screen":1.0,"esc_js_min":49.598149398,"df_median_km":3.6845044703,"df_gmin_deg":19.975,"df_frac":1.0,"df_t0_le":652,"df_t1_le":1916,"df_now_drms":3.8507530919,"pass_los":false,"pass_win":false,"pass_esc":true,"pass_df":true}}]/*REFERENCE_END*/
+</script>
+
+<script>
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function fmtKm(v) {
+    if (v === null || !isFinite(v)) return "—";
+    return v >= 1000 ? v.toFixed(0) + " km" : v >= 10 ? v.toFixed(1) + " km" : v >= 1 ? v.toFixed(2) + " km" : (v * 1000).toFixed(0) + " m";
+  }
+  function fmtW(w) {
+    return w >= 1e6 ? +(w / 1e6).toPrecision(3) + " MW" : w >= 1e3 ? +(w / 1e3).toPrecision(3) + " kW" : +w.toPrecision(3) + " W";
+  }
+  var lg = function (v) { return Math.log10(v); }, pw = function (s) { return Math.pow(10, s); };
+  var SL = {   // 滑桿 ↔ 狀態
+    f_ghz: [null, null, function (v) { return v.toFixed(1) + " GHz"; }],
+    pt_kw: [null, null, function (v) { return v.toFixed(0) + " kW"; }],
+    gt_db: [null, null, function (v) { return v.toFixed(1) + " dB"; }],
+    gr_db: [null, null, function (v) { return v.toFixed(1) + " dB"; }],
+    npulse: [function (v) { return Math.log2(v); }, function (s) { return Math.pow(2, s); }, function (v) { return v.toFixed(0) + "(+" + (10 * lg(v)).toFixed(1) + " dB)"; }],
+    rcs_m2: [lg, pw, function (v) { return +v.toPrecision(3) + " m²"; }],
+    eirp_w: [lg, pw, fmtW],
+    sl_db: [null, null, function (v) { return v === 0 ? "主波束" : "−" + v.toFixed(0) + " dB"; }],
+    rj_km: [null, null, function (v) { return v === 0 ? "同距離" : v.toFixed(0) + " km"; }],
+    h_jam_km: [null, null, function (v) { return v.toFixed(1) + " km"; }],
+    h_tgt_km: [null, null, function (v) { return v.toFixed(1) + " km"; }],
+    mast_m: [null, null, function (v) { return v.toFixed(0) + " m"; }],
+    esc_d_km: [lg, pw, function (v) { return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + " km"; }],
+    null_db: [null, null, function (v) { return "−" + v.toFixed(0) + " dB"; }],
+    eccm_sl_db: [null, null, function (v) { return v.toFixed(0) + " dB"; }],
+    df_sigma_deg: [null, null, function (v) { return v.toFixed(1) + "°"; }],
+    df_limit_km: [null, null, function (v) { return v.toFixed(1) + " km"; }],
+    df_t: [null, null, function (v) { return v.toFixed(0) + " s"; }]
+  };
+  var RAD_L = { f_ghz: 1.3, pt_kw: 85, gt_db: 37, gr_db: 41 }, RAD_X = { f_ghz: 10, pt_kw: 85, gt_db: 46, gr_db: 46 };
+  var RAD_F = { f_ghz: 10, pt_kw: 25, gt_db: 40, gr_db: 40 };
+  function ext(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+  var PAPER = { npulse: 1, rj_km: 0, eccm_sl_db: 0, agile: 0, dwell: 0 };
+  var PRE = {   // aea_a0.CASES、aea_b.CARRIERS / POWERS、aea_c.RADARS / EIRPS
+    "SOJ-1": ext(ext(RAD_L, PAPER), { rcs_m2: 10, eirp_w: 1e4, sl_db: 30 }),
+    "SOJ-2": ext(ext(RAD_L, PAPER), { rcs_m2: 10, eirp_w: 1e6, sl_db: 65 }),
+    "EJ-1": ext(ext(RAD_L, PAPER), { rcs_m2: 10, eirp_w: 500, sl_db: 0 }),
+    "EJ-2": ext(ext(RAD_X, PAPER), { rcs_m2: 5, eirp_w: 500, sl_db: 0 }),
+    "SFJ": ext(ext(RAD_F, PAPER), { rcs_m2: 5, eirp_w: 500, sl_db: 0 }),
+    "SIJ-1": ext(ext(RAD_F, PAPER), { rcs_m2: 0.1, eirp_w: 40, sl_db: 0 }),
+    "SIJ-2": ext(ext(RAD_F, PAPER), { rcs_m2: 0.01, eirp_w: 5, sl_db: 0 }),
+    "B250": ext(RAD_L, { rcs_m2: 10, eirp_w: 1e4, sl_db: 30, rj_km: 250, h_jam_km: 9, h_tgt_km: 9, mast_m: 20, npulse: 16 }),
+    "B450": ext(RAD_L, { rcs_m2: 10, eirp_w: 1e4, sl_db: 30, rj_km: 450, h_jam_km: 16, h_tgt_km: 9, mast_m: 20, npulse: 16 }),
+    "B450L": ext(RAD_L, { rcs_m2: 10, eirp_w: 1e4, sl_db: 30, rj_km: 450, h_jam_km: 13, h_tgt_km: 9, mast_m: 20, npulse: 16 }),
+    "B2": ext(RAD_L, { rcs_m2: 10, eirp_w: 1e6, sl_db: 65, rj_km: 450, h_jam_km: 16, h_tgt_km: 9, mast_m: 20, npulse: 16 }),
+    "CL": ext(ext(RAD_L, PAPER), { rcs_m2: 10, eirp_w: 500, sl_db: 0, esc_d_km: 2 }),
+    "CX": ext(ext(RAD_X, PAPER), { rcs_m2: 5, eirp_w: 500, sl_db: 0, esc_d_km: 2 }),
+    "CXM": ext(ext(RAD_X, PAPER), { rcs_m2: 5, eirp_w: 1e6, sl_db: 0, esc_d_km: 2 })
+  };
+  var P = {}, pre = null;
+  function setBase() { P = ext(AEA.BASELINE, {}); pre = null; }
+  function toSliders() {
+    Object.keys(SL).forEach(function (k) { el(k).value = SL[k][0] ? SL[k][0](P[k]) : P[k]; });
+    el("agile").checked = !!P.agile; el("dwell").checked = !!P.dwell;
+  }
+  function dfRange() {
+    var T = P.df_target ? AEA.DF.SOJ : AEA.DF.E1, s = el("df_t"), t1 = T.t0 + T.dt * (T.rows.length - 1);
+    s.min = T.t0; s.max = t1; s.step = T.dt; P.df_t = Math.min(Math.max(P.df_t, T.t0), t1);
+  }
+  function canvas(id) {
+    var c = el(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.font = "12px system-ui, sans-serif"; g.textBaseline = "middle";
+    return { g: g, w: w, h: h };
+  }
+  function nice(v) {
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  // 座標框:o = {x0,x1,y0,y1,logx,logy,xl,yl,fx,fy}
+  function frame(c, o) {
+    var g = c.g, L = 56, R = c.w - 10, T = 10, B = c.h - 34;
+    var tx = function (v) { return o.logx ? Math.log10(v) : v; }, ty = function (v) { return o.logy ? Math.log10(v) : v; };
+    var X = function (v) { return L + (R - L) * (tx(v) - tx(o.x0)) / (tx(o.x1) - tx(o.x0)); };
+    var Y = function (v) { return B - (B - T) * (ty(v) - ty(o.y0)) / (ty(o.y1) - ty(o.y0)); };
+    function ticks(a, b, log, n) {
+      var out = [], v;
+      if (log) { var st = Math.max(1, Math.ceil((Math.log10(b) - Math.log10(a)) / n)); for (v = Math.ceil(Math.log10(a)); v <= Math.log10(b) + 1e-9; v += st) out.push(Math.pow(10, v)); }
+      else { var s = nice((b - a) / n); for (v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(v); }
+      return out;
+    }
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--text-secondary"); g.lineWidth = 1;
+    g.textAlign = "center";
+    ticks(o.x0, o.x1, o.logx, c.w < 480 ? 4 : 8).forEach(function (v) {
+      g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), B); g.stroke(); g.fillText(o.fx ? o.fx(v) : String(+v.toPrecision(6)), X(v), B + 11);
+    });
+    g.textAlign = "right";
+    ticks(o.y0, o.y1, o.logy, 5).forEach(function (v) {
+      g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); g.fillText(o.fy ? o.fy(v) : String(+v.toPrecision(6)), L - 4, Y(v));
+    });
+    g.textAlign = "center"; g.fillText(o.xl, (L + R) / 2, B + 26);
+    g.save(); g.translate(12, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yl, 0, 0); g.restore();
+    return { X: X, Y: Y, L: L, R: R, T: T, B: B, g: g };
+  }
+  function path(F, xs, ys, col, w, dash) {
+    var g = F.g; g.save(); g.beginPath(); g.rect(F.L, F.T, F.R - F.L, F.B - F.T); g.clip();
+    g.strokeStyle = col; g.lineWidth = w || 1.6; g.setLineDash(dash || []); g.beginPath();
+    var on = false;
+    xs.forEach(function (x, i) {
+      var y = ys[i]; if (!isFinite(y)) { on = false; return; }
+      if (on) g.lineTo(F.X(x), F.Y(y)); else { g.moveTo(F.X(x), F.Y(y)); on = true; }
+    });
+    g.stroke(); g.restore();
+  }
+  function dot(g, x, y, col, r) { g.beginPath(); g.arc(x, y, r || 5, 0, 2 * Math.PI); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = css("--surface-1"); g.stroke(); g.lineWidth = 1; }
+  function text(g, s, x, y, col, al) { g.fillStyle = col || css("--text-primary"); g.textAlign = al || "left"; g.fillText(s, x, y); }
+
+  function drawJS(p, s) {
+    var c = canvas("c-js"), rs = [], S = [], J = [], i;
+    for (i = 0; i <= 300; i++) rs.push(Math.pow(10, Math.log10(0.05) + (Math.log10(600) - Math.log10(0.05)) * i / 300));
+    rs.forEach(function (r) { var q = AEA.recv(p, r); S.push(q.S); J.push(q.J); });
+    var hi = Math.max(Math.max.apply(null, J), AEA.recv(p, 0.3).S), y1 = Math.pow(10, Math.ceil(Math.log10(hi)));
+    var lo = Math.min(Math.min.apply(null, S), Math.min.apply(null, J) / Math.pow(10, s.jsN_db / 10));
+    var y0 = Math.max(y1 * 1e-16, Math.pow(10, Math.floor(Math.log10(lo))));
+    var F = frame(c, { x0: 0.05, x1: 600, y0: y0, y1: y1, logx: true, logy: true, xl: "雷達到目標的距離 (km)", yl: "接收功率 (W)",
+      fy: function (v) { return "1e" + Math.round(Math.log10(v)); } });
+    path(F, rs, S, css("--c-s"), 2.2); path(F, rs, J, css("--c-j"), 2);
+    path(F, rs, J.map(function (v) { return v / 4; }), css("--c-thr"), 1.6, [6, 4]);
+    if (s.n_eff > 1) path(F, rs, J.map(function (v) { return v / Math.pow(10, s.jsN_db / 10); }), css("--c-thr2"), 1.4, [2, 3]);
+    if (p.rj_km > 0) { path(F, [p.rj_km, p.rj_km], [y0, y1], css("--text-secondary"), 1, [3, 3]); text(F.g, "R_J", F.X(Math.min(p.rj_km, 600)) - 4, F.T + 10, css("--text-secondary"), "right"); }
+    [[s.bt1_km, css("--c-thr")], [s.btN_km, css("--c-thr2")]].forEach(function (b, k) {
+      if (k && s.n_eff <= 1) return;
+      if (b[0] > 0.05 && b[0] < 600) { var q = AEA.recv(p, b[0]); dot(F.g, F.X(b[0]), F.Y(q.S), b[1], 5); }
+    });
+    if (s.bt1_km > 0.05 && s.bt1_km < 600) text(F.g, "燒穿 " + fmtKm(s.bt1_km), F.X(s.bt1_km) + 8, F.Y(AEA.recv(p, s.bt1_km).S) - 12);
+    el("n-js").textContent = (p.rj_km > 0 ? "防區外:干擾機固定在 " + p.rj_km.toFixed(0) + " km,J 不隨目標距離變;" : "同距離(自衛/伴護):J ∝ R⁻²;") +
+      "J = S 在 " + fmtKm(s.eq_km) + ",J/S = +6 dB(4 倍)的燒穿距離是它的 " + (p.rj_km > 0 ? "√2 倍(J/S ∝ R⁴)" : "2 倍(J/S ∝ R²)") + "。" +
+      (s.agile_db ? "頻率捷變扣 " + s.agile_db.toFixed(2) + " dB 干擾功率(" + s.band + " 波段)。" : "");
+  }
+  function drawWin(p, s) {
+    var c = canvas("c-win"), rs = [], js = [], i;
+    for (i = 0; i <= 600; i++) rs.push(1 + i * 599 / 600);
+    rs.forEach(function (r) { var q = AEA.recv(p, r); js.push(s.los ? 10 * Math.log10(q.J / q.S) : NaN); });
+    var F = frame(c, { x0: 0, x1: 600, y0: -40, y1: 60, xl: "打擊機距雷達 (km)", yl: "單脈衝 J/S (dB)" }), g = F.g;
+    var xh = F.X(Math.min(s.hor_tgt_km, 600));
+    g.fillStyle = css("--c-hor"); g.fillRect(xh, F.T, F.R - xh, F.B - F.T);
+    if (s.win1_km > 0) { g.fillStyle = css("--c-win"); g.fillRect(F.X(s.bt1_km), F.T, xh - F.X(s.bt1_km), F.B - F.T); }
+    path(F, [0, 600], [AEA.C.JS_BT_DB, AEA.C.JS_BT_DB], css("--c-thr"), 1.5, [6, 4]);
+    if (s.n_eff > 1) path(F, [0, 600], [s.jsN_db, s.jsN_db], css("--c-thr2"), 1.3, [2, 3]);
+    path(F, rs, js, css("--c-s"), 2.4);
+    text(g, "+6 dB", F.L + 4, F.Y(AEA.C.JS_BT_DB) + 10, css("--c-thr"));
+    if (s.n_eff > 1) text(g, "N = " + s.n_eff + " 的等效門檻", F.L + 4, F.Y(s.jsN_db) - 9, css("--c-thr2"));
+    if (s.hor_tgt_km < 600) text(g, "視距 " + s.hor_tgt_km.toFixed(1) + " km", xh + 4, F.T + 10, css("--text-secondary"));
+    if (!s.los) text(g, "干擾機在雷達視距外:J = 0,打擊機一進視距就被看到", (F.L + F.R) / 2, F.Y(20), css("--bad"), "center");
+    else if (s.bt1_km < 600) dot(g, F.X(s.bt1_km), F.Y(AEA.C.JS_BT_DB), css("--c-thr"), 5);
+    el("n-win").textContent = (p.rj_km > 0 ? "干擾機高 " + p.h_jam_km.toFixed(1) + " km 的視距 " + s.hor_jam_km.toFixed(1) + " km;在 " + p.rj_km.toFixed(0) +
+      " km 至少要 " + s.h_need_km.toFixed(1) + " km 高。" : "同距離干擾機與目標同視距。") +
+      "壓制窗口 = 目標進入視距 " + s.hor_tgt_km.toFixed(1) + " km − 燒穿距離;以 250 m/s 進場約 " + s.win1_s.toFixed(0) + " s;" +
+      "N 脈衝積分後剩 " + s.winN_km.toFixed(1) + " km。";
+  }
+  function drawEsc(p, s) {
+    var c = canvas("c-esc"), F = frame(c, { x0: 0, x1: 260, y0: -30, y1: 90, xl: "打擊機距雷達 (km)", yl: "單脈衝 J/S (dB)" }), g = F.g;
+    [[80, 150, "伴護區"], [150, 250, "改良型"]].forEach(function (z) {
+      g.fillStyle = css("--c-zone"); g.fillRect(F.X(z[0]), F.T, F.X(z[1]) - F.X(z[0]), F.B - F.T);
+      text(g, z[2], F.X((z[0] + z[1]) / 2), F.T + 10, css("--text-secondary"), "center");
+    });
+    path(F, [0, 260], [AEA.C.JS_BT_DB, AEA.C.JS_BT_DB], css("--c-thr"), 1.5, [6, 4]);
+    path(F, s.esc_rs, s.esc_js.map(function (v) { return Math.max(Math.min(v, 95), -35); }), css("--c-esc"), 2.2);
+    if (s.esc_rexit_km < 260) {
+      path(F, [s.esc_rexit_km, s.esc_rexit_km], [-30, 90], css("--text-secondary"), 1, [3, 3]);
+      text(g, "離開主波束", F.X(s.esc_rexit_km) + 4, F.Y(62), css("--text-secondary"));
+    }
+    if (s.esc_bt_km !== null) { dot(g, F.X(s.esc_bt_km), F.Y(AEA.C.JS_BT_DB), css("--c-thr"), 5); text(g, "首次燒穿 " + fmtKm(s.esc_bt_km), F.X(s.esc_bt_km) + 8, F.Y(AEA.C.JS_BT_DB) - 14); }
+    el("n-esc").textContent = "口徑 " + s.esc_diam_m.toFixed(2) + " m、3 dB 波束寬 " + s.esc_theta3_deg.toFixed(2) + "°;R_exit = d / tan(θ₃/2) = " +
+      fmtKm(s.esc_rexit_km) + "。80–150 km 掩護 " + (100 * s.esc_screen).toFixed(1) + "%,區內最低 J/S " + s.esc_js_min.toFixed(1) +
+      " dB。平面幾何、目標距離 260 → 10 km;干擾機在主波束內時即使功率很小也有效,離開後只能靠功率補旁波瓣損失。";
+  }
+  function drawDF(p, s) {
+    var T = p.df_target ? AEA.DF.SOJ : AEA.DF.E1, rows = T.rows, c = canvas("c-plan"), g = c.g, i;
+    var xs = [0, s.df_ship_x], ys = [0, s.df_ship_y], R = Math.PI / 180;
+    var px = rows.map(function (r) { return r[2] * Math.sin(r[1] * R); }), py = rows.map(function (r) { return r[2] * Math.cos(r[1] * R); });
+    var sx = rows.map(function (r, k) { return px[k] - r[4] * Math.sin((r[3] + AEA.C.DDG_AZ_OFF) * R); });
+    var sy = rows.map(function (r, k) { return py[k] - r[4] * Math.cos((r[3] + AEA.C.DDG_AZ_OFF) * R); });
+    var all_x = px.concat(xs, [AEA.C.SHIP.d * Math.sin(AEA.C.SHIP.brg * R)]), all_y = py.concat(ys, [AEA.C.SHIP.d * Math.cos(AEA.C.SHIP.brg * R)]);
+    var x0 = Math.min.apply(null, all_x) - 25, x1 = Math.max.apply(null, all_x) + 25, y0 = Math.min.apply(null, all_y) - 25, y1 = Math.max.apply(null, all_y) + 25;
+    var sc = Math.min((c.w - 16) / (x1 - x0), (c.h - 30) / (y1 - y0)), ox = 8 + ((c.w - 16) - (x1 - x0) * sc) / 2;
+    var X = function (x) { return ox + (x - x0) * sc; }, Y = function (y) { return c.h - 22 - (y - y0) * sc; };
+    g.strokeStyle = css("--grid");
+    for (i = Math.ceil(x0 / 100) * 100; i <= x1; i += 100) { g.beginPath(); g.moveTo(X(i), Y(y0)); g.lineTo(X(i), Y(y1)); g.stroke(); text(g, String(i), X(i), c.h - 10, css("--text-secondary"), "center"); }
+    for (i = Math.ceil(y0 / 100) * 100; i <= y1; i += 100) { g.beginPath(); g.moveTo(X(x0), Y(i)); g.lineTo(X(x1), Y(i)); g.stroke(); }
+    g.strokeStyle = css("--text-secondary"); g.setLineDash([4, 3]); g.beginPath();
+    px.forEach(function (x, k) { if (k) g.lineTo(X(x), Y(py[k])); else g.moveTo(X(x), Y(py[k])); }); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = css("--c-ship"); g.lineWidth = 2; g.beginPath();
+    sx.forEach(function (x, k) { if (k) g.lineTo(X(x), Y(sy[k])); else g.moveTo(X(x), Y(sy[k])); }); g.stroke(); g.lineWidth = 1;
+    var r = rows[s.df_k], sig = p.df_sigma_deg * Math.PI / 180;
+    [[0, r[1], r[2]], [1, r[3] + AEA.C.DDG_AZ_OFF, r[4]]].forEach(function (q) {
+      var a0 = q[1] * Math.PI / 180, Lr = q[2] * 1.2;
+      [0, sig, -sig].forEach(function (da, k) {
+        var a = a0 + da; g.strokeStyle = css("--c-df"); g.globalAlpha = k ? 0.5 : 0.9; g.setLineDash(k ? [4, 4] : []);
+        g.beginPath(); g.moveTo(X(xs[q[0]]), Y(ys[q[0]])); g.lineTo(X(xs[q[0]] + Lr * Math.sin(a)), Y(ys[q[0]] + Lr * Math.cos(a))); g.stroke();
+      });
+    });
+    g.globalAlpha = 1; g.setLineDash([]);
+    g.beginPath(); g.arc(X(s.df_now_x), Y(s.df_now_y), Math.max(s.df_now_drms * sc, 2), 0, 2 * Math.PI);
+    g.fillStyle = css("--c-df"); g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 1;
+    dot(g, X(0), Y(0), css("--text-primary"), 6); text(g, "雷達站", X(0) + 9, Y(0) + 12);
+    dot(g, X(xs[1]), Y(ys[1]), css("--c-ship"), 6); text(g, "防空艦", X(xs[1]) + 9, Y(ys[1]) - 12);
+    dot(g, X(s.df_now_x), Y(s.df_now_y), css("--c-s"), 5); text(g, p.df_target ? "SOJ" : "E1", X(s.df_now_x) + 9, Y(s.df_now_y) - 12);
+    text(g, "東 (km)", c.w - 8, c.h - 10, css("--text-secondary"), "right");
+    // DRMS 對時間
+    var c2 = canvas("c-drms"), t = rows.map(function (q) { return q[0]; });
+    var ymax = nice(Math.max(Math.min(Math.max.apply(null, s.df_drms), 4 * s.df_median_km), p.df_limit_km * 1.3));
+    var F = frame(c2, { x0: t[0], x1: t[t.length - 1], y0: 0, y1: ymax, xl: "時間 (s)", yl: "定位誤差 DRMS (km)" });
+    path(F, [t[0], t[t.length - 1]], [p.df_limit_km, p.df_limit_km], css("--good"), 1.5, [6, 4]);
+    path(F, [t[0], t[t.length - 1]], [s.df_median_km, s.df_median_km], css("--text-secondary"), 1, [2, 3]);
+    path(F, t, s.df_drms, css("--c-df"), 2);
+    dot(F.g, F.X(s.df_now_t), F.Y(Math.min(s.df_now_drms, ymax)), css("--c-s"), 5);
+    el("n-df").textContent = "第 " + s.df_now_t + " s:DRMS " + fmtKm(s.df_now_drms) + "、方位線夾角 " + s.df_now_gam.toFixed(1) + "°。全段 " +
+      s.df_n + " 點:中位數 " + fmtKm(s.df_median_km) + "、夾角 " + s.df_gmin_deg.toFixed(1) + "–" + s.df_gmax_deg.toFixed(1) + "°、" +
+      (s.df_t0_le === null ? "沒有任何時刻優於門檻" : s.df_t0_le + "–" + s.df_t1_le + " s 間有 " + (100 * s.df_frac).toFixed(0) + "% 的時刻優於門檻") +
+      "。DRMS = σ·√(R₁² + R₂²) / |sin γ|;防空艦位置由 STK 方位(船體座標 +180°)與距離反推,以 5 m/s 向南巡弋。" + (p.df_target ? "SOJ 兩條方位線幾乎共線。" : "時段 652–1916 s 是兩站 ESM 都收得到 E1 的時間(章節);E1 距打擊機 0.5 km。") +
+      "資料每 " + T.dt + " s 取一點(章節用 1 s)。";
+  }
+  function tables(s) {
+    var b = function (o) { return AEA.scenario(ext(AEA.BASELINE, o)); };
+    el("t-a0").innerHTML = AEA.A0.map(function (r) {
+      var q = b(ext(PRE[r[0]], { rj_km: 0 }));
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2].toPrecision(4) + "</td><td>" + r[3].toPrecision(4) + "</td><td>" + q.same_km.toPrecision(4) + "</td></tr>";
+    }).join("");
+    el("t-b").innerHTML = AEA.B.map(function (r) {
+      var q = b(ext(r[0] === "SOJ-1" ? PRE.B250 : PRE.B2, { rj_km: r[1], h_jam_km: r[2] }));
+      var f = function (v) { return v === null ? "無效" : v.toFixed(1); };
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + (r[3] ? "有" : "無") + "</td><td>" + f(r[4]) + "</td><td>" + f(r[5]) +
+        "</td><td>" + (q.los ? q.bt1_km.toFixed(1) : "無效") + "</td><td>" + (q.los ? q.btN_km.toFixed(1) : "無效") + "</td></tr>";
+    }).join("");
+    var nm = { L: "L 搜索", X1: "X1 火控", X2: "X2 近程" }, tg = { S1: "打擊機", D1: "誘餌" };
+    el("t-e").innerHTML = AEA.E.map(function (r) {
+      return "<tr><td>" + nm[r[0]] + "(" + tg[r[1]] + ")</td>" + r.slice(2).map(function (v) { return "<td>" + (v === null ? "未偵測" : v.toFixed(1) + " km") + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    el("t-c").innerHTML = AEA.CE.map(function (r) {
+      var f = function (v) { return v === null ? "未燒穿" : v.toFixed(1); };
+      return "<tr><td>" + r[0] + "</td><td>" + fmtW(r[1]) + "</td><td>" + r[2] + "</td><td>" + r[3].toFixed(1) + "</td><td>" + f(r[4]) + "</td><td>" + f(r[5]) + "</td><td>" + (100 * r[6]).toFixed(1) + "%</td></tr>";
+    }).join("");
+  }
+  function badge(id, ok, s) { var b = el(id); b.className = "badge " + (ok ? "ok" : "no"); b.textContent = (ok ? "PASS " : "FAIL ") + s; }
+  function update() {
+    var p = ext(P, {}), s = AEA.scenario(p);
+    Object.keys(SL).forEach(function (k) { el(k + "-o").textContent = SL[k][2](p[k]); });
+    document.querySelectorAll("[data-pre]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.pre === pre)); });
+    document.querySelectorAll("[data-df]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.df === p.df_target)); });
+    el("k-bt1").textContent = fmtKm(s.bt1_km);
+    el("k-btn").textContent = fmtKm(s.btN_km); el("k-btn-k").textContent = "燒穿距離(N = " + s.n_eff + " 脈衝)";
+    el("k-same").textContent = s.same_km >= 1 ? s.same_km.toPrecision(4) + " km" : fmtKm(s.same_km);
+    el("k-hor").textContent = fmtKm(s.hor_tgt_km);
+    el("k-win").textContent = s.los ? fmtKm(s.win1_km) : "干擾無效";
+    el("k-need").textContent = p.rj_km > 0 ? fmtKm(s.h_need_km) : "—";
+    el("k-exit").textContent = fmtKm(s.esc_rexit_km);
+    el("k-ebt").textContent = s.esc_bt_km === null ? "未燒穿" : fmtKm(s.esc_bt_km);
+    el("k-df").textContent = fmtKm(s.df_median_km);
+    badge("b-los", s.pass_los, p.rj_km > 0 ? "干擾機視距 " + s.hor_jam_km.toFixed(1) + (s.los ? " ≥ " : " < ") + p.rj_km.toFixed(0) + " km" : "同距離干擾(與目標同視距)");
+    badge("b-win", s.pass_win, s.los ? "壓制窗口 " + s.win1_km.toFixed(1) + " km(燒穿 " + fmtKm(s.bt1_km) + "、視距 " + s.hor_tgt_km.toFixed(1) + " km)" : "壓制窗口 0:干擾機看不到雷達");
+    badge("b-esc", s.pass_esc, "伴護區 80–150 km 掩護 " + (100 * s.esc_screen).toFixed(1) + "%");
+    badge("b-df", s.pass_df, "紅方測向中位數 " + fmtKm(s.df_median_km) + (s.pass_df ? " ≤ " : " > ") + p.df_limit_km.toFixed(1) + " km");
+    drawJS(p, s); drawWin(p, s); drawEsc(p, s); drawDF(p, s);
+  }
+  function selfTest() {
+    var box = el("selftest"), ref = JSON.parse(el("reference").textContent.replace(/\/\*REFERENCE_[A-Z]+\*\//g, ""));
+    if (!ref.length) { box.textContent = "自我檢查:沒有參考資料(先執行 aea_jamming_interactive_check.py)"; return; }
+    var ok = 0, maxd = 0;
+    function cmp(a, b) {
+      if (a === null || typeof a === "boolean" || typeof a === "string") return a === b;
+      var d = Math.abs(a - b); maxd = Math.max(maxd, d); return d <= 1e-6;
+    }
+    ref.forEach(function (r) {
+      var s = AEA.scenario(ext(AEA.BASELINE, r.p)), good = true;
+      Object.keys(r.out).forEach(function (k) { good = cmp(r.out[k], s[k]) && good; });
+      ok += good ? 1 : 0;
+    });
+    box.className = ok === ref.length ? "ok" : "no";
+    box.textContent = "自我檢查:與 Python 參考實作一致 " + ok + "/" + ref.length + "(最大絕對差 " + maxd.toExponential(1) + ")";
+  }
+  Object.keys(SL).forEach(function (k) {
+    el(k).addEventListener("input", function () { var v = parseFloat(el(k).value); P[k] = SL[k][1] ? SL[k][1](v) : v; pre = null; update(); });
+  });
+  ["agile", "dwell"].forEach(function (k) { el(k).addEventListener("change", function () { P[k] = el(k).checked ? 1 : 0; pre = null; update(); }); });
+  document.querySelectorAll("[data-pre]").forEach(function (b) {
+    b.addEventListener("click", function () { P = ext(P, PRE[b.dataset.pre]); pre = b.dataset.pre; toSliders(); update(); });
+  });
+  document.querySelectorAll("[data-df]").forEach(function (b) {
+    b.addEventListener("click", function () { P.df_target = +b.dataset.df; dfRange(); toSliders(); update(); });
+  });
+  el("reset").addEventListener("click", function () { setBase(); dfRange(); toSliders(); update(); });
+  window.addEventListener("resize", update);
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  setBase(); dfRange(); toSliders(); tables(); update(); selfTest();
+})();
+</script>
+</body>
+</html>
