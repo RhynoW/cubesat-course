@@ -6435,7 +6435,7 @@ r&quot;&quot;&quot;STK &#33287; gRPC &#36890;&#32879;&#28204;&#35430; &#8212; &#
 &#20006;&#22312;&#22294;&#19978;&#27161;&#26126;&#26159;&#21738;&#19968;&#31278;&#12290;**&#25163;&#25220;&#30340;&#25976;&#23383;&#26371;&#36942;&#26399;**,&#25152;&#20197;&#23527;&#21487;&#22810;&#19968;&#27573;&#35712;&#27284;&#31243;&#24335;&#30908;&#12290;
 
     python grpc_link_plot.py
-&quot;&quot;&quot;</code></pre><div class="codenote">&#20840;&#27284; 336 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load&#12289;plain_log&#12289;_frame&#12289;panel_transport&#12289;panel_budget&#12289;panel_payload&#12289;panel_tcp&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(336 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
+&quot;&quot;&quot;</code></pre><div class="codenote">&#20840;&#27284; 339 &#34892;;&#20989;&#24335;/&#39006;&#21029;:load&#12289;plain_log&#12289;_frame&#12289;panel_transport&#12289;panel_budget&#12289;panel_payload&#12289;panel_tcp&#12289;main</div><details class="code-rest"><summary>&#23637;&#38283;&#20840;&#27284;(339 &#34892;)</summary><pre><code># -*- coding: utf-8 -*-
 r&quot;&quot;&quot;STK &#33287; gRPC &#36890;&#32879;&#28204;&#35430; &#8212; &#22235;&#24373;&#22294;&#12290;
 
 ## &#27599;&#19968;&#24373;&#22294;&#22312;&#22238;&#31572;&#20160;&#40636;(&#20808;&#23450;&#24037;&#20316;,&#20877;&#25361;&#24418;&#24335;)
@@ -6613,7 +6613,7 @@ def panel_budget(ax):
     rt = load(&quot;realtime&quot;)
     if rt and rt.get(&quot;ms_per_point&quot;):
         inj = {&quot;one_by_one_ms&quot;: rt[&quot;ms_per_point&quot;],
-               &quot;batch_ms&quot;: rt[&quot;batch_s&quot;] / rt[&quot;n&quot;] * 1000.0}
+               &quot;batch_ms&quot;: rt[&quot;batch_s&quot;] / rt[&quot;n&quot;] * 1000.0, &quot;n&quot;: rt[&quot;n&quot;]}
         src = &quot;&#23526;&#28204; JSON&quot;
     else:
         src = &quot;&#20839;&#24314;&#23526;&#28204;&#20540;&quot;
@@ -6623,7 +6623,10 @@ def panel_budget(ax):
             label=&quot;&#36880;&#40670; add_position&quot;)
     # &#25104;&#25209;&#26159;&#12300;&#19968;&#24128;&#19968;&#27425;&#24448;&#36820;&#12301;:&#25104;&#26412;&#33287;&#26550;&#25976;&#28961;&#38364;,&#25152;&#20197;&#23427;&#23601;&#26159;&#19968;&#26781;&#27700;&#24179;&#32218;&#12290;
     # &#36889;&#19981;&#26159;&#36817;&#20284;,&#26159;&#36889;&#20491;&#20570;&#27861;&#30340;&#23450;&#32681;&#12290;
-    ax.axhline(inj[&quot;batch_ms&quot;], color=C_BLUE, lw=1.9, zorder=3,
+    # batch_ms &#26159;&#12300;&#27599;&#40670;&#12301;&#25104;&#26412;;&#19968;&#24128;&#19968;&#27425;&#24448;&#36820;&#30340;&#25104;&#26412; = &#27599;&#40670; x &#35442;&#27425;&#37327;&#28204;&#30340;&#40670;&#25976;(&#32004; 3 ms),
+    # &#19981;&#26159;&#27599;&#40670;&#30340; 0.05 ms&#12290;
+    frame_ms = inj[&quot;batch_ms&quot;] * inj.get(&quot;n&quot;, 60)
+    ax.axhline(frame_ms, color=C_BLUE, lw=1.9, zorder=3,
                label=&quot;&#25104;&#25209; add_position_batch(1 &#27425;&#24448;&#36820;)&quot;)
     ax.axhline(100.0, color=WARN, lw=1.4, ls=&quot;--&quot;, zorder=2)
     ax.text(198, 108, &quot;10 Hz &#30340;&#27599;&#24128;&#38928;&#31639; 100 ms&quot;, ha=&quot;right&quot;, fontsize=8.5,
